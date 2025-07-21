@@ -56,7 +56,7 @@ const router = createBrowserRouter([
         element: <DumbPage />,
       },
 
-      
+
       // PROTECTED
       {
         element: (
