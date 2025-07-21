@@ -60,6 +60,8 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // gradiant: "linear-gradient(180deg, #7700FF 0%, #300066 100%)",
+
       },
       keyframes: {
         "accordion-down": {
@@ -129,9 +131,9 @@ export default {
           transform: "translate(-50%, -50%)",
         },
         ".page-title": {
-          color: "red",
-          fontSize: "2rem",
-          fontWeight: "bold",
+          fontWeight: "600",
+          fontSize: "20px",
+          textAlign: "center"
         },
       });
     },
