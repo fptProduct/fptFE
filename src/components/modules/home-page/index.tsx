@@ -45,8 +45,8 @@ function HomePage() {
       <p>
         <Link to={RouteNames.Home}>Home</Link>
       </p>
-
       <AppIcon src="/public/favicon.svg" width={50} />
+      Test template
     </div>
   );
 }

@@ -49,7 +49,7 @@ function InitLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!isInitialized)
-    return <div className="flex-center h-screen w-screen">...Loading</div>;
+    return <div className="h-screen w-screen flex-center">...Loading</div>;
   return children;
 }
 
