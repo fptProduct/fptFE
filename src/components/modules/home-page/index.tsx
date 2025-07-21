@@ -15,6 +15,7 @@ import { Theme } from "@/services/app/types";
 
 function HomePage() {
   const { setTheme, theme } = useTheme();
+
   return (
     <div>
       <Select
