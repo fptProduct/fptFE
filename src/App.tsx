@@ -49,10 +49,14 @@ const router = createBrowserRouter([
         index: true,
         element: <HomePage />,
       },
+
+
       {
         path: RouteNames.Dumb,
         element: <DumbPage />,
       },
+
+      
       // PROTECTED
       {
         element: (
