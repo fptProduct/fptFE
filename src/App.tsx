@@ -1,37 +1,116 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import appLogo from '/favicon.svg'
-import PWABadge from './PWABadge.tsx'
-import './App.css'
+import { useMemo } from "react";
+import { HelmetProvider } from "react-helmet-async";
+import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+// import { ThemeProvider } from "next-themes";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
+import { IntlProvider } from "use-intl";
+
+import AppLayout from "@/components/layouts/app-layout";
+import InitLayout from "@/components/layouts/init-layout";
+import ProtectedLayout from "@/components/layouts/protected-layout";
+import ScrollToTop from "@/components/layouts/scroll-to-top";
+import DumbPage from "@/components/modules/dumb/index";
+import HomePage from "@/components/modules/homepage/index";
+import { Toaster } from "@/components/ui/sonner";
+
+import { RouteNames } from "@/services/app/route-names.ts";
+
+import en from "../messages/en.json";
+import vi from "../messages/vi.json";
+
+import { ThemeProvider } from "./components/providers/theme-provider";
+import { AppActions } from "./services/app/actions.ts";
+import { LocaleDefault } from "./services/app/i18n";
+import PWABadge from "./PWABadge";
+
+import "./App.css";
+
+const router = createBrowserRouter([
+  {
+    path: RouteNames.Home,
+    element: (
+      <>
+        <ScrollToTop />
+
+        <Toaster />
+
+        <InitLayout>
+          <AppLayout />
+        </InitLayout>
+
+        <PWABadge />
+      </>
+    ),
+    children: [
+      // PUBLIC
+      {
+        index: true,
+        element: <HomePage />,
+      },
+      {
+        path: RouteNames.Dumb,
+        element: <DumbPage />,
+      },
+      // PROTECTED
+      {
+        element: (
+          <ProtectedLayout>
+            <Outlet />
+          </ProtectedLayout>
+        ),
+        children: [
+          {
+            path: RouteNames.Dumb,
+            element: <DumbPage />,
+          },
+        ],
+      },
+    ],
+  },
+]);
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchInterval: false,
+      retryOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      retry: false,
+    },
+  },
+});
 
 function App() {
-  const [count, setCount] = useState(0)
+  const getLocale = AppActions.getLocale();
+
+  const messages = useMemo(() => {
+    if (getLocale === "vi") return vi;
+    return en;
+  }, [getLocale]);
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={appLogo} className="logo" alt="base-react-pwa logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>base-react-pwa</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-      <PWABadge />
+      <QueryClientProvider client={queryClient}>
+        <ReactQueryDevtools initialIsOpen={false} />
+
+        <HelmetProvider>
+          <NuqsAdapter>
+            <IntlProvider
+              locale={getLocale || LocaleDefault}
+              messages={messages}
+            >
+              <ThemeProvider>
+                <RouterProvider router={router} />
+              </ThemeProvider>
+            </IntlProvider>
+          </NuqsAdapter>
+        </HelmetProvider>
+      </QueryClientProvider>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
