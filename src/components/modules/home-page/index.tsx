@@ -15,6 +15,7 @@ import { Theme } from "@/services/app/types";
 
 function HomePage() {
   const { setTheme, theme } = useTheme();
+
   return (
     <div>
       <Select
@@ -33,15 +34,14 @@ function HomePage() {
           <SelectItem value="system">System</SelectItem>
         </SelectContent>
       </Select>
-
       <p>
         <Link to={RouteNames.Dumb}>Dumb</Link>
       </p>
       <p>
         <Link to={RouteNames.Home}>Home</Link>
       </p>
-
       <AppIcon src="/public/favicon.svg" width={50} />
+      Test template
     </div>
   );
 }
