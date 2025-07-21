@@ -34,7 +34,11 @@ function HomePage() {
           <SelectItem value="system">System</SelectItem>
         </SelectContent>
       </Select>
-
+      <p style={{
+       background: "linear-gradient(180deg, #FFFFFF 0%, #A673FF 100%)",
+       WebkitBackgroundClip: "text",
+       WebkitTextFillColor: "transparent"
+      }} className="w-[200px] text-4xl font-bold" >Bienvenue sur GloWave</p>
       <p>
         <Link to={RouteNames.Dumb}>Dumb</Link>
       </p>
