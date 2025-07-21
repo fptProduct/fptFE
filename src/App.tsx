@@ -11,8 +11,8 @@ import AppLayout from "@/components/layouts/app-layout";
 import InitLayout from "@/components/layouts/init-layout";
 import ProtectedLayout from "@/components/layouts/protected-layout";
 import ScrollToTop from "@/components/layouts/scroll-to-top";
-import DumbPage from "@/components/modules/dumb/index";
-import HomePage from "@/components/modules/homepage/index";
+import DumbPage from "@/components/modules/dumb-page/index";
+import HomePage from "@/components/modules/home-page/index";
 import { Toaster } from "@/components/ui/sonner";
 
 import { RouteNames } from "@/services/app/route-names.ts";
@@ -49,10 +49,14 @@ const router = createBrowserRouter([
         index: true,
         element: <HomePage />,
       },
+
+
       {
         path: RouteNames.Dumb,
         element: <DumbPage />,
       },
+
+
       // PROTECTED
       {
         element: (
@@ -64,6 +68,44 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Dumb,
             element: <DumbPage />,
+          },
+          {
+            path: "/",
+            element: (
+              <div>
+                Admin Sidebar
+                <Outlet />
+              </div>
+            ),
+            children: [
+              {
+                path: "/dashboard",
+                element: <div>dashboard</div>,
+              },
+              {
+                path: "/dashboard-users",
+                element: <div>users</div>,
+              },
+            ],
+          },
+          {
+            path: "/",
+            element: (
+              <div>
+                <Outlet />
+                <footer>footer</footer>
+              </div>
+            ),
+            children: [
+              {
+                path: "/user",
+                element: <div>user</div>,
+              },
+              {
+                path: "/account",
+                element: <div>account</div>,
+              },
+            ],
           },
         ],
       },

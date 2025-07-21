@@ -5,7 +5,7 @@ import { useAppStatus } from "@/services/app/hooks";
 import { RouteNames } from "@/services/app/route-names";
 import { useUserStores } from "@/services/user/stores";
 
-import { LoadingPage } from "../loading";
+import { LoadingPage } from "../common/loading";
 
 function ProtectedLayout({ children }: PropsWithChildren) {
   const { isInitialized } = useAppStatus();
