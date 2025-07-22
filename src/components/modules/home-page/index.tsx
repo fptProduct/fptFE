@@ -15,6 +15,9 @@ import {
 
 import { RouteNames } from "@/services/app/route-names";
 import { Theme } from "@/services/app/types";
+import FormSignup from "../sign-up/_components/Validate-signup/form-signup";
+import HeaderSignup from "../sign-up/_components/Validate-signup/header-signup";
+
 
 function HomePage() {
   const { setTheme, theme } = useTheme();
@@ -43,22 +46,18 @@ function HomePage() {
           <SelectItem value="system">System</SelectItem>
         </SelectContent>
       </Select>
-      <p
-        style={{
-          background: "linear-gradient(180deg, #FFFFFF 0%, #A673FF 100%)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-        }}
-        className="w-[200px] text-4xl font-bold"
-      >
-        Bienvenue sur GloWave
-      </p>
+
+
+
       <p>
         <Link to={RouteNames.Dumb}>Dumb</Link>
       </p>
       <p>
         <Link to={RouteNames.Home}>Home</Link>
       </p>
+      <FormSignup />
+      <HeaderSignup />
+
       <AppIcon src="/public/favicon.svg" width={50} />
       <form className="mx-auto max-w-[400px]">
         <BaseLabel title="Adresse email" />
