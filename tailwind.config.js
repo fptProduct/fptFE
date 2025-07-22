@@ -12,11 +12,15 @@ export default {
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+<<<<<<< Updated upstream
         blueViolet: "#7700FF",
         lavenderGray: "#9D96B0",
         whisperWhite: "#FFFFFF1F",
         crimsonRed: "#BE123C",
         rose: "#F43F5E",
+=======
+        
+>>>>>>> Stashed changes
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
