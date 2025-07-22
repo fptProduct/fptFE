@@ -1,5 +1,3 @@
-import React from "react";
-
 const features = [
   "Profils GloWave 100 % personnalisables",
   "Application téléchargeable",
@@ -20,7 +18,7 @@ const InfoCard = () => {
         {features.map((feature, index) => (
           <div key={index} className="flex items-center gap-3">
             <img
-              src="/src/assets/Vector.svg"
+              src="/src/assets/Check.svg"
               alt="check"
               className="size-[18px]"
             />

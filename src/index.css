@@ -120,6 +120,9 @@ button:focus-visible {
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    --gradient-primary: linear-gradient(180deg, #7700FF 0%, #300066 100%);
+    --gradient-text: linear-gradient(180deg, #FFFFFF 0%, #A673FF 100%);
+    --button-primary-hover: #7700FF;
   }
 
   .dark {

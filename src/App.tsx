@@ -20,9 +20,13 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
+import AddressProfile from "./components/modules/address-profile/index.tsx";
+import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
+import SignIn from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
+import SubscriptionPricing from "./services/app/subscriptionPricing.tsx";
 import PWABadge from "./PWABadge";
 
 import "./App.css";
@@ -46,13 +50,45 @@ const router = createBrowserRouter([
     children: [
       // PUBLIC
       {
-        index: true,
         element: <HomePage />,
       },
       {
         path: RouteNames.Dumb,
         element: <DumbPage />,
       },
+
+      {
+        index: true,
+        path: RouteNames.SignIn,
+        element: <SignIn />,
+      },
+      {
+        path: "/",
+        element: (
+          <div className="flex h-screen flex-col">
+            <HeaderSignup />
+            <div className="flex-1 flex-center">
+              <Outlet />
+            </div>
+          </div>
+        ),
+        children: [
+          {
+            path: RouteNames.Profile,
+            element: <AddressProfile />,
+          },
+          {
+            path: RouteNames.Subscription,
+            element: <SubscriptionPricing />,
+          },
+        ],
+      },
+
+      // {
+      //   path: RouteNames.SignIn,
+      //   element: <SignIn />,
+      // },
+
       // PROTECTED
       {
         element: (
@@ -65,6 +101,7 @@ const router = createBrowserRouter([
             path: RouteNames.Dumb,
             element: <DumbPage />,
           },
+
           {
             path: "/",
             element: (
