@@ -3,7 +3,7 @@ interface BaseLabelProps {
 }
 const BaseLabel = ({ title }: BaseLabelProps) => {
   return (
-    <label className="text-lavenderGray text-sm font-medium">{title}</label>
+    <label className="text-sm font-medium text-lavenderGray">{title}</label>
   );
 };
 

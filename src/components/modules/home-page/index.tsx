@@ -15,9 +15,9 @@ import {
 
 import { RouteNames } from "@/services/app/route-names";
 import { Theme } from "@/services/app/types";
+
 import FormSignup from "../sign-up/_components/Validate-signup/form-signup";
 import HeaderSignup from "../sign-up/_components/Validate-signup/header-signup";
-
 
 function HomePage() {
   const { setTheme, theme } = useTheme();
@@ -46,9 +46,6 @@ function HomePage() {
           <SelectItem value="system">System</SelectItem>
         </SelectContent>
       </Select>
-
-
-
       <p>
         <Link to={RouteNames.Dumb}>Dumb</Link>
       </p>
@@ -57,7 +54,6 @@ function HomePage() {
       </p>
       <FormSignup />
       <HeaderSignup />
-
       <AppIcon src="/public/favicon.svg" width={50} />
       <form className="mx-auto max-w-[400px]">
         <BaseLabel title="Adresse email" />

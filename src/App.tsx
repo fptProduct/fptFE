@@ -1,6 +1,10 @@
 import { useMemo } from "react";
 import { HelmetProvider } from "react-helmet-async";
-import { createBrowserRouter, Outlet, Router, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Outlet,
+  RouterProvider,
+} from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 // import { ThemeProvider } from "next-themes";
@@ -20,16 +24,15 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
+import AddressProfile from "./components/modules/address-profile/index.tsx";
+import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
+import SignIn from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
 import PWABadge from "./PWABadge";
 
 import "./App.css";
-import SignIn from "./components/modules/sign-up/index.tsx";
-import AddressProfile from "./components/modules/address-profile/index.tsx";
-import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
-
 
 const router = createBrowserRouter([
   {
@@ -65,7 +68,7 @@ const router = createBrowserRouter([
       {
         path: "/",
         element: (
-          <div className="flex flex-col h-screen">
+          <div className="flex h-screen flex-col">
             <HeaderSignup />
             <div className="flex-1 flex-center">
               <Outlet />
@@ -76,8 +79,8 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Profile,
             element: <AddressProfile />,
-          }
-        ]
+          },
+        ],
       },
 
       // {
@@ -138,7 +141,6 @@ const router = createBrowserRouter([
           },
         ],
       },
-
     ],
   },
 ]);

@@ -1,9 +1,7 @@
-import React from 'react'
-
 interface TitleCommonProps {
   title: string;
   width?: number;
- 
+
   className?: string;
 }
 
@@ -11,23 +9,23 @@ const TitleCommon = ({
   title,
   width,
 
-  className
+  className,
 }: TitleCommonProps) => {
   return (
-    <div className='font-bold'>
+    <div className="font-bold">
       <p
         style={{
           background: "var(--gradient-text)",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
-          width: `${width}px`
+          width: `${width}px`,
         }}
-        className={`font-bold text-center ${className || ''}`}
+        className={`text-center font-bold ${className || ""}`}
       >
         {title}
       </p>
     </div>
-  )
-}
+  );
+};
 
 export default TitleCommon;

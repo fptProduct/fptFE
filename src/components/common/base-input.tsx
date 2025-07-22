@@ -42,7 +42,7 @@ const BaseInput = ({
           {...props}
           type={type === "password" && showPassword ? "text" : type}
           className={cn(
-            "border-whisperWhite inherit-rounded h-[42px] w-full border-[1.5px] py-[10px] pl-4 pr-10 text-base font-medium text-white placeholder:font-medium placeholder:text-[#FFFFFF4D] focus:border-blueViolet focus:outline-none",
+            "h-[42px] w-full border-[1.5px] border-whisperWhite py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-[#FFFFFF4D] focus:border-blueViolet focus:outline-none",
             error && "border-crimsonRed focus:border-crimsonRed",
           )}
           value={value}
@@ -73,7 +73,7 @@ const BaseInput = ({
           </span>
         )}
       </div>
-      {error && <p className="text-rose mt-1 text-sm font-medium">{error}</p>}
+      {error && <p className="mt-1 text-sm font-medium text-rose">{error}</p>}
     </div>
   );
 };

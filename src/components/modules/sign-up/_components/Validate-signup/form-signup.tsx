@@ -1,13 +1,13 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { Eye, EyeOff, User, Building2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
-import ButtonPrimary from "@/components/common/button-primary";
-import TitleCommon from "@/components/common/title";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
+import ButtonPrimary from "@/components/common/button-primary";
+import TitleCommon from "@/components/common/title";
+
 import { RouteNames } from "@/services/app/route-names";
 
 // interface FormValues {
@@ -20,7 +20,6 @@ import { RouteNames } from "@/services/app/route-names";
 const FormSignup = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-
 
   const {
     register,
@@ -36,15 +35,15 @@ const FormSignup = () => {
     setIsLoading(true);
     try {
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       toast.success("Inscription réussie!", {
-        description: "Votre compte a été créé avec succès"
+        description: "Votre compte a été créé avec succès",
       });
       // Navigate to profile page
       navigate(RouteNames.Profile);
     } catch (error) {
       toast.error("Une erreur est survenue", {
-        description: "Veuillez réessayer plus tard"
+        description: "Veuillez réessayer plus tard",
       });
     } finally {
       setIsLoading(false);
@@ -63,13 +62,13 @@ const FormSignup = () => {
       </div>
 
       {/* Form */}
-      <form className="w-full " onSubmit={handleSubmit(onSubmit)}>
+      <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
         {/* First Name */}
-        <div className="space-y-2 mt-3">
+        <div className="mt-3 space-y-2">
           <BaseLabel title="Prénom" />
           <BaseInput
             {...register("firstName", {
-              required: "Champs requis."
+              required: "Champs requis.",
             })}
             type="text"
             placeholder="Entrez votre prénom"
@@ -79,26 +78,25 @@ const FormSignup = () => {
         </div>
 
         {/* Last Name */}
-        <div className="space-y-2 mt-3">
+        <div className="mt-3 space-y-2">
           <BaseLabel title="Nom" />
           <BaseInput
             {...register("lastName", {
-              required: "Champs requis."
+              required: "Champs requis.",
             })}
             type="text"
             placeholder="Entrez votre nom"
-
             error={errors.lastName?.message as string}
             setValue={setValue}
           />
         </div>
 
         {/* Company */}
-        <div className="space-y-2 mt-3">
+        <div className="mt-3 space-y-2">
           <BaseLabel title="Entreprise" />
           <BaseInput
             {...register("company", {
-              required: "Champs requis."
+              required: "Champs requis.",
             })}
             type="text"
             placeholder="Entrez le nom de votre entreprise"
@@ -108,7 +106,7 @@ const FormSignup = () => {
         </div>
 
         {/* Password */}
-        <div className="space-y-2 mt-3">
+        <div className="mt-3 space-y-2">
           <BaseLabel title="Définir un mot de passe" />
           <BaseInput
             {...register("password", {
