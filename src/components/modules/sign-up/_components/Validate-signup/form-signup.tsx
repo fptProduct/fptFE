@@ -118,13 +118,14 @@ const FormSignup = () => {
             value={watch("password") || ""}
             setValue={setValue}
           />
-        </div>
+        </div> 
 
+       
         <ButtonPrimary
           title="Continuer"
           className="mt-8 w-full px-5 py-2"
           type="submit"
-          isLoading={isLoading}
+          isLoading={isLoading} 
         />
       </form>
     </div>

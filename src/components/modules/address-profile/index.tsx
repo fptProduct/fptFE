@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import BaseInput from "@/components/common/base-input";
@@ -9,6 +10,7 @@ import TitleCommon from "@/components/common/title";
 
 const AddressProfile = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const navgivate = useNavigate();
 
   const {
     register,
@@ -115,13 +117,14 @@ const AddressProfile = () => {
             setValue={setValue}
           />
         </div>
-
-        <ButtonPrimary
-          title="Continuer"
-          className="mt-8 w-full px-5 py-2"
-          type="submit"
-          isLoading={isLoading}
-        />
+        <div onClick={() => navgivate("/subscription")}>
+          <ButtonPrimary
+            title="Continuer"
+            className="mt-8 w-full px-5 py-2"
+            type="submit"
+            isLoading={isLoading}
+          />
+        </div>
       </form>
     </div>
   );

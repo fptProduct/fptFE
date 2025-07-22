@@ -26,6 +26,7 @@ import SignIn from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
+import SubscriptionPricing from "./services/app/subscriptionPricing.tsx";
 import PWABadge from "./PWABadge";
 
 import "./App.css";
@@ -49,7 +50,6 @@ const router = createBrowserRouter([
     children: [
       // PUBLIC
       {
-        index: true,
         element: <HomePage />,
       },
       {
@@ -58,6 +58,7 @@ const router = createBrowserRouter([
       },
 
       {
+        index: true,
         path: RouteNames.SignIn,
         element: <SignIn />,
       },
@@ -75,6 +76,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Profile,
             element: <AddressProfile />,
+          },
+          {
+            path: RouteNames.Subscription,
+            element: <SubscriptionPricing />,
           },
         ],
       },

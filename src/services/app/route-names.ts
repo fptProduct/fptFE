@@ -3,4 +3,5 @@ export const RouteNames = {
   SignIn: "/sign-in",
   Home: "/",
   Profile: "/profile",
+  Subscription: "/subscription",
 };
