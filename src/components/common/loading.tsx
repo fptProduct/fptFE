@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const LoadingPage = () => {
   return (
-    <div className="flex-center flex-1">
+    <div className="flex-1 flex-center">
       <LoaderCircle className="animate-spin text-primary" size={50} />
     </div>
   );

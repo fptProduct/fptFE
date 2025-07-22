@@ -59,9 +59,7 @@ function HomePage() {
       <p>
         <Link to={RouteNames.Home}>Home</Link>
       </p>
-
       <AppIcon src="/public/favicon.svg" width={50} />
-
       <form className="mx-auto max-w-[400px]">
         <BaseLabel title="Adresse email" />
 
@@ -86,6 +84,7 @@ function HomePage() {
         />
         <button type="submit">Submit</button>
       </form>
+      Test template Test fork dev
     </div>
   );
 }
