@@ -1,3 +1,5 @@
+import check from "@/assets/Check.svg";
+
 const features = [
   "Profils GloWave 100 % personnalisables",
   "Application téléchargeable",
@@ -17,11 +19,7 @@ const InfoCard = () => {
       <div className="space-y-4">
         {features.map((feature, index) => (
           <div key={index} className="flex items-center gap-3">
-            <img
-              src="/src/assets/Check.svg"
-              alt="check"
-              className="size-[18px]"
-            />
+            <img src={check} alt="check" className="size-[18px]" />
             <span className="text-base text-white">{feature}</span>
           </div>
         ))}

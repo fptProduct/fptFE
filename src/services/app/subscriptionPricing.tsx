@@ -4,6 +4,8 @@ import Slider from "@mui/material/Slider";
 
 import { Button } from "@/components/ui/button";
 
+import tags from "@/assets/Tags.svg";
+
 // import { Card } from "@/components/ui/card";
 import InfoCard from "./info";
 
@@ -117,7 +119,7 @@ const SubscriptionPricing = () => {
             {/* Always show 2 months free badge */}
             <div className="mb-6 flex justify-center">
               <div className="flex items-center gap-2 rounded-full border border-[#A673FF] bg-accent/10 px-4 py-2 text-sm">
-                <img src="/src/assets/Tags.svg" alt="tags" />
+                <img src={tags} alt="tags" />
                 <p className="text-4 font-medium text-[#9D96B0]">
                   2 mois offerts avec le paiement annuel
                 </p>
