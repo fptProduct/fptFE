@@ -12,6 +12,11 @@ export default {
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        blueViolet: "#7700FF",
+        lavenderGray: "#9D96B0",
+        whisperWhite: "#FFFFFF1F",
+        crimsonRed: "#BE123C",
+        rose: "#F43F5E",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -61,7 +66,6 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
         // gradiant: "linear-gradient(180deg, #7700FF 0%, #300066 100%)",
-
       },
       keyframes: {
         "accordion-down": {
@@ -133,7 +137,10 @@ export default {
         ".page-title": {
           fontWeight: "600",
           fontSize: "20px",
-          textAlign: "center"
+          textAlign: "center",
+        },
+        ".inherit-rounded": {
+          borderRadius: "inherit",
         },
       });
     },
