@@ -1,20 +1,13 @@
-import {
-  UseFormRegister,
-  UseFormSetValue,
-  UseFormWatch,
-} from "react-hook-form";
-
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 
-interface ResetFormProps {
-  register: UseFormRegister<any>;
-  errors: any;
-  setValue: UseFormSetValue<any>;
-  watch: UseFormWatch<any>;
-}
+import { BaseFormProps } from "@/services/forgot-password/type";
 
-const ResetForm = ({ register, errors, setValue, watch }: ResetFormProps) => {
+const ResetForm = ({ register, errors, setValue, watch }: BaseFormProps) => {
+  const handleSetValue = (name: string, value: string) => {
+    setValue(name as "email" | "verificationCode" | "newPassword", value);
+  };
+
   return (
     <>
       <div className="space-y-2">
@@ -25,9 +18,9 @@ const ResetForm = ({ register, errors, setValue, watch }: ResetFormProps) => {
           })}
           type="text"
           placeholder="Coller ou taper le code"
-          error={errors.verificationCode?.message as string}
+          error={errors.verificationCode?.message}
           value={watch("verificationCode")}
-          setValue={setValue}
+          setValue={handleSetValue}
         />
       </div>
 
@@ -43,9 +36,9 @@ const ResetForm = ({ register, errors, setValue, watch }: ResetFormProps) => {
           })}
           type="password"
           placeholder="Votre nouveau mot de passe"
-          error={errors.newPassword?.message as string}
+          error={errors.newPassword?.message}
           value={watch("newPassword")}
-          setValue={setValue}
+          setValue={handleSetValue}
         />
       </div>
     </>

@@ -20,6 +20,7 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
+import SubscriptionPricing from "./components/app/popup-subcription/components/subscriptionPricing.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 import SignInForm from "./components/modules/sign-in/index.tsx";
@@ -28,7 +29,6 @@ import SignUp from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
-import SubscriptionPricing from "./services/app/subscriptionPricing.tsx";
 import PWABadge from "./PWABadge";
 
 import "./App.css";

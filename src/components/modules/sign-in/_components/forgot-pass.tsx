@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import ButtonPrimary from "@/components/common/button-primary";
 
 import Simple from "@/assets/Simple.svg";
 import { RouteNames } from "@/services/app/route-names";
+import { FormValues } from "@/services/forgot-password/type";
 
-import EmailForm from "./_components-forgot/email-form";
-import ResetForm from "./_components-forgot/reset-form";
-import { FormValues } from "./_components-forgot/types";
+import EmailForm from "./email-form";
+import ResetForm from "./reset-form";
 
 const ForgotPass = () => {
   const navigate = useNavigate();
@@ -60,15 +61,15 @@ const ForgotPass = () => {
 
       {/* Form */}
       <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
-        {!showResetForm ? (
-          <EmailForm
+        {showResetForm ? (
+          <ResetForm
             register={register}
             errors={errors}
             setValue={setValue}
             watch={watch}
           />
         ) : (
-          <ResetForm
+          <EmailForm
             register={register}
             errors={errors}
             setValue={setValue}
@@ -88,13 +89,12 @@ const ForgotPass = () => {
         />
 
         <div className="mt-4 text-center">
-          <button
-            type="button"
+          <Link
+            to={RouteNames.SignIn}
             className="text-sm text-lavenderGray transition-colors hover:text-white"
-            onClick={() => navigate(RouteNames.SignIn)}
           >
             Retour à la connexion
-          </button>
+          </Link>
         </div>
       </form>
     </div>

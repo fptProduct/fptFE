@@ -1,20 +1,13 @@
-import {
-  UseFormRegister,
-  UseFormSetValue,
-  UseFormWatch,
-} from "react-hook-form";
-
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 
-interface EmailFormProps {
-  register: UseFormRegister<any>;
-  errors: any;
-  setValue: UseFormSetValue<any>;
-  watch: UseFormWatch<any>;
-}
+import { BaseFormProps } from "@/services/forgot-password/type";
 
-const EmailForm = ({ register, errors, setValue, watch }: EmailFormProps) => {
+const EmailForm = ({ register, errors, setValue, watch }: BaseFormProps) => {
+  const handleSetValue = (name: string, value: string) => {
+    setValue(name as "email" | "verificationCode" | "newPassword", value);
+  };
+
   return (
     <div className="space-y-2">
       <BaseLabel title="Adresse email" />
@@ -28,9 +21,9 @@ const EmailForm = ({ register, errors, setValue, watch }: EmailFormProps) => {
         })}
         type="text"
         placeholder="Votre adresse email"
-        error={errors.email?.message as string}
+        error={errors.email?.message}
         value={watch("email")}
-        setValue={setValue}
+        setValue={handleSetValue}
       />
     </div>
   );

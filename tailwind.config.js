@@ -17,6 +17,7 @@ export default {
         whisperWhite: "#FFFFFF1F",
         crimsonRed: "#BE123C",
         rose: "#F43F5E",
+        GunmetalGray: "#2D2B33",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

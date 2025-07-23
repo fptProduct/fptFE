@@ -5,8 +5,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
-import mark from "@/assets/mask.svg";
-
+import logo from "@/assets/Logo.svg";
 interface SignInFormProps {
   onVerified: (email: string) => void;
 }
@@ -41,7 +40,7 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
   return (
     <div className="flex w-full max-w-md flex-col items-center px-8 md:w-[400px] md:px-0">
       {/* Logo */}
-      <img src={mark} alt="GloWave Logo" className="mb-1 size-10" />
+      <img src={logo} alt="GloWave Logo" className="mb-1 size-10" />
 
       {/* Title */}
       <p className="mb-8 text-xl">Quelle est votre adresse e-mail ?</p>

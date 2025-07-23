@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
@@ -9,24 +8,24 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import { RouteNames } from "@/services/app/route-names";
+
 interface PopupProfileProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 const PopupProfile = ({ isOpen, onClose }: PopupProfileProps) => {
-  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting: isLoading },
     setValue,
   } = useForm();
 
   const onSubmit = async () => {
-    setIsLoading(true);
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -34,9 +33,9 @@ const PopupProfile = ({ isOpen, onClose }: PopupProfileProps) => {
         description: "Votre adresse a été enregistrée avec succès",
       });
       onClose();
-      navigate("/subscription");
-    } finally {
-      setIsLoading(false);
+      navigate(RouteNames.Subscription);
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -56,7 +55,7 @@ const PopupProfile = ({ isOpen, onClose }: PopupProfileProps) => {
           {/* Close Button */}
           <button
             onClick={onClose}
-            className="absolute right-0 top-0 text-[#9D96B0] transition-colors hover:text-white"
+            className="absolute right-0 top-0 text-lavenderGray transition-colors hover:text-white"
           >
             <X size={24} />
           </button>
@@ -67,7 +66,7 @@ const PopupProfile = ({ isOpen, onClose }: PopupProfileProps) => {
               className="mb-2 text-5xl"
               width={300}
             />
-            <p className="text-sm text-[#9D96B0]">
+            <p className="text-sm text-lavenderGray">
               Parlez-nous un peu de vous.
             </p>
           </div>

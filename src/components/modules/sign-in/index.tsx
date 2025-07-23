@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import BaseInput from "@/components/common/base-input";
@@ -15,7 +15,6 @@ interface FormValues {
 }
 
 const SignInForm = () => {
-  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
@@ -94,13 +93,12 @@ const SignInForm = () => {
         />
 
         <div className="mt-4 text-center">
-          <button
-            type="button"
-            className="text-sm text-[#9D96B0] transition-colors hover:text-white"
-            onClick={() => navigate(RouteNames.forgotPass)}
+          <Link
+            to={RouteNames.forgotPass}
+            className="text-sm text-lavenderGray transition-colors hover:text-white"
           >
             Mot de passe oublié ?
-          </button>
+          </Link>
         </div>
       </form>
     </div>
