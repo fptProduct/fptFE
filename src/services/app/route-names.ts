@@ -1,7 +1,8 @@
 export const RouteNames = {
   Dumb: "/dumb",
-  SignIn: "/sign-in",
+  SignUp: "/sign-up",
   Home: "/",
-  Profile: "/profile",
   Subscription: "/subscription",
+  SignIn: "/sign-in",
+  forgotPass: "/forgot-password",
 };

@@ -5,40 +5,23 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
-import Logo from "@/assets/Logo.svg";
-
+import logo from "@/assets/Logo.svg";
 interface SignInFormProps {
   onVerified: (email: string) => void;
 }
 
-interface FormValues {
-  email: string;
-  verificationCode: string;
-}
-
 const SignInForm = ({ onVerified }: SignInFormProps) => {
   const [showVerification, setShowVerification] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting: isLoading },
     setValue,
-  } = useForm<FormValues>({
-    defaultValues: {
-      email: "",
-      verificationCode: "",
-    },
-  });
+    watch,
+  } = useForm();
 
-  // Helper function to convert setValue to the expected type
-  const handleSetValue = (name: string, value: string) => {
-    setValue(name as keyof FormValues, value);
-  };
-
-  const onSubmit = async (data: FormValues) => {
-    setIsLoading(true);
+  const onSubmit = async (data: any) => {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -49,18 +32,18 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
         // Call onVerified with the email when verification is successful
         onVerified(data.email);
       }
-    } finally {
-      setIsLoading(false);
+    } catch (error) {
+      console.error(error);
     }
   };
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
+    <div className="flex w-full max-w-md flex-col items-center px-8 md:w-[400px] md:px-0">
       {/* Logo */}
-      <img src={Logo} alt="GloWave Logo" className="mb-2 size-10" />
+      <img src={logo} alt="GloWave Logo" className="mb-1 size-10" />
 
       {/* Title */}
-      <p className="mb-2 text-xl">Quelle est votre adresse e-mail ?</p>
+      <p className="mb-8 text-xl">Quelle est votre adresse e-mail ?</p>
 
       {/* Form */}
       <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
@@ -76,8 +59,9 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
             })}
             type="text"
             placeholder="Votre adresse email"
-            error={errors.email?.message}
-            setValue={handleSetValue}
+            error={errors.email?.message as string}
+            value={watch("email")}
+            setValue={setValue}
             disabled={showVerification}
           />
         </div>
@@ -91,21 +75,22 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
               })}
               type="text"
               placeholder="Coller ou taper le code"
-              error={errors.verificationCode?.message}
-              setValue={handleSetValue}
+              error={errors.verificationCode?.message as string}
+              value={watch("verificationCode")}
+              setValue={setValue}
             />
           </div>
         )}
 
         <ButtonPrimary
           title={showVerification ? "Continuer" : "Continuer avec l'e-mail"}
-          className="mt-8 w-full px-5 py-2"
+          className="mt-8 w-full px-5 py-2 text-base"
           type="submit"
           isLoading={isLoading}
         />
 
         {/* Note */}
-        <p className="mt-4 text-center text-xs text-[#9D96B0]">
+        <p className="mt-4 text-center text-sm font-medium text-lavenderGray">
           En vous inscrivant, vous acceptez nos{" "}
           <a href="#" className="font-medium underline">
             conditions d'utilisation
