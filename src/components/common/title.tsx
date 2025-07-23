@@ -20,7 +20,7 @@ const TitleCommon = ({
           WebkitTextFillColor: "transparent",
           width: `${width}px`,
         }}
-        className={`text-center font-bold ${className || ""}`}
+        className={`text-center font-bold leading-[52px] ${className || ""}`}
       >
         {title}
       </p>
