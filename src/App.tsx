@@ -20,13 +20,13 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
+import SubscriptionPricing from "./components/app/popup-subcription/components/subscriptionPricing.tsx";
 import AddressProfile from "./components/modules/address-profile/index.tsx";
 import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
 import SignIn from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
-import SubscriptionPricing from "./services/app/subscriptionPricing.tsx";
 import PWABadge from "./PWABadge";
 
 import "./App.css";
@@ -48,6 +48,14 @@ const router = createBrowserRouter([
       </>
     ),
     children: [
+      {
+        index: true,
+        element: <SignIn />,
+      },
+      {
+        path: RouteNames.SignIn,
+        element: <SignIn />,
+      },
       // PUBLIC
       {
         element: <HomePage />,
@@ -57,11 +65,6 @@ const router = createBrowserRouter([
         element: <DumbPage />,
       },
 
-      {
-        index: true,
-        path: RouteNames.SignIn,
-        element: <SignIn />,
-      },
       {
         path: "/",
         element: (

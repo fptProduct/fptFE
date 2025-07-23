@@ -21,7 +21,7 @@
 // import HeaderSignup from "../sign-up/_components/Validate-signup/header-signup";
 
 function HomePage() {
-  return <div></div>
+  return <div></div>;
   // const { setTheme, theme } = useTheme();
   // const {
   //   register,

@@ -15,12 +15,12 @@ const features = [
 
 const InfoCard = () => {
   return (
-    <div className="my-[30px] w-full rounded-[18px] border-[1.5px] border-[#FFFFFF1A] bg-[#1E1C24] p-3">
+    <div className="mb-[30px] w-full rounded-[18px] border-[1.5px] border-[#FFFFFF1A] bg-[#1E1C24] p-3">
       <div className="space-y-4">
         {features.map((feature, index) => (
           <div key={index} className="flex items-center gap-3">
             <img src={check} alt="check" className="size-[18px]" />
-            <span className="text-base text-white">{feature}</span>
+            <span className="text-sm text-white">{feature}</span>
           </div>
         ))}
       </div>
