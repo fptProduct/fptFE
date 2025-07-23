@@ -12,19 +12,17 @@ const TitleCommon = ({
   className,
 }: TitleCommonProps) => {
   return (
-    <div className="font-bold">
-      <p
-        style={{
-          background: "var(--gradient-text)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          width: `${width}px`,
-        }}
-        className={`text-center font-bold ${className || ""}`}
-      >
-        {title}
-      </p>
-    </div>
+    <p
+      style={{
+        background: "var(--gradient-text)",
+        WebkitBackgroundClip: "text",
+        WebkitTextFillColor: "transparent",
+        width: `${width}px`,
+      }}
+      className={`text-center font-bold leading-[52px] ${className || ""}`}
+    >
+      {title}
+    </p>
   );
 };
 

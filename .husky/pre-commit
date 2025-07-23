@@ -6,12 +6,12 @@ echo 'please be patient, this may take a while...'
 
 # Check ESLint Standards
 
-# yarn lint ||
-# (
-#     echo '🔨❌ Yoo, you have a problem in your code. Check linter 🔨❌
-#           Run yarn lint, add changes and try commit again.';
-#     false;
-# )
+yarn lint ||
+(
+    echo '🔨❌ Yoo, you have a problem in your code. Check linter 🔨❌
+          Run yarn lint, add changes and try commit again.';
+    false;
+)
 
 # yarn pre-build ||
 # (

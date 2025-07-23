@@ -20,9 +20,11 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
-import AddressProfile from "./components/modules/address-profile/index.tsx";
+import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
+import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
+import SignInForm from "./components/modules/sign-in/index.tsx";
 import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
-import SignIn from "./components/modules/sign-up/index.tsx";
+import SignUp from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
@@ -50,6 +52,7 @@ const router = createBrowserRouter([
     children: [
       // PUBLIC
       {
+        index: true,
         element: <HomePage />,
       },
       {
@@ -58,9 +61,30 @@ const router = createBrowserRouter([
       },
 
       {
-        index: true,
-        path: RouteNames.SignIn,
-        element: <SignIn />,
+        path: RouteNames.SignUp,
+        element: <SignUp />,
+      },
+
+      {
+        path: "/",
+        element: (
+          <div className="container mx-auto flex h-screen flex-col">
+            <HeaderSignin />
+            <div className="flex-1 flex-center">
+              <Outlet />
+            </div>
+          </div>
+        ),
+        children: [
+          {
+            path: RouteNames.SignIn,
+            element: <SignInForm />,
+          },
+          {
+            path: RouteNames.forgotPass,
+            element: <ForgotPass />,
+          },
+        ],
       },
       {
         path: "/",
@@ -74,20 +98,12 @@ const router = createBrowserRouter([
         ),
         children: [
           {
-            path: RouteNames.Profile,
-            element: <AddressProfile />,
-          },
-          {
             path: RouteNames.Subscription,
             element: <SubscriptionPricing />,
           },
         ],
       },
-
-      // {
-      //   path: RouteNames.SignIn,
-      //   element: <SignIn />,
-      // },
+      {},
 
       // PROTECTED
       {

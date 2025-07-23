@@ -20,7 +20,7 @@ const ButtonPrimary = ({
   return (
     <button
       className={cn(
-        "relative rounded-[10px] text-base font-normal text-white transition-all duration-300",
+        "relative rounded-[12px] text-base font-normal text-white transition-all duration-300",
         "hover:bg-[var(--button-primary-hover)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,

@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import BaseInput from "@/components/common/base-input";
@@ -8,23 +6,11 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
-import { RouteNames } from "@/services/app/route-names";
-
-// interface FormValues {
-//   firstName: string;
-//   lastName: string;
-//   company: string;
-//   password: string;
-// }
-
 const FormSignup = () => {
-  const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
-
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting: isLoading },
     setValue,
     watch,
   } = useForm();
@@ -32,7 +18,6 @@ const FormSignup = () => {
   // Helper function to convert setValue to the expected type
 
   const onSubmit = async () => {
-    setIsLoading(true);
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -40,13 +25,11 @@ const FormSignup = () => {
         description: "Votre compte a été créé avec succès",
       });
       // Navigate to profile page
-      navigate(RouteNames.Profile);
     } catch (error) {
+      console.error(error);
       toast.error("Une erreur est survenue", {
         description: "Veuillez réessayer plus tard",
       });
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -58,7 +41,7 @@ const FormSignup = () => {
           className="mb-2 text-5xl"
           width={300}
         />
-        <p className="text-sm text-[#9D96B0]">Parlez-nous un peu de vous.</p>
+        <p className="text-sm text-lavenderGray">Parlez-nous un peu de vous.</p>
       </div>
 
       {/* Form */}
@@ -72,6 +55,7 @@ const FormSignup = () => {
             })}
             type="text"
             placeholder="Entrez votre prénom"
+            value={watch("firstName")}
             error={errors.firstName?.message as string}
             setValue={setValue}
           />
@@ -87,6 +71,7 @@ const FormSignup = () => {
             type="text"
             placeholder="Entrez votre nom"
             error={errors.lastName?.message as string}
+            value={watch("lastName")}
             setValue={setValue}
           />
         </div>
@@ -101,6 +86,7 @@ const FormSignup = () => {
             type="text"
             placeholder="Entrez le nom de votre entreprise"
             error={errors.company?.message as string}
+            value={watch("company")}
             setValue={setValue}
           />
         </div>
@@ -118,14 +104,13 @@ const FormSignup = () => {
             value={watch("password") || ""}
             setValue={setValue}
           />
-        </div> 
+        </div>
 
-       
         <ButtonPrimary
           title="Continuer"
           className="mt-8 w-full px-5 py-2"
           type="submit"
-          isLoading={isLoading} 
+          isLoading={isLoading}
         />
       </form>
     </div>

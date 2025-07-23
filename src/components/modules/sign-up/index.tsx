@@ -5,7 +5,7 @@ import HeaderSignin from "./_components/Validate-email/header";
 import FormSignup from "./_components/Validate-signup/form-signup";
 import HeaderSignup from "./_components/Validate-signup/header-signup";
 
-const SignIn = () => {
+const SignUp = () => {
   const [currentStage, setCurrentStage] = useState<"email" | "signup">("email");
   const [userEmail, setUserEmail] = useState("");
 
@@ -15,7 +15,7 @@ const SignIn = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="container mx-auto flex min-h-screen flex-col">
       {currentStage === "email" ? (
         <>
           <HeaderSignin />
@@ -35,4 +35,4 @@ const SignIn = () => {
   );
 };
 
-export default SignIn;
+export default SignUp;
