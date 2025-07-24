@@ -1,0 +1,37 @@
+import TitleCommon from "@/components/common/title";
+
+import Choice from "./choice";
+
+interface CreateModeProps {
+  onNext: () => void;
+}
+
+const CreateMode = ({ onNext }: CreateModeProps) => {
+  return (
+    <div className="mx-auto mt-[68px] flex flex-col items-center px-[30px] md:mt-[15px] md:max-w-[560px]">
+      <TitleCommon
+        title="Choisir votre mode de création !"
+        className="text-center text-[34px] font-bold leading-none md:text-5xl"
+      />
+      <p className="mt-[10px] text-sm font-medium text-lavenderGray">
+        Choisissez une des deux options ci-dessous.
+      </p>
+      <div className="mt-[30px] w-full space-y-3">
+        <Choice
+          icon={"/src/assets/user-icon.svg"}
+          title="Créer une GloWave"
+          desc="Créez votre GloWave à partir de zéro."
+          onClick={onNext}
+        />
+        <Choice
+          icon={"/src/assets/youtube-icon.svg"}
+          title="Créer un modèle"
+          desc="Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs."
+          onClick={onNext}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default CreateMode;
