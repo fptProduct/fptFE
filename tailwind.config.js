@@ -18,9 +18,9 @@ export default {
         darkLavenderGrey: "#332e38",
         crimsonRed: "#BE123C",
         rose: "#F43F5E",
-        GunmetalGray: "#2D2B33",
-        electricPurple: "#8D3BFF",
-        outerSpace: "#5a565e",
+        gunmetalGray: "#2D2B33",
+        darkEggplant: "#1b1621",
+        lightPurple: "#A673FF",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

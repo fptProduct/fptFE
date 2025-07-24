@@ -1,0 +1,167 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+
+import Dashboard from "@/assets/Dashboard.svg";
+import Left from "@/assets/Left.svg";
+import Logo from "@/assets/Logo.svg";
+import LogoGloware from "@/assets/LogoGlowave.svg";
+import Members from "@/assets/Members.svg";
+import Mes from "@/assets/Mes.svg";
+import Notification from "@/assets/Notfication.svg";
+import Parrainage from "@/assets/Parrainage.svg";
+import Prospects from "@/assets/Prospects.svg";
+import Question from "@/assets/Question.svg";
+import Statistiques from "@/assets/Statistiques.svg";
+import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
+
+import UserDropdown from "./user-dropdown";
+
+import "@/index.css";
+
+const NAVIGATION_LINKS = [
+  {
+    to: RouteNames.DashBoard,
+    icon: Dashboard,
+    label: "Dashboard",
+    alt: "Dashboard",
+  },
+  {
+    to: RouteNames.MesGloWave,
+    icon: Mes,
+    label: "Mes GloWave",
+    alt: "Mes GloWave",
+  },
+  {
+    to: "#",
+    icon: Notification,
+    label: "Notifications",
+    alt: "Notifications",
+  },
+  {
+    to: "#",
+    icon: Prospects,
+    label: "Prospects",
+    alt: "Prospects",
+  },
+  {
+    to: "#",
+    icon: Statistiques,
+    label: "Statistiques",
+    alt: "Statistiques",
+  },
+  {
+    to: "#",
+    icon: Members,
+    label: "Membres",
+    alt: "Membres",
+  },
+  {
+    to: "#",
+    icon: Parrainage,
+    label: "Parrainage",
+    alt: "Parrainage",
+  },
+];
+
+interface SideBarProps {
+  isCollapsed: boolean;
+}
+
+const SideBar = ({ isCollapsed }: SideBarProps) => {
+  const location = useLocation();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  return (
+    <div
+      className={cn(
+        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-gunmetalGray px-3 pt-3 transition-all duration-300",
+        isCollapsed
+          ? "w-[var-(--sidebar-collapsed-width)]"
+          : "w-[var-(--sidebar-full-width)]",
+      )}
+    >
+      {/* Header */}
+      <div className="relative">
+        <div
+          className="mb-8 flex cursor-pointer items-center gap-2 rounded-[6px] bg-darkEggplant px-2 py-[6px]"
+          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        >
+          <img src={Logo} alt="logo" className="size-[18px]" />
+          {!isCollapsed && (
+            <>
+              <span className="text-sm text-white/80">exemple@domain...</span>
+              <img
+                src={Left}
+                alt="left"
+                className={cn(
+                  "transition-transform",
+                  isDropdownOpen && "rotate-90",
+                )}
+              />
+            </>
+          )}
+        </div>
+        <UserDropdown
+          isOpen={isDropdownOpen}
+          onClose={() => setIsDropdownOpen(false)}
+        />
+      </div>
+
+      {/* Main nav */}
+      <nav className="flex flex-col gap-2">
+        {NAVIGATION_LINKS.map((link) => (
+          <Link
+            key={link.label}
+            to={link.to}
+            className={cn(
+              "flex items-center gap-3 rounded-[6px] px-2 py-[6px] text-white transition-colors hover:bg-lavenderGray/20",
+              location.pathname === link.to && "bg-gunmetalGray",
+            )}
+          >
+            <img src={link.icon} alt={link.alt} className="size-[18px]" />
+            {!isCollapsed && (
+              <span className="whitespace-nowrap text-sm">{link.label}</span>
+            )}
+          </Link>
+        ))}
+      </nav>
+
+      {/* footer nav*/}
+      {!isCollapsed && (
+        <>
+          <div className="bg-sideBar mb-[60px] mt-auto rounded-[12px] border border-solid p-[10px]">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <img src={Logo} alt="logo" className="size-[18px]" />
+                <span className="text-xs text-white">Votre pack</span>
+              </div>
+              <span className="text-xs text-lightPurple">7/10</span>
+            </div>
+            <button className="w-full rounded-[12px] border border-solid px-[30px] py-[6px] text-xs text-lavenderGray transition-colors">
+              Modifier votre pack
+            </button>
+          </div>
+
+          <div className="mb-[78px] flex items-end justify-between">
+            <img
+              src={LogoGloware}
+              alt="logo Gloware"
+              className="h-[25px] w-[100px]"
+            />
+            <div className="flex items-center gap-3">
+              <Link to={"#"}>
+                <img src={Question} alt="question" />
+              </Link>
+              <Link to={"#"}>
+                <img src={Notification} alt="notification" />
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default SideBar;
