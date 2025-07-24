@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-
   line-height: 1.5;
   font-weight: 400;
 
@@ -120,9 +119,9 @@ button:focus-visible {
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
-    --gradient-primary: linear-gradient(180deg, #7700FF 0%, #300066 100%);
-    --gradient-text: linear-gradient(180deg, #FFFFFF 0%, #A673FF 100%);
-    --button-primary-hover: #7700FF;
+    --gradient-primary: linear-gradient(180deg, #7700ff 0%, #300066 100%);
+    --gradient-text: linear-gradient(180deg, #ffffff 0%, #a673ff 100%);
+    --button-primary-hover: #7700ff;
   }
 
   .dark {
@@ -169,4 +168,12 @@ button:focus-visible {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.input-gradient {
+  background: linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
 }

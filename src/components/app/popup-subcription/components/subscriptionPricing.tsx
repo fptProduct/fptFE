@@ -92,7 +92,7 @@ const SubscriptionPricing = () => {
                 </button>
                 <div
                   onClick={() => setIsAnnual(true)}
-                  className={`flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 focus:outline-none ${isAnnual ? "border-2 border-whisperWhite bg-[rgba(255,255,255,0.08)]" : "border-2 border-transparent bg-transparent"}`}
+                  className={`flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 focus:outline-none ${isAnnual ? "border-whisperWhite border-2 bg-[rgba(255,255,255,0.08)]" : "border-2 border-transparent bg-transparent"}`}
                 >
                   <button
                     className={`rounded-full py-1 pl-3 pr-1 text-base font-medium transition-all duration-200 focus-visible:outline-none ${
@@ -101,7 +101,7 @@ const SubscriptionPricing = () => {
                   >
                     Annuel
                   </button>
-                  <button className="ml-1 mr-2 rounded-full border-2 border-whisperWhite bg-[#231d2b] px-3 py-1 text-sm font-normal">
+                  <button className="border-whisperWhite ml-1 mr-2 rounded-full border-2 bg-[#231d2b] px-3 py-1 text-sm font-normal">
                     <span
                       className="text-sm font-normal"
                       style={{

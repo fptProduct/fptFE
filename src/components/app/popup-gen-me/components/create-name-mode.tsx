@@ -1,0 +1,75 @@
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import BaseInput from "@/components/common/base-input";
+import BaseLabel from "@/components/common/base-label";
+import ButtonPrimary from "@/components/common/button-primary";
+import TitleCommon from "@/components/common/title";
+
+import {
+  CreateNameModeFormValues,
+  createNameModeSchema,
+} from "./validate-popup";
+
+interface CreateNameModeProps {
+  onNext: () => void;
+}
+
+const CreateNameMode = ({ onNext }: CreateNameModeProps) => {
+  const {
+    handleSubmit,
+    control,
+    formState: { isSubmitting: isLoading },
+  } = useForm<CreateNameModeFormValues>({
+    resolver: zodResolver(createNameModeSchema),
+    defaultValues: {
+      name: "",
+    },
+  });
+
+  const onSubmit = async (data: CreateNameModeFormValues) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    console.log(data);
+    onNext();
+  };
+
+  return (
+    <div className="mx-auto mt-[68px] flex max-w-[572px] flex-col items-center px-8 md:mt-[15px] md:px-3">
+      <TitleCommon
+        title="Quelle est le nom de votre modèle"
+        className="text-center text-[34px] font-bold leading-none md:text-5xl"
+      />
+      <p className="mt-[10px] text-sm font-medium text-lavenderGray">
+        Vous pourrez le modifier à tout moment.
+      </p>
+      <form
+        className="mt-[30px] flex w-full flex-col items-center gap-3"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <div className="w-full">
+          <BaseLabel title="Nom de votre modèle" />
+          <Controller
+            name="name"
+            control={control}
+            render={({ field, fieldState: { error } }) => (
+              <BaseInput
+                {...field}
+                placeholder="Équipe commerciale"
+                error={error?.message}
+                className="mt-1"
+              />
+            )}
+          />
+        </div>
+        <ButtonPrimary
+          title="Continuer"
+          className="mt-8 w-max rounded-[12px] px-5 py-2 md:mt-[60px]"
+          type="submit"
+          isLoading={isLoading}
+        />
+      </form>
+    </div>
+  );
+};
+
+export default CreateNameMode;

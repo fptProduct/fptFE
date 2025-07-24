@@ -52,7 +52,7 @@ const router = createBrowserRouter([
     children: [
       // PUBLIC
       {
-        index: true,
+        path: "/popup",
         element: <HomePage />,
       },
       {
