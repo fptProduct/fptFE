@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 interface TitleCommonProps {
   title: string;
   width?: number;
@@ -13,7 +15,10 @@ const TitleCommon = ({
   return (
     <div className="font-bold">
       <p
-        className={`title-gradient text-center font-bold leading-[52px] ${className || ""}`}
+        className={cn(
+          "title-gradient text-center font-bold leading-[52px]",
+          className,
+        )}
       >
         {title}
       </p>

@@ -45,7 +45,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
           ref={ref}
           type={type === "password" && showPassword ? "text" : type}
           className={cn(
-            "border-darkLavenderGrey placeholder:text-outerSpace h-full w-full border-[1.5px] py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium focus:border-blueViolet focus:outline-none",
+            "h-full w-full border-[1.5px] border-darkLavenderGrey py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-outerSpace focus:border-blueViolet focus:outline-none",
             error && "border-crimsonRed focus:border-crimsonRed",
           )}
           value={value}
@@ -61,9 +61,9 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
             onClick={toggleShowPassword}
           >
             {showPassword ? (
-              <AppIcon src="/src/assets/eye-icon.svg" />
+              <AppIcon src="/assets/eye-icon.svg" />
             ) : (
-              <AppIcon src="/src/assets/hide-eye-icon.svg" />
+              <AppIcon src="/assets/hide-eye-icon.svg" />
             )}
           </span>
         )}
@@ -72,7 +72,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
             className="absolute right-[10px] top-1/2 -translate-y-1/2 cursor-pointer"
             onClick={handleClear}
           >
-            <AppIcon src="/src/assets/close-icon.svg" />
+            <AppIcon src="/assets/close-icon.svg" />
           </span>
         )}
       </div>

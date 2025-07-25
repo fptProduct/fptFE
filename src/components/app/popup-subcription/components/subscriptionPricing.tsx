@@ -46,7 +46,6 @@ const SubscriptionPricing = ({
     return count.toString();
   };
 
-  // Khi kéo slider, chỉ cho phép chọn đúng các mốc
   const handleSliderChange = (_: any, val: number | number[]) => {
     if (Array.isArray(val)) {
       setMemberCount(val[0]);
@@ -62,12 +61,7 @@ const SubscriptionPricing = ({
   return (
     <div className="relative flex w-full items-center justify-center bg-background px-8 sm:px-0 md:w-[400px]">
       <div
-        className="pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(141,59,255,0.32) 0%, rgba(141,59,255,0.12) 40%, rgba(141,59,255,0.01) 70%, transparent 100%)",
-          filter: "blur(4px)",
-        }}
+        className="bg-glowave-gradient pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
         aria-hidden="true"
       />
       <div className="mx-auto w-full max-w-lg">
@@ -85,24 +79,24 @@ const SubscriptionPricing = ({
           <div className="relative z-10">
             {/* Billing Toggle */}
             <div className="mb-4 flex items-center justify-center">
-              <div className="flex items-center rounded-full border-2 border-[#3b2854] bg-[#0F0915] p-1">
+              <div className="flex items-center gap-1 rounded-full border-2 border-indigoPlum bg-blackViolet p-1">
                 <button
                   onClick={() => setIsAnnual(false)}
                   className={cn(
-                    "rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 focus-visible:outline-none",
-                    !isAnnual
-                      ? "border-darkLavenderGrey bg-[rgba(255,255,255,0.08)] text-white"
-                      : "border-transparent bg-transparent text-lavenderGray",
+                    "rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 hover:bg-shadowPurple focus-visible:outline-none",
+                    isAnnual
+                      ? "border-transparent bg-transparent text-lavenderGray"
+                      : "border-darkLavenderGrey bg-darkIndigo text-white",
                   )}
                 >
                   Mensuel
                 </button>
-                <div
+                <button
                   onClick={() => setIsAnnual(true)}
                   className={cn(
-                    "flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 focus:outline-none",
+                    "flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 hover:bg-shadowPurple focus:outline-none",
                     isAnnual
-                      ? "border-2 border-darkLavenderGrey bg-[rgba(255,255,255,0.08)]"
+                      ? "border-2 border-darkLavenderGrey bg-darkIndigo"
                       : "border-2 border-transparent bg-transparent",
                   )}
                 >
@@ -114,17 +108,17 @@ const SubscriptionPricing = ({
                   >
                     Annuel
                   </button>
-                  <button className="ml-1 mr-2 rounded-full border-2 border-darkLavenderGrey bg-[#241d2a] px-3 py-1 text-sm font-normal">
+                  <button className="ml-1 mr-2 rounded-full border-2 border-darkLavenderGrey bg-shadowPurple px-3 py-1 text-sm font-normal">
                     <span className="gradient-text text-sm font-normal">
                       2 mois offerts
                     </span>
                   </button>
-                </div>
+                </button>
               </div>
             </div>
             {/* Always show 2 months free badge */}
             <div className="mb-6 flex justify-center">
-              <div className="flex items-center gap-2 rounded-full border border-[#A673FF] bg-accent/10 px-4 py-2 text-sm">
+              <div className="flex items-center gap-2 rounded-full border border-lightPurple bg-accent/10 px-4 py-2 text-sm">
                 <img src={tags} alt="tags" />
                 <p className="text-4 font-medium text-lavenderGray">
                   2 mois offerts avec le paiement annuel

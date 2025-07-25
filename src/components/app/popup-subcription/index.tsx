@@ -3,16 +3,14 @@ import { useState } from "react";
 import "./components/payment.js";
 
 import SubscriptionCheckout from "./components/subscriptionCheckout";
-// import InfoCard from "./components/info";
 import SubscriptionPricing from "./components/subscriptionPricing";
 
 const PopupSubscription = () => {
   const [check, setCheck] = useState(false);
-  // State cho loại gói và số thành viên
+
   const [isAnnual, setIsAnnual] = useState(false);
   const [memberCount, setMemberCount] = useState(1);
 
-  // Tính giá tiền
   const monthlyPrice = 9.9;
   const annualPrice = monthlyPrice * 10 * memberCount;
   const currentPrice = isAnnual ? annualPrice : monthlyPrice * memberCount;

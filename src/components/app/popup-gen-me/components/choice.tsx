@@ -23,7 +23,7 @@ const Choice = ({ icon, title, desc, onClick }: ChoiceProps) => {
       </div>
 
       <div>
-        <AppIcon src="/src/assets/chevron-icon.svg" width={7} height={14} />
+        <AppIcon src="/assets/chevron-icon.svg" width={7} height={14} />
       </div>
     </div>
   );

@@ -14,18 +14,10 @@ import ButtonPrimary from "@/components/common/button-primary";
 
 import Lock from "@/assets/Lock-icon.svg";
 import Visa from "@/assets/visa-icon.svg";
+import { formatCurrency } from "@/utils/format-currency";
 
 import { PAYMENT_CARDS } from "./payment-cards";
 import PaymentMethod from "./payment-method";
-
-// import Amex from "@/assets/amex-icon.svg";
-// import Diners from "@/assets/diners-icon.svg";
-// import Discover from "@/assets/discover-icon.svg";
-// import Jcb from "@/assets/jcb-icon.svg";
-// import Mastercard from "@/assets/mastercard-icon.svg";
-// import Unionpay from "@/assets/unionpay-icon.svg";
-
-// import AppIcon from "../../app-icon";
 
 interface SubscriptionCheckoutProps {
   isAnnual: boolean;
@@ -39,7 +31,6 @@ const SubscriptionCheckout = ({
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
   const [cardType, setCardType] = useState<string | null>(null);
 
-  // Tách form cho từng phương thức
   const carteForm = useForm<CardCheckoutFormValues>({
     resolver: zodResolver(cardCheckoutSchema),
     mode: "onChange",
@@ -62,7 +53,6 @@ const SubscriptionCheckout = ({
     },
   });
 
-  // Khi đổi method, reset form tương ứng
   useEffect(() => {
     if (method === "carte") {
       carteForm.reset(undefined, { keepValues: true });
@@ -105,8 +95,13 @@ const SubscriptionCheckout = ({
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
           <span className="title-gradient text-5xl font-bold text-white">
-            {currentPrice.toLocaleString("fr-FR", { minimumFractionDigits: 2 })}
-            €
+            {formatCurrency({
+              value: currentPrice,
+              currency: "€",
+              isPrefix: false,
+              isWithoutSpace: false,
+              options: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+            })}
           </span>
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
             /{isAnnual ? "an" : "mois"}
@@ -120,7 +115,7 @@ const SubscriptionCheckout = ({
         </div>
       </div>
 
-      <div className="glow-purple mx-auto w-[390px] max-w-[400px] rounded-[18px] border-[1.5px] border-darkLavenderGrey bg-deepPurple p-8 shadow-2xl md:w-[400px]">
+      <div className="glow-purple mx-auto w-[390px] max-w-[400px] rounded-[18px] border border-darkLavenderGrey bg-deepPurple p-8 shadow-2xl md:w-[400px]">
         <PaymentMethod method={method} setMethod={setMethod}>
           {method === "carte" && (
             <form
@@ -236,7 +231,7 @@ const SubscriptionCheckout = ({
                   className="w-full px-5 py-2"
                 />
                 <button
-                  className="w-full rounded-[12px] border-[1.5px] border-[#FFFFFF1A] bg-[linear-gradient(90deg,_rgba(255,_255,_255,_0.1)_0%,_rgba(255,_255,_255,_0)_50%,_rgba(255,_255,_255,_0.1)_100%)] px-5 py-2"
+                  className="btn-gradient-borde w-full rounded-[12px] border border-darkLavenderGrey px-5 py-2"
                   type="button"
                 >
                   Sans méthode de paiement
@@ -301,7 +296,7 @@ const SubscriptionCheckout = ({
                   className="w-full px-5 py-2"
                 />
                 <button
-                  className="btn-gradient-border w-full rounded-[12px] border-[1.5px] border-[#FFFFFF1A] px-5 py-2"
+                  className="btn-gradient-border w-full rounded-[12px] border border-darkLavenderGrey px-5 py-2"
                   type="button"
                 >
                   Sans méthode de paiement
