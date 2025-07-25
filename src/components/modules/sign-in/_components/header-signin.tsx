@@ -1,4 +1,4 @@
-import logoGlow from "@/assets/Logo Glowave.svg";
+import logoGlow from "@/assets/LogoGlowave.svg";
 import union from "@/assets/Union.svg";
 
 const HeaderSignin = () => {

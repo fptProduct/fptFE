@@ -5,4 +5,6 @@ export const RouteNames = {
   Subscription: "/subscription",
   SignIn: "/sign-in",
   forgotPass: "/forgot-password",
+  DashBoard: "/dashboard",
+  MesGloWave: "/mes-gloWave",
 };
