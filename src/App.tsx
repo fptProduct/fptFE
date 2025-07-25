@@ -26,6 +26,7 @@ import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 import SignInForm from "./components/modules/sign-in/index.tsx";
+import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
 import SignUp from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
@@ -104,6 +105,18 @@ const router = createBrowserRouter([
           },
         ],
       },
+      {
+        path: "/",
+        element: (
+          <div className="flex h-screen flex-col">
+            <HeaderSignup />
+            <div className="flex-1 flex-center">
+              <Outlet />
+            </div>
+          </div>
+        ),
+      },
+      {},
 
       // {
       //   path: "/",

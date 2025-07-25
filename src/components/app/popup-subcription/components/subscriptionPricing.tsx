@@ -1,12 +1,20 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import Slider from "@mui/material/Slider";
 
+import InfoCard from "@/components/app/popup-subcription/components/info";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
 import tags from "@/assets/Tags.svg";
-import InfoCard from "@/services/app/info";
+import { cn } from "@/lib/utils";
+
+interface SubscriptionPricingProps {
+  setCheck: (check: boolean) => void;
+  isAnnual: boolean;
+  setIsAnnual: (val: boolean) => void;
+  memberCount: number;
+  setMemberCount: (val: number) => void;
+}
 
 const SLIDER_MARKS = [
   1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95,
@@ -18,9 +26,13 @@ const marks = SLIDER_MARKS.map((val) => ({
   label: val === 100 ? "100+" : val.toString(),
 }));
 
-const SubscriptionPricing = () => {
-  const [isAnnual, setIsAnnual] = useState(false);
-  const [memberCount, setMemberCount] = useState(1);
+const SubscriptionPricing = ({
+  setCheck,
+  isAnnual,
+  setIsAnnual,
+  memberCount,
+  setMemberCount,
+}: SubscriptionPricingProps) => {
   const {
     formState: { isSubmitting: isLoading },
   } = useForm();
@@ -34,7 +46,6 @@ const SubscriptionPricing = () => {
     return count.toString();
   };
 
-  // Khi kéo slider, chỉ cho phép chọn đúng các mốc
   const handleSliderChange = (_: any, val: number | number[]) => {
     if (Array.isArray(val)) {
       setMemberCount(val[0]);
@@ -43,15 +54,14 @@ const SubscriptionPricing = () => {
     }
   };
 
+  const handleClick = () => {
+    setCheck(true);
+  };
+
   return (
     <div className="relative flex w-full items-center justify-center bg-background px-8 sm:px-0 md:w-[400px]">
       <div
-        className="pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(141,59,255,0.32) 0%, rgba(141,59,255,0.12) 40%, rgba(141,59,255,0.01) 70%, transparent 100%)",
-          filter: "blur(4px)",
-        }}
+        className="bg-glowave-gradient pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
         aria-hidden="true"
       />
       <div className="mx-auto w-full max-w-lg">
@@ -65,62 +75,50 @@ const SubscriptionPricing = () => {
 
         {/* Pricing Card */}
         <div className="glassmorphism glow-subtle">
-          {/* Purple circle background - small, behind toggle */}
-          {/* <div
-            className="pointer-events-none absolute left-1/2 top-[72px] z-0 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(141,59,255,0.32) 0%, rgba(141,59,255,0.12) 40%, rgba(141,59,255,0.01) 70%, transparent 100%)",
-              filter: "blur(4px)",
-            }}
-            aria-hidden="true"
-          /> */}
           {/* Content */}
           <div className="relative z-10">
             {/* Billing Toggle */}
             <div className="mb-4 flex items-center justify-center">
-              <div className="flex items-center rounded-full border-2 border-[#3b2854] bg-[#0F0915] p-1">
+              <div className="flex items-center gap-1 rounded-full border-2 border-indigoPlum bg-blackViolet p-1">
                 <button
                   onClick={() => setIsAnnual(false)}
-                  className={`rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 focus-visible:outline-none ${
-                    !isAnnual
-                      ? "border-[#3b2854] bg-[rgba(255,255,255,0.08)] text-white"
-                      : "border-transparent bg-transparent text-lavenderGray"
-                  }`}
+                  className={cn(
+                    "rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 hover:bg-shadowPurple focus-visible:outline-none",
+                    isAnnual
+                      ? "border-transparent bg-transparent text-lavenderGray"
+                      : "border-darkLavenderGrey bg-darkIndigo text-white",
+                  )}
                 >
                   Mensuel
                 </button>
-                <div
+                <button
                   onClick={() => setIsAnnual(true)}
-                  className={`flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 focus:outline-none ${isAnnual ? "border-whisperWhite border-2 bg-[rgba(255,255,255,0.08)]" : "border-2 border-transparent bg-transparent"}`}
+                  className={cn(
+                    "flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 hover:bg-shadowPurple focus:outline-none",
+                    isAnnual
+                      ? "border-2 border-darkLavenderGrey bg-darkIndigo"
+                      : "border-2 border-transparent bg-transparent",
+                  )}
                 >
                   <button
-                    className={`rounded-full py-1 pl-3 pr-1 text-base font-medium transition-all duration-200 focus-visible:outline-none ${
-                      isAnnual ? "text-white" : "text-lavenderGray"
-                    }`}
+                    className={cn(
+                      "rounded-full py-1 pl-3 pr-1 text-base font-medium transition-all duration-200 focus-visible:outline-none",
+                      isAnnual ? "text-white" : "text-lavenderGray",
+                    )}
                   >
                     Annuel
                   </button>
-                  <button className="border-whisperWhite ml-1 mr-2 rounded-full border-2 bg-[#231d2b] px-3 py-1 text-sm font-normal">
-                    <span
-                      className="text-sm font-normal"
-                      style={{
-                        lineHeight: "1.5",
-                        backgroundImage:
-                          "linear-gradient(to bottom, #8D3BFF, #C2A6FF)",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
+                  <button className="ml-1 mr-2 rounded-full border-2 border-darkLavenderGrey bg-shadowPurple px-3 py-1 text-sm font-normal">
+                    <span className="gradient-text text-sm font-normal">
                       2 mois offerts
                     </span>
                   </button>
-                </div>
+                </button>
               </div>
             </div>
             {/* Always show 2 months free badge */}
             <div className="mb-6 flex justify-center">
-              <div className="flex items-center gap-2 rounded-full border border-[#A673FF] bg-accent/10 px-4 py-2 text-sm">
+              <div className="flex items-center gap-2 rounded-full border border-lightPurple bg-accent/10 px-4 py-2 text-sm">
                 <img src={tags} alt="tags" />
                 <p className="text-4 font-medium text-lavenderGray">
                   2 mois offerts avec le paiement annuel
@@ -142,7 +140,6 @@ const SubscriptionPricing = () => {
                   height: 8,
                   "& .MuiSlider-thumb": {
                     backgroundColor: "#F3EFFF",
-                    // border: "4px solid #F3EFFF",
                     boxShadow: "0 0 0 0",
                     width: 16,
                     height: 16,
@@ -196,6 +193,7 @@ const SubscriptionPricing = () => {
               className="w-full px-5 py-2"
               type="button"
               isLoading={isLoading}
+              onClick={handleClick}
             />
             {/* Disclaimer */}
             <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">

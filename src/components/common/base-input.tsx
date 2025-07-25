@@ -9,6 +9,7 @@ interface BaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: string | React.ReactNode;
   className?: string;
   error?: string;
+  isShowClear?: boolean;
   setValue?: (name: string, value: string) => void;
 }
 
@@ -21,6 +22,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
     error,
     name,
     setValue,
+    isShowClear = true,
   } = props;
   const [showPassword, setShowPassword] = useState(false);
 
@@ -48,7 +50,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
           )}
           value={value}
         />
-        {!value && icon && type !== "password" && (
+        {value && icon && type !== "password" && (
           <div className="absolute right-[10px] top-1/2 -translate-y-1/2 text-lg">
             {icon}
           </div>
@@ -65,7 +67,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
             )}
           </span>
         )}
-        {type === "text" && value && (
+        {type === "text" && value && isShowClear && (
           <span
             className="absolute right-[10px] top-1/2 -translate-y-1/2 cursor-pointer"
             onClick={handleClear}
