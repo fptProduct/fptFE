@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import Dashboard from "@/assets/Dashboard.svg";
-import Left from "@/assets/Left.svg";
+import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
