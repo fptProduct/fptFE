@@ -3,7 +3,7 @@ import union from "@/assets/Union.svg";
 
 const Header = () => {
   return (
-    <header className="border-GunmetalGray flex items-center justify-between border-b p-4 md:border-none">
+    <header className="flex items-center justify-between border-b border-GunmetalGray p-4 md:border-none">
       <div className="flex items-center gap-1">
         <img src={LogoGlowave} className="h-6 w-24" alt="" />
       </div>

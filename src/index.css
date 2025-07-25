@@ -177,3 +177,28 @@ button:focus-visible {
     rgba(255, 255, 255, 0) 100%
   );
 }
+.title-gradient {
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text {
+  line-height: 1.5;
+  background-image: linear-gradient(to bottom, #8d3bff, #c2a6ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.glow-purple {
+  box-shadow: 0 0 60px 0 #7700FF80;
+}
+
+.btn-gradient-border {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+}

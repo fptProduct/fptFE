@@ -3,7 +3,7 @@ import union from "@/assets/Union.svg";
 
 const HeaderSignin = () => {
   return (
-    <header className="border-GunmetalGray flex justify-between border-b p-4 md:border-none">
+    <header className="flex justify-between border-b border-GunmetalGray p-4 md:border-none">
       <div className="flex items-center gap-1">
         <img src={logoGlow} className="h-6 w-24" alt="logoGlow" />
       </div>

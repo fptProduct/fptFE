@@ -21,6 +21,7 @@ export default {
         GunmetalGray: "#2D2B33",
         electricPurple: "#8D3BFF",
         outerSpace: "#5a565e",
+        deepPurple: "#1b1621",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -146,6 +147,7 @@ export default {
         ".inherit-rounded": {
           borderRadius: "inherit",
         },
+       
       });
     },
   ],

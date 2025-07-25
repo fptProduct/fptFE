@@ -20,7 +20,7 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
-import SubscriptionPricing from "./components/app/popup-subcription/components/subscriptionPricing.tsx";
+import PopupSubscription from "./components/app/popup-subcription/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 import SignInForm from "./components/modules/sign-in/index.tsx";
@@ -98,8 +98,8 @@ const router = createBrowserRouter([
         ),
         children: [
           {
-            path: RouteNames.Subscription,
-            element: <SubscriptionPricing />,
+            path: "/test2",
+            element: <PopupSubscription />,
           },
         ],
       },
