@@ -18,13 +18,13 @@ const CreateMode = ({ onNext }: CreateModeProps) => {
       </p>
       <div className="mt-[30px] w-full space-y-3">
         <Choice
-          icon={"/src/assets/user-icon.svg"}
+          icon={"/assets/user-icon.svg"}
           title="Créer une GloWave"
           desc="Créez votre GloWave à partir de zéro."
           onClick={onNext}
         />
         <Choice
-          icon={"/src/assets/youtube-icon.svg"}
+          icon={"/assets/youtube-icon.svg"}
           title="Créer un modèle"
           desc="Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs."
           onClick={onNext}
