@@ -4,9 +4,6 @@ import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 
-import Burger from "@/assets/burger.svg";
-import { cn } from "@/lib/utils";
-
 import { useDashboard } from "../../../layouts/dashboard-layout";
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";

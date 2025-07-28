@@ -8,6 +8,7 @@ interface NavBarProps {
   isCollapsed: boolean;
   children?: React.ReactNode;
   className?: string;
+  title?: string;
 }
 
 const NavBar = ({
@@ -19,7 +20,7 @@ const NavBar = ({
   return (
     <div
       className={cn(
-        "fixed top-0 z-20 flex h-[72px] items-center gap-3 border-b border-GunmetalGray bg-deepPurple/95 px-3 backdrop-blur-md transition-all duration-200",
+        "fixed top-0 z-20 flex h-[72px] items-center gap-3 border-b border-GunmetalGray bg-black px-3 transition-all duration-200",
         // Desktop width
         isCollapsed
           ? "lg:right-0 lg:w-[calc(100%-var(--sidebar-collapsed-width))]"
@@ -33,7 +34,7 @@ const NavBar = ({
         src={Burger}
         alt="Burger"
         className={cn(
-          "hidden cursor-pointer transition-transform duration-200 md:block",
+          "hidden cursor-pointer transition-transform duration-200 lg:block",
           isCollapsed && "rotate-180",
         )}
         onClick={() => onToggle(!isCollapsed)}

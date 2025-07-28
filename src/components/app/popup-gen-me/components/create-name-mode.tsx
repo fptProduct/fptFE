@@ -12,10 +12,10 @@ import {
 } from "./validate-popup";
 
 interface CreateNameModeProps {
-  onNext: () => void;
+  onClose: () => void;
 }
 
-const CreateNameMode = ({ onNext }: CreateNameModeProps) => {
+const CreateNameMode = ({ onClose }: CreateNameModeProps) => {
   const {
     handleSubmit,
     control,
@@ -30,7 +30,7 @@ const CreateNameMode = ({ onNext }: CreateNameModeProps) => {
   const onSubmit = async (data: CreateNameModeFormValues) => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     console.log(data);
-    onNext();
+    onClose();
   };
 
   return (

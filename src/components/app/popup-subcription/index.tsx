@@ -5,7 +5,11 @@ import "./components/payment.js";
 import SubscriptionCheckout from "./components/subscriptionCheckout";
 import SubscriptionPricing from "./components/subscriptionPricing";
 
-const PopupSubscription = () => {
+interface PopupSubscriptionProps {
+  onComplete?: () => void;
+}
+
+const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
   const [check, setCheck] = useState(false);
 
   const [isAnnual, setIsAnnual] = useState(false);
@@ -18,7 +22,11 @@ const PopupSubscription = () => {
   return (
     <>
       {check ? (
-        <SubscriptionCheckout isAnnual={isAnnual} currentPrice={currentPrice} />
+        <SubscriptionCheckout
+          isAnnual={isAnnual}
+          currentPrice={currentPrice}
+          onComplete={onComplete}
+        />
       ) : (
         <SubscriptionPricing
           setCheck={setCheck}

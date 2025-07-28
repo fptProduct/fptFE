@@ -53,7 +53,7 @@ const AvatarUpload = ({ control, name }: AvatarUploadProps) => {
             ) : (
               <img src={picture} alt="image icon" />
             )}
-            <div className="bg-electricPurple absolute bottom-[1px] right-[1px] flex size-8 cursor-pointer items-center justify-center rounded-full">
+            <div className="absolute bottom-[1px] right-[1px] flex size-8 cursor-pointer items-center justify-center rounded-full bg-electricPurple">
               <img src={pen} alt="pen icon" />
             </div>
           </div>

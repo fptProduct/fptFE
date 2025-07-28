@@ -13,7 +13,7 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
 import Lock from "@/assets/Lock-icon.svg";
-import Visa from "@/assets/visa-icon.svg";
+import Visa from "@/assets/Visa-icon.svg";
 import { formatCurrency } from "@/utils/format-currency";
 
 import { PAYMENT_CARDS } from "./payment-cards";
@@ -22,11 +22,13 @@ import PaymentMethod from "./payment-method";
 interface SubscriptionCheckoutProps {
   isAnnual: boolean;
   currentPrice: number;
+  onComplete?: () => void;
 }
 
 const SubscriptionCheckout = ({
   isAnnual,
   currentPrice,
+  onComplete,
 }: SubscriptionCheckoutProps) => {
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
   const [cardType, setCardType] = useState<string | null>(null);
@@ -82,15 +84,24 @@ const SubscriptionCheckout = ({
     return found?.src ?? Visa;
   };
 
-  const onSubmitCarte = (data: CardCheckoutFormValues) => {
-    console.log("[CARTE SUBMIT] method:", method, "data:", data);
+  const onSubmitCarte = async (data: CardCheckoutFormValues) => {
+    // Simulate successful payment
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // localStorage.setItem("subscription", JSON.stringify(data));
+    console.log(data);
+
+    onComplete?.();
   };
-  const onSubmitSepa = (data: SepaCheckoutFormValues) => {
-    console.log("[SEPA SUBMIT] method:", method, "data:", data);
+  const onSubmitSepa = async (data: SepaCheckoutFormValues) => {
+    // Simulate successful payment
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    console.log(data);
+
+    onComplete?.();
   };
 
   return (
-    <div className="my-4">
+    <div className="mx-0 my-4 sm:mx-14">
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
@@ -115,7 +126,7 @@ const SubscriptionCheckout = ({
         </div>
       </div>
 
-      <div className="glow-purple mx-auto w-[390px] max-w-[400px] rounded-[18px] border border-darkLavenderGrey bg-deepPurple p-8 shadow-2xl md:w-[400px]">
+      <div className="glow-purple mx-auto w-[390px] max-w-[400px] rounded-[18px] border border-darkLavenderGrey bg-darkEggplant p-8 shadow-2xl md:w-[400px]">
         <PaymentMethod method={method} setMethod={setMethod}>
           {method === "carte" && (
             <form
@@ -148,6 +159,8 @@ const SubscriptionCheckout = ({
                         // @ts-ignore
                         const type = Payment.fns.cardType(e.target.value);
                         setCardType(type);
+                        // Update cardType in form
+                        carteForm.setValue("cardType", type || "");
                       }}
                       isShowClear={false}
                       error={error?.message}
@@ -220,6 +233,7 @@ const SubscriptionCheckout = ({
                       value={field.value ?? ""}
                       placeholder="#CODE"
                       error={error?.message}
+                      className="w-[50%]"
                     />
                   )}
                 />
@@ -228,6 +242,7 @@ const SubscriptionCheckout = ({
                 <ButtonPrimary
                   type="submit"
                   title="Démarrez votre essai"
+                  isLoading={carteForm.formState.isSubmitting}
                   className="w-full px-5 py-2"
                 />
                 <button
@@ -292,6 +307,7 @@ const SubscriptionCheckout = ({
               <div className="mt-6 flex flex-col gap-3">
                 <ButtonPrimary
                   type="submit"
+                  isLoading={sepaForm.formState.isSubmitting}
                   title="Démarrez votre essai"
                   className="w-full px-5 py-2"
                 />

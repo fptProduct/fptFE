@@ -11,9 +11,9 @@ import AvatarUpload from "./avatar-upload";
 import { CreateProfileFormValues, createProfileSchema } from "./validate-popup";
 
 interface CreateProfileProps {
-  onNext: () => void;
+  onClose: () => void;
 }
-const CreateProfile = ({ onNext }: CreateProfileProps) => {
+const CreateProfile = ({ onClose }: CreateProfileProps) => {
   const {
     handleSubmit,
     control,
@@ -30,7 +30,7 @@ const CreateProfile = ({ onNext }: CreateProfileProps) => {
   const onSubmit = async (data: CreateProfileFormValues) => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     console.log(data);
-    onNext();
+    onClose();
   };
 
   return (

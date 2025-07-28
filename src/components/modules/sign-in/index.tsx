@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import BaseInput from "@/components/common/base-input";
@@ -7,7 +7,9 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
 import Simple from "@/assets/Simple.svg";
+import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
+import { UserActions } from "@/services/user/actions";
 
 interface FormValues {
   email: string;
@@ -23,6 +25,8 @@ const SignInForm = () => {
     watch,
   } = useForm<FormValues>();
 
+  const navigate = useNavigate();
+
   // Convert setValue to match BaseInput's expected type
   const setValue = (name: string, value: string) => {
     setFormValue(name as keyof FormValues, value);
@@ -36,6 +40,12 @@ const SignInForm = () => {
         description: "Vous êtes maintenant connecté",
       });
       console.log("Login success:", data);
+
+      // Store user data in localStorage
+      AppActions.setAccessToken("token");
+      UserActions.setState({ user: { _id: "id" } as any });
+      navigate(RouteNames.DashBoard);
+      localStorage.setItem("check", JSON.stringify(false));
     } catch (error) {
       console.error(error);
       toast.error("Une erreur est survenue", {

@@ -4,7 +4,7 @@ import Discover from "@/assets/discover-icon.svg";
 import Jcb from "@/assets/jcb-icon.svg";
 import Mastercard from "@/assets/mastercard-icon.svg";
 import Unionpay from "@/assets/unionpay-icon.svg";
-import Visa from "@/assets/visa-icon.svg";
+import Visa from "@/assets/Visa-icon.svg";
 
 export const PAYMENT_CARDS = [
   {

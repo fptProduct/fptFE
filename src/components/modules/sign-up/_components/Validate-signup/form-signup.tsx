@@ -1,10 +1,15 @@
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
+
+import { AppActions } from "@/services/app/actions";
+import { RouteNames } from "@/services/app/route-names";
+import { UserActions } from "@/services/user/actions";
 
 const FormSignup = () => {
   const {
@@ -14,6 +19,8 @@ const FormSignup = () => {
     setValue,
     watch,
   } = useForm();
+
+  const navigate = useNavigate();
 
   // Helper function to convert setValue to the expected type
 
@@ -25,6 +32,10 @@ const FormSignup = () => {
         description: "Votre compte a été créé avec succès",
       });
       // Navigate to profile page
+      AppActions.setAccessToken("token");
+      UserActions.setState({ user: { _id: "id" } as any });
+      navigate(RouteNames.DashBoard);
+      localStorage.setItem("check", JSON.stringify(true));
     } catch (error) {
       console.error(error);
       toast.error("Une erreur est survenue", {
