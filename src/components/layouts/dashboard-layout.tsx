@@ -17,6 +17,9 @@ const DashboardLayout = () => {
   const [showGenMePopup, setShowGenMePopup] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
 
+  const check = localStorage.getItem("check");
+  const checkValue = check ? JSON.parse(check) : false;
+
   const handleProfileComplete = () => {
     setShowProfilePopup(false);
     setShowSubscriptionPopup(true);
@@ -30,7 +33,7 @@ const DashboardLayout = () => {
   const handleGenMeComplete = () => {
     setIsComplete(true);
   };
-  console.log(isComplete);
+
   return (
     <div className="min-h-screen">
       <SideBar isCollapsed={isCollapsed} />
@@ -47,7 +50,7 @@ const DashboardLayout = () => {
           <Outlet />
         </div>
       </main>
-      {!isComplete && (
+      {!isComplete && checkValue && (
         <div className="absolute inset-0 z-40 bg-black">
           <PopupProfile
             isOpen={showProfilePopup}
