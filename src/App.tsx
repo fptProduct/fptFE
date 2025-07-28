@@ -23,6 +23,7 @@ import vi from "../messages/vi.json";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
+import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 import SignInForm from "./components/modules/sign-in/index.tsx";
@@ -80,6 +81,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.MesGloWave,
             element: <MesGloWare />,
+          },
+          {
+            path: RouteNames.Notifications,
+            element: <NotificationsPage />,
           },
         ],
       },
