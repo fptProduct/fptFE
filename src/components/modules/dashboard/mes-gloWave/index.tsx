@@ -140,7 +140,7 @@ const MesGloWare = () => {
             />
           </div>
           <div className="flex items-center gap-2">
-            <p className="text-textMeglowave text-sm font-medium">
+            <p className="text-sm font-medium text-textMeglowave">
               Tout cocher
             </p>
             <InputCheckbox

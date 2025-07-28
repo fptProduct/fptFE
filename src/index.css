@@ -319,3 +319,13 @@ button:focus-visible {
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
+
+
+.scrollbar-hide {
+  -ms-overflow-style: none; 
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; 
+}

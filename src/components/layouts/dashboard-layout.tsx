@@ -57,7 +57,6 @@ const DashboardLayout = () => {
         <div className="hidden lg:block">
           <SideBar isCollapsed={isCollapsed} />
         </div>
-
         <NavbarIphone />
 
         <main
@@ -81,7 +80,7 @@ const DashboardLayout = () => {
             />
 
             {showSubscriptionPopup && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center">
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
                 <div className="relative z-10 max-h-[99vh] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <PopupSubscription onComplete={handleSubscriptionComplete} />
                 </div>
