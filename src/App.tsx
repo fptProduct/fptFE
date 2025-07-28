@@ -20,6 +20,7 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
+import SubscriptionPricing from "./components/app/popup-subcription/components/subscriptionPricing.tsx";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
@@ -102,6 +103,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.forgotPass,
             element: <ForgotPass />,
+          },
+          {
+            path: RouteNames.Subscription,
+            element: <SubscriptionPricing />,
           },
         ],
       },

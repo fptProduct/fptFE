@@ -2,9 +2,10 @@ import { Link } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
 import PopupSubscription from "@/components/app/popup-subcription";
-import NavbarIphone from "@/components/modules/dashboard/_components/navbar-mobile";
 
 import { RouteNames } from "@/services/app/route-names";
+
+import NavbarIphone from "../dashboard/_components/sidebar-mobile";
 
 function DumbPage() {
   return (

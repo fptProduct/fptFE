@@ -71,7 +71,7 @@ const SignInForm = () => {
           />
         </div>
 
-        <div className="mt-3 space-y-2">
+        <div className="mt-3">
           <BaseLabel title="Mot de passe" />
           <BaseInput
             {...register("password", {
