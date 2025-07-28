@@ -6,11 +6,23 @@ import * as z from "zod";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
+import CommonButton from "@/components/common/button";
+import { useDashboard } from "@/components/layouts/dashboard-layout";
+import ListGlowave from "@/components/modules/dashboard/mes-gloWave/_components/list-glowave";
+import TeamList from "@/components/modules/dashboard/mes-gloWave/_components/team-list";
 
+import Delete from "@/assets/Delete.svg";
+import Dilicate from "@/assets/Dulicate.svg";
+import Filter from "@/assets/filter-icon.svg";
+import Plus from "@/assets/plus-icon.svg";
 import { cn } from "@/lib/utils";
 
-import ListGlowave from "../_components/list-glowave";
-import { TeamList } from "../_components/team-card";
+import ButtonAction from "../_components/button-action";
+import InputCheckbox from "../_components/input-checkbox";
+import NavBar from "../_components/navbar";
+
+// import ListGlowave from "./_components/list-glowave";
+// import TeamList from "./_components/team-list";
 
 const searchSchema = z.object({
   search: z.string(),
@@ -22,6 +34,7 @@ type TabType = "mes" | "modeles";
 const MesGloWare = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isCollapsed, setIsCollapsed } = useDashboard();
 
   // Get initial tab from URL or default to "mes"
   const initialTab = useMemo(() => {
@@ -45,9 +58,21 @@ const MesGloWare = () => {
     },
   });
 
+  // Thêm state cho checkbox tổng
+  const [isAllChecked, setIsAllChecked] = useState(false);
+
   return (
-    <div className="dashboard-gradient min-h-screen">
-      <div className="flex h-full flex-col gap-6 p-4 md:mx-3 lg:mx-5 xl:mx-32">
+    <div className="min-h-screen">
+      <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
+        <div className="ml-[10px] flex w-full items-center justify-between">
+          <p className="text-lg font-semibold">Mes GloWave</p>
+          <CommonButton variant="primary" className="z-40">
+            <img src={Plus} width={12} height={12} />
+            <span className="text-base">Créer</span>
+          </CommonButton>
+        </div>
+      </NavBar>
+      <div className="mt-8 flex h-full flex-col gap-6 p-4 py-[72px] md:mx-3 lg:mx-5 xl:mx-32">
         {/* header button */}
         <div className="flex items-center justify-center">
           <div className="flex items-center rounded-full border-2 border-lightGray p-1">
@@ -78,7 +103,7 @@ const MesGloWare = () => {
 
         {/* Search and short */}
         <div className="flex flex-col gap-4">
-          <div className="relative mx-auto w-full max-w-[500px]">
+          <div className="relative mx-auto flex w-full max-w-[500px] gap-[10px]">
             <Controller
               control={control}
               name="search"
@@ -89,7 +114,7 @@ const MesGloWare = () => {
                   placeholder="Rechercher"
                   icon={
                     <AppIcon
-                      src="/src/assets/search-icon"
+                      src="/assets/search-icon.svg"
                       width={18}
                       height={18}
                     />
@@ -97,11 +122,36 @@ const MesGloWare = () => {
                 />
               )}
             />
+            <ButtonAction
+              icon={<img src={Filter} width={14} height={14} />}
+              className=""
+            />
           </div>
         </div>
-
+        <div className="flex items-center justify-end gap-5">
+          <div className="flex gap-2">
+            <ButtonAction
+              icon={<img src={Dilicate} width={14} height={14} />}
+              className="size-6 rounded-[6px]"
+            />
+            <ButtonAction
+              icon={<img src={Delete} width={14} height={14} />}
+              className="size-6 rounded-[6px]"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <p className="text-textMeglowave text-sm font-medium">
+              Tout cocher
+            </p>
+            <InputCheckbox
+              checked={isAllChecked}
+              onChange={setIsAllChecked}
+              size="sm"
+            />
+          </div>
+        </div>
         {activeTab === "mes" ? (
-          <div className="flex w-full flex-col gap-6">
+          <div className="mt-9 flex w-full flex-col gap-6">
             {/* Online */}
             <div className="flex flex-col gap-4">
               <h2 className="text-sm font-medium text-lavenderGray">
@@ -119,7 +169,9 @@ const MesGloWare = () => {
             </div>
           </div>
         ) : (
-          <TeamList />
+          <div className="mt-9">
+            <TeamList />
+          </div>
         )}
       </div>
     </div>

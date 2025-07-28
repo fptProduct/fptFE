@@ -1,4 +1,5 @@
 import { Controller, useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import * as z from "zod";
@@ -19,6 +20,9 @@ const signupSchema = z.object({
 });
 
 type FormValues = z.infer<typeof signupSchema>;
+import { AppActions } from "@/services/app/actions";
+import { RouteNames } from "@/services/app/route-names";
+import { UserActions } from "@/services/user/actions";
 
 const FormSignup = () => {
   const {
@@ -35,15 +39,22 @@ const FormSignup = () => {
     },
   });
 
-  const onSubmit = async (data: FormValues) => {
+  const navigate = useNavigate();
+
+  // Helper function to convert setValue to the expected type
+
+  const onSubmit = async () => {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      console.log(data);
       toast.success("Inscription réussie!", {
         description: "Votre compte a été créé avec succès",
       });
       // Navigate to profile page
+      AppActions.setAccessToken("token");
+      UserActions.setState({ user: { _id: "id" } as any });
+      navigate(RouteNames.DashBoard);
+      localStorage.setItem("check", JSON.stringify(true));
     } catch (error) {
       console.error(error);
       toast.error("Une erreur est survenue", {

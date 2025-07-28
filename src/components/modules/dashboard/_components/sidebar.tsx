@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import { Progress } from "@/components/ui/progress";
+
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
@@ -33,7 +35,7 @@ const NAVIGATION_LINKS = [
     alt: "Mes GloWave",
   },
   {
-    to: "#",
+    to: RouteNames.Notifications,
     icon: Notification,
     label: "Notifications",
     alt: "Notifications",
@@ -121,7 +123,8 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             className={cn(
               "flex items-center gap-3 rounded-[6px] px-2 py-[6px] text-white transition-all duration-200",
               "hover:bg-lavenderGray/20 hover:shadow-md",
-              location.pathname === link.to && "bg-GunmetalGray",
+              // check route
+              location.pathname.startsWith(link.to) && "bg-GunmetalGray",
             )}
           >
             <img
@@ -139,21 +142,30 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {/* footer nav*/}
       {!isCollapsed && (
         <>
-          <div className="bg-sideBar mb-[60px] mt-auto rounded-[12px] border border-solid p-[10px] transition-transform duration-200 hover:scale-[1.02]">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <img
-                  src={Logo}
-                  alt="logo"
-                  className="size-[18px] transition-transform duration-200 hover:scale-110"
-                />
-                <span className="text-xs text-white">Votre pack</span>
+          <div className="mb-[60px] mt-auto">
+            <div className="bg-sideBar rounded-[12px] border border-solid p-[10px] transition-transform duration-200 hover:scale-[1.02]">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <img
+                    src={Logo}
+                    alt="logo"
+                    className="size-[18px] transition-transform duration-200 hover:scale-110"
+                  />
+                  <span className="text-xs text-white">Votre pack</span>
+                </div>
+                <span className="text-xs text-lightPurple">7/10</span>
               </div>
-              <span className="text-xs text-lightPurple">7/10</span>
+
+              {/* Thêm Progress bar */}
+              <Progress
+                value={70}
+                className="mb-3 h-[3px] w-full rounded-full bg-[#FFFFFF26]"
+              />
+
+              <button className="button-sidebar w-full rounded-[12px] border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-105 hover:bg-lavenderGray/10 hover:shadow-md">
+                Modifier votre pack
+              </button>
             </div>
-            <button className="button-sidebar w-full rounded-[12px] border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-105 hover:bg-lavenderGray/10 hover:shadow-md">
-              Modifier votre pack
-            </button>
           </div>
 
           <div className="mb-[78px] flex items-end justify-between">

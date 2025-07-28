@@ -90,7 +90,7 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
             <BaseLabel title="Code d'inscription – Nous venons de l'envoyer à votre adresse e-mail" />
             <div className="relative">
               <Controller
-                name="verificationCode"
+                name="email"
                 control={control}
                 render={({ field, fieldState: { error } }) => (
                   <>
@@ -99,9 +99,10 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
                       type="text"
                       placeholder="Coller ou taper le code"
                       error={error?.message}
+                      disabled={showVerification}
                     />
                     <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
-                      {field.value.length}/6
+                      {field.value.length}/50
                     </span>
                   </>
                 )}

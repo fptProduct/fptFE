@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
+import { RouteNames } from "@/services/app/route-names";
 
 interface UserDropdownProps {
   isOpen: boolean;
@@ -8,9 +10,27 @@ interface UserDropdownProps {
 }
 
 const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
+  const navigate = useNavigate();
+
   if (!isOpen) return null;
 
-  const menuItems = [
+  const handleLogout = () => {
+    // Xóa token và các dữ liệu khác
+    AppActions.logout();
+    // Xóa check để không hiển thị popup khi đăng nhập lại
+    localStorage.removeItem("check");
+    // Chuyển về trang sign-in
+    navigate(RouteNames.SignIn);
+    // Đóng dropdown
+    onClose();
+  };
+
+  const menuItems: Array<{
+    label: string;
+    to: string;
+    className: string;
+    onClick?: () => void;
+  }> = [
     {
       label: "Profil",
       to: "#",
@@ -35,6 +55,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
       label: "Se déconnecter",
       to: "#",
       className: "text-white/80",
+      onClick: handleLogout,
     },
   ];
 
@@ -59,6 +80,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
                   "rounded-lg px-4 py-2 text-sm transition-colors hover:bg-lavenderGray/20",
                   item.className,
                 )}
+                onClick={item.onClick}
               >
                 {item.label}
               </Link>

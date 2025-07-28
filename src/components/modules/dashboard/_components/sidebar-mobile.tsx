@@ -23,7 +23,7 @@ const MOBILE_NAV_ITEMS = [
     id: "notifications",
     icon: Notification,
     label: "Notifications",
-    to: "#",
+    to: RouteNames.Notifications,
   },
   {
     id: "mes-glowave",
@@ -102,7 +102,7 @@ const NavbarIphone = () => {
         </div>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-GunmetalGray bg-deepPurple px-4 py-2 lg:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-GunmetalGray bg-black px-4 py-2 lg:hidden">
         <nav className="flex items-center justify-between">
           {MOBILE_NAV_ITEMS.map((item) => (
             <Link
