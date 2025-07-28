@@ -32,6 +32,7 @@ export default {
         indigoPlum: "#3b2854",
         blackViolet: "#0F0915",
         darkGraphite: "#1E1C24",
+        darkPurple: "#342a40",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
@@ -161,7 +162,6 @@ export default {
         ".inherit-rounded": {
           borderRadius: "inherit",
         },
-
       });
     },
   ],
