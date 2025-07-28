@@ -13,7 +13,7 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
 import Lock from "@/assets/Lock-icon.svg";
-import Visa from "@/assets/visa-icon.svg";
+import Visa from "@/assets/Visa-icon.svg";
 import { formatCurrency } from "@/utils/format-currency";
 
 import { PAYMENT_CARDS } from "./payment-cards";

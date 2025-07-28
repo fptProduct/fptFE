@@ -30,6 +30,10 @@ export default {
         indigoPlum: "#3b2854",
         blackViolet: "#0F0915",
         darkGraphite: "#1E1C24",
+        negatif: {
+          500: "#F43F5E",
+          700: "#BE123C",
+        },
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -155,7 +159,7 @@ export default {
         ".inherit-rounded": {
           borderRadius: "inherit",
         },
-       
+
       });
     },
   ],
