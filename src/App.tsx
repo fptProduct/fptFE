@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 // import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
 import { IntlProvider } from "use-intl";
@@ -20,6 +20,14 @@ import { RouteNames } from "@/services/app/route-names.ts";
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
+import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
+import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
+import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
+import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
+import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
+import SignInForm from "./components/modules/sign-in/index.tsx";
+import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
+import SignUp from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
@@ -46,13 +54,110 @@ const router = createBrowserRouter([
     children: [
       // PUBLIC
       {
-        index: true,
+        path: "/popup",
         element: <HomePage />,
       },
+
       {
         path: RouteNames.Dumb,
         element: <DumbPage />,
       },
+
+      {
+        path: RouteNames.SignUp,
+        element: <SignUp />,
+      },
+
+      // DASHBOARD
+      {
+        path: "/",
+        element: <DashboardLayout />,
+        children: [
+          {
+            path: RouteNames.DashBoard,
+            element: <DashboardPage />,
+          },
+          {
+            path: RouteNames.MesGloWave,
+            element: <MesGloWare />,
+          },
+        ],
+      },
+      // SIGN IN && FORGOT PASSWORD
+      {
+        path: "/",
+        element: (
+          <div className="container mx-auto flex h-screen flex-col">
+            <HeaderSignin />
+            <div className="flex-1 flex-center">
+              <Outlet />
+            </div>
+          </div>
+        ),
+        children: [
+          {
+            path: RouteNames.SignIn,
+            element: <SignInForm />,
+          },
+          {
+            path: RouteNames.forgotPass,
+            element: <ForgotPass />,
+          },
+        ],
+      },
+      {
+        path: "/",
+        element: (
+          <div className="flex h-screen flex-col">
+            <HeaderSignup />
+            <div className="flex-1 flex-center">
+              <Outlet />
+            </div>
+          </div>
+        ),
+      },
+      {},
+
+      // {
+      //   path: "/",
+      //   element: (
+      //     <div className="flex h-screen flex-col">
+      //       <HeaderSignup />
+      //       <div className="flex-1 flex-center">
+      //         <Outlet />
+      //       </div>
+      //     </div>
+      //   ),
+      //   children: [
+      //     {
+      //       path: RouteNames.Subscription,
+      //       element: <SubscriptionPricing />,
+      //     },
+      //   ],
+      // },
+
+      // DASHBOARD
+      // {
+      //   path: "/",
+      //   element: (
+      //     <div className="flex h-screen flex-col">
+      //       <SideBar />
+      //       <div className="flex-1 flex-center">
+      //         <Outlet />
+      //       </div>
+      //     </div>
+      //   ),
+      //   children: [
+      //     {
+      //       path: RouteNames.DashBoard,
+      //       element: <DashboardPage />,
+      //     },
+      //     {
+      //       path: RouteNames.MesGloWave,
+      //       element: <MesGloWare />,
+      //     },
+      //   ],
+      // },
       // PROTECTED
       {
         element: (
@@ -65,25 +170,27 @@ const router = createBrowserRouter([
             path: RouteNames.Dumb,
             element: <DumbPage />,
           },
-          {
-            path: "/",
-            element: (
-              <div>
-                Admin Sidebar
-                <Outlet />
-              </div>
-            ),
-            children: [
-              {
-                path: "/dashboard",
-                element: <div>dashboard</div>,
-              },
-              {
-                path: "/dashboard-users",
-                element: <div>users</div>,
-              },
-            ],
-          },
+
+          // {
+          //   path: "/",
+          //   element: (
+          //     <div>
+          //       Admin Sidebar
+          //       <Outlet />
+          //     </div>
+          //   ),
+          //   children: [
+          //     {
+          //       path: "/dashboard",
+          //       element: <div>dashboard</div>,
+          //     },
+
+          //     {
+          //       path: "/dashboard-users",
+          //       element: <div>users</div>,
+          //     },
+          //   ],
+          // },
           {
             path: "/",
             element: (
@@ -132,7 +239,7 @@ function App() {
   return (
     <>
       <QueryClientProvider client={queryClient}>
-        <ReactQueryDevtools initialIsOpen={false} />
+        {/* <ReactQueryDevtools initialIsOpen={false} /> */}
 
         <HelmetProvider>
           <NuqsAdapter>

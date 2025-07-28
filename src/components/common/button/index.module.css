@@ -1,0 +1,113 @@
+/* PRIMARY */
+.Primary,
+.Primary .Content,
+.Primary::after {}
+
+.Primary {
+  --border-radius: 12px;
+  --border-width: 3px;
+
+  position: relative;
+  z-index: 1;
+
+  padding: var(--border-width);
+  border-radius: var(--border-radius);
+
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 50%);
+}
+
+.Primary .Content {
+  border-radius: calc(var(--border-radius) - var(--border-width));
+  display: inline-flex;
+
+  position: relative;
+  z-index: 1;
+  background-image: linear-gradient(180deg, #7700FF 0%, #300066 100%);
+}
+
+.Primary::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: var(--border-radius);
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(180deg, #7700FF 0%, #300066 100%);
+  opacity: 0.88;
+}
+
+.Primary:not(:disabled):hover {
+  background-image: linear-gradient(180deg, #7700ff 0%, #7700ff 100%);
+}
+
+.Primary:not(:disabled):hover::after,
+.Primary:not(:disabled):hover .Content {
+  opacity: 1;
+  background-image: linear-gradient(180deg, #7700ff 0%, #7700ff 100%);
+}
+
+/* SECONDARY */
+.Secondary {
+  --border-radius: 12px;
+  --border-width: 2px;
+
+  position: relative;
+  display: inline-flex;
+  padding: var(--border-width);
+  border-radius: var(--border-radius);
+
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.Secondary .Content {
+  background-color: #0F0915;
+  border-radius: calc(var(--border-radius) - var(--border-width));
+  display: inline-flex;
+}
+
+.Secondary:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius);
+  background: rgba(255, 255, 255, 0.12);
+  width: 100%;
+  height: 100%;
+}
+
+.Secondary:not(:disabled):hover {
+  background-image: linear-gradient(180deg, #7700FF 0%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow: 0px 8px 10px 0px #6600FF66 inset;
+}
+
+/* QUATERNARY */
+.Quaternary {
+  --border-radius: 12px;
+  --border-width: 1px;
+
+  position: relative;
+  display: inline-flex;
+  padding: var(--border-width);
+  border-radius: var(--border-radius);
+
+  border: 1px solid #FFFFFF66
+}
+
+.Quaternary .Content {
+  display: inline-flex;
+}
+
+.Quaternary:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius);
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.1) 100%);
+}
+
+.Quaternary:not(:disabled):hover {
+  background: #FFFFFF1F;
+}

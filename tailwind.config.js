@@ -12,6 +12,28 @@ export default {
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        blueViolet: "#7700FF",
+        lavenderGray: "#9D96B0",
+        charcoalPurple: "#2c2731",
+        darkLavenderGrey: "#332e38",
+        crimsonRed: "#BE123C",
+        rose: "#F43F5E",
+        GunmetalGray: "#2D2B33",
+        electricPurple: "#8D3BFF",
+        outerSpace: "#5a565e",
+        deepPurple: "#1b1621",
+        gunmetalGray: "#2D2B33",
+        darkEggplant: "#1b1621",
+        lightPurple: "#A673FF",
+        darkGrape: "#2f2b35",
+        shadowPurple: "#241d2a",
+        darkIndigo: "#271e2f",
+        indigoPlum: "#3b2854",
+        blackViolet: "#0F0915",
+        negatif: {
+          500: "#F43F5E",
+          700: "#BE123C",
+        },
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -61,7 +83,6 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
         // gradiant: "linear-gradient(180deg, #7700FF 0%, #300066 100%)",
-
       },
       keyframes: {
         "accordion-down": {
@@ -133,8 +154,12 @@ export default {
         ".page-title": {
           fontWeight: "600",
           fontSize: "20px",
-          textAlign: "center"
+          textAlign: "center",
         },
+        ".inherit-rounded": {
+          borderRadius: "inherit",
+        },
+
       });
     },
   ],
