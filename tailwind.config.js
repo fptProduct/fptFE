@@ -4,6 +4,13 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      screens: {
+      'sm': '640px',
+      'md': '768px',
+      'lg': '1024px',
+      'xl': '1300px', // Custom xl breakpoint
+      '2xl': '1536px',
+    },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -14,7 +21,9 @@ export default {
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        textMeglowave: "#FFFFFF80",
         blueViolet: "#7700FF",
+        boderSidebar: "#FFFFFF66",
         lavenderGray: "#9D96B0",
         charcoalPurple: "#2c2731",
         darkLavenderGrey: "#332e38",
@@ -37,6 +46,8 @@ export default {
           500: "#F43F5E",
           700: "#BE123C",
         },
+        lightGray: "#FFFFFF14",
+        emerald: "#10B981",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

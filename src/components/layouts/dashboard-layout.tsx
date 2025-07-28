@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import PopupProfile from "../app/popup-profile";
 import SideBar from "../modules/dashboard/_components/sidebar";
+import NavbarIphone from "../modules/dashboard/_components/sidebar-mobile";
 
 interface DashboardContextType {
   isCollapsed: boolean;
@@ -56,6 +57,9 @@ const DashboardLayout = () => {
         <div className="hidden lg:block">
           <SideBar isCollapsed={isCollapsed} />
         </div>
+
+        <NavbarIphone />
+
         <main
           className={cn(
             "dashboard-gradient min-h-screen overflow-y-auto transition-all duration-200",

@@ -1,24 +1,43 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import * as z from "zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+const signupSchema = z.object({
+  firstName: z.string().min(1, "Champs requis."),
+  lastName: z.string().min(1, "Champs requis."),
+  company: z.string().min(1, "Champs requis."),
+  password: z
+    .string()
+    .min(1, "Champs requis.")
+    .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+});
+
+type FormValues = z.infer<typeof signupSchema>;
 import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
 
 const FormSignup = () => {
   const {
-    register,
+    control,
     handleSubmit,
-    formState: { errors, isSubmitting: isLoading },
-    setValue,
-    watch,
-  } = useForm();
+    formState: { isSubmitting: isLoading },
+  } = useForm<FormValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      company: "",
+      password: "",
+    },
+  });
 
   const navigate = useNavigate();
 
@@ -60,61 +79,97 @@ const FormSignup = () => {
         {/* First Name */}
         <div className="mt-3 space-y-2">
           <BaseLabel title="Prénom" />
-          <BaseInput
-            {...register("firstName", {
-              required: "Champs requis.",
-            })}
-            type="text"
-            placeholder="Entrez votre prénom"
-            value={watch("firstName")}
-            error={errors.firstName?.message as string}
-            setValue={setValue}
-          />
+          <div className="relative">
+            <Controller
+              name="firstName"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    type="text"
+                    placeholder="Entrez votre prénom"
+                    error={error?.message}
+                  />
+                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
+                    {field.value.length}/30
+                  </span>
+                </>
+              )}
+            />
+          </div>
         </div>
 
         {/* Last Name */}
         <div className="mt-3 space-y-2">
           <BaseLabel title="Nom" />
-          <BaseInput
-            {...register("lastName", {
-              required: "Champs requis.",
-            })}
-            type="text"
-            placeholder="Entrez votre nom"
-            error={errors.lastName?.message as string}
-            value={watch("lastName")}
-            setValue={setValue}
-          />
+          <div className="relative">
+            <Controller
+              name="lastName"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    type="text"
+                    placeholder="Entrez votre nom"
+                    error={error?.message}
+                  />
+                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
+                    {field.value.length}/30
+                  </span>
+                </>
+              )}
+            />
+          </div>
         </div>
 
         {/* Company */}
         <div className="mt-3 space-y-2">
           <BaseLabel title="Entreprise" />
-          <BaseInput
-            {...register("company", {
-              required: "Champs requis.",
-            })}
-            type="text"
-            placeholder="Entrez le nom de votre entreprise"
-            error={errors.company?.message as string}
-            value={watch("company")}
-            setValue={setValue}
-          />
+          <div className="relative">
+            <Controller
+              name="company"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    type="text"
+                    placeholder="Entrez le nom de votre entreprise"
+                    error={error?.message}
+                  />
+                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
+                    {field.value.length}/50
+                  </span>
+                </>
+              )}
+            />
+          </div>
         </div>
 
         {/* Password */}
         <div className="mt-3 space-y-2">
           <BaseLabel title="Définir un mot de passe" />
-          <BaseInput
-            {...register("password", {
-              required: "Champs requis.",
-            })}
-            type="password"
-            error={errors.password?.message as string}
-            placeholder="Entrez le mot de passe"
-            value={watch("password") || ""}
-            setValue={setValue}
-          />
+          <div className="relative">
+            <Controller
+              name="password"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    type="password"
+                    placeholder="Entrez le mot de passe"
+                    error={error?.message}
+                  />
+                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
+                    {field.value.length}/30
+                  </span>
+                </>
+              )}
+            />
+          </div>
         </div>
 
         <ButtonPrimary

@@ -1,7 +1,8 @@
+
+
 import Burger from "@/assets/burger.svg";
 import { cn } from "@/lib/utils";
-
-import "@/index.css";
+// import { PAGE_TITLES } from "@/services/app/constants";
 
 interface NavBarProps {
   onToggle: (isCollapsed: boolean) => void;
@@ -25,11 +26,11 @@ const NavBar = ({
         isCollapsed
           ? "lg:right-0 lg:w-[calc(100%-var(--sidebar-collapsed-width))]"
           : "lg:right-0 lg:w-[calc(100%-var(--sidebar-full-width))]",
-        // Mobile/Tablet width
         "right-0 w-full",
         className,
       )}
     >
+      {/* Burger icon */}
       <img
         src={Burger}
         alt="Burger"

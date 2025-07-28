@@ -70,7 +70,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
         )}
       >
         <div className="relative">
-          <div className="absolute inset-0 bg-gunmetalGray/30 backdrop-blur-md" />
+          <div className="absolute inset-0 bg-GunmetalGray/30 backdrop-blur-md" />
           <div className="relative flex flex-col gap-1 p-2">
             {menuItems.map((item) => (
               <Link
