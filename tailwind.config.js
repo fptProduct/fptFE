@@ -21,7 +21,6 @@ export default {
         GunmetalGray: "#2D2B33",
         electricPurple: "#8D3BFF",
         outerSpace: "#5a565e",
-        deepPurple: "#1b1621",
         gunmetalGray: "#2D2B33",
         darkEggplant: "#1b1621",
         lightPurple: "#A673FF",
@@ -30,6 +29,7 @@ export default {
         darkIndigo: "#271e2f",
         indigoPlum: "#3b2854",
         blackViolet: "#0F0915",
+        darkGraphite: "#1E1C24",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
