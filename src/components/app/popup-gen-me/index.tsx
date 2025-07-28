@@ -9,14 +9,17 @@ import type { SocialMediaItemType } from "./components/social-media";
 import SocialMedia from "./components/social-media";
 
 const steps = [
-  { name: "createMode", progress: 20 },
-  { name: "socialMedia", progress: 40 },
-  { name: "addLink", progress: 60 },
-  { name: "createProfile", progress: 80 },
+  { name: "createMode", progress: 25 },
+  { name: "socialMedia", progress: 50 },
+  { name: "addLink", progress: 75 },
+  { name: "createProfile", progress: 100 },
   { name: "createNameMode", progress: 100 },
 ];
 
-const PopupGenMe = () => {
+interface PopupGenMeProps {
+  onClose: () => void;
+}
+const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedSocials, setSelectedSocials] = useState<SocialMediaItemType[]>(
     [],
@@ -29,7 +32,12 @@ const PopupGenMe = () => {
   const StepComponent = useMemo(() => {
     switch (steps[currentStep].name) {
       case "createMode":
-        return <CreateMode onNext={handleNext} />;
+        return (
+          <CreateMode
+            onNext={handleNext}
+            onSkipToNameMode={() => setCurrentStep(4)}
+          />
+        );
       case "socialMedia":
         return (
           <SocialMedia
@@ -41,9 +49,9 @@ const PopupGenMe = () => {
       case "addLink":
         return <AddLink onNext={handleNext} listSocials={selectedSocials} />;
       case "createProfile":
-        return <CreateProfile onNext={handleNext} />;
+        return <CreateProfile onClose={onClose} />;
       case "createNameMode":
-        return <CreateNameMode onNext={handleNext} />;
+        return <CreateNameMode onClose={onClose} />;
       default:
         return null;
     }
@@ -53,10 +61,10 @@ const PopupGenMe = () => {
     <div>
       <HeaderPopup
         progressValue={steps[currentStep].progress}
-        onNext={handleNext}
+        onNext={currentStep === steps.length - 1 ? onClose : handleNext}
         onBack={handleBack}
         canGoBack={currentStep > 0}
-        canGoNext={currentStep < steps.length - 1}
+        canGoNext={true}
       />
       {StepComponent}
     </div>

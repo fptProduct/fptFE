@@ -59,148 +59,154 @@ const SubscriptionPricing = ({
   };
 
   return (
-    <div className="relative flex w-full items-center justify-center bg-background px-8 sm:px-0 md:w-[400px]">
-      <div
-        className="bg-glowave-gradient pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
-        aria-hidden="true"
-      />
-      <div className="mx-auto w-full max-w-lg">
-        {/* Header */}
-        <div className="mb-[30px] text-center">
-          <TitleCommon title="Choisir un abonnement" className="text-[48px]" />
-          <p className="mt-[10px] text-sm font-medium leading-none text-lavenderGray">
-            Commencez l'aventure GloWave
-          </p>
-        </div>
+    <div className="w-[390px] sm:w-[460px]">
+      <div className="relative px-8 sm:px-8">
+        <div
+          className="bg-glowave-gradient pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
+          aria-hidden="true"
+        />
+        <div className="mx-auto w-full max-w-lg">
+          {/* Header */}
+          <div className="mb-[30px] text-center">
+            <TitleCommon
+              title="Choisir un abonnement"
+              className="text-[48px]"
+            />
+            <p className="mt-[10px] text-sm font-medium leading-none text-lavenderGray">
+              Commencez l'aventure GloWave
+            </p>
+          </div>
 
-        {/* Pricing Card */}
-        <div className="glassmorphism glow-subtle">
-          {/* Content */}
-          <div className="relative z-10">
-            {/* Billing Toggle */}
-            <div className="mb-4 flex items-center justify-center">
-              <div className="flex items-center gap-1 rounded-full border-2 border-indigoPlum bg-blackViolet p-1">
-                <button
-                  onClick={() => setIsAnnual(false)}
-                  className={cn(
-                    "rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 hover:bg-shadowPurple focus-visible:outline-none",
-                    isAnnual
-                      ? "border-transparent bg-transparent text-lavenderGray"
-                      : "border-darkLavenderGrey bg-darkIndigo text-white",
-                  )}
-                >
-                  Mensuel
-                </button>
-                <button
-                  onClick={() => setIsAnnual(true)}
-                  className={cn(
-                    "flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 hover:bg-shadowPurple focus:outline-none",
-                    isAnnual
-                      ? "border-2 border-darkLavenderGrey bg-darkIndigo"
-                      : "border-2 border-transparent bg-transparent",
-                  )}
-                >
+          {/* Pricing Card */}
+          <div className="glassmorphism glow-subtle">
+            {/* Content */}
+            <div className="relative z-10">
+              {/* Billing Toggle */}
+              <div className="mb-4 flex items-center justify-center">
+                <div className="flex items-center gap-1 rounded-full border-2 border-indigoPlum bg-blackViolet p-1">
                   <button
+                    onClick={() => setIsAnnual(false)}
                     className={cn(
-                      "rounded-full py-1 pl-3 pr-1 text-base font-medium transition-all duration-200 focus-visible:outline-none",
-                      isAnnual ? "text-white" : "text-lavenderGray",
+                      "rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 hover:bg-shadowPurple focus-visible:outline-none",
+                      isAnnual
+                        ? "border-transparent bg-transparent text-lavenderGray"
+                        : "border-darkLavenderGrey bg-darkIndigo text-white",
                     )}
                   >
-                    Annuel
+                    Mensuel
                   </button>
-                  <button className="ml-1 mr-2 rounded-full border-2 border-darkLavenderGrey bg-shadowPurple px-3 py-1 text-sm font-normal">
-                    <span className="gradient-text text-sm font-normal">
-                      2 mois offerts
+                  <button
+                    onClick={() => setIsAnnual(true)}
+                    className={cn(
+                      "flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 hover:bg-shadowPurple focus:outline-none",
+                      isAnnual
+                        ? "border-2 border-darkLavenderGrey bg-darkIndigo"
+                        : "border-2 border-transparent bg-transparent",
+                    )}
+                  >
+                    <button
+                      className={cn(
+                        "rounded-full py-1 pl-3 pr-1 text-base font-medium transition-all duration-200 focus-visible:outline-none",
+                        isAnnual ? "text-white" : "text-lavenderGray",
+                      )}
+                    >
+                      Annuel
+                    </button>
+                    <button className="ml-1 mr-2 rounded-full border-2 border-darkLavenderGrey bg-shadowPurple px-3 py-1 text-sm font-normal">
+                      <span className="gradient-text text-sm font-normal">
+                        2 mois offerts
+                      </span>
+                    </button>
+                  </button>
+                </div>
+              </div>
+              {/* Always show 2 months free badge */}
+              <div className="mb-6 flex justify-center">
+                <div className="flex items-center gap-2 rounded-full border border-lightPurple bg-accent/10 px-4 py-2 text-sm">
+                  <img src={tags} alt="tags" />
+                  <p className="text-4 font-medium text-lavenderGray">
+                    2 mois offerts avec le paiement annuel
+                  </p>
+                </div>
+              </div>
+              {/* Member Count Slider */}
+              <div className="mb-[30px]">
+                <Slider
+                  value={memberCount}
+                  onChange={handleSliderChange}
+                  min={1}
+                  max={100}
+                  step={null}
+                  marks={marks}
+                  valueLabelDisplay="off"
+                  sx={{
+                    color: "#C2A6FF",
+                    height: 8,
+                    "& .MuiSlider-thumb": {
+                      backgroundColor: "#F3EFFF",
+                      boxShadow: "0 0 0 0",
+                      width: 16,
+                      height: 16,
+                    },
+                    "& .MuiSlider-rail": {
+                      color: "#6B5A8E",
+                      opacity: 0.3,
+                    },
+                    "& .MuiSlider-track": {
+                      color: "#6B5A8E",
+                    },
+                    "& .MuiSlider-mark": {
+                      backgroundColor: "transparent",
+                      opacity: 0.3,
+                      width: 6,
+                      height: 6,
+                      borderRadius: "50%",
+                    },
+                    "& .MuiSlider-markLabel": {
+                      color: "#9D96B0",
+                      fontWeight: 400,
+                      fontSize: 10,
+                      marginTop: 2,
+                    },
+                  }}
+                />
+                {/* Price Display */}
+                <div className="mt-6 flex items-end justify-between">
+                  <div className="flex items-end justify-center gap-[2px]">
+                    <span className="text-4xl font-bold leading-none text-white">
+                      {formatMemberCount(memberCount)}
                     </span>
-                  </button>
-                </button>
+                    <span className="-mt-1 text-base text-lavenderGray">
+                      /membre
+                    </span>
+                  </div>
+                  <div className="flex items-end justify-center gap-1">
+                    <span className="text-4xl font-bold leading-none text-white">
+                      {currentPrice.toFixed(2).replace(".", ",")}€
+                    </span>
+                    <span className="-mt-1 text-base text-lavenderGray">
+                      /{isAnnual ? "an" : "mois"}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-            {/* Always show 2 months free badge */}
-            <div className="mb-6 flex justify-center">
-              <div className="flex items-center gap-2 rounded-full border border-lightPurple bg-accent/10 px-4 py-2 text-sm">
-                <img src={tags} alt="tags" />
-                <p className="text-4 font-medium text-lavenderGray">
-                  2 mois offerts avec le paiement annuel
-                </p>
-              </div>
-            </div>
-            {/* Member Count Slider */}
-            <div className="mb-[30px]">
-              <Slider
-                value={memberCount}
-                onChange={handleSliderChange}
-                min={1}
-                max={100}
-                step={null}
-                marks={marks}
-                valueLabelDisplay="off"
-                sx={{
-                  color: "#C2A6FF",
-                  height: 8,
-                  "& .MuiSlider-thumb": {
-                    backgroundColor: "#F3EFFF",
-                    boxShadow: "0 0 0 0",
-                    width: 16,
-                    height: 16,
-                  },
-                  "& .MuiSlider-rail": {
-                    color: "#6B5A8E",
-                    opacity: 0.3,
-                  },
-                  "& .MuiSlider-track": {
-                    color: "#6B5A8E",
-                  },
-                  "& .MuiSlider-mark": {
-                    backgroundColor: "transparent",
-                    opacity: 0.3,
-                    width: 6,
-                    height: 6,
-                    borderRadius: "50%",
-                  },
-                  "& .MuiSlider-markLabel": {
-                    color: "#9D96B0",
-                    fontWeight: 400,
-                    fontSize: 10,
-                    marginTop: 2,
-                  },
-                }}
+              <InfoCard />
+              {/* CTA Button */}
+              <ButtonPrimary
+                title="Essai gratuit 14 jours"
+                className="w-full px-5 py-2"
+                type="button"
+                isLoading={isLoading}
+                onClick={handleClick}
               />
-              {/* Price Display */}
-              <div className="mt-6 flex items-end justify-between">
-                <div className="flex items-end justify-center gap-[2px]">
-                  <span className="text-4xl font-bold leading-none text-white">
-                    {formatMemberCount(memberCount)}
-                  </span>
-                  <span className="-mt-1 text-base text-lavenderGray">
-                    /membre
-                  </span>
-                </div>
-                <div className="flex items-end justify-center gap-1">
-                  <span className="text-4xl font-bold leading-none text-white">
-                    {currentPrice.toFixed(2).replace(".", ",")}€
-                  </span>
-                  <span className="-mt-1 text-base text-lavenderGray">
-                    /{isAnnual ? "an" : "mois"}
-                  </span>
-                </div>
-              </div>
+              {/* Disclaimer */}
+              <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
+                0€ pour 14 jours, puis{" "}
+                {currentPrice.toFixed(2).replace(".", ",")}€ par{" "}
+                {isAnnual ? "an" : "mois"}.<br />
+                Annulation possible à tout moment.
+              </p>
             </div>
-            <InfoCard />
-            {/* CTA Button */}
-            <ButtonPrimary
-              title="Essai gratuit 14 jours"
-              className="w-full px-5 py-2"
-              type="button"
-              isLoading={isLoading}
-              onClick={handleClick}
-            />
-            {/* Disclaimer */}
-            <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
-              0€ pour 14 jours, puis {currentPrice.toFixed(2).replace(".", ",")}
-              € par {isAnnual ? "an" : "mois"}.<br />
-              Annulation possible à tout moment.
-            </p>
           </div>
         </div>
       </div>

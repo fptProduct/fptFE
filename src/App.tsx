@@ -71,7 +71,11 @@ const router = createBrowserRouter([
       // DASHBOARD
       {
         path: "/",
-        element: <DashboardLayout />,
+        element: (
+          <ProtectedLayout>
+            <DashboardLayout />
+          </ProtectedLayout>
+        ),
         children: [
           {
             path: RouteNames.DashBoard,

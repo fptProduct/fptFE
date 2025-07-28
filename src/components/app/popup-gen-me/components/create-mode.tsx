@@ -4,9 +4,10 @@ import Choice from "./choice";
 
 interface CreateModeProps {
   onNext: () => void;
+  onSkipToNameMode: () => void;
 }
 
-const CreateMode = ({ onNext }: CreateModeProps) => {
+const CreateMode = ({ onNext, onSkipToNameMode }: CreateModeProps) => {
   return (
     <div className="mx-auto mt-[68px] flex flex-col items-center px-[30px] md:mt-[15px] md:max-w-[560px]">
       <TitleCommon
@@ -27,7 +28,7 @@ const CreateMode = ({ onNext }: CreateModeProps) => {
           icon={"/assets/youtube-icon.svg"}
           title="Créer un modèle"
           desc="Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs."
-          onClick={onNext}
+          onClick={onSkipToNameMode}
         />
       </div>
     </div>

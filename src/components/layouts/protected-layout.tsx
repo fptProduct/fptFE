@@ -14,7 +14,7 @@ function ProtectedLayout({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (isInitialized && !user?._id) {
-      navigate(RouteNames.Home, { replace: true });
+      navigate(RouteNames.SignIn, { replace: true });
     }
   }, [isInitialized, user?._id]);
 

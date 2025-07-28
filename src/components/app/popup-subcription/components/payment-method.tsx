@@ -21,8 +21,8 @@ const PaymentMethod = ({ method, setMethod, children }: PaymentMethodProps) => {
           className={cn(
             "w-20 rounded-xl p-3 text-start text-xs font-medium transition-all",
             method === "carte"
-              ? "bg-darkGrape border border-electricPurple text-electricPurple"
-              : "bg-darkGrape border border-darkLavenderGrey text-lavenderGray",
+              ? "border border-electricPurple bg-darkGrape text-electricPurple"
+              : "border border-darkLavenderGrey bg-darkGrape text-lavenderGray",
           )}
           onClick={() => setMethod("carte")}
         >
@@ -39,8 +39,8 @@ const PaymentMethod = ({ method, setMethod, children }: PaymentMethodProps) => {
           className={cn(
             "w-20 rounded-xl p-3 text-start text-xs font-medium transition-all",
             method === "sepa"
-              ? "bg-darkGrape border border-electricPurple text-electricPurple"
-              : "bg-darkGrape border border-darkLavenderGrey text-lavenderGray",
+              ? "border border-electricPurple bg-darkGrape text-electricPurple"
+              : "border border-darkLavenderGrey bg-darkGrape text-lavenderGray",
           )}
           onClick={() => setMethod("sepa")}
         >

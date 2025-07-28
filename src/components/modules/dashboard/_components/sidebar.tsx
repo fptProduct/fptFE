@@ -75,7 +75,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   return (
     <div
       className={cn(
-        "border-gunmetalGray fixed left-0 top-0 z-30 flex h-screen flex-col border-r px-3 pt-3 transition-all duration-300",
+        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-gunmetalGray px-3 pt-3 transition-all duration-300",
         isCollapsed
           ? "w-[var-(--sidebar-collapsed-width)]"
           : "w-[var-(--sidebar-full-width)]",
@@ -84,7 +84,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {/* Header */}
       <div className="relative">
         <div
-          className="bg-darkEggplant mb-8 flex cursor-pointer items-center gap-2 rounded-[6px] px-2 py-[6px]"
+          className="mb-8 flex cursor-pointer items-center gap-2 rounded-[6px] bg-darkEggplant px-2 py-[6px]"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <img src={Logo} alt="logo" className="size-[18px]" />
@@ -136,7 +136,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 <img src={Logo} alt="logo" className="size-[18px]" />
                 <span className="text-xs text-white">Votre pack</span>
               </div>
-              <span className="text-lightPurple text-xs">7/10</span>
+              <span className="text-xs text-lightPurple">7/10</span>
             </div>
             <button className="w-full rounded-[12px] border border-solid px-[30px] py-[6px] text-xs text-lavenderGray transition-colors">
               Modifier votre pack
