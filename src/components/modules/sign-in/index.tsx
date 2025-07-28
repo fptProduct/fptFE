@@ -45,6 +45,7 @@ const SignInForm = () => {
       AppActions.setAccessToken("token");
       UserActions.setState({ user: { _id: "id" } as any });
       navigate(RouteNames.DashBoard);
+      localStorage.setItem("check", JSON.stringify(false));
     } catch (error) {
       console.error(error);
       toast.error("Une erreur est survenue", {

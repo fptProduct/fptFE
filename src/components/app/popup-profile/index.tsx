@@ -42,7 +42,7 @@ const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex-center">
+    <div className="fixed inset-0 z-50 bg-black flex-center">
       {/* Popup Content */}
       <div className="relative z-10 w-full max-w-md rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in">
         <div className="relative flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
