@@ -88,6 +88,7 @@ const AddLink = ({ onNext, listSocials }: AddLinkProps) => {
           title="Continuer"
           className="mt-8 w-max rounded-[12px] px-5 py-2 md:mt-[60px]"
           type="submit"
+          disabled={listSocials.length === 0}
           isLoading={isLoading}
         />
       </form>

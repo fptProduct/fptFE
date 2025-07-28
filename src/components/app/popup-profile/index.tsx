@@ -1,6 +1,4 @@
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
 import { toast } from "sonner";
 
 import BaseInput from "@/components/common/base-input";
@@ -8,15 +6,14 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
-import { RouteNames } from "@/services/app/route-names";
-
 interface PopupProfileProps {
   isOpen: boolean;
   onClose: () => void;
+  onComplete: () => void;
 }
 
-const PopupProfile = ({ isOpen, onClose }: PopupProfileProps) => {
-  const navigate = useNavigate();
+const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
+  // const navigate = useNavigate();
 
   const {
     register,
@@ -25,15 +22,18 @@ const PopupProfile = ({ isOpen, onClose }: PopupProfileProps) => {
     setValue,
   } = useForm();
 
-  const onSubmit = async () => {
+  const onSubmit = async (data: any) => {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // Store user data in localStorage
+      console.log(data);
       toast.success("Adresse enregistrée!", {
         description: "Votre adresse a été enregistrée avec succès",
       });
       onClose();
-      navigate(RouteNames.Subscription);
+      onComplete();
     } catch (error) {
       console.error(error);
     }
@@ -43,22 +43,10 @@ const PopupProfile = ({ isOpen, onClose }: PopupProfileProps) => {
 
   return (
     <div className="fixed inset-0 z-50 flex-center">
-      {/* Overlay */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
       {/* Popup Content */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl bg-black p-6 shadow-xl duration-300 animate-in fade-in zoom-in">
+      <div className="relative z-10 w-full max-w-md rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in">
         <div className="relative flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
           {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute right-0 top-0 text-lavenderGray transition-colors hover:text-white"
-          >
-            <X size={24} />
-          </button>
 
           <div className="mb-5 text-center">
             <TitleCommon

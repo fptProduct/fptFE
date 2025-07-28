@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
 
 interface UserDropdownProps {
   isOpen: boolean;
@@ -33,7 +34,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
     },
     {
       label: "Se déconnecter",
-      to: "#",
+      to: RouteNames.SignIn,
       className: "text-white/80",
     },
   ];

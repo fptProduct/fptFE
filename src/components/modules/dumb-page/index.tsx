@@ -9,7 +9,7 @@ import { RouteNames } from "@/services/app/route-names";
 function DumbPage() {
   return (
     <div>
-      <PopupGenMe />
+      <PopupGenMe onClose={() => {}} />
       <PopupSubscription />
       <h1>DumbPage</h1>
       <p>

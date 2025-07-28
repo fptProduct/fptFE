@@ -15,7 +15,7 @@ const features = [
 
 const InfoCard = () => {
   return (
-    <div className="mb-[30px] w-full rounded-[18px] border-[1.5px] border-[#FFFFFF1A] bg-[#1E1C24] p-3">
+    <div className="bg-darkGraphite mb-[30px] w-full rounded-[18px] border-[1.5px] border-darkLavenderGrey p-3">
       <div className="space-y-4">
         {features.map((feature, index) => (
           <div key={index} className="flex items-center gap-3">
