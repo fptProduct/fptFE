@@ -3,7 +3,12 @@
 
   border-radius: calc(var(--border-radius) - var(--border-width));
 
-  background: linear-gradient(138.31deg, #0F0915 21.29%, #1B1127 50.05%, #0F0915 78.81%);
+  background: linear-gradient(
+    138.31deg,
+    #0f0915 21.29%,
+    #1b1127 50.05%,
+    #0f0915 78.81%
+  );
 }
 
 .Card {
@@ -14,11 +19,16 @@
   padding: var(--border-width);
   border-radius: var(--border-radius);
 
-  background: linear-gradient(136.74deg, rgba(255, 255, 255, 0.15) 22.03%, rgba(255, 255, 255, 0.05) 50.76%, rgba(255, 255, 255, 0.15) 79.49%);
+  background: linear-gradient(
+    136.74deg,
+    rgba(255, 255, 255, 0.15) 22.03%,
+    rgba(255, 255, 255, 0.05) 50.76%,
+    rgba(255, 255, 255, 0.15) 79.49%
+  );
 }
 
 .Card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: var(--border-width);
   border-radius: calc(var(--border-radius) - var(--border-width));
@@ -27,5 +37,5 @@
 .Card.BoxShadow,
 .Card.BoxShadow .CardContent,
 .Card.BoxShadow::before {
-  box-shadow: 0px 0px 110px 0px #6600FF33 inset;
+  box-shadow: 0px 0px 30px 0px #6600ff33 inset;
 }

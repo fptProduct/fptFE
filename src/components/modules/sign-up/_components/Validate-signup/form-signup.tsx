@@ -91,9 +91,6 @@ const FormSignup = () => {
                     placeholder="Entrez votre prénom"
                     error={error?.message}
                   />
-                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
-                    {field.value.length}/30
-                  </span>
                 </>
               )}
             />
@@ -115,9 +112,6 @@ const FormSignup = () => {
                     placeholder="Entrez votre nom"
                     error={error?.message}
                   />
-                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
-                    {field.value.length}/30
-                  </span>
                 </>
               )}
             />
@@ -139,9 +133,6 @@ const FormSignup = () => {
                     placeholder="Entrez le nom de votre entreprise"
                     error={error?.message}
                   />
-                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
-                    {field.value.length}/50
-                  </span>
                 </>
               )}
             />
@@ -163,9 +154,6 @@ const FormSignup = () => {
                     placeholder="Entrez le mot de passe"
                     error={error?.message}
                   />
-                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
-                    {field.value.length}/30
-                  </span>
                 </>
               )}
             />

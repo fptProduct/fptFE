@@ -11,7 +11,7 @@ import logo from "@/assets/Logo.svg";
 
 const emailSchema = z.object({
   email: z.string().min(1, "Champs requis.").email("Adresse email invalide"),
-  verificationCode: z.string().min(1, "Champs requis.").optional(),
+  verificationCode: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof emailSchema>;
@@ -41,8 +41,16 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       if (!showVerification) {
+        // Validate email first
+        if (!data.email) {
+          return;
+        }
         setShowVerification(true);
       } else {
+        // Validate verification code
+        if (!data.verificationCode || data.verificationCode.trim() === "") {
+          return;
+        }
         // Call onVerified with the email when verification is successful
         onVerified(data.email);
       }
@@ -75,10 +83,8 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
                     placeholder="Votre adresse email"
                     error={error?.message}
                     disabled={showVerification}
+                    isShowClear={!showVerification}
                   />
-                  <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
-                    {field.value.length}/50
-                  </span>
                 </>
               )}
             />
@@ -90,7 +96,7 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
             <BaseLabel title="Code d'inscription – Nous venons de l'envoyer à votre adresse e-mail" />
             <div className="relative">
               <Controller
-                name="email"
+                name="verificationCode"
                 control={control}
                 render={({ field, fieldState: { error } }) => (
                   <>
@@ -99,11 +105,7 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
                       type="text"
                       placeholder="Coller ou taper le code"
                       error={error?.message}
-                      disabled={showVerification}
                     />
-                    <span className="absolute right-2 top-2 text-[10px] font-medium text-lavenderGray opacity-40">
-                      {field.value.length}/50
-                    </span>
                   </>
                 )}
               />
