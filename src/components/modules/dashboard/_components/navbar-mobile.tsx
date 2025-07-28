@@ -23,7 +23,7 @@ const MOBILE_NAV_ITEMS = [
     id: "notifications",
     icon: Notification,
     label: "Notifications",
-    to: "#",
+    to: RouteNames.Notifications,
   },
   {
     id: "mes-glowave",

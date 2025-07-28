@@ -3,7 +3,7 @@ interface ButtonProps {
 }
 const Button = ({ title }: ButtonProps) => {
   return (
-    <button className="relative flex h-[382px] items-start justify-start overflow-hidden rounded-md border-[1.5px] text-left">
+    <button className="relative flex h-[382px] items-start justify-start overflow-hidden rounded-md border text-left">
       {/* lớp nền mờ */}
       <div className="pointer-events-none absolute inset-0 bg-white opacity-5" />
 

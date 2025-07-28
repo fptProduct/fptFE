@@ -3,7 +3,7 @@ interface ChartProps {
 }
 const Chart = ({ title }: ChartProps) => {
   return (
-    <div className="relative h-[250px] overflow-hidden rounded-md border-[1.5px] text-left">
+    <div className="relative h-[250px] overflow-hidden rounded-md border-[1.5px] border-[rgba(255,255,255,0.1)] text-left">
       {/* lớp nền mờ */}
       <div className="pointer-events-none absolute inset-0 bg-white opacity-5" />
 

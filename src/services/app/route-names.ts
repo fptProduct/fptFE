@@ -7,4 +7,5 @@ export const RouteNames = {
   forgotPass: "/forgot-password",
   DashBoard: "/dashboard",
   MesGloWave: "/mes-gloWave",
+  Notifications: "/notifications",
 };

@@ -1,0 +1,95 @@
+import AppIcon from "@/components/app/app-icon";
+import CommonButton from "@/components/common/button";
+import CardNotification from "@/components/common/card-notification";
+
+import type { Card } from ".";
+import Statistic from "./statistic";
+import Tag from "./tag";
+
+export type CardType = "programmee" | "brouillon" | "envoyee";
+
+interface CardItemProps {
+  card: Card;
+  type: CardType;
+}
+
+const cardTypeConfig = {
+  programmee: {
+    icon: "/assets/calendar-icon.svg",
+    borderColor: "#FF9D0A",
+    textColor: "#FF9D0A",
+    label: "Programmée",
+  },
+  brouillon: {
+    icon: "/assets/sheet-icon.svg",
+    borderColor: "#C2A6FF",
+    textColor: "#C2A6FF",
+    label: "Brouillon",
+  },
+  envoyee: {
+    icon: "/assets/share-icon.svg",
+    borderColor: "#10B981",
+    textColor: "#10B981",
+    label: "Envoyée",
+  },
+};
+
+const CardItem = ({ card, type }: CardItemProps) => {
+  const config = cardTypeConfig[type];
+
+  return (
+    <CardNotification shadow={type !== "envoyee"}>
+      <div className="flex items-center justify-between">
+        <div
+          className="flex h-[24px] w-max items-center justify-center gap-x-1 rounded-full border bg-transparent px-2 py-1"
+          style={{ borderColor: config.borderColor }}
+        >
+          <AppIcon src={config.icon} width={16} height={16} />
+          <span
+            className="text-xs font-medium"
+            style={{ color: config.textColor }}
+          >
+            {config.label}
+          </span>
+        </div>
+        {type !== "brouillon" && (
+          <p className="text-xs font-medium text-lavenderGray">{card.date}</p>
+        )}
+      </div>
+      <div className="mt-[6px]">
+        <h4 className="text-lg font-semibold">{card.title}</h4>
+        <p className="text-sm font-medium text-lavenderGray">{card.desc}</p>
+      </div>
+      <div className="mt-[10px] flex items-center justify-end gap-[2px]">
+        <span className="text-xs font-medium text-lavenderGray">
+          {card.code}
+        </span>
+        <img src="/assets/list-icon.svg" width={12} height={12} />
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <Tag quantity={card.quantity} />
+        <Statistic icon="/assets/user-icon.svg" quantity={card.subscribers} />
+        {type == "envoyee" && (
+          <>
+            <Statistic
+              icon="/assets/arrow-icon.svg"
+              quantity={card.shipments || 0}
+            />
+            <Statistic
+              icon="/assets/eye-icon.svg"
+              quantity={card.clicks || 0}
+            />
+          </>
+        )}
+      </div>
+      {type !== "envoyee" && (
+        <CommonButton variant="secondary" className="mt-2 w-full">
+          <AppIcon src="/assets/edit-icon.svg" width={18} height={18} />
+          <span className="text-base font-normal">Modifier</span>
+        </CommonButton>
+      )}
+    </CardNotification>
+  );
+};
+
+export default CardItem;

@@ -33,7 +33,7 @@ const NAVIGATION_LINKS = [
     alt: "Mes GloWave",
   },
   {
-    to: "#",
+    to: RouteNames.Notifications,
     icon: Notification,
     label: "Notifications",
     alt: "Notifications",
