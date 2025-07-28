@@ -1,6 +1,6 @@
 import BaseInput from "@/components/common/base-input";
+import { useDashboard } from "@/components/layouts/dashboard-layout";
 
-import { useDashboard } from "../../../layouts/dashboard-layout";
 import NavBar from "../_components/navbar";
 
 const MesGloWare = () => {

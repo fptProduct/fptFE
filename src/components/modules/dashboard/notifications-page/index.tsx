@@ -3,8 +3,8 @@ import { Controller, useForm } from "react-hook-form";
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
+import { useDashboard } from "@/components/layouts/dashboard-layout";
 
-import { useDashboard } from "../../../layouts/dashboard-layout";
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
