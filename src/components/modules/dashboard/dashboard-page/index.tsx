@@ -1,11 +1,11 @@
-import CommonButton from "@/components/common/button";
-import CardNotification from "@/components/common/card-notification";
+// import CommonButton from "@/components/common/button";
+// import CardNotification from "@/components/common/card-notification";
 
 const DashboardPage = () => {
   return (
-    <div className="h-screen bg-[#0F0915] p-6">
+    <div className="bg-[#0F0915]">
       Dashboard
-      <div>
+      {/* <div>
         <div className="space-y-3">
           <div>
             <CommonButton title="PRIMARY" variant="primary" />
@@ -42,7 +42,7 @@ const DashboardPage = () => {
           voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
           reiciendis pariatur nobis?
         </CardNotification>
-      </div>
+      </div> */}
     </div>
   );
 };

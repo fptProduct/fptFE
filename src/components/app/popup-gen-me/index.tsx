@@ -58,7 +58,7 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   }, [currentStep, selectedSocials, handleNext]);
 
   return (
-    <div>
+    <div className="bg-black">
       <HeaderPopup
         progressValue={steps[currentStep].progress}
         onNext={currentStep === steps.length - 1 ? onClose : handleNext}
