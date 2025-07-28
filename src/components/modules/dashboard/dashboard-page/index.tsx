@@ -1,48 +1,47 @@
 // import CommonButton from "@/components/common/button";
 // import CardNotification from "@/components/common/card-notification";
+import { useDashboard } from "@/components/layouts/dashboard-layout";
+import Button from "@/components/modules/dashboard/mes-gloWave/components/button";
+import Chart from "@/components/modules/dashboard/mes-gloWave/components/chart";
+
+import NavBar from "../_components/navbar";
+
+const chartTitles = [
+  "Nombre de vues",
+  "Économies d’eau",
+  "Économies financières",
+  "Applications installées",
+  "Abonnés",
+  "Notifications envoyées",
+];
+
+const buttonTitles = [
+  "Créer une GloWave ou modèle",
+  "Créer une notification",
+  "Commander une carte PVC",
+  "Parrainage",
+];
 
 const DashboardPage = () => {
+  const { isCollapsed, setIsCollapsed } = useDashboard();
   return (
-    <div className="bg-[#0F0915]">
-      Dashboard
-      {/* <div>
-        <div className="space-y-3">
-          <div>
-            <CommonButton title="PRIMARY" variant="primary" />
-          </div>
-
-          <div>
-            <CommonButton title="SECONDARY" variant="secondary" />
-          </div>
-
-          <div>
-            <CommonButton title="DESTRUCTIVE" variant="destructive" />
-          </div>
-
-          <div>
-            <CommonButton title="QUATERNARY" variant="quaternary" />
-          </div>
+    <div>
+      <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
+        <p className="text-lg font-semibold">Dashboard</p>
+      </NavBar>
+      <div className="dashboard-gradient1 py-[72px]">
+        <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2 lg:grid-cols-3">
+          {chartTitles.map((title) => (
+            <Chart key={title} title={title} />
+          ))}
         </div>
-        <CardNotification shadow>
-          Lorem ipsum dolor sit, amet consectetur adipisicing elit. Pariatur ab
-          provident magni quis iusto nam voluptatibus enim, est soluta
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          reiciendis pariatur nobis?
-        </CardNotification>
 
-        <CardNotification>
-          Lorem ipsum dolor sit, amet consectetur adipisicing elit. Pariatur ab
-          provident magni quis iusto nam voluptatibus enim, est soluta
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          voluptatem asperiores adipisci? Aliquam alias laborum commodi quidem
-          reiciendis pariatur nobis?
-        </CardNotification>
-      </div> */}
+        <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 lg:grid-cols-4">
+          {buttonTitles.map((title) => (
+            <Button key={title} title={title} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

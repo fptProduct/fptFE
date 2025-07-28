@@ -44,7 +44,7 @@ const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
   return (
     <div className="fixed inset-0 z-50 bg-black flex-center">
       {/* Popup Content */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in">
+      <div className="scrollbar-hide relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in">
         <div className="relative flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
           {/* Close Button */}
 
@@ -135,7 +135,7 @@ const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
 
             <ButtonPrimary
               title="Continuer"
-              className="mt-8 w-full px-5 py-2"
+              className="mb-4 mt-8 w-full px-5 py-2 md:mb-0"
               type="submit"
               isLoading={isLoading}
             />

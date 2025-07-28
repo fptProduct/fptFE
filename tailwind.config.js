@@ -4,15 +4,26 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      screens: {
+      'sm': '640px',
+      'md': '768px',
+      'lg': '1024px',
+      'xl': '1300px', // Custom xl breakpoint
+      '2xl': '1536px',
+    },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: "calc(var(--radius) + 4px)",
+        "2xl": "calc(var(--radius) + 8px)",
       },
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        textMeglowave: "#FFFFFF80",
         blueViolet: "#7700FF",
+        boderSidebar: "#FFFFFF66",
         lavenderGray: "#9D96B0",
         charcoalPurple: "#2c2731",
         darkLavenderGrey: "#332e38",
@@ -30,10 +41,13 @@ export default {
         indigoPlum: "#3b2854",
         blackViolet: "#0F0915",
         darkGraphite: "#1E1C24",
+        darkPurple: "#342a40",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
         },
+        lightGray: "#FFFFFF14",
+        emerald: "#10B981",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -159,7 +173,6 @@ export default {
         ".inherit-rounded": {
           borderRadius: "inherit",
         },
-
       });
     },
   ],

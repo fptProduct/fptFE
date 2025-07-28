@@ -7,20 +7,20 @@ import { Spinner } from "../loading";
 import s from "./index.module.css";
 
 interface CommonButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  title: string;
   isLoading?: boolean;
   className?: string;
   classNameContent?: string;
   variant?: "primary" | "secondary" | "destructive" | "quaternary";
+  children?: React.ReactNode;
 }
 
 const CommonButton = ({
-  title,
   isLoading = false,
   className,
   classNameContent,
   disabled,
   variant = "primary",
+  children,
   ...props
 }: CommonButtonProps) => {
   return (
@@ -41,6 +41,7 @@ const CommonButton = ({
       <span
         className={cn(
           s.Content,
+          "inline-flex w-full items-center justify-center gap-2",
           variant === "primary" && "px-[17px] py-[5px]",
           variant === "secondary" && "px-[18px] py-[6px]",
           variant === "quaternary" && "px-[19px] py-[7px]",
@@ -52,7 +53,7 @@ const CommonButton = ({
             <Spinner size={20} className="text-white" />
           </div>
         ) : null}
-        <span className={cn(isLoading && "invisible")}>{title}</span>
+        {children}
       </span>
     </button>
   );

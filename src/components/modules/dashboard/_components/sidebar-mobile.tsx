@@ -23,7 +23,7 @@ const MOBILE_NAV_ITEMS = [
     id: "notifications",
     icon: Notification,
     label: "Notifications",
-    to: "#",
+    to: RouteNames.Notifications,
   },
   {
     id: "mes-glowave",
@@ -81,10 +81,10 @@ const NavbarIphone = () => {
     <>
       {isMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-darkEggplant/80 backdrop-blur-sm md:hidden"
+          className="bg-deepPurple fixed inset-0 z-40 backdrop-blur-sm lg:hidden"
           onClick={() => setIsMenuOpen(false)}
         >
-          <div className="absolute bottom-16 left-0 right-0 rounded-t-2xl border-t border-gunmetalGray bg-darkEggplant p-4">
+          <div className="bg-deepPurple absolute bottom-16 left-0 right-0 rounded-t-2xl border-t border-GunmetalGray p-4">
             <div className="grid grid-cols-2 gap-4">
               {MENU_ITEMS.map((item) => (
                 <Link
@@ -102,7 +102,7 @@ const NavbarIphone = () => {
         </div>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-gunmetalGray bg-darkEggplant px-4 py-2 md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-GunmetalGray bg-black px-4 py-2 lg:hidden">
         <nav className="flex items-center justify-between">
           {MOBILE_NAV_ITEMS.map((item) => (
             <Link

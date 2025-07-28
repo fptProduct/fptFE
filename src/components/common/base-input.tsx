@@ -11,6 +11,7 @@ interface BaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   isShowClear?: boolean;
   setValue?: (name: string, value: string) => void;
+  card?: boolean;
 }
 
 const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
@@ -38,19 +39,24 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
   const toggleShowPassword = () => setShowPassword((prev) => !prev);
 
   return (
-    <div>
+    <>
       <div className={cn("input-gradient relative rounded-[14px]", className)}>
         <Input
           {...props}
           ref={ref}
           type={type === "password" && showPassword ? "text" : type}
           className={cn(
-            "h-full w-full border-[1.5px] border-darkLavenderGrey py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-outerSpace focus:border-blueViolet focus:outline-none",
+            "input-border h-full w-full border py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-outerSpace focus:border-blueViolet focus:outline-none",
             error && "border-crimsonRed focus:border-crimsonRed",
           )}
           value={value}
         />
-        {value && icon && type !== "password" && (
+        {isShowClear && !value && icon && type !== "password" && (
+          <div className="absolute right-[10px] top-1/2 -translate-y-1/2 text-lg">
+            {icon}
+          </div>
+        )}
+        {!isShowClear && value && icon && type !== "password" && (
           <div className="absolute right-[10px] top-1/2 -translate-y-1/2 text-lg">
             {icon}
           </div>
@@ -77,7 +83,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
         )}
       </div>
       {error && <p className="mt-1 text-sm font-medium text-rose">{error}</p>}
-    </div>
+    </>
   );
 });
 
