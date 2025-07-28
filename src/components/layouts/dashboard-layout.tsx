@@ -7,8 +7,8 @@ import PopupSubscription from "@/components/app/popup-subcription";
 import { cn } from "@/lib/utils";
 
 import PopupProfile from "../app/popup-profile";
-import NavbarIphone from "../modules/dashboard/_components/navbar-mobile";
 import SideBar from "../modules/dashboard/_components/sidebar";
+import NavbarIphone from "../modules/dashboard/_components/sidebar-mobile";
 
 interface DashboardContextType {
   isCollapsed: boolean;

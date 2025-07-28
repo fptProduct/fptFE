@@ -15,7 +15,9 @@ function CardNotification({
 } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={cn(s.Card, shadow && s.BoxShadow, className)} {...props}>
-      <div className={cn(s.CardContent, classNameContent)}>{children}</div>
+      <div className={cn("w-full", s.CardContent, classNameContent)}>
+        {children}
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { RouteNames } from "./route-names";
+
 export const AppName = "AppName";
 export const AccessToken = AppName + "_access_token";
 export const ReferralCode = AppName + "_referral_code";
@@ -17,3 +19,9 @@ export const SlugRegex = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
 export const LetterNumberSpecialCharacterRegex =
   /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/;
 export const EmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const PAGE_TITLES: Record<string, string> = {
+  [RouteNames.DashBoard]: "Dashboard",
+  [RouteNames.MesGloWave]: "Ma GloWave",
+  // Add more routes and their corresponding titles here
+};

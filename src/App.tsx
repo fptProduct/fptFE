@@ -11,7 +11,7 @@ import AppLayout from "@/components/layouts/app-layout";
 import InitLayout from "@/components/layouts/init-layout";
 import ProtectedLayout from "@/components/layouts/protected-layout";
 import ScrollToTop from "@/components/layouts/scroll-to-top";
-import DumbPage from "@/components/modules/dumb-page/index";
+import DumbPage from "@/components/modules/dashboard/dumb-page/index";
 import HomePage from "@/components/modules/home-page/index";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -21,6 +21,7 @@ import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
+import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
@@ -84,7 +85,16 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.MesGloWave,
-            element: <MesGloWare />,
+            children: [
+              {
+                index: true,
+                element: <MesGloWare />,
+              },
+              {
+                path: RouteNames.CreateMesGlowave,
+                element: <CreateGlowave />,
+              },
+            ],
           },
           {
             path: RouteNames.Notifications,
@@ -112,6 +122,10 @@ const router = createBrowserRouter([
             path: RouteNames.forgotPass,
             element: <ForgotPass />,
           },
+          // {
+          //   path: RouteNames.Subscription,
+          //   element: <SubscriptionPricing />,
+          // },
         ],
       },
       {
