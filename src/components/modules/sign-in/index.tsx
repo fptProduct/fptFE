@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
+import CommonButton from "@/components/common/button";
 import ButtonPrimary from "@/components/common/button-primary";
 
 import Simple from "@/assets/Simple.svg";
@@ -95,12 +96,14 @@ const SignInForm = () => {
           />
         </div>
 
-        <ButtonPrimary
-          title="Se connecter"
-          className="mt-8 w-full px-5 py-2"
+        <CommonButton
+          variant="primary"
           type="submit"
           isLoading={isLoading}
-        />
+          className="mt-8 w-full px-5 py-2"
+        >
+          <p>Se connecter</p>
+        </CommonButton>
 
         <div className="mt-4 text-center">
           <Link
