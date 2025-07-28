@@ -25,9 +25,24 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
     [],
   );
 
-  const handleNext = () =>
-    setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
-  const handleBack = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
+  const [checkSkipToNameMode, setCheckSkipToNameMode] = useState(false);
+
+  const handleNext = () => {
+    if (checkSkipToNameMode || currentStep === steps.length - 2) {
+      onClose();
+    } else {
+      setCurrentStep((prev) => Math.min(prev + 1, steps.length - 2));
+    }
+  };
+
+  const handleBack = () => {
+    if (checkSkipToNameMode) {
+      setCurrentStep(0);
+      setCheckSkipToNameMode(false);
+    } else {
+      setCurrentStep((prev) => Math.max(prev - 1, 0));
+    }
+  };
 
   const StepComponent = useMemo(() => {
     switch (steps[currentStep].name) {
@@ -35,7 +50,10 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
         return (
           <CreateMode
             onNext={handleNext}
-            onSkipToNameMode={() => setCurrentStep(4)}
+            onSkipToNameMode={() => {
+              setCheckSkipToNameMode(true);
+              setCurrentStep(4);
+            }}
           />
         );
       case "socialMedia":
