@@ -59,6 +59,7 @@
     "query-string": "^9.2.2",
     "react": "^19.0.0",
     "react-day-picker": "^9.8.0",
+    "react-device-mockups": "^0.1.12",
     "react-dom": "^19.0.0",
     "react-helmet-async": "^2.0.5",
     "react-hook-form": "^7.60.0",

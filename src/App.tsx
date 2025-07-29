@@ -11,7 +11,7 @@ import AppLayout from "@/components/layouts/app-layout";
 import InitLayout from "@/components/layouts/init-layout";
 import ProtectedLayout from "@/components/layouts/protected-layout";
 import ScrollToTop from "@/components/layouts/scroll-to-top";
-import DumbPage from "@/components/modules/dashboard/dumb-page/index";
+// import DumbPage from "@/components/modules/dashboard/dumb-page/index";
 import HomePage from "@/components/modules/home-page/index";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -36,6 +36,7 @@ import { LocaleDefault } from "./services/app/i18n";
 import PWABadge from "./PWABadge";
 
 import "./App.css";
+import DumbPage from "./components/modules/dumb-page/index.tsx";
 
 const router = createBrowserRouter([
   {

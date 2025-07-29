@@ -7,7 +7,7 @@ import PopupSubscription from "@/components/app/popup-subcription";
 import { RouteNames } from "@/services/app/route-names";
 
 import NavbarIphone from "../dashboard/_components/sidebar-mobile";
-import SelectPopup from "../dashboard/create-glowave/_components/select-popup";
+import SelectPopup from "../dashboard/mes-gloWave/_components/select-popup";
 
 function DumbPage() {
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
