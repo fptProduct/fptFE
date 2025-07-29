@@ -3,6 +3,7 @@ import Choice from "@/components/app/popup-gen-me/components/choice";
 import Close from "@/assets/Close.svg";
 import Simple from "@/assets/Simple.svg";
 import UserIcon from "@/assets/user-icon.svg";
+import { RouteNames } from "@/services/app/route-names";
 
 interface SelectPopupProps {
   isOpen?: boolean;
@@ -14,7 +15,7 @@ const OPTIONS = [
     icon: UserIcon,
     title: "Créer une GloWave",
     desc: "Créez votre GloWave à partir de zéro ou en utilisant un modèle existant.",
-    to: "/create-glowave",
+    to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}`,
   },
   {
     icon: Simple,

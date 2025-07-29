@@ -1,17 +1,19 @@
 import { useState } from "react";
 
 import CardNotification from "@/components/common/card-notification";
+import SelectsDropdown, {
+  MenuItem,
+} from "@/components/common/selects-dropdown";
 
 import Cheveron from "@/assets/chevron-icon.svg";
 import Delete from "@/assets/Delete.svg";
 import Dulicate from "@/assets/Dulicate.svg";
-import Logo from "@/assets/Logo.svg";
 import Pen from "@/assets/pen-icon.svg";
 import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
 
-import SelectsDropdown, { MenuItem } from "../../_common/selects-dropdown";
 import InputCheckbox from "../../_components/input-checkbox";
+import Tag from "../../notifications-page/tag";
 
 export interface TeamCardProps {
   name: string;
@@ -61,12 +63,9 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-sm">
-          <button className="flex items-center gap-1 rounded-[20px] border-boderSidebar bg-lavenderGray/30 px-2 py-1 text-lavenderGray">
-            <img src={Logo} alt="logo" className="size-4" />
-            {count} GloWave
-          </button>
-          <button className="flex items-center gap-2 text-lavenderGray">
+        <div className="flex items-center gap-3">
+          <Tag quantity={count} />
+          <button className="flex items-center gap-2 text-sm text-lavenderGray">
             {id}
             <img src={Save} alt="Save" className="size-3" />
           </button>
