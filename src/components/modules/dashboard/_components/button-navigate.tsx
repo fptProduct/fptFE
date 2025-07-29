@@ -32,7 +32,15 @@ const ButtonNavigate: React.FC<ButtonNavigateProps> = ({
     >
       <div className="flex items-center gap-2">
         {icon && (
-          <img src={icon} alt="icon" className={cn("size-4", iconClassName)} />
+          <img
+            src={icon}
+            alt="icon"
+            className={cn(
+              "size-4 transition-all duration-200",
+              iconClassName,
+              isActive ? "brightness-125 contrast-125" : "opacity-50",
+            )}
+          />
         )}
         {children}
       </div>

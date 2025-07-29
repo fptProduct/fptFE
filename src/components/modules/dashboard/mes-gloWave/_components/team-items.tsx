@@ -9,8 +9,8 @@ import Pen from "@/assets/pen-icon.svg";
 import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
 
-import SelectsDropdown, { MenuItem } from "../../_common/selects-dropdown";
 import InputCheckbox from "../../_components/input-checkbox";
+import SelectsDropdown, { MenuItem } from "../../_components/selects-dropdown";
 import Tag from "../../notifications-page/tag";
 
 export interface TeamCardProps {

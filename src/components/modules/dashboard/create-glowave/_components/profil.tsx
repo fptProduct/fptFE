@@ -23,14 +23,14 @@ export type ProfileFormValues = z.infer<typeof profileSchema>;
 interface ProfilProps {
   control: Control<ProfileFormValues>;
   preview: string | null;
-  // onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
 }
 
 const Profil = ({
   control,
   preview,
-  //   onFileChange,
+  onFileChange,
   onFieldChange,
 }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,7 +45,7 @@ const Profil = ({
             hidden
             accept="image/*"
             ref={fileInputRef}
-            // onChange={onFileChange}
+            onChange={onFileChange}
           />
           <div
             className="relative flex size-20 cursor-pointer items-center justify-center rounded-full bg-charcoalPurple"

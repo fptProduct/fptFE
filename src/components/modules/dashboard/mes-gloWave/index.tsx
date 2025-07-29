@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -31,25 +31,22 @@ type FormValues = z.infer<typeof searchSchema>;
 type TabType = "mes" | "modeles";
 
 const MesGloWare = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
 
-  // Get initial tab from URL or default to "mes"
-  const initialTab = useMemo(() => {
-    const params = new URLSearchParams(location.search);
-    const tab = params.get("tab");
-    return (tab === "mes" || tab === "modeles" ? tab : "mes") as TabType;
-  }, [location.search]);
-
-  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+  // Get current tab from URL or default to "mes"
+  const currentTab = searchParams.get("tab") as TabType;
+  const [activeTab, setActiveTab] = useState<TabType>(
+    currentTab && ["mes", "modeles"].includes(currentTab) ? currentTab : "mes",
+  );
 
   // Update URL when tab changes
-  const handleTabChange = (tab: TabType) => {
-    setActiveTab(tab);
-    navigate(`?tab=${tab}`, { replace: true });
-  };
+  useEffect(() => {
+    if (activeTab !== currentTab) {
+      setSearchParams({ tab: activeTab });
+    }
+  }, [activeTab, currentTab, setSearchParams]);
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
@@ -57,6 +54,10 @@ const MesGloWare = () => {
       search: "",
     },
   });
+
+  const handleTabChange = (tab: TabType) => {
+    setActiveTab(tab);
+  };
 
   // Thêm state cho checkbox tổng
   const [isAllChecked, setIsAllChecked] = useState(false);

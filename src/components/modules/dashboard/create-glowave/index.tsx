@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import CommonButton from "@/components/common/button";
@@ -25,12 +26,29 @@ type TabType = "profil" | "design" | "widgets" | "contact";
 
 const CreateGlowave = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
-  const [activeTab, setActiveTab] = useState<TabType>("profil");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Get state from URL or default to "profil"
+  const currentState = searchParams.get("state") as TabType;
+  const [activeTab, setActiveTab] = useState<TabType>(
+    currentState &&
+      ["profil", "design", "widgets", "contact"].includes(currentState)
+      ? currentState
+      : "profil",
+  );
+
   const [preview, setPreview] = useState<string | null>(null);
   const [formValues, setFormValues] = useState({
     title: "",
     bio: "",
   });
+
+  // Update URL when state changes
+  useEffect(() => {
+    if (activeTab !== currentState) {
+      setSearchParams({ state: activeTab });
+    }
+  }, [activeTab, currentState, setSearchParams]);
 
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -45,13 +63,13 @@ const CreateGlowave = () => {
     setActiveTab(tab);
   };
 
-  // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const file = e.target.files?.[0];
-  //   if (file) {
-  //     const url = URL.createObjectURL(file);
-  //     setPreview(url);
-  //   }
-  // };
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setPreview(url);
+    }
+  };
 
   const handleFieldChange = (field: string, value: string) => {
     setFormValues((prev) => ({
@@ -74,7 +92,7 @@ const CreateGlowave = () => {
           <Profil
             control={control}
             preview={preview}
-            // onFileChange={handleFileChange}
+            onFileChange={handleFileChange}
             onFieldChange={handleFieldChange}
           />
         );

@@ -25,6 +25,7 @@ import CreateGlowave from "./components/modules/dashboard/create-glowave/index.t
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
+import DumbPage from "./components/modules/dumb-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 import SignInForm from "./components/modules/sign-in/index.tsx";
@@ -36,7 +37,6 @@ import { LocaleDefault } from "./services/app/i18n";
 import PWABadge from "./PWABadge";
 
 import "./App.css";
-import DumbPage from "./components/modules/dumb-page/index.tsx";
 
 const router = createBrowserRouter([
   {

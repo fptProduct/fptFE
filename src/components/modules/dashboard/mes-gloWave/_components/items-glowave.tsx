@@ -15,7 +15,7 @@ import share from "@/assets/share.svg";
 import view from "@/assets/view.svg";
 import { cn } from "@/lib/utils";
 
-import SelectsDropdown, { MenuItem } from "../../_common/selects-dropdown";
+import SelectsDropdown, { MenuItem } from "../../_components/selects-dropdown";
 
 export interface GloWaveItemProps {
   name: string;
