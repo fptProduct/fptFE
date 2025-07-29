@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
@@ -37,6 +37,20 @@ const DashboardLayout = () => {
   const check = localStorage.getItem("check");
   const checkValue = check ? JSON.parse(check) : false;
 
+  const hasPopup = !isComplete && checkValue;
+
+  useEffect(() => {
+    if (hasPopup) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [hasPopup]);
+
   const handleProfileComplete = () => {
     setShowProfilePopup(false);
     setShowSubscriptionPopup(true);
@@ -53,32 +67,37 @@ const DashboardLayout = () => {
 
   return (
     <DashboardContext.Provider value={{ isCollapsed, setIsCollapsed }}>
-      <div className="min-h-screen">
+      <div className="relative min-h-screen">
+        {/* Sidebar desktop */}
         <div className="hidden lg:block">
           <SideBar isCollapsed={isCollapsed} />
         </div>
-        <SidebarIphone />
+
+        {!hasPopup && <SidebarIphone />}
 
         <main
           className={cn(
-            "dashboard-gradient min-h-screen overflow-y-auto transition-all duration-200",
+            "dashboard-gradient min-h-screen transition-all duration-200",
             isCollapsed
               ? "lg:ml-[var(--sidebar-collapsed-width)]"
               : "lg:ml-[var(--sidebar-full-width)]",
+            hasPopup ? "overflow-hidden" : "overflow-y-auto",
           )}
         >
-          <div className="">
-            <Outlet />
-          </div>
+          <Outlet />
         </main>
-        {!isComplete && checkValue && (
+
+        {/* Popup flow */}
+        {hasPopup && (
           <div className="absolute inset-0 z-40 bg-black">
+            {/* Popup profile */}
             <PopupProfile
               isOpen={showProfilePopup}
               onClose={() => setShowProfilePopup(false)}
               onComplete={handleProfileComplete}
             />
 
+            {/* Popup subscription */}
             {showSubscriptionPopup && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
                 <div className="relative z-10 max-h-[99vh] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -87,6 +106,7 @@ const DashboardLayout = () => {
               </div>
             )}
 
+            {/* Popup GenMe */}
             {showGenMePopup && <PopupGenMe onClose={handleGenMeComplete} />}
           </div>
         )}

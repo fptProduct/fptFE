@@ -5120,11 +5120,6 @@ react-day-picker@^9.8.0:
     date-fns "4.1.0"
     date-fns-jalali "4.1.0-0"
 
-react-device-mockups@^0.1.12:
-  version "0.1.12"
-  resolved "https://registry.yarnpkg.com/react-device-mockups/-/react-device-mockups-0.1.12.tgz#066e6499393eb127f4c260a6fa5561c7e3c22106"
-  integrity sha512-ne45CDegHdk0zfhSTetgNj5xgXUC3m3iEZiyhq8XekiyDwcBEfxf4PdCayeVr+GQc7Me9ah8jibRhBQNlBkbLg==
-
 react-dom@^19.0.0:
   version "19.1.0"
   resolved "https://registry.npmjs.org/react-dom/-/react-dom-19.1.0.tgz#133558deca37fa1d682708df8904b25186793623"

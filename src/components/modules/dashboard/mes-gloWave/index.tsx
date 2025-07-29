@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -32,21 +31,8 @@ type TabType = "mes" | "modeles";
 
 const MesGloWare = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
-  const [searchParams, setSearchParams] = useSearchParams();
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
-
-  // Get current tab from URL or default to "mes"
-  const currentTab = searchParams.get("tab") as TabType;
-  const [activeTab, setActiveTab] = useState<TabType>(
-    currentTab && ["mes", "modeles"].includes(currentTab) ? currentTab : "mes",
-  );
-
-  // Update URL when tab changes
-  useEffect(() => {
-    if (activeTab !== currentTab) {
-      setSearchParams({ tab: activeTab });
-    }
-  }, [activeTab, currentTab, setSearchParams]);
+  const [activeTab, setActiveTab] = useState<TabType>("mes");
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
@@ -59,7 +45,6 @@ const MesGloWare = () => {
     setActiveTab(tab);
   };
 
-  // Thêm state cho checkbox tổng
   const [isAllChecked, setIsAllChecked] = useState(false);
 
   const tabs = [

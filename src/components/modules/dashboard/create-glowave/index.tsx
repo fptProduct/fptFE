@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import CommonButton from "@/components/common/button";
@@ -26,29 +25,12 @@ type TabType = "profil" | "design" | "widgets" | "contact";
 
 const CreateGlowave = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  // Get state from URL or default to "profil"
-  const currentState = searchParams.get("state") as TabType;
-  const [activeTab, setActiveTab] = useState<TabType>(
-    currentState &&
-      ["profil", "design", "widgets", "contact"].includes(currentState)
-      ? currentState
-      : "profil",
-  );
-
+  const [activeTab, setActiveTab] = useState<TabType>("profil");
   const [preview, setPreview] = useState<string | null>(null);
   const [formValues, setFormValues] = useState({
     title: "",
     bio: "",
   });
-
-  // Update URL when state changes
-  useEffect(() => {
-    if (activeTab !== currentState) {
-      setSearchParams({ state: activeTab });
-    }
-  }, [activeTab, currentState, setSearchParams]);
 
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -136,7 +118,7 @@ const CreateGlowave = () => {
       <div className="mt-8 flex h-full">
         {/* Left Panel - Editing Form */}
         <div className="flex-1 overflow-y-auto p-4 py-[72px]">
-          <div className="mx-auto max-w-[600px]">
+          <div className="mx-auto max-w-[760px]">
             <div className="mb-[30px] flex items-center justify-center">
               <div className="flex items-center rounded-full border-2 border-lightGray p-1">
                 {tabs.map((tab) => (
@@ -159,7 +141,7 @@ const CreateGlowave = () => {
         </div>
 
         {/* Right Panel - Preview */}
-        <div className="bg-[#1C1C1E]">
+        <div className="m-auto min-h-screen max-w-[460px] bg-[#1C1C1E]">
           <p className="mt-10 p-[15px] text-xs text-lavenderGray">Preview</p>
           <IphoneLayout
             title={formValues.title}

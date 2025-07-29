@@ -91,7 +91,7 @@ const CreateProfile = ({ onClose }: CreateProfileProps) => {
         </div>
         <ButtonPrimary
           title="Découvrez votre GloWave !"
-          className="mb-[100px] mt-8 h-[38px] w-[237px] md:mb-0 md:mt-[60px]"
+          className="mb-10 mt-8 h-[38px] w-[237px] md:mb-0 md:mt-[60px]"
           type="submit"
           isLoading={isLoading}
         />

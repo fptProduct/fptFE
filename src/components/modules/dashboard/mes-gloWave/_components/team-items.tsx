@@ -1,6 +1,9 @@
 import { useState } from "react";
 
 import CardNotification from "@/components/common/card-notification";
+import SelectsDropdown, {
+  MenuItem,
+} from "@/components/common/selects-dropdown";
 
 import Cheveron from "@/assets/chevron-icon.svg";
 import Delete from "@/assets/Delete.svg";
@@ -10,7 +13,6 @@ import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
 
 import InputCheckbox from "../../_components/input-checkbox";
-import SelectsDropdown, { MenuItem } from "../../_components/selects-dropdown";
 import Tag from "../../notifications-page/tag";
 
 export interface TeamCardProps {
