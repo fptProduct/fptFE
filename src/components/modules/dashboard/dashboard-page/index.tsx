@@ -1,8 +1,8 @@
 // import CommonButton from "@/components/common/button";
 // import CardNotification from "@/components/common/card-notification";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
-import Button from "@/components/modules/dashboard/mes-gloWave/components/button";
-import Chart from "@/components/modules/dashboard/mes-gloWave/components/chart";
+import Button from "@/components/modules/dashboard/dashboard-page/components/button";
+import Chart from "@/components/modules/dashboard/dashboard-page/components/chart";
 
 import NavBar from "../_components/navbar";
 
