@@ -15,6 +15,7 @@ import Widget from "@/assets/widget.svg";
 
 import NavBar from "../_components/navbar";
 
+import ContactPage from "./_components/contact";
 import IphoneLayout from "./_components/iphone-layout";
 import Profil, {
   type ProfileFormValues,
@@ -83,7 +84,7 @@ const CreateGlowave = () => {
       case "widgets":
         return <div>Widgets Content</div>;
       case "contact":
-        return <div>Contact Content</div>;
+        return <ContactPage />;
       default:
         return null;
     }
