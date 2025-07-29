@@ -1,5 +1,7 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
@@ -12,15 +14,33 @@ interface PopupProfileProps {
   onComplete: () => void;
 }
 
+export const profileSchema = z.object({
+  name: z.string().min(1, "Champs requis."),
+  additionalAddress: z.string().min(1, "Champs requis."),
+  postalCode: z.string().min(1, "Champs requis."),
+  city: z.string().min(1, "Champs requis."),
+  country: z.string().min(1, "Champs requis."),
+});
+
+export type Profile = z.infer<typeof profileSchema>;
+
 const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
   // const navigate = useNavigate();
 
   const {
-    register,
     handleSubmit,
-    formState: { errors, isSubmitting: isLoading },
-    setValue,
-  } = useForm();
+    control,
+    formState: { isSubmitting: isLoading },
+  } = useForm<Profile>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: "",
+      additionalAddress: "",
+      postalCode: "",
+      city: "",
+      country: "",
+    },
+  });
 
   const onSubmit = async (data: any) => {
     try {
@@ -64,72 +84,80 @@ const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
             {/* Address */}
             <div className="mt-3 space-y-2">
               <BaseLabel title="Adresse" />
-              <BaseInput
-                {...register("address", {
-                  required: "Champs requis.",
-                })}
-                type="text"
-                placeholder="Entrez votre adresse"
-                error={errors.address?.message as string}
-                setValue={setValue}
+              <Controller
+                name="name"
+                control={control}
+                render={({ field, fieldState: { error } }) => (
+                  <BaseInput
+                    {...field}
+                    placeholder="Entrez votre adresse"
+                    error={error?.message}
+                  />
+                )}
               />
             </div>
 
             {/* Additional Address */}
             <div className="mt-3 space-y-2">
               <BaseLabel title="Complément d'adresse (facultatif)" />
-              <BaseInput
-                {...register("additionalAddress")}
-                type="text"
-                placeholder="Entrez votre complément d'adresse"
-                error={errors.additionalAddress?.message as string}
-                setValue={setValue}
+              <Controller
+                name="additionalAddress"
+                control={control}
+                render={({ field, fieldState: { error } }) => (
+                  <BaseInput
+                    {...field}
+                    placeholder="Entrez votre complément d'adresse"
+                    error={error?.message}
+                  />
+                )}
               />
             </div>
 
             {/* Postal Code */}
             <div className="mt-3 space-y-2">
               <BaseLabel title="Code postal" />
-              <BaseInput
-                {...register("postalCode", {
-                  required: "Champs requis.",
-                  pattern: {
-                    value: /^\d{5}$/,
-                    message: "Code postal invalide",
-                  },
-                })}
-                type="text"
-                placeholder="Entrez votre code postal"
-                error={errors.postalCode?.message as string}
-                setValue={setValue}
+              <Controller
+                name="postalCode"
+                control={control}
+                render={({ field, fieldState: { error } }) => (
+                  <BaseInput
+                    {...field}
+                    placeholder="Entrez votre code postal"
+                    error={error?.message}
+                  />
+                )}
               />
             </div>
 
             {/* City */}
             <div className="mt-3 space-y-2">
               <BaseLabel title="Ville" />
-              <BaseInput
-                {...register("city", {
-                  required: "Champs requis.",
-                })}
-                type="text"
-                placeholder="Entrez votre ville"
-                error={errors.city?.message as string}
-                setValue={setValue}
+              <Controller
+                name="city"
+                control={control}
+                render={({ field, fieldState: { error } }) => (
+                  <BaseInput
+                    {...field}
+                    placeholder="Entrez votre ville"
+                    error={error?.message}
+                  />
+                )}
               />
             </div>
 
             {/* Country */}
             <div className="mt-3 space-y-2">
               <BaseLabel title="Pays" />
-              <BaseInput
-                {...register("country", {
-                  required: "Champs requis.",
-                })}
-                type="text"
-                placeholder="Entrez votre pays"
-                error={errors.country?.message as string}
-                setValue={setValue}
+              <Controller
+                name="country"
+                control={control}
+                render={({ field, fieldState: { error } }) => (
+                  <BaseInput
+                    {...field}
+                    placeholder="Entrez votre pays"
+                    error={error?.message}
+                  />
+                )}
               />
             </div>
 
