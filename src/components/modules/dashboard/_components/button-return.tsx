@@ -18,7 +18,7 @@ const ButtonReturn = ({
     <Link
       to={href}
       className={cn(
-        "md:bg-phantomGrape flex h-max w-max cursor-pointer items-center justify-center gap-0 rounded-[6px] md:h-[31px] md:w-[72px] md:gap-[6px]",
+        "flex h-max w-max cursor-pointer items-center justify-center gap-0 rounded-[6px] md:h-[31px] md:w-[72px] md:gap-[6px] md:bg-phantomGrape",
         className,
       )}
       onClick={onClick}

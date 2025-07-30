@@ -66,7 +66,7 @@ const MENU_ITEMS = [
   },
 ];
 
-const NavbarIphone = () => {
+const SidebarIphone = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -126,4 +126,4 @@ const NavbarIphone = () => {
   );
 };
 
-export default NavbarIphone;
+export default SidebarIphone;

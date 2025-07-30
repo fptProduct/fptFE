@@ -43,7 +43,7 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
           Programmer l’envoi
         </span>
         <div
-          className="bg-mistyMauve absolute right-0 flex size-[18px] cursor-pointer items-center justify-center rounded"
+          className="absolute right-0 flex size-[18px] cursor-pointer items-center justify-center rounded bg-mistyMauve"
           onClick={onClose}
         >
           <AppIcon src="/assets/close-2.svg" width={14} height={14} />
