@@ -44,7 +44,7 @@ const CardItem = ({ card, type }: CardItemProps) => {
 
   const handleModifier = () => {
     navigate(RouteNames.NotificationPush, {
-      state: { id: "1" },
+      state: { id: "1", title: card.title, content: card.desc },
     });
   };
 
