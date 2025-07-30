@@ -8,10 +8,10 @@ export default {
         sm: "640px",
         md: "768px",
         lg: "1024px",
-        xl: "1200px", // Custom xl breakpoint
+        xl: "1200px",
         "2xl": "1536px",
       },
-      borderRadius: {
+      borderRadius: { 
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
@@ -42,6 +42,8 @@ export default {
         blackViolet: "#0F0915",
         darkGraphite: "#1E1C24",
         darkPurple: "#342a40",
+        phantomGrape: "#1b1521",
+        mistyMauve: "#413c4c",
         darkTranslucen: "#0A001A1A",
         darkGray: "#60536d",
         negatif: {

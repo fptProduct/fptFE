@@ -1,9 +1,12 @@
 import { Controller, useForm } from "react-hook-form";
+import { Link } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
+
+import { RouteNames } from "@/services/app/route-names";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -95,10 +98,18 @@ const NotificationsPage = () => {
           <p className="text-lg font-semibold">Notification</p>
           <CommonButton variant="primary" className="z-40">
             <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
-            <span className="hidden text-base md:block">
+            <Link
+              to={RouteNames.NotificationPush}
+              className="hidden text-base md:block"
+            >
               Créer une notification
-            </span>
-            <span className="block text-base md:hidden">Créer</span>
+            </Link>
+            <Link
+              to={RouteNames.NotificationPush}
+              className="block text-base md:hidden"
+            >
+              Créer
+            </Link>
           </CommonButton>
         </div>
       </NavBar>
