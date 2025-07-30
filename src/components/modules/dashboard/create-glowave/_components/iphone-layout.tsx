@@ -34,11 +34,11 @@ const IphoneLayout = ({
             {preview ? (
               <img
                 src={preview}
-                alt="app icon"
-                className="size-full object-cover"
+                alt="appIcon"
+                className="size-full rounded-full object-cover"
               />
             ) : (
-              <img src={Picture} alt="app icon" className="size-full" />
+              <img src={Picture} alt="appIcon" className="size-full" />
             )}
           </div>
 

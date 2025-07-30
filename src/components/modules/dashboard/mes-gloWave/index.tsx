@@ -139,7 +139,7 @@ const MesGloWare = () => {
           </div>
         </div>
         {activeTab === "mes" ? (
-          <div className="mt-9 flex w-full flex-col gap-6">
+          <div className="flex w-full flex-col gap-6 lg:mt-9">
             {/* Online */}
             <div className="flex flex-col gap-4">
               <h2 className="text-sm font-medium text-lavenderGray">

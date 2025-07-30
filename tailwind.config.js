@@ -46,6 +46,8 @@ export default {
         mistyMauve: "#413c4c",
         darkTranslucen: "#0A001A1A",
         darkGray: "#60536d",
+        darkButton: "#140C1D",
+        deepPurple: "#FFFFFF08",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

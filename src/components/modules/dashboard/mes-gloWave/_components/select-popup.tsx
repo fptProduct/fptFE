@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router";
+
 import AppIcon from "@/components/app/app-icon";
 import Choice from "@/components/app/popup-gen-me/components/choice";
 
@@ -24,6 +26,8 @@ const OPTIONS = [
 ];
 
 const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
+  const navigate = useNavigate();
+
   if (!isOpen) return null;
 
   return (
@@ -58,7 +62,7 @@ const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
               title={option.title}
               desc={option.desc}
               onClick={() => {
-                window.location.href = option.to;
+                navigate(option.to);
                 onClose?.();
               }}
               className="rounded-[9px] p-3 transition-colors duration-200 hover:bg-white/10"

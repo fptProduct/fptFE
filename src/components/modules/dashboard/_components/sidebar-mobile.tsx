@@ -84,7 +84,7 @@ const SidebarIphone = () => {
           className="bg-deepPurple fixed inset-0 z-40 backdrop-blur-sm lg:hidden"
           onClick={() => setIsMenuOpen(false)}
         >
-          <div className="bg-deepPurple absolute bottom-16 left-0 right-0 rounded-t-2xl border-t border-GunmetalGray p-4">
+          <div className="absolute bottom-12 left-0 right-0 rounded-t-2xl border-t border-GunmetalGray bg-GunmetalGray/70 p-4 backdrop-blur-md">
             <div className="grid grid-cols-2 gap-4">
               {MENU_ITEMS.map((item) => (
                 <Link

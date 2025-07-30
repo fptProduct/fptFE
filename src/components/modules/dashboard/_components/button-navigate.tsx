@@ -23,26 +23,26 @@ const ButtonNavigate: React.FC<ButtonNavigateProps> = ({
     <button
       onClick={onClick}
       className={cn(
-        "rounded-full border-2 px-2 py-1.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none md:px-3 md:py-[6px] md:text-base",
+        "flex items-center gap-1 rounded-full border-2 px-2 py-1 text-xs font-medium transition-all duration-200 focus-visible:outline-none sm:gap-2 sm:px-3 sm:py-1.5 sm:text-sm md:py-[6px] lg:text-base",
         isActive
           ? "border-lightGray bg-lightGray text-white"
           : "border-transparent bg-transparent text-lavenderGray",
         className,
       )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         {icon && (
           <img
             src={icon}
             alt="icon"
             className={cn(
-              "size-4 transition-all duration-200",
+              "size-3.5 transition-all duration-200 sm:size-4",
               iconClassName,
               isActive ? "brightness-125 contrast-125" : "opacity-50",
             )}
           />
         )}
-        {children}
+        <span className="whitespace-nowrap">{children}</span>
       </div>
     </button>
   );
