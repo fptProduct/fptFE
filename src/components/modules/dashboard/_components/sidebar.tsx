@@ -142,7 +142,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {!isCollapsed && (
         <>
           <div className="mb-[60px] mt-auto">
-            <PackProgress current={7} total={30} />
+            <PackProgress current={8} total={30} />
           </div>
 
           <div className="mb-[78px] flex items-end justify-between">

@@ -8,13 +8,15 @@ import ButtonNavigate from "@/components/modules/dashboard/_components/button-na
 
 import Contact from "@/assets/contact.svg";
 import Optione from "@/assets/option.svg";
-import Right from "@/assets/right.svg";
 import Share from "@/assets/share.svg";
 import Sheet from "@/assets/sheet.svg";
 import Widget from "@/assets/widget.svg";
+import { RouteNames } from "@/services/app/route-names";
 
+import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
+import ButtonNavbarMobile from "./_components/button-navbar-mobile";
 import ContactPage from "./_components/contact";
 import IphoneLayout from "./_components/iphone-layout";
 import Profil, {
@@ -91,15 +93,13 @@ const CreateGlowave = () => {
   };
 
   return (
-    <div>
+    <>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="ml-[10px] flex w-full items-center justify-between">
-          <button className="flex items-center gap-3 rounded-[6px] bg-GunmetalGray px-2 py-[6px]">
-            <img src={Right} alt="right" className="h-2 w-1" />
-            <p className="text-sm font-medium">Retour</p>
-          </button>
+          <ButtonReturn href={RouteNames.MesGloWave} />
           <p className="text-lg font-semibold text-white">Ma GloWave</p>
-          <div className="flex justify-center gap-[10px]">
+
+          <div className="hidden justify-center gap-[10px] md:flex">
             <button className="flex items-center gap-2">
               <img src={Optione} alt="Optione" />
               <p className="text-sm font-medium text-lavenderGray">Options</p>
@@ -112,14 +112,26 @@ const CreateGlowave = () => {
               <p className="text-base font-normal">Publier</p>
             </CommonButton>
           </div>
+
+          <CommonButton variant="primary" className="md:hidden">
+            <p className="text-base font-normal">Publier</p>
+          </CommonButton>
         </div>
+        <ButtonNavbarMobile
+          title={formValues.title}
+          bio={formValues.bio}
+          preview={preview}
+        />
       </NavBar>
 
       {/* Split Layout Content */}
-      <div className="mt-8 flex h-full">
+      <div className="mt-[72px] flex flex-col py-[72px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
         {/* Left Panel - Editing Form */}
-        <div className="flex-1 overflow-y-auto p-4 py-[72px]">
-          <div className="mx-auto max-w-[760px]">
+        <div className="flex-1 overflow-y-auto p-4 lg:py-[72px]">
+          <div className="mx-auto max-w-[600px]">
+            <p className="mb-3 text-center text-base font-medium text-textMeglowave">
+              GloWave sans modèle
+            </p>
             <div className="mb-[30px] flex items-center justify-center">
               <div className="flex items-center rounded-full border-2 border-lightGray p-1">
                 {tabs.map((tab) => (
@@ -142,16 +154,18 @@ const CreateGlowave = () => {
         </div>
 
         {/* Right Panel - Preview */}
-        <div className="m-auto min-h-screen max-w-[460px] bg-[#1C1C1E]">
+        <div className="hidden min-h-screen bg-[#1C1C1E] md:block md:min-h-0">
           <p className="mt-10 p-[15px] text-xs text-lavenderGray">Preview</p>
-          <IphoneLayout
-            title={formValues.title}
-            bio={formValues.bio}
-            preview={preview}
-          />
+          <div className="flex justify-center pb-20 lg:pb-0">
+            <IphoneLayout
+              title={formValues.title}
+              bio={formValues.bio}
+              preview={preview}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

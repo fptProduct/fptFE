@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Control, Controller } from "react-hook-form";
 import * as z from "zod";
 
@@ -6,10 +6,13 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
 
+import ButtonAdd from "@/assets/button_add.svg";
 import Cheveron from "@/assets/chevron-icon.svg";
 import pen from "@/assets/pen-icon.svg";
 import picture from "@/assets/picture-icon.svg";
 import Right from "@/assets/right.svg";
+
+import SocialNetworkPopup from "./socialnetwork-popup";
 
 export const profileSchema = z.object({
   avatar: z.any().optional(),
@@ -34,6 +37,14 @@ const Profil = ({
   onFieldChange,
 }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [titleLength, setTitleLength] = useState(0);
+  const [bioLength, setBioLength] = useState(0);
+
+  const handleSocialNetworkSelect = (network: string) => {
+    // Handle the selected social network here
+    console.log("Selected network:", network);
+  };
 
   return (
     <div className="">
@@ -71,17 +82,24 @@ const Profil = ({
             name="title"
             control={control}
             render={({ field, fieldState: { error } }) => (
-              <BaseInput
-                {...field}
-                type="text"
-                placeholder="Titre de votre GloWave"
-                error={error?.message}
-                isShowClear
-                onChange={(e) => {
-                  field.onChange(e);
-                  onFieldChange("title", e.target.value);
-                }}
-              />
+              <>
+                <BaseInput
+                  {...field}
+                  type="text"
+                  placeholder="Titre de votre GloWave"
+                  error={error?.message}
+                  isShowClear
+                  maxLength={25}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    onFieldChange("title", e.target.value);
+                    setTitleLength(e.target.value.length);
+                  }}
+                />
+                <p className="mt-1 text-right text-[10px] text-boderSidebar">
+                  {titleLength}/25
+                </p>
+              </>
             )}
           />
         </div>
@@ -94,29 +112,36 @@ const Profil = ({
           name="bio"
           control={control}
           render={({ field, fieldState: { error } }) => (
-            <BaseTextarea
-              {...field}
-              placeholder="Votre bio ici..."
-              error={error?.message}
-              className="h-32"
-              onChange={(e) => {
-                field.onChange(e);
-                onFieldChange("bio", e.target.value);
-              }}
-            />
+            <>
+              <BaseTextarea
+                {...field}
+                placeholder="Votre bio ici..."
+                error={error?.message}
+                className="h-32"
+                maxLength={80}
+                onChange={(e) => {
+                  field.onChange(e);
+                  onFieldChange("bio", e.target.value);
+                  setBioLength(e.target.value.length);
+                }}
+              />
+              <p className="mt-1 text-right text-[10px] text-boderSidebar">
+                {bioLength}/80
+              </p>
+            </>
           )}
         />
       </div>
 
       {/* Social Networks Section */}
-      <div>
-        <p className="mb-2 text-sm text-gray-400">
+      <div className="flex flex-col">
+        <p className="mb-[30px] mt-3 flex items-center gap-2 text-sm text-gray-400">
           Ajoutez vos réseaux sociaux
-          <button>
-            <img src="" alt="" />
+          <button onClick={() => setIsPopupOpen(true)}>
+            <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
           </button>
         </p>
-        <div className="flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1">
+        <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1">
           <button className="flex size-7 items-center justify-center rounded-full">
             <img src={Right} alt="Right" className="size-3" />
           </button>
@@ -125,6 +150,13 @@ const Profil = ({
           </button>
         </div>
       </div>
+
+      {/* Social Network Popup */}
+      <SocialNetworkPopup
+        isOpen={isPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+        onSelect={handleSocialNetworkSelect}
+      />
     </div>
   );
 };
