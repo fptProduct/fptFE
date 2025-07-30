@@ -339,3 +339,15 @@ button:focus-visible {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+.filter-blur {
+  backdrop-filter: blur(60px);
+}
+
+.background-calendar {
+  background: rgba(55, 46, 71, 0.5);
+}
+
+.text-quaternary {
+  color: rgba(255, 255, 255, 0.7);
+}

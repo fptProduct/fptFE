@@ -8,6 +8,7 @@ import { Input } from "../ui/input";
 interface BaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: string | React.ReactNode;
   className?: string;
+  classNameInput?: string;
   error?: string;
   isShowClear?: boolean;
   setValue?: (name: string, value: string) => void;
@@ -20,6 +21,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
     value,
     icon,
     className = "",
+    classNameInput = "",
     error,
     name,
     setValue,
@@ -48,6 +50,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
           className={cn(
             "input-border h-full w-full border py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-outerSpace focus:border-blueViolet focus:outline-none",
             error && "border-crimsonRed focus:border-crimsonRed",
+            classNameInput,
           )}
           value={value}
         />

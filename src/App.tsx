@@ -24,6 +24,7 @@ import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
+import NotificationPushPage from "./components/modules/dashboard/notification-push-page/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
@@ -98,7 +99,17 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Notifications,
-            element: <NotificationsPage />,
+
+            children: [
+              {
+                index: true,
+                element: <NotificationsPage />,
+              },
+              {
+                path: RouteNames.NotificationPush,
+                element: <NotificationPushPage />,
+              },
+            ],
           },
         ],
       },
