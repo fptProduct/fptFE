@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { fr } from "date-fns/locale";
 
 import AppIcon from "@/components/app/app-icon";
@@ -15,6 +15,7 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
   const [selectedDate, setSelectedDate] = useState<Date>(
     defaultDate || new Date(),
   );
+
   const [hour, setHour] = useState(selectedDate.getHours());
   const [minute, setMinute] = useState(selectedDate.getMinutes());
   const [hourInput, setHourInput] = useState(hour.toString().padStart(2, "0"));
@@ -22,18 +23,51 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
     minute.toString().padStart(2, "0"),
   );
 
-  useEffect(() => {
-    setHour(selectedDate.getHours());
-    setMinute(selectedDate.getMinutes());
-    setHourInput(selectedDate.getHours().toString().padStart(2, "0"));
-    setMinuteInput(selectedDate.getMinutes().toString().padStart(2, "0"));
-  }, [selectedDate]);
-
   const handleConfirm = () => {
     const date = new Date(selectedDate);
     date.setHours(hour);
     date.setMinutes(minute);
     onConfirm(date);
+  };
+
+  const handleChangeHour = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let val = e.target.value.replace(/\D/g, "");
+    if (val.length > 2) val = val.slice(0, 2);
+    setHourInput(val);
+  };
+
+  const handleChangeMinute = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let val = e.target.value.replace(/\D/g, "");
+    if (val.length > 2) val = val.slice(0, 2);
+    setMinuteInput(val);
+  };
+
+  const handleBlurHour = () => {
+    const num = Number(hourInput);
+    if (!hourInput) {
+      setHour(7);
+      setHourInput("07");
+    } else if (num > 23) {
+      setHour(23);
+      setHourInput("23");
+    } else {
+      setHour(num);
+      setHourInput(num.toString().padStart(2, "0"));
+    }
+  };
+
+  const handleBlurMinute = () => {
+    const num = Number(minuteInput);
+    if (!minuteInput) {
+      setMinute(0);
+      setMinuteInput("00");
+    } else if (num > 59) {
+      setMinute(59);
+      setMinuteInput("59");
+    } else {
+      setMinute(num);
+      setMinuteInput(num.toString().padStart(2, "0"));
+    }
   };
 
   return (
@@ -43,7 +77,7 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
           Programmer l’envoi
         </span>
         <div
-          className="absolute right-0 flex size-[18px] cursor-pointer items-center justify-center rounded bg-mistyMauve"
+          className="bg-mistyMauve absolute right-0 flex size-[18px] cursor-pointer items-center justify-center rounded"
           onClick={onClose}
         >
           <AppIcon src="/assets/close-2.svg" width={14} height={14} />
@@ -85,23 +119,9 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
           value={hourInput}
           className="input-border input-gradient h-[26px] w-[39px] rounded-[10px] border text-center text-base font-medium focus:outline-none"
           onChange={(e) => {
-            let val = e.target.value.replace(/\D/g, "");
-            if (val.length > 2) val = val.slice(0, 2);
-            setHourInput(val);
+            handleChangeHour(e);
           }}
-          onBlur={() => {
-            const num = Number(hourInput);
-            if (!hourInput) {
-              setHour(7);
-              setHourInput("07");
-            } else if (num > 23) {
-              setHour(23);
-              setHourInput("23");
-            } else {
-              setHour(num);
-              setHourInput(num.toString().padStart(2, "0"));
-            }
-          }}
+          onBlur={handleBlurHour}
         />
         <span className="text-base font-medium">:</span>
         <input
@@ -112,23 +132,9 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
           className="input-border input-gradient h-[26px] w-[39px] rounded-[10px] border text-center text-base font-medium focus:outline-none"
           value={minuteInput}
           onChange={(e) => {
-            let val = e.target.value.replace(/\D/g, "");
-            if (val.length > 2) val = val.slice(0, 2);
-            setMinuteInput(val);
+            handleChangeMinute(e);
           }}
-          onBlur={() => {
-            const num = Number(minuteInput);
-            if (!minuteInput) {
-              setMinute(0);
-              setMinuteInput("00");
-            } else if (num > 59) {
-              setMinute(59);
-              setMinuteInput("59");
-            } else {
-              setMinute(num);
-              setMinuteInput(num.toString().padStart(2, "0"));
-            }
-          }}
+          onBlur={handleBlurMinute}
         />
       </div>
       <CommonButton

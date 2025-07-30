@@ -45,7 +45,7 @@ const NotificationPushPage = () => {
     navigate(RouteNames.Notifications);
   };
 
-  const handleClose = () => {
+  const handleCloseCalendar = () => {
     setOpenCalendar(false);
   };
 
@@ -197,11 +197,11 @@ const NotificationPushPage = () => {
         {openCalendar && (
           <div
             className="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
-            onClick={handleClose}
+            onClick={handleCloseCalendar}
           >
             <div onClick={(e) => e.stopPropagation()}>
               <CalendarModal
-                onClose={handleClose}
+                onClose={handleCloseCalendar}
                 onConfirm={(date) => {
                   setScheduledDate(date);
                   setOpenCalendar(false);

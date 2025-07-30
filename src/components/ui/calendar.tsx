@@ -40,7 +40,6 @@ function Calendar({
         ...formatters,
       }}
       classNames={{
-        button: cn("size-2"),
         root: cn("w-fit", defaultClassNames.root),
         months: cn(
           "relative flex flex-col gap-4 md:flex-row",
