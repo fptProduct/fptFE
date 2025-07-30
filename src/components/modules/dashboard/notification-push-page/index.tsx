@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
@@ -22,6 +23,7 @@ import {
   notificationPushSchema,
 } from "./validate-form";
 const NotificationPushPage = () => {
+  const location = useLocation();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const [openCalendar, setOpenCalendar] = useState(false);
@@ -35,8 +37,8 @@ const NotificationPushPage = () => {
   const { handleSubmit, control } = useForm<NotificationPushFormValues>({
     resolver: zodResolver(notificationPushSchema),
     defaultValues: {
-      title: "",
-      content: "",
+      title: location.state?.title || "",
+      content: location.state?.content || "",
     },
   });
 
