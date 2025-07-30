@@ -81,7 +81,7 @@ const SidebarIphone = () => {
     <>
       {isMenuOpen && (
         <div
-          className="bg-deepPurple fixed inset-0 z-40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-deepPurple backdrop-blur-sm lg:hidden"
           onClick={() => setIsMenuOpen(false)}
         >
           <div className="absolute bottom-12 left-0 right-0 rounded-t-2xl border-t border-GunmetalGray bg-GunmetalGray/70 p-4 backdrop-blur-md">

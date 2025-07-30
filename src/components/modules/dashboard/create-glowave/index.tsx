@@ -23,6 +23,7 @@ import Profil, {
   type ProfileFormValues,
   profileSchema,
 } from "./_components/profil";
+import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
 
@@ -84,7 +85,7 @@ const CreateGlowave = () => {
       case "design":
         return <div>Design Content</div>;
       case "widgets":
-        return <div>Widgets Content</div>;
+        return <WidgetPage />;
       case "contact":
         return <ContactPage />;
       default:
@@ -127,7 +128,7 @@ const CreateGlowave = () => {
       {/* Split Layout Content */}
       <div className="mt-[72px] flex flex-col py-[72px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
         {/* Left Panel - Editing Form */}
-        <div className="flex-1 overflow-y-auto p-4 lg:py-[72px]">
+        <div className="flex-1 overflow-y-auto p-4 lg:pt-[72px]">
           <div className="mx-auto max-w-[600px]">
             <p className="mb-3 text-center text-base font-medium text-textMeglowave">
               GloWave sans modèle
