@@ -1,18 +1,25 @@
 import { Progress } from "@/components/ui/progress";
 
 import Logo from "@/assets/Logo.svg";
+import { cn } from "@/lib/utils";
 
 interface PackProgressProps {
   current: number;
   total: number;
+  className?: string;
 }
 
-const PackProgress = ({ current, total }: PackProgressProps) => {
+const PackProgress = ({ current, total, className }: PackProgressProps) => {
   const percentage = (current / total) * 100;
 
   return (
-    <div className="bg-sideBar rounded-[12px] border border-solid p-[10px] transition-transform duration-200 hover:scale-[1.02]">
-      <div className="mb-2 flex items-center justify-between gap-2">
+    <div
+      className={cn(
+        "bg-sideBar rounded-xl border border-solid p-[10px] transition-transform duration-200 hover:scale-[1.02]",
+        className,
+      )}
+    >
+      <div className="mb-2 flex items-center justify-between gap-2 pb-[10px] lg:pb-0">
         <div className="flex items-center gap-2">
           <img
             src={Logo}
@@ -28,10 +35,10 @@ const PackProgress = ({ current, total }: PackProgressProps) => {
 
       <Progress
         value={percentage}
-        className="mb-3 h-[3px] w-full rounded-full bg-[#FFFFFF26]"
+        className="mb:mb-[10px] h-[3px] w-full rounded-full bg-[#FFFFFF26] lg:mb-3"
       />
 
-      <button className="button-sidebar w-full rounded-[12px] border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-105 hover:bg-lavenderGray/10 hover:shadow-md">
+      <button className="button-sidebar hidden w-full rounded-xl border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-105 hover:bg-lavenderGray/10 hover:shadow-md lg:block">
         Modifier votre pack
       </button>
     </div>

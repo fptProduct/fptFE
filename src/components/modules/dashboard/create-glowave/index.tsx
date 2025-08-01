@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
@@ -18,11 +16,9 @@ import NavBar from "../_components/navbar";
 
 import ButtonNavbarMobile from "./_components/button-navbar-mobile";
 import ContactPage from "./_components/contact";
+import DesignPage from "./_components/design";
 import IphoneLayout from "./_components/iphone-layout";
-import Profil, {
-  type ProfileFormValues,
-  profileSchema,
-} from "./_components/profil";
+import Profil from "./_components/profil";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
 
@@ -33,15 +29,6 @@ const CreateGlowave = () => {
   const [formValues, setFormValues] = useState({
     title: "",
     bio: "",
-  });
-
-  const { control } = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      title: "",
-      name: "",
-      bio: "",
-    },
   });
 
   const handleTabChange = (tab: TabType) => {
@@ -75,14 +62,13 @@ const CreateGlowave = () => {
       case "profil":
         return (
           <Profil
-            control={control}
             preview={preview}
             onFileChange={handleFileChange}
             onFieldChange={handleFieldChange}
           />
         );
       case "design":
-        return <div>Design Content</div>;
+        return <DesignPage />;
       case "widgets":
         return <div>Widgets Content</div>;
       case "contact":
@@ -125,7 +111,7 @@ const CreateGlowave = () => {
       </NavBar>
 
       {/* Split Layout Content */}
-      <div className="mt-[72px] flex flex-col py-[72px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
+      <div className="mt-[72px] flex flex-col pt-[85px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
         {/* Left Panel - Editing Form */}
         <div className="flex-1 overflow-y-auto p-4 lg:py-[72px]">
           <div className="mx-auto max-w-[600px]">
@@ -154,7 +140,7 @@ const CreateGlowave = () => {
         </div>
 
         {/* Right Panel - Preview */}
-        <div className="hidden min-h-screen bg-[#1C1C1E] md:block md:min-h-0">
+        <div className="bg-darkMode hidden min-h-screen md:block md:min-h-0">
           <p className="mt-10 p-[15px] text-xs text-lavenderGray">Preview</p>
           <div className="flex justify-center pb-20 lg:pb-0">
             <IphoneLayout

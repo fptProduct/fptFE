@@ -19,7 +19,7 @@ const MobilePreviewLayout = ({
   onClose,
 }: MobilePreviewLayoutProps) => {
   return (
-    <div className="fixed inset-0 z-50 bg-white md:hidden">
+    <div className="fixed inset-0 z-20 bg-white md:hidden">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-200 bg-black px-[15px] py-5">
         <p className="flex items-center gap-2 text-sm font-medium">
@@ -57,13 +57,13 @@ const MobilePreviewLayout = ({
 
         {/* Action Buttons */}
         <div className="mt-8 flex w-full flex-col space-y-3">
-          <button className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-darkTranslucen px-4 py-3">
+          <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-darkTranslucen px-4 py-3">
             <img src={Download} alt="download" className="size-5" />
             <p className="text-sm font-medium text-black">
               Installer l'application
             </p>
           </button>
-          <button className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-darkTranslucen px-4 py-3">
+          <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-darkTranslucen px-4 py-3">
             <img src={Picture} alt="notification" className="size-5" />
             <p className="text-sm font-medium text-black">
               Activer les notifications

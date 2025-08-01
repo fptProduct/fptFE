@@ -39,7 +39,7 @@ const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
       />
 
       {/* Popup Content */}
-      <div className="relative w-full max-w-[500px] rounded-[12px] bg-darkGrape/50 p-6 backdrop-blur-md">
+      <div className="relative w-full max-w-[500px] rounded-xl bg-darkGrape/50 p-6 backdrop-blur-md">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-medium text-white">

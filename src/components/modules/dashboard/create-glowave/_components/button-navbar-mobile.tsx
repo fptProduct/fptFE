@@ -27,14 +27,14 @@ const ButtonNavbarMobile = ({
       icon: Optione,
       label: "Options",
       alt: "Options",
-      onClick: () => {},
+      // onClick: () => { },
     },
     {
       id: "share",
       icon: Share,
       label: "Partager",
       alt: "Share",
-      onClick: () => {},
+      // onClick: () => { },
     },
     {
       id: "view",

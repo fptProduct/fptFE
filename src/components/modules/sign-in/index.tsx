@@ -1,6 +1,8 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import * as z from "zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
@@ -11,26 +13,26 @@ import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
 
-interface FormValues {
-  email: string;
-  password: string;
-}
+const signInSchema = z.object({
+  email: z.string().min(1, "Champs requis").email("Adresse email invalide"),
+  password: z.string().min(1, "Champs requis"),
+});
+
+type FormValues = z.infer<typeof signInSchema>;
 
 const SignInForm = () => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting: isLoading },
-    setValue: setFormValue,
-    watch,
-  } = useForm<FormValues>();
-
   const navigate = useNavigate();
-
-  // Convert setValue to match BaseInput's expected type
-  const setValue = (name: string, value: string) => {
-    setFormValue(name as keyof FormValues, value);
-  };
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting: isLoading },
+  } = useForm<FormValues>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
   const onSubmit = async (data: FormValues) => {
     try {
@@ -65,34 +67,42 @@ const SignInForm = () => {
       <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
         <div className="mt-3 space-y-2">
           <BaseLabel title="Adresse email" />
-          <BaseInput
-            {...register("email", {
-              required: "Champs requis",
-              pattern: {
-                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Adresse email invalide",
-              },
-            })}
-            type="text"
-            placeholder="Votre adresse email"
-            error={errors.email?.message}
-            value={watch("email")}
-            setValue={setValue}
-          />
+          <div className="relative">
+            <Controller
+              name="email"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    type="text"
+                    placeholder="Votre adresse email"
+                    error={error?.message}
+                  />
+                </>
+              )}
+            />
+          </div>
         </div>
 
         <div className="mt-3">
           <BaseLabel title="Mot de passe" />
-          <BaseInput
-            {...register("password", {
-              required: "Champs requis",
-            })}
-            type="password"
-            placeholder="Votre mot de passe"
-            error={errors.password?.message}
-            value={watch("password")}
-            setValue={setValue}
-          />
+          <div className="relative">
+            <Controller
+              name="password"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    type="password"
+                    placeholder="Votre mot de passe"
+                    error={error?.message}
+                  />
+                </>
+              )}
+            />
+          </div>
         </div>
 
         <ButtonPrimary

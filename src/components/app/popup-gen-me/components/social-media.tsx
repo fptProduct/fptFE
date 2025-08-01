@@ -105,7 +105,7 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
       </div>
       <ButtonPrimary
         title="Continuer"
-        className="mb-10 mt-8 rounded-[12px] px-5 py-2 md:mb-0 md:mt-[60px]"
+        className="mb-10 mt-8 rounded-xl px-5 py-2 md:mb-0 md:mt-[60px]"
         onClick={onNext}
         disabled={selected.length === 0}
       />
