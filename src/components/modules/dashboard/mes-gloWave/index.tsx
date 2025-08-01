@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,6 +8,7 @@ import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
+import PackProgress from "@/components/modules/dashboard/_components/pack-progress";
 import ListGlowave from "@/components/modules/dashboard/mes-gloWave/_components/list-glowave";
 import TeamList from "@/components/modules/dashboard/mes-gloWave/_components/team-list";
 
@@ -34,6 +35,15 @@ const MesGloWare = () => {
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("mes");
 
+  useEffect(() => {
+    const html = document.querySelector("html");
+    if (isSelectPopupOpen) {
+      html?.classList.add("overflow-hidden");
+    } else {
+      html?.classList.remove("h-screen", "overflow-hidden");
+    }
+  }, [isSelectPopupOpen]);
+
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
     defaultValues: {
@@ -55,7 +65,7 @@ const MesGloWare = () => {
   return (
     <div className="min-h-screen">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
-        <div className="ml-[10px] flex w-full items-center justify-between">
+        <div className="flex w-full items-center justify-between">
           <p className="text-lg font-semibold">Mes GloWave</p>
           <CommonButton
             variant="primary"
@@ -67,13 +77,16 @@ const MesGloWare = () => {
           </CommonButton>
         </div>
       </NavBar>
+      <div className="fixed left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
+        <PackProgress current={5} total={10} />
+      </div>
 
       <SelectPopup
         isOpen={isSelectPopupOpen}
         onClose={() => setIsSelectPopupOpen(false)}
       />
 
-      <div className="mt-8 flex h-full max-w-[980px] flex-col gap-6 p-4 py-[72px] md:mx-3 lg:mx-5 xl:mx-auto">
+      <div className="mt-[80px] flex h-full max-w-[980px] flex-col gap-6 p-4 py-[97px] md:mx-3 lg:mx-5 lg:mt-8 lg:py-[73px] xl:mx-auto">
         {/* header button */}
         <div className="flex items-center justify-center">
           <div className="flex items-center rounded-full border-2 border-lightGray p-1">
@@ -82,6 +95,7 @@ const MesGloWare = () => {
                 key={tab.id}
                 onClick={() => handleTabChange(tab.id)}
                 isActive={activeTab === tab.id}
+                className="w-full"
               >
                 {tab.label}
               </ButtonNavigate>
@@ -116,6 +130,7 @@ const MesGloWare = () => {
             />
           </div>
         </div>
+
         <div className="flex items-center justify-end gap-5">
           <div className="flex gap-2">
             <ButtonAction
@@ -138,6 +153,7 @@ const MesGloWare = () => {
             />
           </div>
         </div>
+
         {activeTab === "mes" ? (
           <div className="flex w-full flex-col gap-6 lg:mt-9">
             {/* Online */}
