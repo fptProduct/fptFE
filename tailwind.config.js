@@ -11,7 +11,7 @@ export default {
         xl: "1200px",
         "2xl": "1536px",
       },
-      borderRadius: { 
+      borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
@@ -48,6 +48,8 @@ export default {
         darkGray: "#60536d",
         darkButton: "#140C1D",
         deepPurple: "#FFFFFF08",
+        charcoalBlack: "#0a0a0a",
+        translucentWhite: "#FFFFFF4D",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

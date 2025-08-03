@@ -26,6 +26,7 @@ import DashboardPage from "./components/modules/dashboard/dashboard-page/index.t
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
 import NotificationPushPage from "./components/modules/dashboard/notification-push-page/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
+import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
@@ -111,6 +112,10 @@ const router = createBrowserRouter([
                 element: <NotificationPushPage />,
               },
             ],
+          },
+          {
+            path: RouteNames.Prospects,
+            element: <ProspectsPage />,
           },
         ],
       },

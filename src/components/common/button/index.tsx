@@ -53,7 +53,7 @@ const CommonButton = ({
             <Spinner size={20} className="text-white" />
           </div>
         ) : null}
-        {children}
+        {isLoading ? <>&nbsp;</> : children}
       </span>
     </button>
   );

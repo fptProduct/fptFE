@@ -94,7 +94,7 @@ const NotificationsPage = () => {
   return (
     <div>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
-        <div className="ml-[10px] flex w-full items-center justify-between">
+        <div className="flex w-full items-center justify-between">
           <p className="text-lg font-semibold">Notification</p>
           <CommonButton variant="primary" className="z-40">
             <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />

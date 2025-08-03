@@ -79,9 +79,9 @@ const DashboardLayout = () => {
           className={cn(
             "dashboard-gradient min-h-screen transition-all duration-200",
             isCollapsed
-              ? "lg:ml-[var(--sidebar-collapsed-width)]"
-              : "lg:ml-[var(--sidebar-full-width)]",
-            hasPopup ? "overflow-hidden" : "overflow-y-auto",
+              ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+              : "lg:ml-[calc(var(--sidebar-full-width)-2px)]",
+            hasPopup && "overflow-hidden",
           )}
         >
           <Outlet />
