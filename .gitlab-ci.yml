@@ -1,0 +1,27 @@
+stages:
+  - sync
+
+sync-to-dev-repo:
+  stage: sync
+  only:
+    refs:
+      - dev
+  script:
+    - git config --global user.email "ci-bot@example.com"
+    - git config --global user.name "CI Bot"
+    - git remote add dev-repo https://${USERNAME}:${ACCESS_TOKEN}@gitlab.com/hieunh.wiicamp/glowave-fe-dev.git
+    - git push --force dev-repo dev:dev
+
+sync-to-staging-repo:
+  stage: sync
+  only:
+    refs:
+      - staging
+  script:
+    - git config --global user.email "ci-bot@example.com"
+    - git config --global user.name "CI Bot"
+    - git remote add staging-repo https://${USERNAME}:${ACCESS_TOKEN}@gitlab.com/hieunh.wiicamp/glowave-fe-staging.git
+    # Cập nhật nhánh staging
+    - git push --force staging-repo staging:staging
+    # Đồng thời cập nhật staging → dev trong staging repo
+    # - git push --force staging-repo staging:dev
