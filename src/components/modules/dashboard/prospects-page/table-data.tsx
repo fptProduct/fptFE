@@ -3,7 +3,14 @@ import { useState } from "react";
 import AppIcon from "@/components/app/app-icon";
 import ColGroup from "@/components/common/col-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 import { cn } from "@/lib/utils";
 
@@ -14,16 +21,17 @@ import type { Item } from "./index";
 
 interface Column {
   key: keyof Item;
+  label?: string;
 }
 
 const columns: Column[] = [
-  { key: "nom" },
-  { key: "prenom" },
-  { key: "email" },
-  { key: "telephone" },
+  { key: "nom", label: "Nom" },
+  { key: "prenom", label: "Prénom" },
+  { key: "email", label: "Email" },
+  { key: "telephone", label: "Téléphone" },
 ];
 
-const dateColumn: Column = { key: "date" };
+const dateColumn: Column = { key: "date", label: "Date de rencontre" };
 
 interface TableDataProps {
   selectedItems: Set<number>;
@@ -34,6 +42,8 @@ interface TableDataProps {
   totalItems: number;
   data: Item[];
   setSearchParams: (params: { [key: string]: string }) => void;
+  isAllSelected(): boolean;
+  handleSelectAll: (checked: boolean) => void;
 }
 
 const TableData = ({
@@ -45,6 +55,8 @@ const TableData = ({
   totalItems,
   data,
   setSearchParams,
+  isAllSelected,
+  handleSelectAll,
 }: TableDataProps) => {
   console.log(data);
 
@@ -89,6 +101,49 @@ const TableData = ({
     <div className="text-white">
       <Table className="input-border border bg-blackViolet">
         <ColGroup list={[18, 51, 196, 196, 239, 176, 176]} />
+        <TableHeader className="table-header lg:hidden">
+          <TableRow className="hover:bg-transparent">
+            {/* column checkbox */}
+            <TableHead className="input-border border px-0 text-center text-sm text-lavenderGray">
+              <Checkbox
+                className="border-translucentWhite"
+                checked={isAllSelected()}
+                onCheckedChange={handleSelectAll}
+              />
+            </TableHead>
+            {/* column option */}
+            <TableHead className="input-border border px-0 text-center text-sm text-lavenderGray">
+              Option
+            </TableHead>
+            {/* column others */}
+            {columns.map((col) => (
+              <TableHead
+                key={col.key}
+                className="input-border border p-3 text-sm text-lavenderGray"
+              >
+                {col.label}
+              </TableHead>
+            ))}
+            {/* column date */}
+            <TableHead className="input-border border p-3 text-sm text-lavenderGray">
+              <div className="flex items-center justify-between">
+                <span>{dateColumn.label}</span>
+                <div className="flex flex-col">
+                  <AppIcon
+                    src="/assets/sort-up-icon.svg"
+                    width={8}
+                    height={8}
+                  />
+                  <AppIcon
+                    src="/assets/sort-down-icon.svg"
+                    width={8}
+                    height={8}
+                  />
+                </div>
+              </div>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
         <TableBody>
           {pagedData.map((row, index) => (
             <TableRow key={index} className="input-border border">
@@ -137,7 +192,9 @@ const TableData = ({
                   key={col.key}
                   className="input-border border p-3 text-sm"
                 >
-                  {row[col.key]}
+                  <p className="break-word-table min-w-[150px]">
+                    {row[col.key]}
+                  </p>
                 </TableCell>
               ))}
               {/* cell date */}

@@ -135,8 +135,15 @@ const ProspectsPage = () => {
         </div>
       </NavBar>
 
-      <div className="sticky top-[72px] z-30 mt-[72px]">
-        <div className="bg-charcoalBlack flex items-center justify-between border p-3">
+      <div
+        className={cn(
+          "fixed left-0 right-0 top-[72px] z-30",
+          isCollapsed
+            ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+            : "lg:ml-[calc(var(--sidebar-full-width)-2px)]",
+        )}
+      >
+        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
           <div className="flex gap-3">
             <div className="cursor-pointer" onClick={() => setOpenSearch(true)}>
               <Controller
@@ -221,7 +228,7 @@ const ProspectsPage = () => {
             className="size-6 cursor-pointer rounded-[6px]"
           />
         </div>
-        <Table className="bg-blackViolet">
+        <Table className="hidden bg-blackViolet lg:table">
           <ColGroup list={[18, 51, 196, 196, 239, 176, 176]} />
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -269,7 +276,7 @@ const ProspectsPage = () => {
         </Table>
       </div>
 
-      <div>
+      <div className="mt-[132px] lg:mt-[177px]">
         <TableData
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}
@@ -279,6 +286,8 @@ const ProspectsPage = () => {
           totalItems={totalItems}
           data={data}
           setSearchParams={setSearchParams}
+          handleSelectAll={handleSelectAll}
+          isAllSelected={isAllSelected}
         />
       </div>
     </div>

@@ -181,6 +181,9 @@ export default {
         ".inherit-rounded": {
           borderRadius: "inherit",
         },
+        ".break-word-table": {
+          wordBreak: "break-word",
+        },
       });
     },
   ],
