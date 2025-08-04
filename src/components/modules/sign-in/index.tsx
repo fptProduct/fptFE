@@ -1,7 +1,7 @@
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import * as z from "zod";
 
 import BaseInput from "@/components/common/base-input";
@@ -38,9 +38,7 @@ const SignInForm = () => {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      toast.success("Connexion réussie!", {
-        description: "Vous êtes maintenant connecté",
-      });
+      toast.success("Vous êtes maintenant connecté");
       console.log("Login success:", data);
 
       // Store user data in localStorage
@@ -50,9 +48,7 @@ const SignInForm = () => {
       localStorage.setItem("check", JSON.stringify(false));
     } catch (error) {
       console.error(error);
-      toast.error("Une erreur est survenue", {
-        description: "Veuillez réessayer plus tard",
-      });
+      toast.error("Veuillez réessayer plus tard");
     }
   };
 

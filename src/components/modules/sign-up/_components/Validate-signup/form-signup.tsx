@@ -1,7 +1,7 @@
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import * as z from "zod";
 
 import BaseInput from "@/components/common/base-input";
@@ -47,9 +47,7 @@ const FormSignup = () => {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      toast.success("Inscription réussie!", {
-        description: "Votre compte a été créé avec succès",
-      });
+      toast.success("Votre compte a été créé avec succès");
       // Navigate to profile page
       AppActions.setAccessToken("token");
       UserActions.setState({ user: { _id: "id" } as any });
@@ -57,9 +55,7 @@ const FormSignup = () => {
       localStorage.setItem("check", JSON.stringify(true));
     } catch (error) {
       console.error(error);
-      toast.error("Une erreur est survenue", {
-        description: "Veuillez réessayer plus tard",
-      });
+      toast.error("Veuillez réessayer plus tard");
     }
   };
 

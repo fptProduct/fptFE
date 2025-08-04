@@ -1,12 +1,13 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 import CommonButton from "@/components/common/button";
+import DeleteCard from "@/components/common/delete-card";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 
 import ComplementaryGroup from "./complementary-group";
-import DeleteCard from "./delete-card";
 import NoteGroup from "./note-group";
 import ProspectGroup from "./prospect-group";
 
@@ -33,6 +34,19 @@ const EditOption = ({
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleDeleteEdit = async () => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      toast.success("La fiche de contact a été supprimée");
+    } catch (error) {
+      console.log(error);
+      toast.error("Impossible de supprimer la fiche de contact");
+    }
+  };
+  const handleClose = () => {
+    setIsOpenDeleteCard(false);
   };
   return (
     <>
@@ -90,7 +104,9 @@ const EditOption = ({
                 ? "opacity-100"
                 : "pointer-events-none opacity-0",
             )}
-            onClose={() => setIsOpenDeleteCard(false)}
+            title="Supprimer la fiche contact"
+            onClose={handleClose}
+            handleDelete={handleDeleteEdit}
           />
         </>
       }

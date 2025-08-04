@@ -1,6 +1,6 @@
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import { z } from "zod";
 
 import BaseInput from "@/components/common/base-input";
@@ -49,9 +49,7 @@ const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
 
       // Store user data in localStorage
       console.log(data);
-      toast.success("Adresse enregistrée!", {
-        description: "Votre adresse a été enregistrée avec succès",
-      });
+      toast.success("Votre adresse a été enregistrée avec succès");
       onClose();
       onComplete();
     } catch (error) {

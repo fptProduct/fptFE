@@ -149,19 +149,19 @@ const NotificationsPage = () => {
         <div className="mt-[30px] w-full">
           <SectionCard title="Programmée">
             {programmeeCards.map((card, index) => (
-              <CardItem key={index} card={card} type="programmee" />
+              <CardItem key={index} card={card} type="scheduled" />
             ))}
           </SectionCard>
 
           <SectionCard title="Brouillon">
             {brouillonCards.map((card, index) => (
-              <CardItem key={index} card={card} type="brouillon" />
+              <CardItem key={index} card={card} type="draft" />
             ))}
           </SectionCard>
 
           <SectionCard title="Historique">
             {envoyeeCards.map((card, index) => (
-              <CardItem key={index} card={card} type="envoyee" />
+              <CardItem key={index} card={card} type="sent" />
             ))}
           </SectionCard>
         </div>
