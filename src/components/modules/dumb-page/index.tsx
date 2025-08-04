@@ -9,6 +9,10 @@
 function DumbPage() {
   return (
     <div>
+      Test CICD
+      <span className="hover:text-red-500">
+        {/* <AppIcon src="/assets/alarm-clock-svgrepo-com.svg" /> */}
+      </span>
       {/* <PopupGenMe onClose={() => {}} />
       <PopupSubscription />
       <h1>DumbPage</h1>
@@ -16,7 +20,6 @@ function DumbPage() {
         Go back to <Link to={RouteNames.Home}>Home</Link>
         <NavbarIphone />
       </p> */}
-
       {/* Button để mở SelectPopup */}
       {/* <button
         onClick={() => setIsSelectPopupOpen(true)}
@@ -24,7 +27,6 @@ function DumbPage() {
       >
         Créer
       </button> */}
-
       {/* SelectPopup component */}
       {/* <SelectPopup
         isOpen={isSelectPopupOpen}

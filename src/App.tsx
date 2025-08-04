@@ -123,7 +123,7 @@ const router = createBrowserRouter([
       {
         path: "/",
         element: (
-          <div className="container mx-auto flex h-screen flex-col">
+          <div className="flex h-screen flex-col">
             <HeaderSignin />
             <div className="flex-1 flex-center">
               <Outlet />

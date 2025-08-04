@@ -74,7 +74,7 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
         <div className="relative">
           <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="mt-2 flex w-full items-center justify-between rounded-[12px] bg-lightGray/30 px-4 py-2 text-sm text-white backdrop-blur-md transition-colors"
+            className="mt-2 flex w-full items-center justify-between rounded-xl bg-lightGray/30 px-4 py-2 text-sm text-white backdrop-blur-md transition-colors"
           >
             Sélectionner
             <img

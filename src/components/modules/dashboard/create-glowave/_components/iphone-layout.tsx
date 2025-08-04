@@ -21,16 +21,16 @@ const IphoneLayout = ({
       <div className="relative">
         <img src={Iphone} alt="Iphone" className="relative w-[280px]" />
         {/* Dynamic Island */}
-        <div className="absolute left-1/2 top-[20px] z-20 h-[30px] w-[95px] -translate-x-1/2 rounded-[20px] bg-black"></div>
+        <div className="absolute left-1/2 top-[20px] z-10 h-[30px] w-[95px] -translate-x-1/2 rounded-[20px] bg-black"></div>
         <img
           src={IconIphone}
           alt=""
-          className="absolute right-5 top-[32px] z-20"
+          className="absolute right-5 top-[32px] z-10"
         />
         {/* Content Area */}
-        <div className="absolute inset-x-[15px] inset-y-[13px] z-0 flex flex-col items-center justify-start rounded-[40px] bg-white pt-14">
+        <div className="absolute inset-x-[15px] inset-y-[10px] z-0 flex w-[90%] flex-col items-center justify-start rounded-[40px] bg-white pt-14">
           {/* App Icon */}
-          <div className="mt-3 size-16 rounded-full bg-gray-100 p-4">
+          <div className="mt-3 flex size-16 items-center justify-center rounded-full bg-gray-100">
             {preview ? (
               <img
                 src={preview}
@@ -38,7 +38,7 @@ const IphoneLayout = ({
                 className="size-full rounded-full object-cover"
               />
             ) : (
-              <img src={Picture} alt="appIcon" className="size-full" />
+              <img src={Picture} alt="appIcon" className="size-8" />
             )}
           </div>
 
@@ -50,11 +50,11 @@ const IphoneLayout = ({
 
           {/* Action Buttons */}
           <div className="mt-6 flex w-full flex-col space-y-3 px-4">
-            <button className="flex items-center gap-2 rounded-[12px] bg-darkTranslucen px-4 py-2">
+            <button className="flex items-center gap-2 rounded-xl bg-darkTranslucen px-4 py-2">
               <img src={Download} alt="download" className="size-4" />
               <p className="text-sm text-black">Installer l'application</p>
             </button>
-            <button className="flex items-center gap-2 rounded-[12px] bg-darkTranslucen px-4 py-2">
+            <button className="flex items-center gap-2 rounded-xl bg-darkTranslucen px-4 py-2">
               <img src={Picture} alt="notification" className="size-4" />
               <p className="text-sm text-black">Activer les notifications</p>
             </button>

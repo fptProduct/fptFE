@@ -192,7 +192,7 @@ const TableData = ({
                   key={col.key}
                   className="input-border border p-3 text-sm"
                 >
-                  <p className="break-word-table min-w-[150px]">
+                  <p className="min-w-[150px] break-word-table">
                     {row[col.key]}
                   </p>
                 </TableCell>

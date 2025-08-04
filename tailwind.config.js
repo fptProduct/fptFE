@@ -50,6 +50,9 @@ export default {
         deepPurple: "#FFFFFF08",
         charcoalBlack: "#0a0a0a",
         translucentWhite: "#FFFFFF4D",
+        darkMode: "#1C1C1E",
+        darkLavender: "#6B5A7A",
+        lightIndigo: "#A18AFF",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

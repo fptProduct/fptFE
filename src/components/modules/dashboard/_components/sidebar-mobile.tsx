@@ -102,7 +102,7 @@ const SidebarIphone = () => {
         </div>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-GunmetalGray bg-black px-4 py-2 lg:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-GunmetalGray bg-black px-4 py-2 pb-4 lg:hidden">
         <nav className="flex items-center justify-between">
           {MOBILE_NAV_ITEMS.map((item) => (
             <Link

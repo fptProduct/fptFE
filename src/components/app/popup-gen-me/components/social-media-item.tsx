@@ -19,7 +19,7 @@ const SocialMediaItem = ({
   return (
     <div
       className={cn(
-        "flex h-[85px] w-[100px] cursor-pointer flex-col items-center justify-center gap-[2px] rounded-[12px] bg-charcoalPurple",
+        "flex h-[85px] w-[100px] cursor-pointer flex-col items-center justify-center gap-[2px] rounded-xl bg-charcoalPurple",
         className,
       )}
     >

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Control, Controller } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
 import BaseInput from "@/components/common/base-input";
@@ -16,30 +17,36 @@ import SocialNetworkPopup from "./socialnetwork-popup";
 
 export const profileSchema = z.object({
   avatar: z.any().optional(),
-  title: z.string().min(1, "Le titre est requis"),
+  title: z
+    .string()
+    .min(1, "Le titre est requis")
+    .max(25, "Maximum 25 caractères"),
   name: z.string().min(1, "Le nom est requis"),
-  bio: z.string().optional(),
+  bio: z.string().max(80, "Maximum 80 caractères").optional(),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;
 
 interface ProfilProps {
-  control: Control<ProfileFormValues>;
   preview: string | null;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
 }
 
-const Profil = ({
-  control,
-  preview,
-  onFileChange,
-  onFieldChange,
-}: ProfilProps) => {
+const Profil = ({ preview, onFileChange, onFieldChange }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [titleLength, setTitleLength] = useState(0);
   const [bioLength, setBioLength] = useState(0);
+
+  const { control } = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      title: "",
+      name: "",
+      bio: "",
+    },
+  });
 
   const handleSocialNetworkSelect = (network: string) => {
     // Handle the selected social network here
@@ -78,59 +85,63 @@ const Profil = ({
         </div>
         <div className="flex-1">
           <BaseLabel title="Titre de la GloWave" />
-          <Controller
-            name="title"
-            control={control}
-            render={({ field, fieldState: { error } }) => (
-              <>
-                <BaseInput
-                  {...field}
-                  type="text"
-                  placeholder="Titre de votre GloWave"
-                  error={error?.message}
-                  isShowClear
-                  maxLength={25}
-                  onChange={(e) => {
-                    field.onChange(e);
-                    onFieldChange("title", e.target.value);
-                    setTitleLength(e.target.value.length);
-                  }}
-                />
-                <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                  {titleLength}/25
-                </p>
-              </>
-            )}
-          />
+          <div className="relative">
+            <Controller
+              name="title"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    type="text"
+                    placeholder="Titre de votre GloWave"
+                    error={error?.message}
+                    isShowClear
+                    maxLength={25}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      onFieldChange("title", e.target.value);
+                      setTitleLength(e.target.value.length);
+                    }}
+                  />
+                  <p className="mt-1 text-right text-[10px] text-boderSidebar">
+                    {titleLength}/25
+                  </p>
+                </>
+              )}
+            />
+          </div>
         </div>
       </div>
 
       {/* Bio Section */}
       <div className="mt-3">
         <BaseLabel title="Bio" />
-        <Controller
-          name="bio"
-          control={control}
-          render={({ field, fieldState: { error } }) => (
-            <>
-              <BaseTextarea
-                {...field}
-                placeholder="Votre bio ici..."
-                error={error?.message}
-                className="h-32"
-                maxLength={80}
-                onChange={(e) => {
-                  field.onChange(e);
-                  onFieldChange("bio", e.target.value);
-                  setBioLength(e.target.value.length);
-                }}
-              />
-              <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                {bioLength}/80
-              </p>
-            </>
-          )}
-        />
+        <div className="relative">
+          <Controller
+            name="bio"
+            control={control}
+            render={({ field, fieldState: { error } }) => (
+              <>
+                <BaseTextarea
+                  {...field}
+                  placeholder="Votre bio ici..."
+                  error={error?.message}
+                  className="h-32"
+                  maxLength={80}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    onFieldChange("bio", e.target.value);
+                    setBioLength(e.target.value.length);
+                  }}
+                />
+                <p className="mt-1 text-right text-[10px] text-boderSidebar">
+                  {bioLength}/80
+                </p>
+              </>
+            )}
+          />
+        </div>
       </div>
 
       {/* Social Networks Section */}
