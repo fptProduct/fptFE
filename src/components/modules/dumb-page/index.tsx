@@ -1,7 +1,12 @@
+import AppIcon from "@/components/app/app-icon";
+
 function DumbPage() {
   return (
     <div>
       Test CICD
+      <span className="hover:text-red-500">
+        <AppIcon src="/assets/alarm-clock-svgrepo-com.svg" />
+      </span>
       {/* <PopupGenMe onClose={() => {}} />
       <PopupSubscription />
       <h1>DumbPage</h1>
