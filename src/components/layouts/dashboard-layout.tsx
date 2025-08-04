@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import PopupProfile from "../app/popup-profile";
 import SideBar from "../modules/dashboard/_components/sidebar";
-import NavbarIphone from "../modules/dashboard/_components/sidebar-mobile";
+import SidebarIphone from "../modules/dashboard/_components/sidebar-mobile";
 
 interface DashboardContextType {
   isCollapsed: boolean;
@@ -73,7 +73,7 @@ const DashboardLayout = () => {
           <SideBar isCollapsed={isCollapsed} />
         </div>
 
-        {!hasPopup && <NavbarIphone />}
+        {!hasPopup && <SidebarIphone />}
 
         <main
           className={cn(

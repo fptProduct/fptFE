@@ -86,7 +86,7 @@ const AddLink = ({ onNext, listSocials }: AddLinkProps) => {
         ))}
         <ButtonPrimary
           title="Continuer"
-          className="mt-8 w-max rounded-[12px] px-5 py-2 md:mt-[60px]"
+          className="mt-8 w-max rounded-xl px-5 py-2 md:mt-[60px]"
           type="submit"
           disabled={listSocials.length === 0}
           isLoading={isLoading}

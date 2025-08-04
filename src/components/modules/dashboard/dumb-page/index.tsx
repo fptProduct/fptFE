@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import PopupGenMe from "@/components/app/popup-gen-me";
+// import PopupGenMe from "@/components/app/popup-gen-me";
 import PopupSubscription from "@/components/app/popup-subcription";
 
 import { RouteNames } from "@/services/app/route-names";
@@ -10,7 +10,7 @@ import NavbarIphone from "../_components/sidebar-mobile";
 function DumbPage() {
   return (
     <div>
-      <PopupGenMe onClose={() => {}} />
+      {/* <PopupGenMe onClose={() => {}} /> */}
       <PopupSubscription />
       <h1>DumbPage</h1>
       <p>

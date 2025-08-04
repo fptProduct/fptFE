@@ -5,12 +5,12 @@ export default {
   theme: {
     extend: {
       screens: {
-      'sm': '640px',
-      'md': '768px',
-      'lg': '1024px',
-      'xl': '1300px', // Custom xl breakpoint
-      '2xl': '1536px',
-    },
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1200px",
+        "2xl": "1536px",
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -42,6 +42,15 @@ export default {
         blackViolet: "#0F0915",
         darkGraphite: "#1E1C24",
         darkPurple: "#342a40",
+        phantomGrape: "#1b1521",
+        mistyMauve: "#413c4c",
+        darkTranslucen: "#0A001A1A",
+        darkGray: "#60536d",
+        darkButton: "#140C1D",
+        deepPurple: "#FFFFFF08",
+        darkMode: "#1C1C1E",
+        darkLavender: "#6B5A7A",
+        lightIndigo: "#A18AFF",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

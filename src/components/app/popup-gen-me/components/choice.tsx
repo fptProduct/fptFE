@@ -1,15 +1,27 @@
 import AppIcon from "@/components/app/app-icon";
 
+import { cn } from "@/lib/utils";
+
 interface ChoiceProps {
   icon: string;
   title: string;
   desc: string;
+  className?: string;
   onClick?: () => void;
 }
-const Choice = ({ icon, title, desc, onClick }: ChoiceProps) => {
+const Choice = ({
+  icon,
+  title,
+  desc,
+  className = "",
+  onClick,
+}: ChoiceProps) => {
   return (
     <div
-      className="flex w-full cursor-pointer items-center gap-[15px]"
+      className={cn(
+        "flex w-full cursor-pointer items-center gap-[15px]",
+        className,
+      )}
       onClick={onClick}
     >
       <div className="flex size-[60px] items-center justify-center rounded-[9px] bg-charcoalPurple">

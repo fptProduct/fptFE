@@ -1,6 +1,9 @@
 import { useState } from "react";
 
 import CardNotification from "@/components/common/card-notification";
+import SelectsDropdown, {
+  MenuItem,
+} from "@/components/common/selects-dropdown";
 
 import cheveron from "@/assets/chevron-icon.svg";
 import Close from "@/assets/Close.svg";
@@ -14,8 +17,6 @@ import save from "@/assets/save.svg";
 import share from "@/assets/share.svg";
 import view from "@/assets/view.svg";
 import { cn } from "@/lib/utils";
-
-import SelectsDropdown, { MenuItem } from "../../_common/selects-dropdown";
 
 export interface GloWaveItemProps {
   name: string;
@@ -94,9 +95,10 @@ const GloWaveItem = ({
           <div className="relative size-4 rounded-[4px] border border-lavenderGray bg-transparent transition-all duration-200 peer-checked:border-none peer-checked:bg-[#7B3FE4] md:size-4">
             {/* checkbox icon */}
             <svg
-              className={`absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 transform text-white transition-opacity duration-200 md:size-4 ${
-                isChecked ? "opacity-100" : "opacity-0"
-              }`}
+              className={cn(
+                "absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 transform text-white transition-opacity duration-200 md:size-4",
+                isChecked ? "opacity-100" : "opacity-0",
+              )}
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -166,7 +168,7 @@ const GloWaveItem = ({
 
       <div className="relative">
         <button
-          className="mt-3 flex w-full items-center justify-between gap-2 rounded-[12px] bg-lightGray/30 px-4 py-2 text-sm text-white backdrop-blur-md md:mt-4 md:px-5"
+          className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-lightGray/30 px-4 py-2 text-sm text-white backdrop-blur-md md:mt-4 md:px-5"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <span>Sélectionner</span>

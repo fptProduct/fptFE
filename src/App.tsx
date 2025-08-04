@@ -11,7 +11,7 @@ import AppLayout from "@/components/layouts/app-layout";
 import InitLayout from "@/components/layouts/init-layout";
 import ProtectedLayout from "@/components/layouts/protected-layout";
 import ScrollToTop from "@/components/layouts/scroll-to-top";
-import DumbPage from "@/components/modules/dashboard/dumb-page/index";
+// import DumbPage from "@/components/modules/dashboard/dumb-page/index";
 import HomePage from "@/components/modules/home-page/index";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -24,7 +24,9 @@ import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
+import NotificationPushPage from "./components/modules/dashboard/notification-push-page/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
+import DumbPage from "./components/modules/dumb-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 import SignInForm from "./components/modules/sign-in/index.tsx";
@@ -98,7 +100,17 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Notifications,
-            element: <NotificationsPage />,
+
+            children: [
+              {
+                index: true,
+                element: <NotificationsPage />,
+              },
+              {
+                path: RouteNames.NotificationPush,
+                element: <NotificationPushPage />,
+              },
+            ],
           },
         ],
       },
@@ -106,7 +118,7 @@ const router = createBrowserRouter([
       {
         path: "/",
         element: (
-          <div className="container mx-auto flex h-screen flex-col">
+          <div className="flex h-screen flex-col">
             <HeaderSignin />
             <div className="flex-1 flex-center">
               <Outlet />

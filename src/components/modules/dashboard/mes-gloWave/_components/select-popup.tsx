@@ -1,8 +1,9 @@
+import { useNavigate } from "react-router";
+
+import AppIcon from "@/components/app/app-icon";
 import Choice from "@/components/app/popup-gen-me/components/choice";
 
-import Close from "@/assets/Close.svg";
-import Simple from "@/assets/Simple.svg";
-import UserIcon from "@/assets/user-icon.svg";
+import { RouteNames } from "@/services/app/route-names";
 
 interface SelectPopupProps {
   isOpen?: boolean;
@@ -11,13 +12,13 @@ interface SelectPopupProps {
 
 const OPTIONS = [
   {
-    icon: UserIcon,
+    icon: "/assets/user-icon.svg",
     title: "Créer une GloWave",
     desc: "Créez votre GloWave à partir de zéro ou en utilisant un modèle existant.",
-    to: "/create-glowave",
+    to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}`,
   },
   {
-    icon: Simple,
+    icon: "/assets/widget.svg",
     title: "Créer un modèle",
     desc: "Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs.",
     to: "/create-model",
@@ -25,6 +26,8 @@ const OPTIONS = [
 ];
 
 const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
+  const navigate = useNavigate();
+
   if (!isOpen) return null;
 
   return (
@@ -36,7 +39,7 @@ const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
       />
 
       {/* Popup Content */}
-      <div className="relative w-full max-w-[500px] rounded-[12px] bg-darkGrape/50 p-6 backdrop-blur-md">
+      <div className="relative w-full max-w-[500px] rounded-xl bg-darkGrape/50 p-6 backdrop-blur-md">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-medium text-white">
@@ -46,7 +49,7 @@ const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
             onClick={onClose}
             className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
           >
-            <img src={Close} className="size-4" />
+            <AppIcon src="/assets/Close.svg" width={18} height={18} />
           </button>
         </div>
 
@@ -59,9 +62,10 @@ const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
               title={option.title}
               desc={option.desc}
               onClick={() => {
-                window.location.href = option.to;
+                navigate(option.to);
                 onClose?.();
               }}
+              className="rounded-[9px] p-3 transition-colors duration-200 hover:bg-white/10"
             />
           ))}
         </div>

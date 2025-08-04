@@ -1,6 +1,10 @@
+import { useNavigate } from "react-router";
+
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardNotification from "@/components/common/card-notification";
+
+import { RouteNames } from "@/services/app/route-names";
 
 import type { Card } from ".";
 import Statistic from "./statistic";
@@ -36,13 +40,20 @@ const cardTypeConfig = {
 
 const CardItem = ({ card, type }: CardItemProps) => {
   const config = cardTypeConfig[type];
+  const navigate = useNavigate();
+
+  const handleModifier = () => {
+    navigate(RouteNames.NotificationPush, {
+      state: { id: "1", title: card.title, content: card.desc },
+    });
+  };
 
   return (
     <CardNotification shadow={type !== "envoyee"}>
       <div className="flex items-center justify-between">
         <div
           className="flex h-[24px] w-max items-center justify-center gap-x-1 rounded-full border bg-transparent px-2 py-1"
-          style={{ borderColor: config.borderColor }}
+          style={{ borderColor: config.borderColor, color: config.textColor }}
         >
           <AppIcon src={config.icon} width={16} height={16} />
           <span
@@ -83,7 +94,11 @@ const CardItem = ({ card, type }: CardItemProps) => {
         )}
       </div>
       {type !== "envoyee" && (
-        <CommonButton variant="secondary" className="mt-2 w-full">
+        <CommonButton
+          variant="secondary"
+          className="mt-2 w-full"
+          onClick={handleModifier}
+        >
           <AppIcon src="/assets/edit-icon.svg" width={18} height={18} />
           <span className="text-base font-normal">Modifier</span>
         </CommonButton>
