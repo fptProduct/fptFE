@@ -9,7 +9,7 @@ interface ComplementaryInfoProps {
 
 const ComplementaryInfo = ({ onShowEditForm }: ComplementaryInfoProps) => {
   return (
-    <div className={cn("pagination-background rounded-[8px] p-3")}>
+    <div className={cn("pagination-background rounded-lg p-3")}>
       <h4 className="text-base font-semibold">Information complémentaire</h4>
 
       <div className="mt-3">

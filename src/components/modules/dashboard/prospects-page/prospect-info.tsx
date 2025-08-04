@@ -11,7 +11,7 @@ interface ProspectInfoProps {
 
 const ProspectInfo = ({ onShowEditForm, onClose }: ProspectInfoProps) => {
   return (
-    <div className={cn("pagination-background rounded-[8px] p-3")}>
+    <div className={cn("pagination-background rounded-lg p-3")}>
       <div className="flex items-center justify-between">
         <h4 className="text-base font-semibold">Information du prospects</h4>
         <CloseButton onClose={onClose} />

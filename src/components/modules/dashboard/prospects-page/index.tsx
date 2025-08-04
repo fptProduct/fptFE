@@ -29,13 +29,14 @@ export interface Item {
 }
 
 const ProspectsPage = () => {
+  const pageSize = 100;
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
-  function getCurrentPage() {
+  const getCurrentPage = () => {
     const pageNum = parseInt(searchParams.get("page") || "1", 10) - 1;
     return Math.max(0, pageNum);
-  }
+  };
 
   const [openSearch, setOpenSearch] = useState(false);
   const [openSelect, setOpenSelect] = useState(false);
@@ -43,7 +44,6 @@ const ProspectsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<Item[]>([]);
   const [totalItems, setTotalItems] = useState(0);
-  const pageSize = 100;
   const [currentPage, setCurrentPage] = useState(getCurrentPage());
 
   const columns = [
@@ -54,30 +54,6 @@ const ProspectsPage = () => {
   ];
 
   const dateColumn = { key: "date", label: "Date de rencontre" };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const response = Array.from({ length: 1000 }, (_, i) => ({
-        id: i + 1,
-        option: "Option 1",
-        nom: "Miralles",
-        prenom: "Stéphane",
-        email: "s.miralles@anfci.fr",
-        telephone: "0102030405",
-        date: "07/04/2025 à 17h36",
-      }));
-      setData(response);
-      setTotalItems(response.length);
-    };
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    const pageNum = getCurrentPage();
-    if (pageNum !== currentPage) {
-      setCurrentPage(pageNum);
-    }
-  }, [searchParams]);
 
   const isAllSelected = () => {
     const startIndex = currentPage * pageSize;
@@ -119,6 +95,23 @@ const ProspectsPage = () => {
       });
     }
   };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = Array.from({ length: 1000 }, (_, i) => ({
+        id: i + 1,
+        option: "Option 1",
+        nom: "Miralles",
+        prenom: "Stéphane",
+        email: "s.miralles@anfci.fr",
+        telephone: "0102030405",
+        date: "07/04/2025 à 17h36",
+      }));
+      setData(response);
+      setTotalItems(response.length);
+    };
+    fetchData();
+  }, []);
 
   return (
     <div className="bg-black">
@@ -228,7 +221,7 @@ const ProspectsPage = () => {
             className="size-6 cursor-pointer rounded-[6px]"
           />
         </div>
-        <Table className="hidden bg-blackViolet lg:table">
+        <Table className="hidden bg-blackViolet xl:table">
           <ColGroup list={[18, 51, 196, 196, 239, 176, 176]} />
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -276,7 +269,7 @@ const ProspectsPage = () => {
         </Table>
       </div>
 
-      <div className="mt-[132px] lg:mt-[177px]">
+      <div className="mt-[132px] xl:mt-[177px]">
         <TableData
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}

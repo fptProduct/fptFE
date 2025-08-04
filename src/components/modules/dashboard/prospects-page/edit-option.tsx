@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import CommonButton from "@/components/common/button";
 
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 
 import ComplementaryGroup from "./complementary-group";
@@ -21,14 +22,7 @@ const EditOption = ({
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    const html = document.querySelector("html");
-    if (isOpenDeleteCard) {
-      html?.classList.add("h-screen", "overflow-hidden");
-    } else {
-      html?.classList.remove("h-screen", "overflow-hidden");
-    }
-  }, [isOpenDeleteCard]);
+  useLockScroll(isOpenDeleteCard);
 
   const handleDownload = async () => {
     try {

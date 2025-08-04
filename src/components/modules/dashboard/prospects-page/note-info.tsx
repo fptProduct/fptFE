@@ -9,7 +9,7 @@ interface NoteInfoProps {
 
 const NoteInfo = ({ onShowEditForm }: NoteInfoProps) => {
   return (
-    <div className={cn("pagination-background rounded-[8px] p-3")}>
+    <div className={cn("pagination-background rounded-lg p-3")}>
       <h4 className="text-base font-semibold">Note</h4>
       <div className="mt-3">
         <div className="px-3">

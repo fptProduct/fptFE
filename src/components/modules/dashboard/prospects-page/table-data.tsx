@@ -58,10 +58,6 @@ const TableData = ({
   isAllSelected,
   handleSelectAll,
 }: TableDataProps) => {
-  console.log(data);
-
-  console.log("currentPage", currentPage);
-
   const [openEditPagination, setOpenEditPagination] = useState(false);
   const [openEditOptions, setOpenEditOptions] = useState<number | null>(null);
 
@@ -101,10 +97,10 @@ const TableData = ({
     <div className="text-white">
       <Table className="input-border border bg-blackViolet">
         <ColGroup list={[18, 51, 196, 196, 239, 176, 176]} />
-        <TableHeader className="table-header lg:hidden">
+        <TableHeader className="table-header xl:hidden">
           <TableRow className="hover:bg-transparent">
             {/* column checkbox */}
-            <TableHead className="input-border border px-0 text-center text-sm text-lavenderGray">
+            <TableHead className="input-border min-w-[40px] border px-0 text-center text-sm text-lavenderGray">
               <Checkbox
                 className="border-translucentWhite"
                 checked={isAllSelected()}
@@ -112,7 +108,7 @@ const TableData = ({
               />
             </TableHead>
             {/* column option */}
-            <TableHead className="input-border border px-0 text-center text-sm text-lavenderGray">
+            <TableHead className="input-border min-w-[60px] border px-0 text-center text-sm text-lavenderGray">
               Option
             </TableHead>
             {/* column others */}
@@ -192,7 +188,7 @@ const TableData = ({
                   key={col.key}
                   className="input-border border p-3 text-sm"
                 >
-                  <p className="min-w-[150px] break-word-table">
+                  <p className="break-word-table min-w-[150px]">
                     {row[col.key]}
                   </p>
                 </TableCell>

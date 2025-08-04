@@ -58,7 +58,7 @@ const ComplementaryEdit = ({
   };
 
   return (
-    <div className="pagination-background rounded-[8px] p-3">
+    <div className="pagination-background rounded-lg p-3">
       <h4 className="text-base font-semibold">Information du prospects</h4>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-3">
         <div className="space-y-1 px-3">
