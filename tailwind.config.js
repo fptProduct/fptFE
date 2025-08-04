@@ -48,6 +48,8 @@ export default {
         darkGray: "#60536d",
         darkButton: "#140C1D",
         deepPurple: "#FFFFFF08",
+        charcoalBlack: "#0a0a0a",
+        translucentWhite: "#FFFFFF4D",
         darkMode: "#1C1C1E",
         darkLavender: "#6B5A7A",
         lightIndigo: "#A18AFF",
@@ -181,6 +183,9 @@ export default {
         },
         ".inherit-rounded": {
           borderRadius: "inherit",
+        },
+        ".break-word-table": {
+          wordBreak: "break-word",
         },
       });
     },

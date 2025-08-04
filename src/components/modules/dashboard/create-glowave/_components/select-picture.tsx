@@ -73,7 +73,7 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
             <button
               key={icon}
               type="button"
-              className="hover:border-lightIndigo size-14 rounded-xl border-2 border-transparent transition"
+              className="size-14 rounded-xl border-2 border-transparent transition hover:border-lightIndigo"
               onClick={() => onSelectIcon(icon)}
             >
               <img
@@ -87,12 +87,12 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
 
         {/* Upload area */}
         <div
-          className="border-darkLavender flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-GunmetalGray/30 p-6 backdrop-blur-md"
+          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-darkLavender bg-GunmetalGray/30 p-6 backdrop-blur-md"
           onClick={() => fileInputRef.current?.click()}
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
         >
-          <div className="text-lightIndigo mb-2 text-4xl">
+          <div className="mb-2 text-4xl text-lightIndigo">
             <img src={Profile} alt="Profile" className="size-[32px]" />
           </div>
           <div className="mb-[10px] text-center text-textMeglowave">

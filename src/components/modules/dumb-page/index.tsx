@@ -1,11 +1,17 @@
-import AppIcon from "@/components/app/app-icon";
+// import { Controller, useForm } from "react-hook-form";
+
+// import AppIcon from "@/components/app/app-icon";
+// import BaseInput from "@/components/common/base-input";
+// import BaseLabel from "@/components/common/base-label";
+
+// import { cn } from "@/lib/utils";
 
 function DumbPage() {
   return (
     <div>
       Test CICD
       <span className="hover:text-red-500">
-        <AppIcon src="/assets/alarm-clock-svgrepo-com.svg" />
+        {/* <AppIcon src="/assets/alarm-clock-svgrepo-com.svg" /> */}
       </span>
       {/* <PopupGenMe onClose={() => {}} />
       <PopupSubscription />
@@ -25,7 +31,12 @@ function DumbPage() {
       {/* <SelectPopup
         isOpen={isSelectPopupOpen}
         onClose={() => setIsSelectPopupOpen(false)}
+
       /> */}
+      {/* <form className="mt-4 w-[300px]">
+        <BaseLabel title="DumbPage" />
+        <BaseInput />
+      </form> */}
     </div>
   );
 }

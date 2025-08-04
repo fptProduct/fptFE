@@ -135,7 +135,7 @@ const DesignPage = () => {
           onSelectIcon={handleSelectIcon}
         />
         {/* iphone */}
-        <div className="bg-darkMode mt-4 min-h-[calc(100vh-300px)] rounded-xl pb-6 md:mt-3 md:min-h-0 md:pb-[30px]">
+        <div className="mt-4 min-h-[calc(100vh-300px)] rounded-xl bg-darkMode pb-6 md:mt-3 md:min-h-0 md:pb-[30px]">
           <p className="pl-[15px] pt-[15px] text-xs text-lavenderGray">
             Preview
           </p>
@@ -165,7 +165,7 @@ const DesignPage = () => {
                     {placeholderApps.map((_, index) => (
                       <div
                         key={`placeholder-top-${index}`}
-                        className="bg-darkMode/50 size-14 rounded-[18px]"
+                        className="size-14 rounded-[18px] bg-darkMode/50"
                       />
                     ))}
 
@@ -212,7 +212,7 @@ const DesignPage = () => {
                       {bottomApps.map((_, index) => (
                         <div
                           key={`bottom-${index}`}
-                          className="bg-darkMode/50 size-[37px] rounded-xl"
+                          className="size-[37px] rounded-xl bg-darkMode/50"
                         />
                       ))}
                     </div>

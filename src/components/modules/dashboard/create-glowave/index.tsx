@@ -140,7 +140,7 @@ const CreateGlowave = () => {
         </div>
 
         {/* Right Panel - Preview */}
-        <div className="bg-darkMode hidden min-h-screen md:block md:min-h-0">
+        <div className="hidden min-h-screen bg-darkMode md:block md:min-h-0">
           <p className="mt-10 p-[15px] text-xs text-lavenderGray">Preview</p>
           <div className="flex justify-center pb-20 lg:pb-0">
             <IphoneLayout

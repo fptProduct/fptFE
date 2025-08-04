@@ -25,7 +25,13 @@ const Select = ({ className = "", onClose }: SelectProps) => {
         <Check title="Stéphane Miralles" />
         <Check title="Alexandre Moinereau" />
 
-        <CommonButton className="mt-5 w-full" onClick={onClose}>
+        <CommonButton
+          className="mt-5 w-full"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose?.();
+          }}
+        >
           <span className="text-base">Valider</span>
         </CommonButton>
       </div>
