@@ -37,7 +37,7 @@ const SavedWidgetCard = ({
                   onEdit?.(widget);
                 }}
               >
-                <span className="text-sm font-medium text-white">
+                <span className="line-clamp-1 max-w-[100px] break-all text-sm font-medium text-white">
                   {widget.name}
                 </span>
                 <AppIcon src="/assets/pencil-icon.svg" width={16} height={16} />
@@ -49,7 +49,7 @@ const SavedWidgetCard = ({
                   onEdit?.(widget);
                 }}
               >
-                <span className="text-sm font-medium text-lavenderGray">
+                <span className="line-clamp-1 max-w-[160px] break-all text-sm font-medium text-lavenderGray">
                   {widget.url}
                 </span>
                 <AppIcon

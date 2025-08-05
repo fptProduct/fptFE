@@ -69,7 +69,7 @@ const PopupAddUtilitiesWidget = ({
     }
   };
   return (
-    <div className="background-card filter-blur rounded-xl p-6 backdrop-filter">
+    <div className="background-card card-border-3 rounded-xl p-6 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
         <p className="text-base font-medium leading-[100%]">
           Ajouter vos widgets

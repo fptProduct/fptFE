@@ -30,17 +30,27 @@ const UpdatePersonalWidget = ({
   onClose,
   onUpdate,
 }: UpdatePersonalWidgetProps) => {
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<UpdateWidgetFormValues>({
+  const { control, handleSubmit } = useForm<UpdateWidgetFormValues>({
     resolver: zodResolver(createUpdateWidgetSchema(widget.name)),
     defaultValues: {
       name: widget.name,
       url: widget.url,
     },
   });
+
+  // Get placeholder based on widget name
+  const getPlaceholder = () => {
+    if (widget.name === "WhatsApp") {
+      return "+84 912 345 678";
+    }
+    if (widget.name === "Téléphone") {
+      return "+84 912 345 678";
+    }
+    if (widget.name === "Mail") {
+      return "email@example.com";
+    }
+    return "https://linkedin.com/in/username";
+  };
 
   const onSubmit = (data: UpdateWidgetFormValues) => {
     if (onUpdate) {
@@ -53,7 +63,7 @@ const UpdatePersonalWidget = ({
     }
   };
   return (
-    <div className="input-border background-calendar rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter">
+    <div className="input-border background-card card-border-3 rounded-xl p-5 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
         <p className="text-base font-medium leading-[100%]">
           Widget {widget.name}
@@ -77,17 +87,15 @@ const UpdatePersonalWidget = ({
         <Controller
           control={control}
           name="name"
-          render={({ field }) => (
+          render={({ field, fieldState: { error } }) => (
             <BaseInput
               {...field}
               className="h-[38px]"
               placeholder="Votre titre du widget"
+              error={error?.message}
             />
           )}
         />
-        {errors.name && (
-          <p className="text-sm text-red-500">{errors.name.message}</p>
-        )}
       </div>
 
       <div className="mt-3 w-full space-y-1">
@@ -95,17 +103,15 @@ const UpdatePersonalWidget = ({
         <Controller
           control={control}
           name="url"
-          render={({ field }) => (
+          render={({ field, fieldState: { error } }) => (
             <BaseInput
               {...field}
               className="h-[38px]"
-              placeholder="https://www.domaine.com"
+              placeholder={getPlaceholder()}
+              error={error?.message}
             />
           )}
         />
-        {errors.url && (
-          <p className="text-sm text-red-500">{errors.url.message}</p>
-        )}
       </div>
 
       <CommonButton

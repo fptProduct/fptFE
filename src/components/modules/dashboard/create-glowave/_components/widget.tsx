@@ -188,7 +188,8 @@ const WidgetPage = () => {
   }) => {
     setSavedWidgets((prev) =>
       prev.map((widget) =>
-        widget.name === updatedWidget.name && widget.icon === updatedWidget.icon
+        widget.name === editingWidget?.name &&
+        widget.icon === editingWidget?.icon
           ? updatedWidget
           : widget,
       ),
@@ -225,7 +226,6 @@ const WidgetPage = () => {
     return (
       <AddSocial
         selectedSocialMedia={selectedSocialMedia}
-        onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
       />

@@ -14,6 +14,7 @@ export const createAddSocialSchema = (socialMediaName?: string) => {
 
   if (isPhoneType) {
     return z.object({
+      name: z.string().min(1, "Champs requis."),
       url: z
         .string()
         .min(1, "Champs requis.")
@@ -23,6 +24,7 @@ export const createAddSocialSchema = (socialMediaName?: string) => {
   }
 
   return z.object({
+    name: z.string().min(1, "Champs requis."),
     url: z.string().min(1, "Champs requis.").url("URL invalide"),
   });
 };

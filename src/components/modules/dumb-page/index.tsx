@@ -1,7 +1,8 @@
 // import PopupGenMe from "@/components/app/popup-gen-me";
 
+import CreateIcon from "../dashboard/create-glowave/_components/create-icon";
 import PopupIcon from "../dashboard/create-glowave/_components/popup-icon";
-import UpdatePersonalWidget from "../dashboard/create-glowave/_components/update-personal-widget";
+// import UpdatePersonalWidget from "../dashboard/create-glowave/_components/update-personal-widget";
 
 // import SavedWidgetCard from "../dashboard/create-glowave/_components/saved-widget-card";
 
@@ -11,7 +12,8 @@ function DumbPage() {
   return (
     <div>
       <PopupIcon />
-      <UpdatePersonalWidget />
+      <CreateIcon />
+      {/* <UpdatePersonalWidget /> */}
       {/* <PopupGenMe onClose={() => {}} /> */}
       {/* <AddSocial /> */}
       {/* <SavedWidgetCard /> */}

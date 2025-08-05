@@ -16,24 +16,19 @@ import {
 
 interface AddSocialProps {
   selectedSocialMedia?: { icon: string; name: string } | null;
-  onBackToCard?: () => void;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: { icon: string; name: string; url: string }) => void;
 }
 
 const AddSocial = ({
   selectedSocialMedia,
-  onBackToCard,
   onBackToRoot,
   onWidgetAdded,
 }: AddSocialProps) => {
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<AddSocialFormValues>({
+  const { control, handleSubmit } = useForm<AddSocialFormValues>({
     resolver: zodResolver(createAddSocialSchema(selectedSocialMedia?.name)),
     defaultValues: {
+      name: selectedSocialMedia?.name || "",
       url: "",
     },
   });
@@ -62,7 +57,7 @@ const AddSocial = ({
     if (selectedSocialMedia && onWidgetAdded) {
       onWidgetAdded({
         icon: selectedSocialMedia.icon,
-        name: selectedSocialMedia.name,
+        name: data.name,
         url: data.url,
       });
       onBackToRoot?.();
@@ -77,12 +72,6 @@ const AddSocial = ({
       )}
     >
       <div className="flex items-center justify-between">
-        <button
-          className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
-          onClick={onBackToCard}
-        >
-          <AppIcon src="/assets/chevron-left.svg" width={6} height={14} />
-        </button>
         <p className="text-base font-medium leading-[100%]">
           {selectedSocialMedia?.name || "Social Media"}
         </p>
@@ -94,26 +83,50 @@ const AddSocial = ({
         </button>
       </div>
 
-      <div className="my-[25px] w-full space-y-1">
-        <BaseLabel title="Lien" />
+      <div className="my-[25px] flex gap-[15px]">
+        <div className="card-social shrink-0 cursor-pointer rounded-xl p-[18px] flex-center">
+          <AppIcon
+            src={selectedSocialMedia?.icon || ""}
+            width={44}
+            height={44}
+          />
+        </div>
+      </div>
+
+      <div className="w-full space-y-1">
+        <BaseLabel title="Titre du widget" />
+        <Controller
+          control={control}
+          name="name"
+          render={({ field, fieldState: { error } }) => (
+            <BaseInput
+              {...field}
+              className="h-[38px]"
+              placeholder="Votre titre du widget"
+              error={error?.message}
+            />
+          )}
+        />
+      </div>
+
+      <div className="mt-3 w-full space-y-1">
+        <BaseLabel title="Url du widget" />
         <Controller
           control={control}
           name="url"
-          render={({ field }) => (
+          render={({ field, fieldState: { error } }) => (
             <BaseInput
               {...field}
               className="h-[38px]"
               placeholder={getPlaceholder()}
+              error={error?.message}
             />
           )}
         />
-        {errors.url && (
-          <p className="text-sm text-red-500">{errors.url.message}</p>
-        )}
       </div>
       <CommonButton
         variant="primary"
-        className="w-full"
+        className="mt-[25px] w-full"
         onClick={handleSubmit(onSubmit)}
       >
         <span className="text-base font-normal">Ajouter</span>
