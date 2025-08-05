@@ -19,6 +19,7 @@ import ContactPage from "./_components/contact";
 import DesignPage from "./_components/design";
 import IphoneLayout from "./_components/iphone-layout";
 import Profil from "./_components/profil";
+import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
 
@@ -70,7 +71,7 @@ const CreateGlowave = () => {
       case "design":
         return <DesignPage />;
       case "widgets":
-        return <div>Widgets Content</div>;
+        return <WidgetPage />;
       case "contact":
         return <ContactPage />;
       default:
@@ -113,7 +114,7 @@ const CreateGlowave = () => {
       {/* Split Layout Content */}
       <div className="mt-[72px] flex flex-col pt-[85px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
         {/* Left Panel - Editing Form */}
-        <div className="flex-1 overflow-y-auto p-4 lg:py-[72px]">
+        <div className="flex-1 overflow-y-auto p-4 lg:pt-[72px]">
           <div className="mx-auto max-w-[600px]">
             <p className="mb-3 text-center text-base font-medium text-textMeglowave">
               GloWave sans modèle
@@ -140,7 +141,7 @@ const CreateGlowave = () => {
         </div>
 
         {/* Right Panel - Preview */}
-        <div className="hidden min-h-screen bg-darkMode md:block md:min-h-0">
+        <div className="bg-darkMode hidden min-h-screen md:block md:min-h-0">
           <p className="mt-10 p-[15px] text-xs text-lavenderGray">Preview</p>
           <div className="flex justify-center pb-20 lg:pb-0">
             <IphoneLayout
