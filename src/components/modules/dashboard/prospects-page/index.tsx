@@ -8,6 +8,7 @@ import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import ColGroup from "@/components/common/col-group";
 import DeleteCard from "@/components/common/delete-card";
+import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -108,8 +109,12 @@ const ProspectsPage = () => {
       toast.error("Les éléments sélectionnés ne peuvent pas être supprimés.");
     }
   };
-  const handleClose = () => {
+  const handleCloseDeleteCard = () => {
     setIsOpenDeleteCard(false);
+  };
+
+  const handleCloseSelect = () => {
+    setOpenSelect(false);
   };
 
   useEffect(() => {
@@ -206,19 +211,14 @@ const ProspectsPage = () => {
               />
 
               <>
-                <div
-                  className={cn(
-                    "fixed inset-0 z-40",
-                    openSelect ? "flex" : "hidden",
-                  )}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenSelect(false);
-                  }}
-                ></div>
+                <Overlay
+                  isOpen={openSelect}
+                  onClose={handleCloseSelect}
+                  className="bg-transparent"
+                />
                 <Select
                   className={cn(
-                    "absolute top-[37px] z-50 transition-all duration-300 ease-in-out",
+                    "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
                     openSelect
                       ? "opacity-100"
                       : "pointer-events-none opacity-0",
@@ -303,23 +303,14 @@ const ProspectsPage = () => {
       </div>
 
       <>
-        <div
-          className={cn(
-            "fixed inset-0 z-40 flex h-full w-full cursor-default items-center justify-center bg-black/50",
-            isOpenDeleteCard ? "flex" : "hidden",
-          )}
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsOpenDeleteCard(false);
-          }}
-        ></div>
+        <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
         <DeleteCard
           className={cn(
             "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
             isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
           )}
           title="Supprimer les éléments sélectionnés"
-          onClose={handleClose}
+          onClose={handleCloseDeleteCard}
           handleDelete={handleDeleteUser}
         />
       </>
