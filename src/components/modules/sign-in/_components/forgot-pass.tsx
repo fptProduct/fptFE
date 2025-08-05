@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 import { Link } from "react-router-dom";
-import { toast } from "sonner";
 
 import ButtonPrimary from "@/components/common/button-primary";
 
@@ -32,22 +32,17 @@ const ForgotPass = () => {
       if (!showResetForm) {
         // First step: Send verification code
         setShowResetForm(true);
-        toast.success("Code envoyé!", {
-          description: "Veuillez vérifier votre boîte de réception",
-        });
+        toast.success("Veuillez vérifier votre boîte de réception");
       } else {
         // Second step: Reset password
-        toast.success("Mot de passe réinitialisé!", {
-          description:
-            "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe",
-        });
+        toast.success(
+          "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe",
+        );
         navigate(RouteNames.SignIn);
       }
     } catch (error) {
       console.error(error);
-      toast.error("Une erreur est survenue", {
-        description: "Veuillez réessayer plus tard",
-      });
+      toast.error("Veuillez réessayer plus tard");
     }
   };
 

@@ -10,4 +10,5 @@ export const RouteNames = {
   Notifications: "/notifications",
   CreateMesGlowave: "create",
   NotificationPush: "push",
+  Prospects: "/prospects",
 };

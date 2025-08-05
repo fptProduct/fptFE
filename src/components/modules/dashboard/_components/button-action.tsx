@@ -4,19 +4,27 @@ interface ButtonActionProps {
   icon: React.ReactNode;
   className?: string;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
-const ButtonAction = ({ icon, className = "", onClick }: ButtonActionProps) => {
+const ButtonAction = ({
+  icon,
+  className = "",
+  onClick,
+  disabled,
+}: ButtonActionProps) => {
   return (
-    <div
+    <button
       className={cn(
-        "input-gradient cusor-pointer input-border flex size-[42px] items-center justify-center rounded-xl border",
+        "input-gradient input-border flex size-[42px] items-center justify-center rounded-xl border",
+        disabled && "cursor-not-allowed opacity-50",
         className,
       )}
       onClick={onClick}
+      disabled={disabled}
     >
       {icon}
-    </div>
+    </button>
   );
 };
 

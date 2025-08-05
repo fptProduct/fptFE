@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
@@ -10,6 +11,7 @@ import BaseTextarea from "@/components/common/base-textarea";
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 
 import ButtonReturn from "../_components/button-return";
@@ -22,6 +24,7 @@ import {
   notificationPushSchema,
 } from "./validate-form";
 const NotificationPushPage = () => {
+  const location = useLocation();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const [openCalendar, setOpenCalendar] = useState(false);
@@ -32,15 +35,20 @@ const NotificationPushPage = () => {
 
   console.log(scheduledDate);
 
-  const { handleSubmit, control } = useForm<NotificationPushFormValues>({
+  const {
+    handleSubmit,
+    control,
+    formState: { isSubmitting: isLoading },
+  } = useForm<NotificationPushFormValues>({
     resolver: zodResolver(notificationPushSchema),
     defaultValues: {
-      title: "",
-      content: "",
+      title: location.state?.title || "",
+      content: location.state?.content || "",
     },
   });
 
-  const onSubmit = (data: any) => {
+  const onSubmit = async (data: any) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     console.log(data);
     navigate(RouteNames.Notifications);
   };
@@ -142,22 +150,31 @@ const NotificationPushPage = () => {
                 </>
               )}
             />
-            {openSelect && (
-              <>
-                <div
-                  className="fixed inset-0 z-40 flex items-center justify-center bg-transparent"
-                  onClick={() => setOpenSelect(false)}
-                ></div>
-                <Select
-                  className="absolute top-6 z-50"
-                  onClose={() => setOpenSelect(false)}
-                />
-              </>
-            )}
+
+            <>
+              <div
+                className={cn(
+                  "fixed inset-0 z-40 flex items-center justify-center bg-transparent",
+                  openSelect ? "flex" : "hidden",
+                )}
+                onClick={() => setOpenSelect(false)}
+              ></div>
+              <Select
+                className={cn(
+                  "absolute top-6 z-50 transition-all duration-300 ease-in-out",
+                  openSelect ? "opacity-100" : "pointer-events-none opacity-0",
+                )}
+                onClose={() => setOpenSelect(false)}
+              />
+            </>
           </div>
 
           <div className="mt-[25px] flex flex-col space-y-3">
-            <CommonButton variant="quaternary" type="submit">
+            <CommonButton
+              variant="quaternary"
+              type="button"
+              onClick={() => navigate(RouteNames.Notifications)}
+            >
               <div className="text-quaternary flex items-center gap-1">
                 <AppIcon src="/assets/sheet-icon.svg" width={18} height={18} />
 
@@ -181,7 +198,7 @@ const NotificationPushPage = () => {
                 <span className="text-base">Programmer</span>
               </div>
             </CommonButton>
-            <CommonButton variant="primary" type="submit">
+            <CommonButton variant="primary" type="submit" isLoading={isLoading}>
               <div className="flex items-center gap-1">
                 <AppIcon
                   src="/assets/arrow-right-icon.svg"

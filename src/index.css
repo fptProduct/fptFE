@@ -377,3 +377,18 @@ button:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+.pagination-gradient {
+  background: linear-gradient(
+    180deg,
+    #7700ff 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+.pagination-shadow {
+  box-shadow: 0px 8px 10px 0px rgba(119, 0, 255, 0.4) inset;
+}
+
+.pagination-background {
+  background: rgba(15, 9, 21, 1);
+}

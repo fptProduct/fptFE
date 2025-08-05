@@ -7,6 +7,8 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
+import useLockScroll from "@/hooks/use-lock-scroll";
+
 import CreateIcon from "./create-icon";
 import {
   PersonalWidgetFormValues,
@@ -58,15 +60,7 @@ const PersonalWidget = ({
     setShowCreateIcon(false);
   };
 
-  useEffect(() => {
-    const html = document.querySelector("html");
-
-    if (showCreateIcon) {
-      html?.classList.add("overflow-hidden");
-    } else {
-      html?.classList.remove("overflow-hidden");
-    }
-  }, [showCreateIcon]);
+  useLockScroll(showCreateIcon);
 
   return (
     <>

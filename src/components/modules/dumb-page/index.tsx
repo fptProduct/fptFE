@@ -1,29 +1,25 @@
-// import PopupGenMe from "@/components/app/popup-gen-me";
+// import { Controller, useForm } from "react-hook-form";
 
-import CreateIcon from "../dashboard/create-glowave/_components/create-icon";
-import PopupIcon from "../dashboard/create-glowave/_components/popup-icon";
-// import UpdatePersonalWidget from "../dashboard/create-glowave/_components/update-personal-widget";
+// import AppIcon from "@/components/app/app-icon";
+// import BaseInput from "@/components/common/base-input";
+// import BaseLabel from "@/components/common/base-label";
 
-// import SavedWidgetCard from "../dashboard/create-glowave/_components/saved-widget-card";
-
-// import AddSocial from "../dashboard/create-glowave/_components/add-social";
+// import { cn } from "@/lib/utils";
 
 function DumbPage() {
   return (
     <div>
-      <PopupIcon />
-      <CreateIcon />
-      {/* <UpdatePersonalWidget /> */}
-      {/* <PopupGenMe onClose={() => {}} /> */}
-      {/* <AddSocial /> */}
-      {/* <SavedWidgetCard /> */}
-      {/* <PopupSubscription /> */}
-      {/* <h1>DumbPage</h1> */}
-      {/* <p>
+      Test CICD
+      <span className="hover:text-red-500">
+        {/* <AppIcon src="/assets/alarm-clock-svgrepo-com.svg" /> */}
+      </span>
+      {/* <PopupGenMe onClose={() => {}} />
+      <PopupSubscription />
+      <h1>DumbPage</h1>
+      <p>
         Go back to <Link to={RouteNames.Home}>Home</Link>
         <NavbarIphone />
       </p> */}
-
       {/* Button để mở SelectPopup */}
       {/* <button
         onClick={() => setIsSelectPopupOpen(true)}
@@ -31,12 +27,16 @@ function DumbPage() {
       >
         Créer
       </button> */}
-
       {/* SelectPopup component */}
       {/* <SelectPopup
         isOpen={isSelectPopupOpen}
         onClose={() => setIsSelectPopupOpen(false)}
+
       /> */}
+      {/* <form className="mt-4 w-[300px]">
+        <BaseLabel title="DumbPage" />
+        <BaseInput />
+      </form> */}
     </div>
   );
 }

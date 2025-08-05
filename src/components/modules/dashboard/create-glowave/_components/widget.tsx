@@ -13,6 +13,7 @@ import SocialMediaItem from "@/components/app/popup-gen-me/components/social-med
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 
 import AddSocial from "./add-social";
@@ -89,18 +90,7 @@ const WidgetPage = () => {
     url: string;
   } | null>(null);
 
-  useEffect(() => {
-    const html = document.querySelector("html");
-    const body = document.body;
-
-    if (showPopup || showEditPopup) {
-      html?.classList.add("overflow-hidden");
-      body.classList.add("overflow-hidden");
-    } else {
-      html?.classList.remove("overflow-hidden");
-      body.classList.remove("overflow-hidden");
-    }
-  }, [showPopup, showEditPopup]);
+  useLockScroll(showPopup || showEditPopup);
 
   //user click social media item
   const handleSelect = (itemName: string) => {

@@ -168,7 +168,7 @@ const GloWaveItem = ({
 
       <div className="relative">
         <button
-          className="mt-3 flex w-full items-center justify-between gap-2 rounded-[12px] bg-lightGray/30 px-4 py-2 text-sm text-white backdrop-blur-md md:mt-4 md:px-5"
+          className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-lightGray/30 px-4 py-2 text-sm text-white backdrop-blur-md md:mt-4 md:px-5"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <span>Sélectionner</span>

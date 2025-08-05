@@ -3,6 +3,7 @@ import { fr } from "date-fns/locale";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
+import CloseButton from "@/components/common/close-button";
 import { Calendar } from "@/components/ui/calendar";
 
 interface CalendarProps {
@@ -76,12 +77,10 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
         <span className="w-full text-center text-base font-medium">
           Programmer l’envoi
         </span>
-        <div
-          className="absolute right-0 flex size-[18px] cursor-pointer items-center justify-center rounded bg-mistyMauve"
-          onClick={onClose}
-        >
-          <AppIcon src="/assets/close-2.svg" width={14} height={14} />
-        </div>
+        <CloseButton
+          onClose={onClose}
+          className="absolute right-0 bg-mistyMauve"
+        />
       </div>
       <Calendar
         mode="single"
