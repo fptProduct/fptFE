@@ -4,10 +4,19 @@ import { Controller, useForm } from "react-hook-form";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 
+import LockIcon from "@/assets/lock-red.svg";
+import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 
-const ContactPage = () => {
+interface ContactProps {
+  profileMode?: "glowave" | "module";
+}
+const ContactPage = ({ profileMode = "glowave" }: ContactProps) => {
   const [isEnabled, setIsEnabled] = useState(false);
+  const isModule = profileMode === "module";
+  const [lockStates, setLockStates] = useState({
+    color: false,
+  });
 
   const toggleSwitch = () => {
     setIsEnabled((prev) => !prev);
@@ -21,14 +30,34 @@ const ContactPage = () => {
       email: "",
     },
   });
+  const handleLockToggle = (section: string) => {
+    setLockStates((prev) => ({
+      ...prev,
+      [section]: !prev[section as keyof typeof prev],
+    }));
+  };
 
   const onSubmit = (data: any) => {
     console.log(data);
   };
 
   return (
-    <>
-      <div className="flex items-center justify-between">
+    <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+      {isModule && (
+        <div className="flex w-full justify-end">
+          <button onClick={() => handleLockToggle("color")}>
+            <img
+              src={lockStates.color ? LockIcon : UnlockIcon}
+              alt={lockStates.color ? "lock" : "unlock"}
+              className={cn(
+                "rounded-sm p-[5px] transition-colors",
+                lockStates.color ? "bg-LockRed" : "bg-TranslucentWhite",
+              )}
+            />
+          </button>
+        </div>
+      )}
+      <div className="mt-3 flex items-center justify-between">
         <h2 className="text-base font-medium text-white md:text-lg">
           Ajout de répertoire
         </h2>
@@ -130,7 +159,7 @@ const ContactPage = () => {
       </form>
       {/* {isEnabled && (
       )} */}
-    </>
+    </div>
   );
 };
 

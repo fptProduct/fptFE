@@ -6,12 +6,14 @@ import { z } from "zod";
 import BaseInput from "@/components/common/base-input";
 
 import Close from "@/assets/Close.svg";
-import LinkedinIcon from "@/assets/inkedin.svg";
+
+import { SOCIAL_NETWORKS } from "./social-networks-data";
 
 interface SocialNetworkPopupProps {
   isOpen?: boolean;
   onClose?: () => void;
   onSelect?: (network: string) => void;
+  selectedNetworks?: string[];
 }
 
 const searchSchema = z.object({
@@ -22,63 +24,11 @@ type FormValues = {
   search: string;
 };
 
-const SOCIAL_NETWORKS = [
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin2",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin3",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin4",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin5",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin5",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin5",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin5",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin5",
-  },
-  {
-    icon: LinkedinIcon,
-    name: "Linkedin",
-    value: "linkedin5",
-  },
-];
-
 const SocialNetworkPopup = ({
   isOpen = false,
   onClose,
   onSelect,
+  selectedNetworks = [],
 }: SocialNetworkPopupProps) => {
   const { control, watch } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
@@ -149,34 +99,54 @@ const SocialNetworkPopup = ({
 
         {/* Social Networks List */}
         <div className="scrollbar-hide flex max-h-[300px] flex-col gap-2 overflow-y-auto">
-          {filteredNetworks.map((network) => (
-            <button
-              key={network.value}
-              onClick={() => {
-                onSelect?.(network.value);
-                onClose?.();
-              }}
-              className="flex items-center gap-3 rounded-lg p-3 text-left transition-colors hover:bg-white/5"
-            >
-              <img src={network.icon} alt={network.name} className="size-6" />
-              <span className="text-white">{network.name}</span>
-              <span className="ml-auto">
-                <svg
-                  className="size-6 text-gray-400"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </span>
-            </button>
-          ))}
+          {filteredNetworks.map((network) => {
+            const isSelected = selectedNetworks.includes(network.value);
+            return (
+              <button
+                key={network.value}
+                onClick={() => {
+                  onSelect?.(network.value);
+                }}
+                className={`flex items-center gap-3 rounded-lg p-3 text-left transition-colors ${
+                  isSelected ? "bg-white/10" : "hover:bg-white/5"
+                }`}
+              >
+                <img src={network.icon} alt={network.name} className="size-6" />
+                <span className="text-white">{network.name}</span>
+                <span className="ml-auto">
+                  {isSelected ? (
+                    <svg
+                      className="size-6 text-lightIndigo"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                  ) : (
+                    <svg
+                      className="size-6 text-gray-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

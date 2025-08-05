@@ -8,6 +8,7 @@ import { RouteNames } from "@/services/app/route-names";
 interface SelectPopupProps {
   isOpen?: boolean;
   onClose?: () => void;
+  onSelectOption?: (mode: "glowave" | "module") => void;
 }
 
 const OPTIONS = [
@@ -15,17 +16,21 @@ const OPTIONS = [
     icon: "/assets/user-icon.svg",
     title: "Créer une GloWave",
     desc: "Créez votre GloWave à partir de zéro ou en utilisant un modèle existant.",
-    to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}`,
+    to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=glowave`,
   },
   {
     icon: "/assets/widget.svg",
     title: "Créer un modèle",
     desc: "Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs.",
-    to: "/create-model",
+    to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=module`,
   },
 ];
 
-const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
+const SelectPopup = ({
+  isOpen = false,
+  onClose,
+  onSelectOption,
+}: SelectPopupProps) => {
   const navigate = useNavigate();
 
   if (!isOpen) return null;
@@ -55,13 +60,16 @@ const SelectPopup = ({ isOpen = false, onClose }: SelectPopupProps) => {
 
         {/* Options */}
         <div className="flex flex-col gap-3">
-          {OPTIONS.map((option) => (
+          {OPTIONS.map((option, idx) => (
             <Choice
               key={option.title}
               icon={option.icon}
               title={option.title}
               desc={option.desc}
               onClick={() => {
+                if (onSelectOption) {
+                  onSelectOption(idx === 0 ? "glowave" : "module");
+                }
                 navigate(option.to);
                 onClose?.();
               }}

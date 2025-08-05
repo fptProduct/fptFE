@@ -54,6 +54,10 @@ export default {
         darkLavender: "#6B5A7A",
         lightIndigo: "#A18AFF",
         jungleGreen: "#047857",
+        faintWhite: "#FFFFFF1A",
+        midnightPurple: "#08001433",
+        TranslucentWhite: "#FFFFFF1F",
+        LockRed: "#E11D481F",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
