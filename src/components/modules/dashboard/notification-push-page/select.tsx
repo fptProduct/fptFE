@@ -26,6 +26,7 @@ const Select = ({ className = "", onClose }: SelectProps) => {
         <Check title="Alexandre Moinereau" />
 
         <CommonButton
+          type="button"
           className="mt-5 w-full"
           onClick={(e) => {
             e.stopPropagation();
