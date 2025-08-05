@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { closestCenter, DndContext } from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 
 import AppIcon from "@/components/app/app-icon";
 import SocialMediaItem from "@/components/app/popup-gen-me/components/social-media-item";
@@ -9,30 +15,123 @@ import CommonButton from "@/components/common/button";
 
 import { cn } from "@/lib/utils";
 
+import AddSocial from "./add-social";
+import PersonalWidget from "./personal-widget";
+import SelectPicture from "./personal-widget-pdf";
+import PopupAddUtilitiesWidget from "./popup-add-utilities-widget";
+import SortableWidgetCard from "./sortable-widget-card";
+import UpdatePersonalWidget from "./update-personal-widget";
+
 const SOCIAL_MEDIA = [
+  { icon: "/assets/pdf-icon.svg", name: "PDF" },
   { icon: "/assets/instagram-icon.svg", name: "Instagram" },
   { icon: "/assets/facebook-icon.svg", name: "Facebook" },
+  { icon: "/assets/calendly-icon.svg", name: "Calendly" },
+  { icon: "/assets/uber-eats-icon.svg", name: "Uber Eats" },
+  { icon: "/assets/youtube-icon.svg", name: "Youtube" },
   { icon: "/assets/x-icon.svg", name: "X" },
-  { icon: "/assets/tiktok-icon.svg", name: "Tiktok" },
-  { icon: "/assets/linkedin-icon.svg", name: "Linkedin" },
   { icon: "/assets/snapchat-icon.svg", name: "Snapchat" },
-  { icon: "/assets/youtube-icon.svg", name: "YouTube" },
-  { icon: "/assets/thread-icon.svg", name: "Thread" },
-  { icon: "/assets/whatsapp-icon.svg", name: "WhatsApp" },
+  { icon: "/assets/linkedin-icon.svg", name: "Linkedin" },
   { icon: "/assets/discord-icon.svg", name: "Discord" },
+  { icon: "/assets/thread-icon.svg", name: "Threads" },
+  { icon: "/assets/planity-icon.svg", name: "Planity" },
+  { icon: "/assets/tiktok-icon.svg", name: "TikTok" },
+  { icon: "/assets/aibnb-icon.svg", name: "Airbnb" },
+  { icon: "/assets/avis-google-icon.svg", name: "Avis Google" },
+  { icon: "/assets/whatsapp-icon.svg", name: "WhatsApp" },
   { icon: "/assets/pinterest-icon.svg", name: "Pinterest" },
-  { icon: "/assets/teams-icon.svg", name: "Team" },
+  { icon: "/assets/teams-icon.svg", name: "Teams" },
   { icon: "/assets/slack-icon.svg", name: "Slack" },
+  { icon: "/assets/doctolib-icon.svg", name: "Doctolib" },
+  { icon: "/assets/simplybook-icon.svg", name: "SimplyBook" },
+  { icon: "/assets/google-agenda-icon.svg", name: "Google Agenda" },
+  { icon: "/assets/bien-ici-icon.svg", name: "Bien ici" },
+  { icon: "/assets/se-loger-icon.svg", name: "Se Loger" },
+  { icon: "/assets/booking-icon.svg", name: "Booking" },
+  { icon: "/assets/deliveroo-icon.svg", name: "Deliveroo" },
+  { icon: "/assets/just-eat-icon.svg", name: "Just Eat" },
+  { icon: "/assets/the-fork-icon.svg", name: "The Fork" },
+  { icon: "/assets/trustpilot-icon.svg", name: "Trustpilot" },
+  { icon: "/assets/telephone-icon.svg", name: "Téléphone" },
+  { icon: "/assets/mail-icon.svg", name: "Mail" },
+  { icon: "/assets/google-maps-icon.svg", name: "Google Maps" },
+  { icon: "/assets/app-store-icon.svg", name: "App Store" },
+  { icon: "/assets/google-play-icon.svg", name: "Google Play" },
+  { icon: "/assets/dropbox-icon.svg", name: "Dropbox" },
+  { icon: "/assets/google-drive-icon.svg", name: "Google drive" },
 ];
 
 const WidgetPage = () => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
   const [showCard, setShowCard] = useState(false);
+  const [showPersonalWidget, setShowPersonalWidget] = useState(false);
+  const [showAddSocial, setShowAddSocial] = useState(false);
+  const [showCustomWidget, setShowCustomWidget] = useState(false);
+  const [selectedSocialMedia, setSelectedSocialMedia] = useState<{
+    icon: string;
+    name: string;
+  } | null>(null);
+  const [savedWidgets, setSavedWidgets] = useState<
+    Array<{
+      icon: string;
+      name: string;
+      url: string;
+    }>
+  >([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [showPopup, setShowPopup] = useState(false);
+  const [isPdfWidget, setIsPdfWidget] = useState(false);
+  const [showEditPopup, setShowEditPopup] = useState(false);
+  const [editingWidget, setEditingWidget] = useState<{
+    icon: string;
+    name: string;
+    url: string;
+  } | null>(null);
 
+  useEffect(() => {
+    const html = document.querySelector("html");
+    const body = document.body;
+
+    if (showPopup || showEditPopup) {
+      html?.classList.add("overflow-hidden");
+      body.classList.add("overflow-hidden");
+    } else {
+      html?.classList.remove("overflow-hidden");
+      body.classList.remove("overflow-hidden");
+    }
+  }, [showPopup, showEditPopup]);
+
+  //user click social media item
   const handleSelect = (itemName: string) => {
-    setSelected(itemName);
+    setSelected(itemName); //save name social media choice
+    const selectedItem = SOCIAL_MEDIA.find((item) => item.name === itemName);
+    if (selectedItem) {
+      setSelectedSocialMedia(selectedItem);
+      setIsPdfWidget(selectedItem.name === "PDF");
+      if (selectedItem.name === "PDF") {
+        setShowPersonalWidget(true);
+      } else {
+        setShowAddSocial(true);
+      }
+    }
+  };
+
+  const handleBackToCard = () => {
+    setShowPersonalWidget(false);
+    setShowAddSocial(false);
+    setShowCustomWidget(false);
+    setSelectedSocialMedia(null);
+    setSelected(null);
+  };
+
+  const handleBackToRoot = () => {
+    setShowPersonalWidget(false);
+    setShowAddSocial(false);
+    setShowCustomWidget(false);
+    setSelectedSocialMedia(null);
+    setShowCard(false);
+    setSelected(null);
   };
 
   const scrollLeft = () => {
@@ -47,25 +146,278 @@ const WidgetPage = () => {
     }
   };
 
-  return (
-    <div
-      className={cn(
-        "relative overflow-hidden transition-all duration-500",
-        showCard ? "min-h-[660px]" : "min-h-[400px]",
-      )}
-    >
-      {/* Form */}
-      <div
-        className={cn(
-          "absolute w-full transition-opacity duration-500 ease-in-out",
-          showCard ? "pointer-events-none opacity-0" : "opacity-100",
-        )}
-      >
-        <CommonButton className="w-full" onClick={() => setShowCard(true)}>
-          <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
-          <span>Ajouter</span>
-        </CommonButton>
+  const handleSocialMediaSelectFromPopup = (social: {
+    icon: string;
+    name: string;
+  }) => {
+    setSelectedSocialMedia(social);
+    if (social.name === "PDF") {
+      setIsPdfWidget(true);
+      setShowPersonalWidget(true);
+    } else {
+      setShowAddSocial(true);
+    }
+    setShowPopup(false);
+  };
 
+  const handleWidgetAdded = (widget: {
+    icon: string;
+    name: string;
+    url: string;
+  }) => {
+    setSavedWidgets((prev) => [...prev, widget]);
+  };
+
+  const handleWidgetDeleted = (index: number) => {
+    setSavedWidgets((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleWidgetEdit = (widget: {
+    icon: string;
+    name: string;
+    url: string;
+  }) => {
+    setEditingWidget(widget);
+    setShowEditPopup(true);
+  };
+
+  const handleWidgetUpdated = (updatedWidget: {
+    icon: string;
+    name: string;
+    url: string;
+  }) => {
+    setSavedWidgets((prev) =>
+      prev.map((widget) =>
+        widget.name === updatedWidget.name && widget.icon === updatedWidget.icon
+          ? updatedWidget
+          : widget,
+      ),
+    );
+  };
+
+  const handleDragEnd = (event: any) => {
+    const { active, over } = event;
+    if (active && over && active.id !== over.id) {
+      setSavedWidgets((items) => {
+        const oldIndex = items.findIndex((_, i) => i === active.id);
+        const newIndex = items.findIndex((_, i) => i === over.id);
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
+  };
+
+  if (showPersonalWidget) {
+    return isPdfWidget ? (
+      <SelectPicture
+        onBackToCard={handleBackToCard}
+        onBackToRoot={handleBackToRoot}
+      />
+    ) : (
+      <PersonalWidget
+        selectedSocialMedia={selectedSocialMedia}
+        onBackToCard={handleBackToCard}
+        onBackToRoot={handleBackToRoot}
+      />
+    );
+  }
+
+  if (showAddSocial) {
+    return (
+      <AddSocial
+        selectedSocialMedia={selectedSocialMedia}
+        onBackToCard={handleBackToCard}
+        onBackToRoot={handleBackToRoot}
+        onWidgetAdded={handleWidgetAdded}
+      />
+    );
+  }
+
+  if (showCustomWidget) {
+    return (
+      <PersonalWidget
+        selectedSocialMedia={null}
+        onBackToCard={handleBackToCard}
+        onBackToRoot={handleBackToRoot}
+      />
+    );
+  }
+
+  return (
+    <>
+      <div className="relative transition-all duration-500">
+        {/* Form */}
+        <div
+          className={cn(
+            "w-full transition-opacity duration-500 ease-in-out",
+            showCard ? "pointer-events-none opacity-0" : "opacity-100",
+          )}
+        >
+          <CommonButton className="w-full" onClick={() => setShowCard(true)}>
+            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+            <span>Ajouter</span>
+          </CommonButton>
+        </div>
+
+        {/* Card */}
+        {showCard && (
+          <div className="input-border background-calendar w-full rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out">
+            <div className="flex items-center justify-between">
+              <p className="text-base font-medium leading-[100%]">
+                Ajouter vos widgets
+              </p>
+              <button
+                className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
+                onClick={() => {
+                  setShowCard(false);
+                  setSelected(null);
+                }}
+              >
+                <AppIcon src="/assets/Close.svg" width={18} height={18} />
+              </button>
+            </div>
+
+            <div className="my-[25px] w-full">
+              <Controller
+                control={control}
+                name="search"
+                render={({ field }) => (
+                  <BaseInput
+                    {...field}
+                    className="h-[38px]"
+                    placeholder="Rechercher"
+                    icon={
+                      <AppIcon
+                        src="/assets/search-icon.svg"
+                        width={18}
+                        height={18}
+                      />
+                    }
+                  />
+                )}
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-base font-medium leading-[100%]">
+                  Widget prédéfini
+                </p>
+                <div className="flex items-center gap-2">
+                  <button onClick={scrollLeft}>
+                    <AppIcon
+                      src="/assets/arrow-left-1.svg"
+                      width={9}
+                      height={7}
+                    />
+                  </button>
+                  <button onClick={scrollRight}>
+                    <AppIcon
+                      src="/assets/arrow-right-1.svg"
+                      width={9}
+                      height={7}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              <div
+                ref={scrollRef}
+                className="no-scrollbar my-3 flex w-full gap-3 overflow-x-auto whitespace-nowrap pb-2"
+              >
+                {SOCIAL_MEDIA.map((item, index) => (
+                  <div
+                    key={index}
+                    onClick={() => handleSelect(item.name)}
+                    className="flex min-w-[80px] flex-col items-center"
+                  >
+                    <SocialMediaItem
+                      icon={item.icon}
+                      className={cn(
+                        "card-social h-20 w-20 shrink-0 cursor-pointer border border-transparent transition-all duration-300 ease-in-out hover:border-blueViolet",
+                        selected === item.name && "border-2 border-blueViolet",
+                      )}
+                    />
+                    <span className="mt-[5px] text-center text-xs font-medium text-lavenderGray">
+                      {item.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div
+                className="flex cursor-pointer items-center justify-end gap-1"
+                onClick={() => setShowPopup(true)}
+              >
+                <p className="text-sm font-medium text-lightPurple">
+                  Voir tous les widgets
+                </p>
+                <AppIcon
+                  src="/assets/chevron-right-purple.svg"
+                  width={7}
+                  height={14}
+                />
+              </div>
+
+              <div className="mt-[30px]">
+                <p className="text-base font-medium leading-[100%]">
+                  Widget personnalisé
+                </p>
+                <CommonButton
+                  variant="secondary"
+                  className="mt-3 w-full"
+                  onClick={() => setShowCustomWidget(true)}
+                >
+                  <AppIcon
+                    src="/assets/pencil-icon.svg"
+                    width={18}
+                    height={18}
+                  />
+                  <span>Créer votre widget</span>
+                </CommonButton>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {showPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="relative z-10 w-[90%] max-w-[800px]">
+            <PopupAddUtilitiesWidget
+              onClose={() => setShowPopup(false)}
+              onSocialMediaSelect={handleSocialMediaSelectFromPopup}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Saved Widgets */}
+      {savedWidgets.length > 0 && (
+        <DndContext
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={savedWidgets.map((_, i) => i)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="mt-6 space-y-4">
+              {savedWidgets.map((widget, index) => (
+                <SortableWidgetCard
+                  key={index}
+                  id={index}
+                  widget={widget}
+                  onDelete={() => handleWidgetDeleted(index)}
+                  onEdit={handleWidgetEdit}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      )}
+
+      {/* Empty state - only show when no widgets and card is not shown */}
+      {savedWidgets.length === 0 && (
         <div className="mt-6 flex flex-col items-center justify-center">
           <AppIcon
             src="/assets/logo.svg"
@@ -77,112 +429,22 @@ const WidgetPage = () => {
             Ajouter vos widgets
           </p>
         </div>
-      </div>
-
-      {/* Card */}
-      <div
-        className={cn(
-          "input-border background-card absolute w-full rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out",
-          showCard
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0",
-        )}
-      >
-        <div className="flex items-center justify-between">
-          <p className="text-base font-medium leading-[100%]">
-            Ajouter vos widgets
-          </p>
-          <button
-            className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
-            onClick={() => setShowCard(false)}
-          >
-            <AppIcon src="/assets/Close.svg" width={18} height={18} />
-          </button>
-        </div>
-
-        <div className="my-[25px] w-full">
-          <Controller
-            control={control}
-            name="search"
-            render={({ field }) => (
-              <BaseInput
-                {...field}
-                className="h-[38px]"
-                placeholder="Rechercher"
-                icon={
-                  <AppIcon
-                    src="/assets/search-icon.svg"
-                    width={18}
-                    height={18}
-                  />
-                }
-              />
-            )}
-          />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between">
-            <p className="text-base font-medium leading-[100%]">
-              Widget prédéfini
-            </p>
-            <div className="flex items-center gap-2">
-              <button onClick={scrollLeft}>
-                <AppIcon src="/assets/arrow-left-1.svg" width={9} height={7} />
-              </button>
-              <button onClick={scrollRight}>
-                <AppIcon src="/assets/arrow-right-1.svg" width={9} height={7} />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={scrollRef}
-            className="no-scrollbar my-3 flex w-full gap-3 overflow-x-auto whitespace-nowrap pb-2"
-          >
-            {SOCIAL_MEDIA.map((item, index) => (
-              <div
-                key={index}
-                onClick={() => handleSelect(item.name)}
-                className="flex min-w-[80px] flex-col items-center"
-              >
-                <SocialMediaItem
-                  icon={item.icon}
-                  className={cn(
-                    "card-social h-20 w-20 shrink-0 cursor-pointer",
-                    selected === item.name && "border-2 border-blueViolet",
-                  )}
-                />
-                <span className="mt-[5px] text-center text-xs font-medium text-lavenderGray">
-                  {item.name}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-end gap-1">
-            <p className="text-sm font-medium text-lightPurple">
-              Voir tous les widgets
-            </p>
-            <AppIcon
-              src="/assets/chevron-right-purple.svg"
-              width={7}
-              height={14}
+      )}
+      {showEditPopup && editingWidget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="relative z-10 w-[600px] max-w-[600px]">
+            <UpdatePersonalWidget
+              widget={editingWidget}
+              onClose={() => {
+                setShowEditPopup(false);
+                setEditingWidget(null);
+              }}
+              onUpdate={handleWidgetUpdated}
             />
           </div>
-
-          <div className="mt-[30px]">
-            <p className="text-base font-medium leading-[100%]">
-              Widget personnalisé
-            </p>
-            <CommonButton variant="secondary" className="mt-3 w-full">
-              <AppIcon src="/assets/pencil-icon.svg" width={18} height={18} />
-              <span>Créer votre widget</span>
-            </CommonButton>
-          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 };
 

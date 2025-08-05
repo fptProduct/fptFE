@@ -1,10 +1,23 @@
+// import PopupGenMe from "@/components/app/popup-gen-me";
+
+import PopupIcon from "../dashboard/create-glowave/_components/popup-icon";
+import UpdatePersonalWidget from "../dashboard/create-glowave/_components/update-personal-widget";
+
+// import SavedWidgetCard from "../dashboard/create-glowave/_components/saved-widget-card";
+
+// import AddSocial from "../dashboard/create-glowave/_components/add-social";
+
 function DumbPage() {
   return (
     <div>
-      {/* <PopupGenMe onClose={() => {}} />
-      <PopupSubscription />
-      <h1>DumbPage</h1>
-      <p>
+      <PopupIcon />
+      <UpdatePersonalWidget />
+      {/* <PopupGenMe onClose={() => {}} /> */}
+      {/* <AddSocial /> */}
+      {/* <SavedWidgetCard /> */}
+      {/* <PopupSubscription /> */}
+      {/* <h1>DumbPage</h1> */}
+      {/* <p>
         Go back to <Link to={RouteNames.Home}>Home</Link>
         <NavbarIphone />
       </p> */}
