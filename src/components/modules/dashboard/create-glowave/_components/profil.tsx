@@ -9,10 +9,14 @@ import BaseTextarea from "@/components/common/base-textarea";
 
 import ButtonAdd from "@/assets/button_add.svg";
 import Cheveron from "@/assets/chevron-icon.svg";
+import LockIcon from "@/assets/lock-red.svg";
 import pen from "@/assets/pen-icon.svg";
 import picture from "@/assets/picture-icon.svg";
 import Right from "@/assets/right.svg";
+import UnlockIcon from "@/assets/un-lock.svg";
+import { cn } from "@/lib/utils";
 
+import { SOCIAL_NETWORKS } from "./social-networks-data";
 import SocialNetworkPopup from "./socialnetwork-popup";
 
 export const profileSchema = z.object({
@@ -31,13 +35,37 @@ interface ProfilProps {
   preview: string | null;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
+  profileMode?: "glowave" | "module";
+  selectedSocialNetworks?: {
+    icon: string;
+    name: string;
+    value: string;
+  }[];
+  onSocialNetworkSelect?: (network: {
+    icon: string;
+    name: string;
+    value: string;
+  }) => void;
 }
 
-const Profil = ({ preview, onFileChange, onFieldChange }: ProfilProps) => {
+const Profil = ({
+  preview,
+  onFileChange,
+  onFieldChange,
+  profileMode = "glowave",
+  selectedSocialNetworks = [],
+  onSocialNetworkSelect,
+}: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [titleLength, setTitleLength] = useState(0);
   const [bioLength, setBioLength] = useState(0);
+  const [lockStates, setLockStates] = useState({
+    avatar: false,
+    title: false,
+    bio: false,
+    social: false,
+  });
 
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -48,16 +76,37 @@ const Profil = ({ preview, onFileChange, onFieldChange }: ProfilProps) => {
     },
   });
 
-  const handleSocialNetworkSelect = (network: string) => {
-    // Handle the selected social network here
-    console.log("Selected network:", network);
+  const handleSocialNetworkSelect = (networkValue: string) => {
+    // Find the selected network from the list
+    const selectedNetwork = SOCIAL_NETWORKS.find(
+      (network) => network.value === networkValue,
+    );
+
+    if (selectedNetwork && onSocialNetworkSelect) {
+      onSocialNetworkSelect(selectedNetwork);
+    }
   };
+
+  const handleLockToggle = (section: string) => {
+    setLockStates((prev) => ({
+      ...prev,
+      [section]: !prev[section as keyof typeof prev],
+    }));
+  };
+
+  const isModule = profileMode === "module";
 
   return (
     <div className="">
       {/* Profile Section */}
       <div className="flex flex-col gap-3">
-        <div>
+        {/* avatar section */}
+        <div
+          className={cn(
+            "flex w-full items-center justify-between",
+            isModule && "rounded-xl bg-lightGray p-3",
+          )}
+        >
           <input
             type="file"
             hidden
@@ -65,10 +114,13 @@ const Profil = ({ preview, onFileChange, onFieldChange }: ProfilProps) => {
             ref={fileInputRef}
             onChange={onFileChange}
           />
+
+          {/* select picture */}
           <div
-            className="relative flex size-20 cursor-pointer items-center justify-center rounded-full bg-charcoalPurple"
+            className="relative flex size-20 cursor-pointer items-center justify-center rounded-full bg-TranslucentWhite"
             onClick={() => fileInputRef.current?.click()}
           >
+            {/* avatar */}
             {preview ? (
               <img
                 src={preview}
@@ -78,14 +130,52 @@ const Profil = ({ preview, onFileChange, onFieldChange }: ProfilProps) => {
             ) : (
               <img src={picture} alt="image icon" className="size-8" />
             )}
+            {/* pen icon */}
             <div className="absolute bottom-0 right-0 flex size-6 cursor-pointer items-center justify-center rounded-full bg-electricPurple">
               <img src={pen} alt="pen icon" className="size-3" />
             </div>
           </div>
+
+          {/* icon lock */}
+          {isModule && (
+            <div className="">
+              <button onClick={() => handleLockToggle("avatar")}>
+                <img
+                  src={lockStates.avatar ? LockIcon : UnlockIcon}
+                  alt={lockStates.avatar ? "lock" : "unlock"}
+                  className={cn(
+                    "rounded-sm p-[5px] transition-colors",
+                    lockStates.avatar ? "bg-LockRed" : "bg-TranslucentWhite",
+                  )}
+                />
+              </button>
+            </div>
+          )}
         </div>
-        <div className="flex-1">
-          <BaseLabel title="Titre de la GloWave" />
-          <div className="relative">
+
+        {/* Application Title */}
+        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+          {isModule && (
+            <div className="flex w-full justify-end">
+              <button onClick={() => handleLockToggle("title")}>
+                <img
+                  src={lockStates.title ? LockIcon : UnlockIcon}
+                  alt={lockStates.title ? "lock" : "unlock"}
+                  className={cn(
+                    "rounded-sm p-[5px] transition-colors",
+                    lockStates.title ? "bg-LockRed" : "bg-TranslucentWhite",
+                  )}
+                />
+              </button>
+            </div>
+          )}
+          <div className="flex flex-col gap-1">
+            <BaseLabel
+              title={
+                isModule ? "Titre de l'application" : "Titre de la GloWave"
+              }
+            />
+
             <Controller
               name="title"
               control={control}
@@ -94,7 +184,11 @@ const Profil = ({ preview, onFileChange, onFieldChange }: ProfilProps) => {
                   <BaseInput
                     {...field}
                     type="text"
-                    placeholder="Titre de votre GloWave"
+                    placeholder={
+                      isModule
+                        ? "Votre titre de l'application"
+                        : "Titre de votre GloWave"
+                    }
                     error={error?.message}
                     isShowClear
                     maxLength={25}
@@ -112,62 +206,128 @@ const Profil = ({ preview, onFileChange, onFieldChange }: ProfilProps) => {
             />
           </div>
         </div>
-      </div>
 
-      {/* Bio Section */}
-      <div className="mt-3">
-        <BaseLabel title="Bio" />
-        <div className="relative">
-          <Controller
-            name="bio"
-            control={control}
-            render={({ field, fieldState: { error } }) => (
-              <>
-                <BaseTextarea
-                  {...field}
-                  placeholder="Votre bio ici..."
-                  error={error?.message}
-                  className="h-32"
-                  maxLength={80}
-                  onChange={(e) => {
-                    field.onChange(e);
-                    onFieldChange("bio", e.target.value);
-                    setBioLength(e.target.value.length);
-                  }}
+        {/* Bio Section */}
+        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+          {isModule && (
+            <div className="flex w-full justify-end">
+              <button onClick={() => handleLockToggle("bio")}>
+                <img
+                  src={lockStates.bio ? LockIcon : UnlockIcon}
+                  alt={lockStates.bio ? "lock" : "unlock"}
+                  className={cn(
+                    "rounded-sm p-[5px] transition-colors",
+                    lockStates.bio ? "bg-LockRed" : "bg-TranslucentWhite",
+                  )}
                 />
-                <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                  {bioLength}/80
-                </p>
-              </>
+              </button>
+            </div>
+          )}
+          <div className="flex flex-col gap-1">
+            <BaseLabel title="Bio" />
+            <Controller
+              name="bio"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseTextarea
+                    {...field}
+                    placeholder={
+                      isModule ? "Votre bio ici..." : "Votre bio ici..."
+                    }
+                    error={error?.message}
+                    className="h-32"
+                    maxLength={80}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      onFieldChange("bio", e.target.value);
+                      setBioLength(e.target.value.length);
+                    }}
+                  />
+                  <p className="mt-1 text-right text-[10px] text-boderSidebar">
+                    {bioLength}/80
+                  </p>
+                </>
+              )}
+            />
+          </div>
+        </div>
+
+        {/* Social Networks Section */}
+        <div className="mb-[30px] flex items-center gap-2 text-sm text-gray-400">
+          <div
+            className={cn(
+              "flex w-full justify-between",
+              isModule && "rounded-xl bg-lightGray p-3",
             )}
-          />
+          >
+            {selectedSocialNetworks.length > 0 ? (
+              <div className="flex items-center gap-[10px]">
+                <div className="flex gap-1">
+                  {selectedSocialNetworks.map((network) => (
+                    <img
+                      key={network.value}
+                      src={network.icon}
+                      alt={network.name}
+                      className="size-5"
+                    />
+                  ))}
+                </div>
+                <button
+                  onClick={() => setIsPopupOpen(true)}
+                  className={cn(isModule && "opacity-50")}
+                >
+                  <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-[10px]">
+                Ajoutez vos réseaux sociaux
+                <button
+                  onClick={() => setIsPopupOpen(true)}
+                  className={cn(isModule && "opacity-50")}
+                >
+                  <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
+                </button>
+              </div>
+            )}
+            {isModule && (
+              <div className="">
+                <button onClick={() => handleLockToggle("social")}>
+                  <img
+                    src={lockStates.social ? LockIcon : UnlockIcon}
+                    alt={lockStates.social ? "lock" : "unlock"}
+                    className={cn(
+                      "rounded-sm p-[5px] transition-colors",
+                      lockStates.social ? "bg-LockRed" : "bg-TranslucentWhite",
+                    )}
+                  />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+
+        {/* Social Network Popup */}
+        <SocialNetworkPopup
+          isOpen={isPopupOpen}
+          onClose={() => setIsPopupOpen(false)}
+          onSelect={handleSocialNetworkSelect}
+          selectedNetworks={selectedSocialNetworks.map(
+            (network) => network.value,
+          )}
+        />
       </div>
 
-      {/* Social Networks Section */}
-      <div className="flex flex-col">
-        <p className="mb-[30px] mt-3 flex items-center gap-2 text-sm text-gray-400">
-          Ajoutez vos réseaux sociaux
-          <button onClick={() => setIsPopupOpen(true)}>
-            <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
-          </button>
-        </p>
-        <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1">
-          <button className="flex size-7 items-center justify-center rounded-full">
-            <img src={Right} alt="Right" className="size-3" />
-          </button>
-          <button className="flex size-7 items-center justify-center rounded-full">
-            <img src={Cheveron} alt="cheveron" className="size-3" />
-          </button>
-        </div>
+      {/* Left right chevron */}
+      <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1">
+        <button className="flex size-7 items-center justify-center rounded-full">
+          <img src={Right} alt="Right" className="size-3" />
+        </button>
+        <button className="flex size-7 items-center justify-center rounded-full">
+          <img src={Cheveron} alt="cheveron" className="size-3" />
+        </button>
       </div>
-
-      {/* Social Network Popup */}
-      <SocialNetworkPopup
-        isOpen={isPopupOpen}
-        onClose={() => setIsPopupOpen(false)}
-        onSelect={handleSocialNetworkSelect}
-      />
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -22,6 +22,7 @@ import InputCheckbox from "../_components/input-checkbox";
 import NavBar from "../_components/navbar";
 
 import SelectPopup from "./_components/select-popup";
+import useLockScroll from "@/hooks/use-lock-scroll";
 
 const searchSchema = z.object({
   search: z.string(),
@@ -35,14 +36,7 @@ const MesGloWare = () => {
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("mes");
 
-  useEffect(() => {
-    const html = document.querySelector("html");
-    if (isSelectPopupOpen) {
-      html?.classList.add("overflow-hidden");
-    } else {
-      html?.classList.remove("h-screen", "overflow-hidden");
-    }
-  }, [isSelectPopupOpen]);
+  useLockScroll(isSelectPopupOpen);
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),

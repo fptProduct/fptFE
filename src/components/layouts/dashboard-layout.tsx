@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
@@ -39,17 +39,17 @@ const DashboardLayout = () => {
 
   const hasPopup = !isComplete && checkValue;
 
-  useEffect(() => {
-    if (hasPopup) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+  // useEffect(() => {
+  //   if (hasPopup) {
+  //     document.body.style.overflow = "hidden";
+  //   } else {
+  //     document.body.style.overflow = "auto";
+  //   }
 
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [hasPopup]);
+  //   return () => {
+  //     document.body.style.overflow = "auto";
+  //   };
+  // }, [hasPopup]);
 
   const handleProfileComplete = () => {
     setShowProfilePopup(false);

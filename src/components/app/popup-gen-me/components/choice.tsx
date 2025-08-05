@@ -8,6 +8,7 @@ interface ChoiceProps {
   desc: string;
   className?: string;
   onClick?: () => void;
+  rightIcon?: React.ReactNode;
 }
 const Choice = ({
   icon,
@@ -15,6 +16,7 @@ const Choice = ({
   desc,
   className = "",
   onClick,
+  rightIcon,
 }: ChoiceProps) => {
   return (
     <div
@@ -35,7 +37,9 @@ const Choice = ({
       </div>
 
       <div>
-        <AppIcon src="/assets/chevron-icon.svg" width={7} height={14} />
+        {rightIcon || (
+          <AppIcon src="/assets/chevron-icon.svg" width={7} height={14} />
+        )}
       </div>
     </div>
   );
