@@ -8,13 +8,20 @@ import { cn } from "@/lib/utils";
 interface DeleteCardProps {
   className?: string;
   onClose?: () => void;
+  handleDelete?: () => void;
+  title: string;
 }
-const DeleteCard = ({ className = "", onClose }: DeleteCardProps) => {
+const DeleteCard = ({
+  className = "",
+  onClose,
+  handleDelete,
+  title,
+}: DeleteCardProps) => {
   const [isLoading, setIsLoading] = useState(false);
-  const handleDelete = async () => {
+  const onDelete = async () => {
     try {
       setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await handleDelete?.();
       onClose?.();
     } catch (error) {
       console.log(error);
@@ -33,9 +40,7 @@ const DeleteCard = ({ className = "", onClose }: DeleteCardProps) => {
       }}
     >
       <div className="flex items-center">
-        <p className="flex-1 text-center text-base font-medium">
-          Supprimer la fiche contact
-        </p>
+        <p className="flex-1 text-center text-base font-medium">{title}</p>
         <CloseButton onClose={onClose} />
       </div>
 
@@ -43,7 +48,7 @@ const DeleteCard = ({ className = "", onClose }: DeleteCardProps) => {
         <CommonButton
           className="w-full"
           isLoading={isLoading}
-          onClick={handleDelete}
+          onClick={onDelete}
         >
           <span className="text-base">Oui, supprimer</span>
         </CommonButton>

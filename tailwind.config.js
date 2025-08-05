@@ -53,6 +53,7 @@ export default {
         darkMode: "#1C1C1E",
         darkLavender: "#6B5A7A",
         lightIndigo: "#A18AFF",
+        jungleGreen: "#047857",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

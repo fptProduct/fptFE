@@ -1,12 +1,14 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 import CommonButton from "@/components/common/button";
+import DeleteCard from "@/components/common/delete-card";
+import Overlay from "@/components/common/overlay";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 
 import ComplementaryGroup from "./complementary-group";
-import DeleteCard from "./delete-card";
 import NoteGroup from "./note-group";
 import ProspectGroup from "./prospect-group";
 
@@ -33,6 +35,19 @@ const EditOption = ({
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleDeleteEdit = async () => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      toast.success("La fiche de contact a été supprimée");
+    } catch (error) {
+      console.log(error);
+      toast.error("Impossible de supprimer la fiche de contact");
+    }
+  };
+  const handleCloseDeleteCard = () => {
+    setIsOpenDeleteCard(false);
   };
   return (
     <>
@@ -73,16 +88,7 @@ const EditOption = ({
       </div>
       {
         <>
-          <div
-            className={cn(
-              "fixed inset-0 z-40 flex h-full w-full cursor-default items-center justify-center bg-black/50",
-              isOpenDeleteCard ? "flex" : "hidden",
-            )}
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsOpenDeleteCard(false);
-            }}
-          ></div>
+          <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
           <DeleteCard
             className={cn(
               "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
@@ -90,7 +96,9 @@ const EditOption = ({
                 ? "opacity-100"
                 : "pointer-events-none opacity-0",
             )}
-            onClose={() => setIsOpenDeleteCard(false)}
+            title="Supprimer la fiche contact"
+            onClose={handleCloseDeleteCard}
+            handleDelete={handleDeleteEdit}
           />
         </>
       }

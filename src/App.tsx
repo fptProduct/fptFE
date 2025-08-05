@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { HelmetProvider } from "react-helmet-async";
+import toast, { ToastBar, Toaster } from "react-hot-toast";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -13,13 +14,13 @@ import ProtectedLayout from "@/components/layouts/protected-layout";
 import ScrollToTop from "@/components/layouts/scroll-to-top";
 // import DumbPage from "@/components/modules/dashboard/dumb-page/index";
 import HomePage from "@/components/modules/home-page/index";
-import { Toaster } from "@/components/ui/sonner";
 
 import { RouteNames } from "@/services/app/route-names.ts";
 
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
+import CloseButton from "./components/common/close-button.tsx";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
@@ -34,6 +35,7 @@ import SignInForm from "./components/modules/sign-in/index.tsx";
 import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
 import SignUp from "./components/modules/sign-up/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
+import { cn } from "./lib/utils.ts";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
 import PWABadge from "./PWABadge";
@@ -47,12 +49,46 @@ const router = createBrowserRouter([
       <>
         <ScrollToTop />
 
-        <Toaster />
+        <Toaster position="bottom-right" toastOptions={{ duration: 4000 }}>
+          {(t) => (
+            <ToastBar
+              toast={t}
+              style={{
+                padding: "0px",
+                backdropFilter: "blur(30px)",
+                borderRadius: "12px",
+                background: "rgba(255, 255, 255, 0.05)",
+              }}
+            >
+              {({ message }) => (
+                <div
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-xl border bg-transparent p-5 text-sm text-lavenderGray",
+                    t.type === "success"
+                      ? "border-jungleGreen"
+                      : t.type === "error"
+                        ? "border-red-500"
+                        : "border-gray-500",
+                  )}
+                >
+                  <div className="[&>div]:m-0">{message}</div>
+                  {t.type !== "loading" && (
+                    <CloseButton
+                      onClose={() => {
+                        toast.dismiss(t.id);
+                      }}
+                      className="self-start"
+                    />
+                  )}
+                </div>
+              )}
+            </ToastBar>
+          )}
+        </Toaster>
 
         <InitLayout>
           <AppLayout />
         </InitLayout>
-
         <PWABadge />
       </>
     ),

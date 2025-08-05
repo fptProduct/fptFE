@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import ColGroup from "@/components/common/col-group";
+import DeleteCard from "@/components/common/delete-card";
+import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -45,6 +48,7 @@ const ProspectsPage = () => {
   const [data, setData] = useState<Item[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const [currentPage, setCurrentPage] = useState(getCurrentPage());
+  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
 
   const columns = [
     { key: "nom", label: "Nom" },
@@ -94,6 +98,23 @@ const ProspectsPage = () => {
         return newSet;
       });
     }
+  };
+
+  const handleDeleteUser = async () => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      toast.success("Les éléments sélectionnés ont été supprimés.");
+    } catch (error) {
+      console.log(error);
+      toast.error("Les éléments sélectionnés ne peuvent pas être supprimés.");
+    }
+  };
+  const handleCloseDeleteCard = () => {
+    setIsOpenDeleteCard(false);
+  };
+
+  const handleCloseSelect = () => {
+    setOpenSelect(false);
   };
 
   useEffect(() => {
@@ -190,19 +211,14 @@ const ProspectsPage = () => {
               />
 
               <>
-                <div
-                  className={cn(
-                    "fixed inset-0 z-40",
-                    openSelect ? "flex" : "hidden",
-                  )}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenSelect(false);
-                  }}
-                ></div>
+                <Overlay
+                  isOpen={openSelect}
+                  onClose={handleCloseSelect}
+                  className="bg-transparent"
+                />
                 <Select
                   className={cn(
-                    "absolute top-[37px] z-50 transition-all duration-300 ease-in-out",
+                    "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
                     openSelect
                       ? "opacity-100"
                       : "pointer-events-none opacity-0",
@@ -218,7 +234,9 @@ const ProspectsPage = () => {
             icon={
               <AppIcon src="/assets/delete-icon.svg" width={14} height={14} />
             }
-            className="size-6 cursor-pointer rounded-[6px]"
+            className="size-6 rounded-[6px]"
+            onClick={() => setIsOpenDeleteCard(true)}
+            disabled={selectedItems.size === 0}
           />
         </div>
         <Table className="hidden bg-blackViolet xl:table">
@@ -283,6 +301,19 @@ const ProspectsPage = () => {
           isAllSelected={isAllSelected}
         />
       </div>
+
+      <>
+        <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
+        <DeleteCard
+          className={cn(
+            "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
+            isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+          title="Supprimer les éléments sélectionnés"
+          onClose={handleCloseDeleteCard}
+          handleDelete={handleDeleteUser}
+        />
+      </>
     </div>
   );
 };
