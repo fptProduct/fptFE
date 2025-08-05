@@ -38,7 +38,7 @@ const SubscriptionPricing = ({
   } = useForm();
 
   const monthlyPrice = 9.9;
-  const annualPrice = monthlyPrice * 10 * memberCount; // 2 months free, nhân số thành viên
+  const annualPrice = monthlyPrice * 10 * memberCount;
   const currentPrice = isAnnual ? annualPrice : monthlyPrice * memberCount;
 
   const formatMemberCount = (count: number) => {

@@ -1,9 +1,10 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
 
 import Close from "@/assets/Close.svg";
 import Profile from "@/assets/sheet.svg";
+import { cn } from "@/lib/utils";
 
 interface SelectPictureProps {
   open: boolean;
@@ -35,20 +36,65 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
   onSelectIcon,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [tempSelection, setTempSelection] = useState<{
+    type: "file" | "icon";
+    value: File | string;
+  } | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   if (!open) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      onSelect(e.target.files[0]);
+      const file = e.target.files[0];
+      setTempSelection({ type: "file", value: file });
+
+      // Create preview URL for the selected file
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
     }
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      onSelect(e.dataTransfer.files[0]);
+      const file = e.dataTransfer.files[0];
+      setTempSelection({ type: "file", value: file });
+
+      // Create preview URL for the dropped file
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
     }
+  };
+
+  const handleSelectIcon = (icon: string) => {
+    setTempSelection({ type: "icon", value: icon });
+    setPreviewUrl(null); // Clear file preview when selecting icon
+  };
+
+  const handleApply = () => {
+    if (tempSelection) {
+      if (tempSelection.type === "file") {
+        onSelect(tempSelection.value as File);
+      } else {
+        onSelectIcon(tempSelection.value as string);
+      }
+      setTempSelection(null);
+      setPreviewUrl(null);
+      onClose();
+    }
+  };
+
+  const handleClose = () => {
+    setTempSelection(null);
+    setPreviewUrl(null);
+    onClose();
+  };
+
+  const handleClear = () => {
+    setTempSelection(null);
+    setPreviewUrl(null);
+    onClear();
   };
 
   return (
@@ -57,7 +103,7 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
         {/* Close button */}
         <button
           className="absolute right-3 top-3 text-gray-400 hover:text-white"
-          onClick={onClose}
+          onClick={handleClose}
         >
           <img src={Close} alt="Close" />
         </button>
@@ -73,8 +119,12 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
             <button
               key={icon}
               type="button"
-              className="hover:border-lightIndigo size-14 rounded-xl border-2 border-transparent transition"
-              onClick={() => onSelectIcon(icon)}
+              className={`size-14 rounded-xl border-2 transition hover:border-lightIndigo ${
+                tempSelection?.type === "icon" && tempSelection.value === icon
+                  ? "border-lightIndigo"
+                  : "border-transparent"
+              }`}
+              onClick={() => handleSelectIcon(icon)}
             >
               <img
                 src={icon}
@@ -87,21 +137,43 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
 
         {/* Upload area */}
         <div
-          className="border-darkLavender flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-GunmetalGray/30 p-6 backdrop-blur-md"
+          className={cn(
+            "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 backdrop-blur-md",
+            tempSelection?.type === "file"
+              ? "border-lightIndigo bg-lightIndigo/10"
+              : "border-darkLavender bg-GunmetalGray/30",
+          )}
           onClick={() => fileInputRef.current?.click()}
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
         >
-          <div className="text-lightIndigo mb-2 text-4xl">
-            <img src={Profile} alt="Profile" className="size-[32px]" />
-          </div>
-          <div className="mb-[10px] text-center text-textMeglowave">
-            Sélectionnez le fichier à télécharger, ou faites-le glisser-déposer
-          </div>
-          <div className="text-[10px] text-textMeglowave">
-            Types de fichiers acceptés : JPEG, PNG, GIF, WebP, AVIF, SVG, BMP,
-            HEIC, HEIF
-          </div>
+          {previewUrl ? (
+            // Show preview image
+            <div className="flex flex-col items-center">
+              <div className="mb-4 size-20 overflow-hidden rounded-xl">
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  className="size-full object-cover"
+                />
+              </div>
+            </div>
+          ) : (
+            // Show upload interface
+            <>
+              <div className="mb-2 text-4xl text-lightIndigo">
+                <img src={Profile} alt="Profile" className="size-[32px]" />
+              </div>
+              <div className="mb-[10px] text-center text-textMeglowave">
+                Sélectionnez le fichier à télécharger, ou faites-le
+                glisser-déposer
+              </div>
+              <div className="text-[10px] text-textMeglowave">
+                Types de fichiers acceptés : JPEG, PNG, GIF, WebP, AVIF, SVG,
+                BMP, HEIC, HEIF
+              </div>
+            </>
+          )}
           <input
             ref={fileInputRef}
             type="file"
@@ -110,11 +182,12 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
             onChange={handleFileChange}
           />
         </div>
+
         <div className="mt-6 flex justify-between gap-4">
           <CommonButton
             variant="secondary"
             className="flex-1"
-            onClick={onClear}
+            onClick={handleClear}
             type="button"
           >
             Effacer
@@ -122,8 +195,9 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
           <CommonButton
             variant="secondary"
             className="flex-1"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={handleApply}
             type="button"
+            disabled={!tempSelection}
           >
             Télécharger
           </CommonButton>

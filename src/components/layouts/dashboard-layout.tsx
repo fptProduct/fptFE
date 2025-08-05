@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
@@ -39,17 +39,17 @@ const DashboardLayout = () => {
 
   const hasPopup = !isComplete && checkValue;
 
-  useEffect(() => {
-    if (hasPopup) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+  // useEffect(() => {
+  //   if (hasPopup) {
+  //     document.body.style.overflow = "hidden";
+  //   } else {
+  //     document.body.style.overflow = "auto";
+  //   }
 
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [hasPopup]);
+  //   return () => {
+  //     document.body.style.overflow = "auto";
+  //   };
+  // }, [hasPopup]);
 
   const handleProfileComplete = () => {
     setShowProfilePopup(false);
@@ -79,9 +79,9 @@ const DashboardLayout = () => {
           className={cn(
             "dashboard-gradient min-h-screen transition-all duration-200",
             isCollapsed
-              ? "lg:ml-[var(--sidebar-collapsed-width)]"
-              : "lg:ml-[var(--sidebar-full-width)]",
-            hasPopup ? "overflow-hidden" : "overflow-y-auto",
+              ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+              : "lg:ml-[calc(var(--sidebar-full-width)-2px)]",
+            hasPopup && "overflow-hidden",
           )}
         >
           <Outlet />

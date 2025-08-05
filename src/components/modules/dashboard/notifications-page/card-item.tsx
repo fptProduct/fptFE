@@ -10,7 +10,7 @@ import type { Card } from ".";
 import Statistic from "./statistic";
 import Tag from "./tag";
 
-export type CardType = "programmee" | "brouillon" | "envoyee";
+export type CardType = "scheduled" | "draft" | "sent";
 
 interface CardItemProps {
   card: Card;
@@ -18,19 +18,19 @@ interface CardItemProps {
 }
 
 const cardTypeConfig = {
-  programmee: {
+  scheduled: {
     icon: "/assets/calendar-icon.svg",
     borderColor: "#FF9D0A",
     textColor: "#FF9D0A",
     label: "Programmée",
   },
-  brouillon: {
+  draft: {
     icon: "/assets/sheet-icon.svg",
     borderColor: "#C2A6FF",
     textColor: "#C2A6FF",
     label: "Brouillon",
   },
-  envoyee: {
+  sent: {
     icon: "/assets/share-icon.svg",
     borderColor: "#10B981",
     textColor: "#10B981",
@@ -49,7 +49,7 @@ const CardItem = ({ card, type }: CardItemProps) => {
   };
 
   return (
-    <CardNotification shadow={type !== "envoyee"}>
+    <CardNotification shadow={type !== "sent"}>
       <div className="flex items-center justify-between">
         <div
           className="flex h-[24px] w-max items-center justify-center gap-x-1 rounded-full border bg-transparent px-2 py-1"
@@ -63,7 +63,7 @@ const CardItem = ({ card, type }: CardItemProps) => {
             {config.label}
           </span>
         </div>
-        {type !== "brouillon" && (
+        {type !== "draft" && (
           <p className="text-xs font-medium text-lavenderGray">{card.date}</p>
         )}
       </div>
@@ -80,7 +80,7 @@ const CardItem = ({ card, type }: CardItemProps) => {
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Tag quantity={card.quantity} />
         <Statistic icon="/assets/user-icon.svg" quantity={card.subscribers} />
-        {type == "envoyee" && (
+        {type == "sent" && (
           <>
             <Statistic
               icon="/assets/arrow-icon.svg"
@@ -93,7 +93,7 @@ const CardItem = ({ card, type }: CardItemProps) => {
           </>
         )}
       </div>
-      {type !== "envoyee" && (
+      {type !== "sent" && (
         <CommonButton
           variant="secondary"
           className="mt-2 w-full"

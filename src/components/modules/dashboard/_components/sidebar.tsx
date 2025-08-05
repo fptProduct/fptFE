@@ -40,7 +40,7 @@ const NAVIGATION_LINKS = [
     alt: "Notifications",
   },
   {
-    to: "#",
+    to: RouteNames.Prospects,
     icon: Prospects,
     label: "Prospects",
     alt: "Prospects",

@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
 import Contact from "@/assets/contact.svg";
+import Design from "@/assets/design-icon.png";
 import Optione from "@/assets/option.svg";
 import Share from "@/assets/share.svg";
 import Sheet from "@/assets/sheet.svg";
@@ -19,17 +21,30 @@ import ContactPage from "./_components/contact";
 import DesignPage from "./_components/design";
 import IphoneLayout from "./_components/iphone-layout";
 import Profil from "./_components/profil";
+import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
 
 const CreateGlowave = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>("profil");
   const [preview, setPreview] = useState<string | null>(null);
   const [formValues, setFormValues] = useState({
     title: "",
     bio: "",
   });
+  const [selectedSocialNetworks, setSelectedSocialNetworks] = useState<
+    {
+      icon: string;
+      name: string;
+      value: string;
+    }[]
+  >([]);
+
+  // Get profileMode from URL parameters, default to "glowave"
+  const profileMode =
+    (searchParams.get("mode") as "glowave" | "module") || "glowave";
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
@@ -50,9 +65,26 @@ const CreateGlowave = () => {
     }));
   };
 
+  const handleSocialNetworkToggle = (network: {
+    icon: string;
+    name: string;
+    value: string;
+  }) => {
+    const isSelected = selectedSocialNetworks.some(
+      (n) => n.value === network.value,
+    );
+    if (isSelected) {
+      setSelectedSocialNetworks(
+        selectedSocialNetworks.filter((n) => n.value !== network.value),
+      );
+    } else {
+      setSelectedSocialNetworks([...selectedSocialNetworks, network]);
+    }
+  };
+
   const tabs = [
     { id: "profil" as TabType, label: "Profil", icon: Sheet },
-    { id: "design" as TabType, label: "Design", icon: Widget },
+    { id: "design" as TabType, label: "Design", icon: Design },
     { id: "widgets" as TabType, label: "Widgets", icon: Widget },
     { id: "contact" as TabType, label: "Contact", icon: Contact },
   ];
@@ -65,14 +97,17 @@ const CreateGlowave = () => {
             preview={preview}
             onFileChange={handleFileChange}
             onFieldChange={handleFieldChange}
+            profileMode={profileMode}
+            selectedSocialNetworks={selectedSocialNetworks}
+            onSocialNetworkSelect={handleSocialNetworkToggle}
           />
         );
       case "design":
-        return <DesignPage />;
+        return <DesignPage profileMode={profileMode} />;
       case "widgets":
-        return <div>Widgets Content</div>;
+        return <WidgetPage />;
       case "contact":
-        return <ContactPage />;
+        return <ContactPage profileMode={profileMode} />;
       default:
         return null;
     }
@@ -90,8 +125,11 @@ const CreateGlowave = () => {
               <img src={Optione} alt="Optione" />
               <p className="text-sm font-medium text-lavenderGray">Options</p>
             </button>
-            <CommonButton variant="secondary" className="">
-              <img src={Share} alt="Share" className="size-[18px]" />
+            <CommonButton variant="secondary">
+              <div className="text-white">
+                <img src={Share} alt="Share" className="size-[18px]" />
+              </div>
+
               <p className="text-base font-normal">Partager</p>
             </CommonButton>
             <CommonButton variant="primary" className="">
@@ -113,10 +151,12 @@ const CreateGlowave = () => {
       {/* Split Layout Content */}
       <div className="mt-[72px] flex flex-col pt-[85px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
         {/* Left Panel - Editing Form */}
-        <div className="flex-1 overflow-y-auto p-4 lg:py-[72px]">
+        <div className="flex-1 overflow-y-auto p-4 lg:pt-[72px]">
           <div className="mx-auto max-w-[600px]">
             <p className="mb-3 text-center text-base font-medium text-textMeglowave">
-              GloWave sans modèle
+              {profileMode === "module"
+                ? "Team Support"
+                : "GloWave sans modèle"}
             </p>
             <div className="mb-[30px] flex items-center justify-center">
               <div className="flex items-center rounded-full border-2 border-lightGray p-1">
@@ -140,13 +180,14 @@ const CreateGlowave = () => {
         </div>
 
         {/* Right Panel - Preview */}
-        <div className="bg-darkMode hidden min-h-screen md:block md:min-h-0">
+        <div className="hidden min-h-screen bg-darkMode md:block md:min-h-0">
           <p className="mt-10 p-[15px] text-xs text-lavenderGray">Preview</p>
           <div className="flex justify-center pb-20 lg:pb-0">
             <IphoneLayout
               title={formValues.title}
               bio={formValues.bio}
               preview={preview}
+              selectedSocialNetworks={selectedSocialNetworks}
             />
           </div>
         </div>

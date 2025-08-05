@@ -1,9 +1,13 @@
+import { cn } from "@/lib/utils";
 interface BaseLabelProps {
   title: string;
+  className?: string;
 }
-const BaseLabel = ({ title }: BaseLabelProps) => {
+const BaseLabel = ({ title, className = "" }: BaseLabelProps) => {
   return (
-    <label className="text-sm font-medium text-lavenderGray">{title}</label>
+    <label className={cn("text-sm font-medium text-lavenderGray", className)}>
+      {title}
+    </label>
   );
 };
 
