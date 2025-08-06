@@ -73,9 +73,9 @@ const DesignPage = ({ profileMode = "glowave" }: DesignProps) => {
     updateManifestWithIcon(url, appTitle, themeColor);
   };
 
-  // select Effacer
+  // // select Effacer
   const handleClear = () => {
-    // Không làm gì khi clear, chỉ đóng popup
+    // close popup
   };
 
   const handleSelectIcon = (icon: string) => {
@@ -133,7 +133,7 @@ const DesignPage = ({ profileMode = "glowave" }: DesignProps) => {
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
                   className={cn(
-                    "size-7 rounded-sm p-[5px] transition-colors",
+                    "rounded-sm p-[5px] transition-colors",
                     lockStates.title ? "bg-LockRed" : "bg-TranslucentWhite",
                   )}
                 />
@@ -178,7 +178,7 @@ const DesignPage = ({ profileMode = "glowave" }: DesignProps) => {
                   src={lockStates.preview ? LockIcon : UnlockIcon}
                   alt={lockStates.preview ? "lock" : "unlock"}
                   className={cn(
-                    "size-7 rounded-sm p-[5px] transition-colors",
+                    "rounded-sm p-[5px] transition-colors",
                     lockStates.preview ? "bg-LockRed" : "bg-TranslucentWhite",
                   )}
                 />

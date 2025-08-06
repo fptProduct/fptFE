@@ -16,13 +16,13 @@ import Delete from "@/assets/Delete.svg";
 import Dilicate from "@/assets/Dulicate.svg";
 import Filter from "@/assets/filter-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
+import useLockScroll from "@/hooks/use-lock-scroll";
 
 import ButtonAction from "../_components/button-action";
 import InputCheckbox from "../_components/input-checkbox";
 import NavBar from "../_components/navbar";
 
 import SelectPopup from "./_components/select-popup";
-import useLockScroll from "@/hooks/use-lock-scroll";
 
 const searchSchema = z.object({
   search: z.string(),

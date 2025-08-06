@@ -58,11 +58,19 @@ const IphoneLayout = ({
           {/* Selected Social Networks */}
           {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
             <div className="mt-2 flex items-center gap-2 text-sm text-black">
-              <img
-                src={selectedSocialNetworks[0].icon}
-                alt={selectedSocialNetworks[0].name}
-                className="size-4"
-              />
+              {selectedSocialNetworks.slice(0, 5).map((item) => (
+                <img
+                  key={item.name}
+                  src={item.icon}
+                  alt={item.name}
+                  className="size-5"
+                />
+              ))}
+              {selectedSocialNetworks.length > 5 && (
+                <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
+                  ...
+                </span>
+              )}
             </div>
           )}
 

@@ -5,14 +5,16 @@ import { z } from "zod";
 
 import BaseInput from "@/components/common/base-input";
 
+import Chaveron from "@/assets/chevron-icon.svg";
 import Close from "@/assets/Close.svg";
+import { cn } from "@/lib/utils";
 
 import { SOCIAL_NETWORKS } from "./social-networks-data";
 
 interface SocialNetworkPopupProps {
   isOpen?: boolean;
   onClose?: () => void;
-  onSelect?: (network: string) => void;
+  onSelect?: (network: { icon: string; name: string; value: string }) => void;
   selectedNetworks?: string[];
 }
 
@@ -105,44 +107,17 @@ const SocialNetworkPopup = ({
               <button
                 key={network.value}
                 onClick={() => {
-                  onSelect?.(network.value);
+                  onSelect?.(network);
                 }}
-                className={`flex items-center gap-3 rounded-lg p-3 text-left transition-colors ${
-                  isSelected ? "bg-white/10" : "hover:bg-white/5"
-                }`}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg p-3 text-left transition-colors",
+                  isSelected ? "bg-white/10" : "hover:bg-white/5",
+                )}
               >
                 <img src={network.icon} alt={network.name} className="size-6" />
                 <span className="text-white">{network.name}</span>
                 <span className="ml-auto">
-                  {isSelected ? (
-                    <svg
-                      className="size-6 text-lightIndigo"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                  ) : (
-                    <svg
-                      className="size-6 text-gray-400"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 5l7 7-7 7"
-                      />
-                    </svg>
-                  )}
+                  <img src={Chaveron} alt="Chaveron" />
                 </span>
               </button>
             );
