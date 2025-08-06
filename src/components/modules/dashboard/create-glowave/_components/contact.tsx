@@ -51,7 +51,7 @@ const ContactPage = ({ profileMode = "glowave" }: ContactProps) => {
               alt={lockStates.color ? "lock" : "unlock"}
               className={cn(
                 "rounded-sm p-[5px] transition-colors",
-                lockStates.color ? "bg-LockRed" : "bg-TranslucentWhite",
+                lockStates.color ? "bg-LockRed" : "bg-translucentWhite",
               )}
             />
           </button>

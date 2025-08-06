@@ -52,7 +52,7 @@ const NAVIGATION_LINKS = [
     alt: "Statistiques",
   },
   {
-    to: "#",
+    to: RouteNames.Membres,
     icon: Members,
     label: "Membres",
     alt: "Membres",
