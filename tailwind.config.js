@@ -63,6 +63,8 @@ export default {
         midnightPlum: "#2c253a",
         blackberryPlum: "#27123c",
         indigoBlackTransparent: "#08001480",
+        Graphite: "#302543",
+        Green: "#34D399",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

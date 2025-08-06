@@ -29,6 +29,7 @@ import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
 import NotificationPushPage from "./components/modules/dashboard/notification-push-page/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
+import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
@@ -157,6 +158,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Membres,
             element: <Members />,
+          },
+          {
+            path: RouteNames.Sponsorship,
+            element: <Sponsorship />,
           },
         ],
       },

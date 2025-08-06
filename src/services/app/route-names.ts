@@ -12,4 +12,5 @@ export const RouteNames = {
   NotificationPush: "push",
   Prospects: "/prospects",
   Membres: "/membres",
+  Sponsorship: "/sponsorship",
 };

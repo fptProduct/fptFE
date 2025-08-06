@@ -35,7 +35,7 @@ const MOBILE_NAV_ITEMS = [
     id: "parrainage",
     icon: Parrainage,
     label: "Parrainage",
-    to: "#",
+    to: RouteNames.Sponsorship,
   },
   {
     id: "menu",
