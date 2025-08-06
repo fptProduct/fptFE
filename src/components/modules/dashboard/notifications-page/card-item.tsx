@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
+import CardGradient from "@/components/common/card-gradient";
 import CardNotification from "@/components/common/card-notification";
 
 import { RouteNames } from "@/services/app/route-names";
@@ -49,7 +50,7 @@ const CardItem = ({ card, type }: CardItemProps) => {
   };
 
   return (
-    <CardNotification shadow={type !== "sent"}>
+    <CardGradient className="p-3" isDark={type === "sent"}>
       <div className="flex items-center justify-between">
         <div
           className="flex h-[24px] w-max items-center justify-center gap-x-1 rounded-full border bg-transparent px-2 py-1"
@@ -103,7 +104,7 @@ const CardItem = ({ card, type }: CardItemProps) => {
           <span className="text-base font-normal">Modifier</span>
         </CommonButton>
       )}
-    </CardNotification>
+    </CardGradient>
   );
 };
 
