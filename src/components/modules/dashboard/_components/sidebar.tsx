@@ -58,7 +58,7 @@ const NAVIGATION_LINKS = [
     alt: "Membres",
   },
   {
-    to: "#",
+    to: RouteNames.Sponsorship,
     icon: Parrainage,
     label: "Parrainage",
     alt: "Parrainage",
