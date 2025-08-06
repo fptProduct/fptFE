@@ -16,7 +16,7 @@ import Right from "@/assets/right.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 
-import { SOCIAL_NETWORKS } from "./social-networks-data";
+import InformationSocialPopup from "./information-social-popup";
 import SocialNetworkPopup from "./socialnetwork-popup";
 
 export const profileSchema = z.object({
@@ -35,16 +35,20 @@ interface ProfilProps {
   preview: string | null;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
+  titleValue: string;
+  bioValue?: string;
   profileMode?: "glowave" | "module";
   selectedSocialNetworks?: {
     icon: string;
     name: string;
     value: string;
+    url?: string;
   }[];
-  onSocialNetworkSelect?: (network: {
+  onSocialNetworkAdd?: (network: {
     icon: string;
     name: string;
     value: string;
+    url: string;
   }) => void;
 }
 
@@ -54,10 +58,18 @@ const Profil = ({
   onFieldChange,
   profileMode = "glowave",
   selectedSocialNetworks = [],
-  onSocialNetworkSelect,
+  titleValue,
+  bioValue,
+  onSocialNetworkAdd,
 }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+  const [selectedNetwork, setSelectedNetwork] = useState<{
+    icon: string;
+    name: string;
+    value: string;
+  } | null>(null);
   const [titleLength, setTitleLength] = useState(0);
   const [bioLength, setBioLength] = useState(0);
   const [lockStates, setLockStates] = useState({
@@ -76,15 +88,30 @@ const Profil = ({
     },
   });
 
-  const handleSocialNetworkSelect = (networkValue: string) => {
-    // Find the selected network from the list
-    const selectedNetwork = SOCIAL_NETWORKS.find(
-      (network) => network.value === networkValue,
-    );
+  const handleSocialNetworkSelect = (network: {
+    icon: string;
+    name: string;
+    value: string;
+  }) => {
+    setSelectedNetwork(network);
+    // Don't close the social network popup when selecting an item
+  };
 
-    if (selectedNetwork && onSocialNetworkSelect) {
-      onSocialNetworkSelect(selectedNetwork);
+  const handleSocialNetworkAdd = (widget: {
+    icon: string;
+    name: string;
+    url: string;
+  }) => {
+    if (onSocialNetworkAdd && selectedNetwork) {
+      onSocialNetworkAdd({
+        icon: selectedNetwork.icon,
+        name: selectedNetwork.name,
+        value: selectedNetwork.value,
+        url: widget.url,
+      });
     }
+    setSelectedNetwork(null);
+    setIsPopupOpen(false);
   };
 
   const handleLockToggle = (section: string) => {
@@ -190,6 +217,7 @@ const Profil = ({
                         : "Titre de votre GloWave"
                     }
                     error={error?.message}
+                    value={titleValue}
                     isShowClear
                     maxLength={25}
                     onChange={(e) => {
@@ -238,6 +266,7 @@ const Profil = ({
                     error={error?.message}
                     className="h-32"
                     maxLength={80}
+                    value={bioValue}
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("bio", e.target.value);
@@ -263,7 +292,7 @@ const Profil = ({
           >
             {selectedSocialNetworks.length > 0 ? (
               <div className="flex items-center gap-[10px]">
-                <div className="flex gap-1">
+                <div className="flex gap-3">
                   {selectedSocialNetworks.map((network) => (
                     <img
                       key={network.value}
@@ -317,6 +346,21 @@ const Profil = ({
             (network) => network.value,
           )}
         />
+
+        {/* Information Social Popup */}
+        {selectedNetwork && (
+          <InformationSocialPopup
+            selectedSocialMedia={selectedNetwork}
+            onBackToCard={() => {
+              setSelectedNetwork(null);
+            }}
+            onBackToRoot={() => {
+              setSelectedNetwork(null);
+              setIsPopupOpen(false);
+            }}
+            onWidgetAdded={handleSocialNetworkAdd}
+          />
+        )}
       </div>
 
       {/* Left right chevron */}

@@ -39,6 +39,7 @@ const CreateGlowave = () => {
       icon: string;
       name: string;
       value: string;
+      url?: string;
     }[]
   >([]);
 
@@ -65,21 +66,13 @@ const CreateGlowave = () => {
     }));
   };
 
-  const handleSocialNetworkToggle = (network: {
+  const handleSocialNetworkAdd = (network: {
     icon: string;
     name: string;
     value: string;
+    url: string;
   }) => {
-    const isSelected = selectedSocialNetworks.some(
-      (n) => n.value === network.value,
-    );
-    if (isSelected) {
-      setSelectedSocialNetworks(
-        selectedSocialNetworks.filter((n) => n.value !== network.value),
-      );
-    } else {
-      setSelectedSocialNetworks([...selectedSocialNetworks, network]);
-    }
+    setSelectedSocialNetworks([...selectedSocialNetworks, network]);
   };
 
   const tabs = [
@@ -99,13 +92,15 @@ const CreateGlowave = () => {
             onFieldChange={handleFieldChange}
             profileMode={profileMode}
             selectedSocialNetworks={selectedSocialNetworks}
-            onSocialNetworkSelect={handleSocialNetworkToggle}
+            onSocialNetworkAdd={handleSocialNetworkAdd}
+            titleValue={formValues.title}
+            bioValue={formValues.bio}
           />
         );
       case "design":
         return <DesignPage profileMode={profileMode} />;
       case "widgets":
-        return <WidgetPage />;
+        return <WidgetPage profileMode={profileMode} />;
       case "contact":
         return <ContactPage profileMode={profileMode} />;
       default:
