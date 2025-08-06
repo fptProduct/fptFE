@@ -102,7 +102,7 @@ const TableData = ({
             {/* column checkbox */}
             <TableHead className="input-border min-w-[40px] border px-0 text-center text-sm text-lavenderGray">
               <Checkbox
-                className="border-translucentWhite"
+                className="border-whiteSmokeTransparent"
                 checked={isAllSelected()}
                 onCheckedChange={handleSelectAll}
               />
@@ -146,7 +146,7 @@ const TableData = ({
               {/* Cell checkbox */}
               <TableCell className="input-border border px-0 text-center">
                 <Checkbox
-                  className="border-translucentWhite"
+                  className="border-whiteSmokeTransparent"
                   checked={selectedItems.has(currentPage * pageSize + index)}
                   onCheckedChange={(checked) =>
                     onSelectItem(

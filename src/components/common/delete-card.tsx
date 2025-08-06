@@ -10,12 +10,14 @@ interface DeleteCardProps {
   onClose?: () => void;
   handleDelete?: () => void;
   title: string;
+  isCloseButton?: boolean;
 }
 const DeleteCard = ({
   className = "",
   onClose,
   handleDelete,
   title,
+  isCloseButton = true,
 }: DeleteCardProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const onDelete = async () => {
@@ -41,7 +43,7 @@ const DeleteCard = ({
     >
       <div className="flex items-center">
         <p className="flex-1 text-center text-base font-medium">{title}</p>
-        <CloseButton onClose={onClose} />
+        {isCloseButton && <CloseButton onClose={onClose} />}
       </div>
 
       <div className="mt-[25px]">

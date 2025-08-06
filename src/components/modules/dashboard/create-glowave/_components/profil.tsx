@@ -144,7 +144,7 @@ const Profil = ({
 
           {/* select picture */}
           <div
-            className="relative flex size-20 cursor-pointer items-center justify-center rounded-full bg-TranslucentWhite"
+            className="relative flex size-20 cursor-pointer items-center justify-center rounded-full bg-translucentWhite"
             onClick={() => fileInputRef.current?.click()}
           >
             {/* avatar */}
@@ -172,7 +172,7 @@ const Profil = ({
                   alt={lockStates.avatar ? "lock" : "unlock"}
                   className={cn(
                     "rounded-sm p-[5px] transition-colors",
-                    lockStates.avatar ? "bg-LockRed" : "bg-TranslucentWhite",
+                    lockStates.avatar ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
               </button>
@@ -190,7 +190,7 @@ const Profil = ({
                   alt={lockStates.title ? "lock" : "unlock"}
                   className={cn(
                     "rounded-sm p-[5px] transition-colors",
-                    lockStates.title ? "bg-LockRed" : "bg-TranslucentWhite",
+                    lockStates.title ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
               </button>
@@ -245,7 +245,7 @@ const Profil = ({
                   alt={lockStates.bio ? "lock" : "unlock"}
                   className={cn(
                     "rounded-sm p-[5px] transition-colors",
-                    lockStates.bio ? "bg-LockRed" : "bg-TranslucentWhite",
+                    lockStates.bio ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
               </button>
@@ -328,7 +328,7 @@ const Profil = ({
                     alt={lockStates.social ? "lock" : "unlock"}
                     className={cn(
                       "rounded-sm p-[5px] transition-colors",
-                      lockStates.social ? "bg-LockRed" : "bg-TranslucentWhite",
+                      lockStates.social ? "bg-LockRed" : "bg-translucentWhite",
                     )}
                   />
                 </button>

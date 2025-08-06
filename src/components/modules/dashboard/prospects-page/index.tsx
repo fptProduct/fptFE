@@ -246,7 +246,7 @@ const ProspectsPage = () => {
               {/* column checkbox */}
               <TableHead className="input-border border px-0 text-center text-sm text-lavenderGray">
                 <Checkbox
-                  className="border-translucentWhite"
+                  className="border-whiteSmokeTransparent"
                   checked={isAllSelected()}
                   onCheckedChange={handleSelectAll}
                 />

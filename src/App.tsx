@@ -24,6 +24,7 @@ import CloseButton from "./components/common/close-button.tsx";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
+import Members from "./components/modules/dashboard/members/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
 import NotificationPushPage from "./components/modules/dashboard/notification-push-page/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
@@ -152,6 +153,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Prospects,
             element: <ProspectsPage />,
+          },
+          {
+            path: RouteNames.Membres,
+            element: <Members />,
           },
         ],
       },
