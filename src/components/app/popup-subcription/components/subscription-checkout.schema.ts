@@ -70,7 +70,7 @@ export const cardCheckoutSchema = z
 
     cardHolder: z.string().min(1, "Champs requis"),
 
-    promoCode: z.string().optional(),
+    coupons: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment

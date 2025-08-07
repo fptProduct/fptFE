@@ -3,8 +3,8 @@ import { useNavigate } from "react-router";
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
-import CardNotification from "@/components/common/card-notification";
 
+// import CardNotification from "@/components/common/card-notification";
 import { RouteNames } from "@/services/app/route-names";
 
 import type { Card } from ".";
