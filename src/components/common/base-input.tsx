@@ -44,7 +44,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
 
   return (
     <>
-      <div className={cn("input-gradient relative rounded-[14px]", className)}>
+      <div className={cn("input-gradient relative rounded-xl", className)}>
         <Input
           {...props}
           ref={ref}

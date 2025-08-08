@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
@@ -9,10 +10,11 @@ import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { RouteNames } from "@/services/app/route-names";
 
 import ButtonAction from "../_components/button-action";
+import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
-import CardItem from "./card-item";
-import SectionCard from "./section-card";
+import MessNotification from "./mess-notification";
+import ModelNotification from "./model-notification";
 
 export type Card = {
   title: string;
@@ -25,72 +27,42 @@ export type Card = {
   date?: string;
 };
 
-const programmeeCards: Card[] = [
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 1459,
-    date: "Programmé le 22/04/2025 13h30",
-  },
-];
+export type TabType = "notification" | "model";
 
-const brouillonCards: Card[] = [
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 1459,
-  },
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 1459,
-  },
-];
-const envoyeeCards: Card[] = [
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 11459,
-    shipments: 11459,
-    clicks: 8458,
-    date: "Programmé le 22/04/2025 13h30",
-  },
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 11459,
-    shipments: 11459,
-    clicks: 8458,
-    date: "Programmé le 22/04/2025 13h30",
-  },
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 11459,
-    shipments: 11459,
-    clicks: 8458,
-    date: "Programmé le 22/04/2025 13h30",
-  },
+const tabs = [
+  { id: "notification" as TabType, label: "Mes notifications" },
+  { id: "model" as TabType, label: "Mes modèles" },
 ];
 const NotificationsPage = () => {
   const { handleSubmit, control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const initialTab = (queryParams.get("tab") as TabType) || "notification";
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+
+  const navigate = useNavigate();
+  const handleTabChange = (tab: TabType) => {
+    setActiveTab(tab);
+  };
+
+  const handleRedirect = (tab: TabType) => () => {
+    navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
+  };
+
   const onSubmit = (data: any) => {
     console.log(data);
   };
+
+  useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    queryParams.set("tab", activeTab);
+    navigate(`${RouteNames.Notifications}?${queryParams.toString()}`, {
+      replace: true,
+    });
+  }, [activeTab, location.search, navigate]);
+
   return (
     <div>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
@@ -98,25 +70,37 @@ const NotificationsPage = () => {
           <p className="text-lg font-semibold">Notification</p>
           <CommonButton variant="primary" className="z-40">
             <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
-            <Link
-              to={RouteNames.NotificationPush}
+            <div
+              onClick={handleRedirect(activeTab)}
               className="hidden text-base md:block"
             >
               Créer une notification
-            </Link>
-            <Link
-              to={RouteNames.NotificationPush}
+            </div>
+            <div
+              onClick={handleRedirect(activeTab)}
               className="block text-base md:hidden"
             >
               Créer
-            </Link>
+            </div>
           </CommonButton>
         </div>
       </NavBar>
 
       <div className="mx-auto mt-[72px] max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
+        <div className="input-gradient mx-auto flex h-[42px] w-max items-center rounded-full border border-lightGray p-1">
+          {tabs.map((tab) => (
+            <ButtonNavigate
+              key={tab.id}
+              onClick={() => handleTabChange(tab.id)}
+              isActive={activeTab === tab.id}
+              className="h-[34px] border"
+            >
+              {tab.label}
+            </ButtonNavigate>
+          ))}
+        </div>
         <form
-          className="flex justify-center gap-[10px]"
+          className="mt-[30px] flex justify-center gap-[10px]"
           onSubmit={handleSubmit(onSubmit)}
         >
           <Controller
@@ -147,23 +131,11 @@ const NotificationsPage = () => {
           </button>
         </form>
         <div className="mt-[30px] w-full">
-          <SectionCard title="Programmée">
-            {programmeeCards.map((card, index) => (
-              <CardItem key={index} card={card} type="scheduled" />
-            ))}
-          </SectionCard>
-
-          <SectionCard title="Brouillon">
-            {brouillonCards.map((card, index) => (
-              <CardItem key={index} card={card} type="draft" />
-            ))}
-          </SectionCard>
-
-          <SectionCard title="Historique">
-            {envoyeeCards.map((card, index) => (
-              <CardItem key={index} card={card} type="sent" />
-            ))}
-          </SectionCard>
+          {activeTab === "notification" ? (
+            <MessNotification activeTab={activeTab} />
+          ) : (
+            <ModelNotification activeTab={activeTab} />
+          )}
         </div>
       </div>
     </div>
