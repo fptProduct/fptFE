@@ -66,12 +66,14 @@ export default {
         Graphite: "#302543",
         Green: "#34D399",
         glassWhite: "#FFFFFF0D",
+        borderImg: "#FFFFFF26",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
         },
         lightGray: "#FFFFFF14",
         emerald: "#10B981",
+        greenItems: "#479d9d",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

@@ -123,6 +123,8 @@ const Profil = ({
 
   const isModule = profileMode === "module";
 
+  console.log("isOpen", isPopupOpen);
+
   return (
     <div className="">
       {/* Profile Section */}
