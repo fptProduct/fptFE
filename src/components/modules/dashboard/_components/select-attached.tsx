@@ -2,13 +2,18 @@ import CommonButton from "@/components/common/button";
 
 import { cn } from "@/lib/utils";
 
-import Check from "./check";
+import Check from "../notification-push-page/check";
 
-interface SelectProps {
+interface SelectAttachedProps {
   className?: string;
   onClose?: () => void;
+  attached: { name: string }[];
 }
-const Select = ({ className = "", onClose }: SelectProps) => {
+const SelectAttached = ({
+  className = "",
+  onClose,
+  attached,
+}: SelectAttachedProps) => {
   return (
     <div
       className={cn(
@@ -21,9 +26,13 @@ const Select = ({ className = "", onClose }: SelectProps) => {
       </div>
       <div className="px-[10px]">
         <Check title="Tout" />
-        <Check title="Kevin Estre" />
-        <Check title="Stéphane Miralles" />
-        <Check title="Alexandre Moinereau" />
+        {attached.map((item) => (
+          <Check
+            key={item.name}
+            title={item.name}
+            icon={"/assets/group-user-icon.svg"}
+          />
+        ))}
 
         <CommonButton
           type="button"
@@ -40,4 +49,4 @@ const Select = ({ className = "", onClose }: SelectProps) => {
   );
 };
 
-export default Select;
+export default SelectAttached;

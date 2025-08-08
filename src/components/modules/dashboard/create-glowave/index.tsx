@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
@@ -43,12 +43,18 @@ const CreateGlowave = () => {
     }[]
   >([]);
 
+  const navigate = useNavigate();
+
   // Get profileMode from URL parameters, default to "glowave"
   const profileMode =
     (searchParams.get("mode") as "glowave" | "module") || "glowave";
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
+  };
+
+  const handleRedirect = () => {
+    navigate(RouteNames.MesGloWave);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -112,7 +118,7 @@ const CreateGlowave = () => {
     <>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="ml-[10px] flex w-full items-center justify-between">
-          <ButtonReturn href={RouteNames.MesGloWave} />
+          <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">Ma GloWave</p>
 
           <div className="hidden justify-center gap-[10px] md:flex">

@@ -17,7 +17,7 @@ const BaseTextarea = ({
 
   return (
     <>
-      <div className={cn("input-gradient relative rounded-[14px]", className)}>
+      <div className={cn("input-gradient relative rounded-xl", className)}>
         <Textarea
           {...props}
           className={cn(
