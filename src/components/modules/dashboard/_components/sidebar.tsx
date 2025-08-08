@@ -63,6 +63,12 @@ const NAVIGATION_LINKS = [
     label: "Parrainage",
     alt: "Parrainage",
   },
+  {
+    to: RouteNames.MesClients,
+    icon: Parrainage,
+    label: "Mes Clients",
+    alt: "Mes Clients",
+  },
 ];
 
 interface SideBarProps {

@@ -13,4 +13,5 @@ export const RouteNames = {
   Prospects: "/prospects",
   Membres: "/membres",
   Sponsorship: "/sponsorship",
+  MesClients: "/mes-clients",
 };

@@ -38,6 +38,12 @@ const MOBILE_NAV_ITEMS = [
     to: RouteNames.Sponsorship,
   },
   {
+    id: "mes-clients",
+    icon: Parrainage,
+    label: "Mes clients",
+    to: RouteNames.MesClients,
+  },
+  {
     id: "menu",
     icon: Burger,
     label: "Menu",

@@ -55,7 +55,7 @@ export interface HistoricalProps {
 const Sponsorship = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   return (
-    <div>
+    <>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <p className="text-base font-normal">Parrainage</p>
@@ -112,7 +112,7 @@ const Sponsorship = () => {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

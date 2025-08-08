@@ -65,6 +65,7 @@ export default {
         indigoBlackTransparent: "#08001480",
         Graphite: "#302543",
         Green: "#34D399",
+        orangeYellow: "#FF9D0A",
         glassWhite: "#FFFFFF0D",
         negatif: {
           500: "#F43F5E",
