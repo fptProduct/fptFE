@@ -1,0 +1,10 @@
+export function getColorScheme(backgroundColor: string) {
+  const isDarkBg = backgroundColor === "#0f0915";
+  return {
+    isDarkBg,
+    textMain: isDarkBg ? "text-white" : "text-black",
+    textSecondary: isDarkBg ? "text-gray-200" : "text-gray-500",
+    btnBg: isDarkBg ? "bg-white/10" : "bg-darkTranslucen",
+    btnLightBg: isDarkBg ? "bg-white/10" : "bg-gray-100",
+  };
+}

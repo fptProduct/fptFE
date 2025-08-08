@@ -5,6 +5,7 @@ import CommonButton from "@/components/common/button";
 import Optione from "@/assets/option.svg";
 import Share from "@/assets/share.svg";
 import View from "@/assets/view.svg";
+import useLockScroll from "@/hooks/use-lock-scroll";
 
 import MobilePreviewLayout from "./mobile-preview-layout";
 
@@ -12,14 +13,23 @@ interface ButtonNavbarMobileProps {
   title?: string;
   bio?: string;
   preview?: string | null;
+  backgroundColor?: string;
+  widgets?: Array<{ icon: string; name: string; url: string }>;
+  widgetBackgroundColor?: string;
+  widgetTextColor?: string;
 }
 
 const ButtonNavbarMobile = ({
   title,
   bio,
   preview,
+  backgroundColor,
+  widgets,
+  widgetBackgroundColor,
+  widgetTextColor,
 }: ButtonNavbarMobileProps) => {
   const [showPreview, setShowPreview] = useState(false);
+  useLockScroll(showPreview);
 
   const navButtons = [
     {
@@ -70,6 +80,10 @@ const ButtonNavbarMobile = ({
           title={title}
           bio={bio}
           preview={preview}
+          backgroundColor={backgroundColor}
+          widgets={widgets}
+          widgetBackgroundColor={widgetBackgroundColor}
+          widgetTextColor={widgetTextColor}
           onClose={() => setShowPreview(false)}
         />
       )}

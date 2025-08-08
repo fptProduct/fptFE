@@ -19,7 +19,6 @@ import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 
 import ButtonAction from "../_components/button-action";
-import InputCheckbox from "../_components/input-checkbox";
 import NavBar from "../_components/navbar";
 
 import SelectPopup from "./_components/select-popup";
@@ -48,8 +47,6 @@ const MesGloWare = () => {
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
   };
-
-  const [isAllChecked, setIsAllChecked] = useState(false);
 
   const tabs = [
     { id: "mes" as TabType, label: "Mes GloWave" },
@@ -80,10 +77,10 @@ const MesGloWare = () => {
         onClose={() => setIsSelectPopupOpen(false)}
       />
 
-      <div className="mt-[80px] flex h-full max-w-[980px] flex-col gap-6 p-4 py-[97px] md:mx-3 lg:mx-5 lg:mt-8 lg:py-[73px] xl:mx-auto">
+      <div className="mt-[80px] flex h-full max-w-[1000px] flex-col gap-6 p-4 py-[97px] md:mx-3 lg:mx-5 lg:mt-8 lg:py-[73px] xl:mx-auto">
         {/* header button */}
         <div className="flex items-center justify-center">
-          <div className="flex items-center rounded-full border-2 border-lightGray p-1">
+          <div className="flex items-center rounded-full border border-lightGray p-1">
             {tabs.map((tab) => (
               <ButtonNavigate
                 key={tab.id}
@@ -98,52 +95,46 @@ const MesGloWare = () => {
         </div>
 
         {/* Search and short */}
-        <div className="flex flex-col gap-4">
-          <div className="relative mx-auto flex w-full max-w-[500px] gap-[10px]">
-            <Controller
-              control={control}
-              name="search"
-              render={({ field }) => (
-                <BaseInput
-                  {...field}
-                  className="h-[38px] w-[459px]"
-                  placeholder="Rechercher"
-                  icon={
-                    <AppIcon
-                      src="/assets/search-icon.svg"
-                      width={18}
-                      height={18}
-                    />
-                  }
-                />
-              )}
-            />
-            <ButtonAction
-              icon={<img src={Filter} width={14} height={14} />}
-              className=""
-            />
+        <div className="mx-2 mb-4 flex flex-col gap-3 rounded-[18px] bg-lightGray p-3 md:mx-6 md:flex-row md:items-center md:justify-between md:p-3 lg:mx-[90px] lg:gap-0">
+          {/* Search + filter */}
+          <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
+            <div className="relative flex w-full max-w-[500px] gap-2 md:w-auto md:max-w-none">
+              <Controller
+                control={control}
+                name="search"
+                render={({ field }) => (
+                  <BaseInput
+                    {...field}
+                    className="h-[35px] w-full min-w-[150px] md:w-[250px]"
+                    placeholder="Rechercher"
+                    icon={
+                      <AppIcon
+                        src="/assets/search-icon.svg"
+                        width={18}
+                        height={18}
+                      />
+                    }
+                  />
+                )}
+              />
+              <ButtonAction
+                icon={<img src={Filter} width={14} height={14} />}
+                className="size-9"
+              />
+            </div>
           </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-5">
-          <div className="flex gap-2">
+          {/* Action buttons */}
+          <div className="flex w-full flex-row items-center justify-center gap-2 md:w-auto md:justify-end">
+            <button className="input-gradient input-border flex size-9 w-[71px] items-center justify-center rounded-xl border">
+              <p className="text-sm text-lavenderGray">Sélect.</p>
+            </button>
             <ButtonAction
               icon={<img src={Dilicate} width={14} height={14} />}
-              className="size-6 rounded-[6px]"
+              className="size-9"
             />
             <ButtonAction
               icon={<img src={Delete} width={14} height={14} />}
-              className="size-6 rounded-[6px]"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-medium text-textMeglowave">
-              Tout cocher
-            </p>
-            <InputCheckbox
-              checked={isAllChecked}
-              onChange={setIsAllChecked}
-              size="sm"
+              className="size-9"
             />
           </div>
         </div>

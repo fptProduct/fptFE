@@ -27,13 +27,13 @@ import UpdatePersonalWidget from "./update-personal-widget";
 
 const SOCIAL_MEDIA = [
   { icon: "/assets/pdf-icon.svg", name: "PDF" },
-  { icon: "/assets/instagram-icon.svg", name: "Instagram" },
-  { icon: "/assets/facebook-icon.svg", name: "Facebook" },
-  { icon: "/assets/calendly-icon.svg", name: "Calendly" },
-  { icon: "/assets/uber-eats-icon.svg", name: "Uber Eats" },
-  { icon: "/assets/youtube-icon.svg", name: "Youtube" },
-  { icon: "/assets/x-icon.svg", name: "X" },
-  { icon: "/assets/snapchat-icon.svg", name: "Snapchat" },
+  { icon: "/assets/instagram-icon.svg", name: "Instagram" }, //
+  { icon: "/assets/facebook-icon.svg", name: "Facebook" }, //
+  { icon: "/assets/calendly-icon.svg", name: "Calendly" }, //
+  { icon: "/assets/uber-eats-icon.svg", name: "Uber Eats" }, //
+  { icon: "/assets/youtube-icon.svg", name: "Youtube" }, //
+  { icon: "/assets/x-icon.svg", name: "X" }, //
+  { icon: "/assets/snapchat-icon.svg", name: "Snapchat" }, //
   { icon: "/assets/linkedin-icon.svg", name: "Linkedin" },
   { icon: "/assets/discord-icon.svg", name: "Discord" },
   { icon: "/assets/thread-icon.svg", name: "Threads" },
@@ -66,8 +66,16 @@ const SOCIAL_MEDIA = [
 
 interface WidgetProps {
   profileMode?: "glowave" | "module";
+  widgets: Array<{
+    icon: string;
+    name: string;
+    url: string;
+  }>;
+  setSavedWidgets: React.Dispatch<
+    React.SetStateAction<Array<{ icon: string; name: string; url: string }>>
+  >;
 }
-const WidgetPage = ({ profileMode }: WidgetProps) => {
+const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
   const [showCard, setShowCard] = useState(false);
@@ -79,13 +87,7 @@ const WidgetPage = ({ profileMode }: WidgetProps) => {
     icon: string;
     name: string;
   } | null>(null);
-  const [savedWidgets, setSavedWidgets] = useState<
-    Array<{
-      icon: string;
-      name: string;
-      url: string;
-    }>
-  >([]);
+  // Use widgets and setWidgets from props, not local state
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showPopup, setShowPopup] = useState(false);
   const [isPdfWidget, setIsPdfWidget] = useState(false);
@@ -261,7 +263,7 @@ const WidgetPage = ({ profileMode }: WidgetProps) => {
                   alt={lockStates.ajutor ? "lock" : "unlock"}
                   className={cn(
                     "rounded-sm p-[5px] transition-colors",
-                    lockStates.ajutor ? "bg-LockRed" : "bg-TranslucentWhite",
+                    lockStates.ajutor ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
               </button>
@@ -415,17 +417,17 @@ const WidgetPage = ({ profileMode }: WidgetProps) => {
       )}
 
       {/* Saved Widgets */}
-      {savedWidgets.length > 0 && (
+      {widgets.length > 0 && (
         <DndContext
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
           <SortableContext
-            items={savedWidgets.map((_, i) => i)}
+            items={widgets.map((_, i) => i)}
             strategy={verticalListSortingStrategy}
           >
             <div className="mt-6 space-y-4">
-              {savedWidgets.map((widget, index) => (
+              {widgets.map((widget, index) => (
                 <SortableWidgetCard
                   key={index}
                   id={index}
@@ -440,7 +442,7 @@ const WidgetPage = ({ profileMode }: WidgetProps) => {
       )}
 
       {/* Empty state - only show when no widgets and card is not shown */}
-      {savedWidgets.length === 0 && (
+      {widgets.length === 0 && (
         <div className="mt-6 flex flex-col items-center justify-center">
           <AppIcon
             src="/assets/logo.svg"
