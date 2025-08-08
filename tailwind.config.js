@@ -73,6 +73,7 @@ export default {
         },
         lightGray: "#FFFFFF14",
         emerald: "#10B981",
+        translucentWhite: "#FFFFFFBF",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

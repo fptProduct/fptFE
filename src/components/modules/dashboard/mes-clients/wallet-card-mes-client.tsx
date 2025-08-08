@@ -10,14 +10,17 @@ const WalletCardMesClient = () => {
         Mes commissions
       </p>
       {/* Buttons */}
-      <div className="mt-2 grid grid-cols-1 gap-[10px] md:grid-cols-2">
+      <div className="ms:gap-[10px] mt-2 grid grid-cols-1 gap-0 md:grid-cols-2">
         <div className="flex-1 p-3 text-Green">
-          <p className="text-xs font-medium">Perçues</p>
+          <div className="flex items-center gap-1 text-xs font-medium">
+            <p className="block sm:hidden">Déjà</p>
+            <p>Perçues</p>
+          </div>
           <p className="mt-1 text-[35px] font-semibold leading-none">2508€</p>
         </div>
 
-        <div className="text-orangeYellow flex-1 p-3">
-          <p className="text-xs font-medium">percevoir</p>
+        <div className="flex-1 p-3 text-orangeYellow">
+          <p className="text-xs font-medium">À percevoir</p>
           <p className="mt-1 text-[35px] font-semibold leading-none">50€</p>
         </div>
       </div>

@@ -10,7 +10,7 @@ import {
 } from "@/components/app/popup-subcription/components/subscription-checkout.schema";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
-import ButtonPrimary from "@/components/common/button-primary";
+import CommonButton from "@/components/common/button";
 
 import Lock from "@/assets/Lock-icon.svg";
 import Visa from "@/assets/Visa-icon.svg";
@@ -46,9 +46,10 @@ const SubscriptionCheckout = ({
       cardExpirationDate: "",
       cardCVV: "",
       cardHolder: "",
-      coupons: "",
+      coupon: "",
     },
   });
+
   const sepaForm = useForm<SepaCheckoutFormValues>({
     resolver: zodResolver(sepaCheckoutSchema),
     mode: "onChange",
@@ -231,7 +232,7 @@ const SubscriptionCheckout = ({
                 <BaseLabel title="Coupons" />
                 {showCouponInput ? (
                   <Controller
-                    name="coupons"
+                    name="coupon"
                     control={carteForm.control}
                     render={({ field, fieldState: { error } }) => (
                       <BaseInput
@@ -264,9 +265,9 @@ const SubscriptionCheckout = ({
                     )}
                   />
                 ) : (
-                  <div className="input-gradient input-border rounded-[14px] border px-3 py-[10px]">
+                  <div className="input-gradient input-border rounded-[14px] border px-[10px] py-[10px]">
                     <div className="flex flex-wrap justify-between">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-[11px]">
                         <AppIcon
                           src="/assets/coupon-icon.svg"
                           width={18}
@@ -279,7 +280,7 @@ const SubscriptionCheckout = ({
 
                       <div className="flex items-center gap-1">
                         <p className="text-sm font-medium uppercase text-emerald">
-                          {carteForm.watch("coupons")}
+                          {carteForm.watch("coupon")}
                         </p>
                         <AppIcon
                           src="/assets/close-2.svg"
@@ -287,7 +288,7 @@ const SubscriptionCheckout = ({
                           height={18}
                           className="cursor-pointer"
                           onClick={() => {
-                            carteForm.setValue("coupons", "");
+                            carteForm.setValue("coupon", "");
                             setShowCouponInput(true);
                           }}
                         />
@@ -296,19 +297,22 @@ const SubscriptionCheckout = ({
                   </div>
                 )}
               </div>
+
               <div className="mt-6 flex flex-col gap-3">
-                <ButtonPrimary
+                <CommonButton
                   type="submit"
-                  title="Démarrez votre essai"
                   isLoading={carteForm.formState.isSubmitting}
-                  className="w-full px-5 py-2"
-                />
-                <button
-                  className="btn-gradient-border w-full rounded-[12px] border border-darkLavenderGrey px-5 py-2"
-                  type="button"
+                  className="w-full"
+                >
+                  Démarrez votre essa
+                </CommonButton>
+                <CommonButton
+                  variant="quaternary"
+                  className="w-full"
+                  type="submit"
                 >
                   Sans méthode de paiement
-                </button>
+                </CommonButton>
               </div>
             </form>
           )}
@@ -418,18 +422,16 @@ const SubscriptionCheckout = ({
                 )}
               </div>
               <div className="mt-6 flex flex-col gap-3">
-                <ButtonPrimary
+                <CommonButton variant="primary" className="w-full">
+                  Démarrez votre essai
+                </CommonButton>
+                <CommonButton
+                  variant="quaternary"
+                  className="w-full"
                   type="submit"
-                  isLoading={sepaForm.formState.isSubmitting}
-                  title="Démarrez votre essai"
-                  className="w-full px-5 py-2"
-                />
-                <button
-                  className="btn-gradient-border w-full rounded-[12px] border border-darkLavenderGrey px-5 py-2"
-                  type="button"
                 >
                   Sans méthode de paiement
-                </button>
+                </CommonButton>
               </div>
             </form>
           )}

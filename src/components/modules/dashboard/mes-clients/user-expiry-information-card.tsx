@@ -28,7 +28,7 @@ const UserExpiryInformationCard = ({
     : "?";
 
   return (
-    <div className="card-border-2 flex items-center justify-between rounded-[18px] px-4 py-3 text-white">
+    <div className="card-border-2 flex items-center justify-start rounded-[18px] px-4 py-3 text-white sm:justify-between">
       {/* Left: Avatar + Info */}
       <div className="flex items-center gap-3">
         <Avatar className="size-9">
@@ -37,7 +37,7 @@ const UserExpiryInformationCard = ({
             {initials}
           </AvatarFallback>
         </Avatar>
-        <div>
+        <div className="mr-[5px]">
           <p className="text-sm font-medium">{name}</p>
           <p className="text-xs font-medium text-lavenderGray">{birthday}</p>
           <div className="flex items-center gap-1 text-xs text-lavenderGray">
@@ -47,7 +47,7 @@ const UserExpiryInformationCard = ({
         </div>
       </div>
       {/* Right: Status */}
-      <div className="flex items-center gap-[6px] text-sm font-medium">
+      <div className="flex min-w-[142px] items-center gap-[6px] text-sm font-medium">
         <span
           className={cn(
             "h-[6px] w-[6px] rounded-full",

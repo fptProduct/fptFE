@@ -165,7 +165,7 @@ const MesClients = () => {
       {/* Navbar */}
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
-          <p className="text-base font-normal">Mes clients</p>
+          <p className="text-lg font-semibold">Mes clients</p>
           <CommonButton variant="primary">
             <div className="text-white">
               <img src="/assets/link-icon.svg" alt="link" />
@@ -189,61 +189,71 @@ const MesClients = () => {
             </ButtonNavigate>
           ))}
         </div>
-        {/* Wallet Card Mes Client */}
-        <WalletCardMesClient />
-        {/* User Expiry Information Cards */}
-        <div className="mt-6 space-y-3">
-          {IN_PROGRESS.map((item, index) => (
-            <UserExpiryInformationCard
-              key={index}
-              avatar={item.avatar}
-              name={item.name}
-              birthday={item.expirationDate}
-              code={item.gwc}
-              expire={item.status}
-              statusColor={item.statusColor as "orange" | "red"}
-            />
-          ))}
-        </div>
-        {/* IN PROGESS */}
-        <div>
-          <h2 className="mb-[15px] text-base font-medium text-lavenderGray">
-            En cours
-          </h2>
-
-          <div className="space-y-3">
-            {IN_PROGRESS_CLIENTS.map((item, index) => (
-              <ClientPaymentItem
-                key={index}
-                avatar={item.avatar}
-                name={item.name}
-                birthday={item.birthday}
-                code={item.code}
-                packagePayment={item.packagePayment}
-                price={item.price}
-                type="inprogress"
-              />
-            ))}
-          </div>
-          
-          <h2 className="mb-[15px] mt-6 text-base font-medium text-lavenderGray">
-            Historique
-          </h2>
-          <div className="space-y-3">
-            {HISTORY_CLIENTS.map((item, index) => (
-              <ClientPaymentItem
-                key={index}
-                avatar={item.avatar}
-                name={item.name}
-                birthday={item.birthday}
-                code={item.code}
-                packagePayment={item.packagePayment}
-                price={item.price}
-                type="history"
-              />
-            ))}
-          </div>
-        </div>
+        {activeTab === "trial" ? (
+          <>
+            {/* Wallet Card Mes Client */}
+            <WalletCardMesClient />
+            {/* User Expiry Information Cards */}
+            <div className="mb-16 space-y-3">
+              {IN_PROGRESS.map((item, index) => (
+                <UserExpiryInformationCard
+                  key={index}
+                  avatar={item.avatar}
+                  name={item.name}
+                  birthday={item.expirationDate}
+                  code={item.gwc}
+                  expire={item.status}
+                  statusColor={item.statusColor as "orange" | "red"}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          // IN_PROGRESS
+          <>
+            {/* Wallet Card Mes Client */}
+            <WalletCardMesClient />
+            <h2 className="mb-[15px] text-base font-medium text-lavenderGray">
+              En cours
+            </h2>
+            <div className="mb-[30px] space-y-3">
+              {IN_PROGRESS_CLIENTS.map((item, index) => (
+                <ClientPaymentItem
+                  key={index}
+                  avatar={item.avatar}
+                  name={item.name}
+                  birthday={item.birthday}
+                  code={item.code}
+                  packagePayment={item.packagePayment}
+                  price={item.price}
+                  type="inprogress"
+                />
+              ))}
+            </div>
+            <h2 className="text-base font-medium text-lavenderGray">
+              Historique
+            </h2>
+            <div className="my-[15px]">
+              <p className="pr-4 text-end text-lg font-semibold text-Green">
+                589,89€
+              </p>
+            </div>
+            <div className="mb-16 space-y-3">
+              {HISTORY_CLIENTS.map((item, index) => (
+                <ClientPaymentItem
+                  key={index}
+                  avatar={item.avatar}
+                  name={item.name}
+                  birthday={item.birthday}
+                  code={item.code}
+                  packagePayment={item.packagePayment}
+                  price={item.price}
+                  type="history"
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </>
   );

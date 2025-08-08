@@ -83,16 +83,18 @@ const MesGloWare = () => {
       <div className="mt-[80px] flex h-full max-w-[980px] flex-col gap-6 p-4 py-[97px] md:mx-3 lg:mx-5 lg:mt-8 lg:py-[73px] xl:mx-auto">
         {/* header button */}
         <div className="flex items-center justify-center">
-          {tabs.map((tab) => (
-            <ButtonNavigate
-              key={tab.id}
-              onClick={() => handleTabChange(tab.id)}
-              isActive={activeTab === tab.id}
-              className="w-full"
-            >
-              {tab.label}
-            </ButtonNavigate>
-          ))}
+          <div className="flex items-center rounded-full border border-lightGray p-1">
+            {tabs.map((tab) => (
+              <ButtonNavigate
+                key={tab.id}
+                onClick={() => handleTabChange(tab.id)}
+                isActive={activeTab === tab.id}
+                className="w-full"
+              >
+                {tab.label}
+              </ButtonNavigate>
+            ))}
+          </div>
         </div>
 
         {/* Search and short */}
