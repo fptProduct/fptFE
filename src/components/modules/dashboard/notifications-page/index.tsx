@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -44,6 +44,11 @@ const NotificationsPage = () => {
 
   const navigate = useNavigate();
   const handleTabChange = (tab: TabType) => {
+    const queryParams = new URLSearchParams(location.search);
+    queryParams.set("tab", tab);
+    navigate(`${RouteNames.Notifications}?${queryParams.toString()}`, {
+      replace: true,
+    });
     setActiveTab(tab);
   };
 
@@ -54,14 +59,6 @@ const NotificationsPage = () => {
   const onSubmit = (data: any) => {
     console.log(data);
   };
-
-  useEffect(() => {
-    const queryParams = new URLSearchParams(location.search);
-    queryParams.set("tab", activeTab);
-    navigate(`${RouteNames.Notifications}?${queryParams.toString()}`, {
-      replace: true,
-    });
-  }, [activeTab, location.search, navigate]);
 
   return (
     <div>
