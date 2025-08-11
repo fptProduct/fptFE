@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 
 import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
@@ -147,14 +148,43 @@ const HISTORY_CLIENTS = [
   },
 ];
 
+const tabs = [
+  { id: "trial" as TabType, label: "Période d’essai" },
+  { id: "payment" as TabType, label: "Mes paiements" },
+];
+
+const fromDefault = new Date(
+  new Date().setDate(new Date().getDate() - 7),
+).toISOString();
+
+const toDefault = new Date().toISOString();
+
 const MesClients = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const [activeTab, setActiveTab] = useState<TabType>("trial");
+  const [selectedDateRange, setSelectedDateRange] = useState({
+    from: fromDefault,
+    to: toDefault,
+  });
 
-  const tabs = [
-    { id: "trial" as TabType, label: "Période d’essai" },
-    { id: "payment" as TabType, label: "Mes paiements" },
-  ];
+  console.log("selectedDateRange", {
+    fromFormatted: new Date(selectedDateRange.from).toLocaleDateString("fr-FR"),
+    toFormatted: new Date(selectedDateRange.to).toLocaleDateString("fr-FR"),
+  });
+
+  const handleDateRangeChange = (
+    from: Date | undefined,
+    to: Date | undefined,
+  ) => {
+    if (from && to) {
+      const newDateRange = {
+        from: from.toISOString(),
+        to: to.toISOString(),
+      };
+
+      setSelectedDateRange(newDateRange);
+    }
+  };
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
@@ -233,7 +263,15 @@ const MesClients = () => {
             <h2 className="text-base font-medium text-lavenderGray">
               Historique
             </h2>
-            <div className="my-[15px]">
+            <div className="my-[15px] flex items-center justify-between">
+              <DateRangePicker
+                onUpdate={(values) => {
+                  handleDateRangeChange(values.range.from, values.range.to);
+                }}
+                initialDateFrom={fromDefault}
+                initialDateTo={toDefault}
+                align="start"
+              />
               <p className="pr-4 text-end text-lg font-semibold text-Green">
                 589,89€
               </p>

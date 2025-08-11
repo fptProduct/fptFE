@@ -180,7 +180,7 @@ const formatMonth = (month: string) => {
  * import {Area, AreaChart, ResponsiveContainer, YAxis} from "recharts";
  * ```
  */
-export default function Component() {
+export default function ChartDashboard() {
   const [activeChart, setActiveChart] = React.useState<
     (typeof data)[number]["key"]
   >(data[0].key);
