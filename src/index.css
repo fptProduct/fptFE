@@ -412,7 +412,8 @@ button:focus-visible {
 }
 
 .pagination-shadow {
-  box-shadow: 0px 8px 10px 0px rgba(119, 0, 255, 0.4) inset;
+  /* box-shadow: 0px 8px 10px 0px rgba(119, 0, 255, 0.4) inset; */
+  box-shadow: 0px 2px 25px 0px #7700ff99;
 }
 
 .pagination-background {

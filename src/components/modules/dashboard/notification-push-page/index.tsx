@@ -20,7 +20,7 @@ import NavBar from "../_components/navbar";
 import SelectAttached from "../_components/select-attached";
 import SelectButton from "../_components/select-button";
 
-import CalendarModal from "./calendar";
+import CalendarModal from "./calendar-modal";
 import {
   NotificationPushFormValues,
   notificationPushSchema,
