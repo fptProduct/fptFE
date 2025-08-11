@@ -60,7 +60,9 @@ const DesignPage = ({
   // update manifest
   const setAppTitle = (title: string) => {
     if (title && title.trim() !== "") {
-      updateManifestWithIcon(selectedIcon, title);
+      const savedThemeColor =
+        localStorage.getItem("customThemeColor") || "#000";
+      updateManifestWithIcon(selectedIcon, title, savedThemeColor);
     }
   };
   const handleLockToggle = (section: string) => {
@@ -76,7 +78,9 @@ const DesignPage = ({
   const handleSelect = (file: File) => {
     const url = URL.createObjectURL(file);
     setSelectedIcon(url);
-    updateManifestWithIcon(url, appTitle);
+    const savedThemeColor =
+      localStorage.getItem("customThemeColor") || "#000";
+    updateManifestWithIcon(url, appTitle, savedThemeColor);
   };
 
   // // select Effacer
@@ -87,7 +91,9 @@ const DesignPage = ({
   const handleSelectIcon = (icon: string) => {
     setSelectedIcon(icon);
     // Cập nhật manifest với icon mới
-    updateManifestWithIcon(icon, appTitle);
+    const savedThemeColor =
+      localStorage.getItem("customThemeColor") || "#000";
+    updateManifestWithIcon(icon, appTitle, savedThemeColor);
   };
   const { control, watch } = useForm();
   const appTitle = watch("title") || "ANFCI";
@@ -101,7 +107,7 @@ const DesignPage = ({
 
   return (
     <>
-      <div className="mt-[30px] px-4 md:px-0">
+      <div className="mt-[30px] md:px-0">
         <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
           {/* icon lock */}
           {isModule && (
@@ -111,7 +117,7 @@ const DesignPage = ({
                   src={lockStates.color ? LockIcon : UnlockIcon}
                   alt={lockStates.color ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
+                    "size-6 rounded-sm p-[5px] transition-colors",
                     lockStates.color ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
@@ -143,7 +149,7 @@ const DesignPage = ({
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
+                    "size-6 rounded-sm p-[5px] transition-colors",
                     lockStates.title ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
@@ -188,7 +194,7 @@ const DesignPage = ({
                   src={lockStates.preview ? LockIcon : UnlockIcon}
                   alt={lockStates.preview ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
+                    "size-6 rounded-sm p-[5px] transition-colors",
                     lockStates.preview ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />

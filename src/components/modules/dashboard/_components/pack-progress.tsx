@@ -15,7 +15,7 @@ const PackProgress = ({ current, total, className }: PackProgressProps) => {
   return (
     <div
       className={cn(
-        "bg-sideBar rounded-xl border border-solid p-[10px] transition-transform duration-200 hover:scale-[1.02]",
+        "bg-sideBar rounded-xl border border-solid p-[10px] transition-transform duration-200",
         className,
       )}
     >
