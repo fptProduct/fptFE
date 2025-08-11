@@ -111,7 +111,7 @@ const PopupAddUtilitiesWidget = ({
                   <SocialMediaItem
                     icon={item.icon}
                     className={cn(
-                      "card-social h-20 w-20 shrink-0 cursor-pointer transition-all duration-200",
+                      "card-social h-20 w-20 shrink-0 cursor-pointer text-lavenderGray transition-all duration-200",
                       selected === item.name,
                     )}
                   />

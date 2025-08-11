@@ -40,7 +40,6 @@ import { ThemeProvider } from "./components/providers/theme-provider";
 import { cn } from "./lib/utils.ts";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
-import PWABadge from "./PWABadge";
 
 import "./App.css";
 
@@ -91,7 +90,6 @@ const router = createBrowserRouter([
         <InitLayout>
           <AppLayout />
         </InitLayout>
-        <PWABadge />
       </>
     ),
     children: [

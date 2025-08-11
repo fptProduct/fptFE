@@ -89,8 +89,10 @@ const PersonalWidget = ({
           </div>
           <div className="flex items-end">
             <CommonButton variant="secondary" onClick={handleCreateIcon}>
-              <AppIcon src="/assets/pencil-icon.svg" width={18} height={18} />
-              <span>Créer votre widget</span>
+              <div className="flex items-center gap-1 text-lavenderGray">
+                <AppIcon src="/assets/pencil-icon.svg" width={18} height={18} />
+                <span>Créer votre widget</span>
+              </div>
             </CommonButton>
           </div>
         </div>
@@ -130,8 +132,10 @@ const PersonalWidget = ({
           className="mt-[25px] w-full"
           onClick={handleSubmit(onSubmit)}
         >
-          <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
-          <span>Ajouter votre widget</span>
+          <div className="flex items-center gap-1 text-lavenderGray">
+            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+            <span>Ajouter votre widget</span>
+          </div>
         </CommonButton>
       </div>
 

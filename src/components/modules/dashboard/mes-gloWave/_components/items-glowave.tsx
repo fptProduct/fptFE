@@ -25,10 +25,10 @@ export interface GloWaveItemProps {
 const getUserInitials = (name: string): string => {
   return name
     ? name
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase())
-      .join("")
-      .slice(0, 2)
+        .split(" ")
+        .map((word) => word.charAt(0).toUpperCase())
+        .join("")
+        .slice(0, 2)
     : "?";
 };
 

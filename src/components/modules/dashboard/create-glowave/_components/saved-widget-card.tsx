@@ -26,7 +26,9 @@ const SavedWidgetCard = ({
             <AppIcon src="/assets/drag-drop-icon.svg" width={18} height={66} />
 
             {/* icon */}
-            <AppIcon src={widget.icon} width={44} height={44} />
+            <div className="text-lavenderGray">
+              <AppIcon src={widget.icon} width={44} height={44} />
+            </div>
 
             {/* Text content */}
             <div className="flex flex-col gap-1">

@@ -78,8 +78,7 @@ const DesignPage = ({
   const handleSelect = (file: File) => {
     const url = URL.createObjectURL(file);
     setSelectedIcon(url);
-    const savedThemeColor =
-      localStorage.getItem("customThemeColor") || "#000";
+    const savedThemeColor = localStorage.getItem("customThemeColor") || "#000";
     updateManifestWithIcon(url, appTitle, savedThemeColor);
   };
 
@@ -91,8 +90,7 @@ const DesignPage = ({
   const handleSelectIcon = (icon: string) => {
     setSelectedIcon(icon);
     // Cập nhật manifest với icon mới
-    const savedThemeColor =
-      localStorage.getItem("customThemeColor") || "#000";
+    const savedThemeColor = localStorage.getItem("customThemeColor") || "#000";
     updateManifestWithIcon(icon, appTitle, savedThemeColor);
   };
   const { control, watch } = useForm();
