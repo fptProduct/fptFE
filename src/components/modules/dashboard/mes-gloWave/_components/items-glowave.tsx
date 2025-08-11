@@ -25,10 +25,10 @@ export interface GloWaveItemProps {
 const getUserInitials = (name: string): string => {
   return name
     ? name
-        .split(" ")
-        .map((word) => word.charAt(0).toUpperCase())
-        .join("")
-        .slice(0, 2)
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase())
+      .join("")
+      .slice(0, 2)
     : "?";
 };
 
@@ -52,12 +52,12 @@ const GloWaveItem = ({
             <img
               src={avatar}
               alt={name}
-              className="border-borderImg size-full rounded-[14px] border border-solid object-cover md:size-full"
+              className="size-full rounded-[14px] border border-solid border-borderImg object-cover md:size-full"
             />
           </div>
 
           {/* info */}
-          <div className="mt-3 flex w-[250px] items-start justify-between xl:w-[200px]">
+          <div className="mt-3 flex w-full items-start justify-between xl:w-[200px]">
             <div className="flex flex-col">
               {/* online */}
               <div className="flex">
@@ -77,7 +77,10 @@ const GloWaveItem = ({
                 {name}
               </h3>
               {/* id */}
-              <div className="flex gap-1">
+              <div
+                className="flex cursor-pointer gap-1"
+                onClick={() => navigator.clipboard.writeText(id)}
+              >
                 <p className="text-xs text-lavenderGray">{id}</p>
                 <img src={save} alt="save" className="size-[14px]" />
               </div>

@@ -3,8 +3,6 @@ import { HelmetProvider } from "react-helmet-async";
 import toast, { ToastBar, Toaster } from "react-hot-toast";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-// import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
 import { IntlProvider } from "use-intl";
 

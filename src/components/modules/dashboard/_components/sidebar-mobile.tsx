@@ -50,13 +50,13 @@ const MENU_ITEMS = [
     id: "members",
     icon: Members,
     label: "Membres",
-    to: "#",
+    to: RouteNames.Membres,
   },
   {
     id: "prospects",
     icon: Prospects,
     label: "Prospects",
-    to: "#",
+    to: RouteNames.Prospects,
   },
   {
     id: "statistics",
