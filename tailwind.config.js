@@ -67,6 +67,7 @@ export default {
         Green: "#34D399",
         orangeYellow: "#FF9D0A",
         glassWhite: "#FFFFFF0D",
+        borderImg: "#FFFFFF26",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
@@ -74,6 +75,7 @@ export default {
         lightGray: "#FFFFFF14",
         emerald: "#10B981",
         translucentWhite: "#FFFFFFBF",
+        greenItems: "#479d9d",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
-import Select from "../notification-push-page/select";
+import SelectAttached from "../_components/select-attached";
 
 import TableData from "./table-data";
 
@@ -30,6 +30,12 @@ export interface Item {
   telephone: string;
   date: string;
 }
+
+const attached = [
+  { name: "Formation" },
+  { name: "Support" },
+  { name: "Vente" },
+];
 
 const ProspectsPage = () => {
   const pageSize = 100;
@@ -142,6 +148,7 @@ const ProspectsPage = () => {
             <p className="text-lg font-semibold">Prospects</p>
             <p className="mt-[1px] text-xs font-medium">?</p>
           </div>
+
           <CommonButton>
             <AppIcon src="/assets/share-icon.svg" width={18} height={18} />
             <span className="text-base">Export</span>
@@ -216,7 +223,8 @@ const ProspectsPage = () => {
                   onClose={handleCloseSelect}
                   className="bg-transparent"
                 />
-                <Select
+                <SelectAttached
+                  attached={attached}
                   className={cn(
                     "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
                     openSelect

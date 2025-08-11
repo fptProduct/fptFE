@@ -1,0 +1,13 @@
+<svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="mask0_7147_138840" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="14" height="15">
+<path d="M0 0.5H14V14.5H0V0.5Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_7147_138840)">
+<path d="M5.25 7.5C5.25 6.53342 6.03342 5.75 7 5.75C7.96658 5.75 8.75 6.53342 8.75 7.5C8.75 8.46658 7.96658 9.25 7 9.25C6.03342 9.25 5.25 8.46658 5.25 7.5Z" stroke="#9D96B0" stroke-width="1.16667" stroke-miterlimit="10"/>
+<path d="M4.08325 13.9165C4.08325 12.3053 5.38875 10.9998 6.99992 10.9998C8.61109 10.9998 9.91659 12.3053 9.91659 13.9165" stroke="#9D96B0" stroke-width="1.16667" stroke-miterlimit="10" stroke-linecap="round"/>
+<path d="M8.75 2.8335C8.75 1.86691 9.53342 1.0835 10.5 1.0835C11.4666 1.0835 12.25 1.86691 12.25 2.8335C12.25 3.80008 11.4666 4.5835 10.5 4.5835C9.53342 4.5835 8.75 3.80008 8.75 2.8335Z" stroke="#9D96B0" stroke-width="1.16667" stroke-miterlimit="10"/>
+<path d="M10.5 6.33333C12.1112 6.33333 13.4167 7.63883 13.4167 9.25" stroke="#9D96B0" stroke-width="1.16667" stroke-miterlimit="10" stroke-linecap="round"/>
+<path d="M5.25 2.8335C5.25 1.86691 4.46658 1.0835 3.5 1.0835C2.53342 1.0835 1.75 1.86691 1.75 2.8335C1.75 3.80008 2.53342 4.5835 3.5 4.5835C4.46658 4.5835 5.25 3.80008 5.25 2.8335Z" stroke="#9D96B0" stroke-width="1.16667" stroke-miterlimit="10"/>
+<path d="M3.49992 6.33333C1.88875 6.33333 0.583252 7.63883 0.583252 9.25" stroke="#9D96B0" stroke-width="1.16667" stroke-miterlimit="10" stroke-linecap="round"/>
+</g>
+</svg>

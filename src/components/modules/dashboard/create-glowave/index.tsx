@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
@@ -26,6 +26,14 @@ import WidgetPage from "./_components/widget";
 type TabType = "profil" | "design" | "widgets" | "contact";
 
 const CreateGlowave = () => {
+  // Add background color state
+  const [selectedBgColor, setSelectedBgColor] = useState<string>("#ffffff");
+  // Add widget background color state
+  const [selectedWidgetBgColor, setSelectedWidgetBgColor] =
+    useState<string>("#479d9d");
+  // Add icon color state for widget text
+  const [selectedIconColor, setSelectedIconColor] = useState<string>("#ffffff");
+
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>("profil");
@@ -43,12 +51,26 @@ const CreateGlowave = () => {
     }[]
   >([]);
 
+  const navigate = useNavigate();
+  // Widget/social state for widgets tab and preview
+  const [widgets, setSavedWidgets] = useState<
+    {
+      icon: string;
+      name: string;
+      url: string;
+    }[]
+  >([]);
+
   // Get profileMode from URL parameters, default to "glowave"
   const profileMode =
     (searchParams.get("mode") as "glowave" | "module") || "glowave";
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
+  };
+
+  const handleRedirect = () => {
+    navigate(RouteNames.MesGloWave);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -98,9 +120,25 @@ const CreateGlowave = () => {
           />
         );
       case "design":
-        return <DesignPage profileMode={profileMode} />;
+        return (
+          <DesignPage
+            profileMode={profileMode}
+            selectedBgColor={selectedBgColor}
+            selectedWidgetBgColor={selectedWidgetBgColor}
+            selectedIconColor={selectedIconColor}
+            onBgColorChange={setSelectedBgColor}
+            onWidgetBgColorChange={setSelectedWidgetBgColor}
+            onIconColorChange={setSelectedIconColor}
+          />
+        );
       case "widgets":
-        return <WidgetPage profileMode={profileMode} />;
+        return (
+          <WidgetPage
+            profileMode={profileMode}
+            widgets={widgets}
+            setSavedWidgets={setSavedWidgets}
+          />
+        );
       case "contact":
         return <ContactPage profileMode={profileMode} />;
       default:
@@ -112,7 +150,7 @@ const CreateGlowave = () => {
     <>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="ml-[10px] flex w-full items-center justify-between">
-          <ButtonReturn href={RouteNames.MesGloWave} />
+          <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">Ma GloWave</p>
 
           <div className="hidden justify-center gap-[10px] md:flex">
@@ -140,6 +178,10 @@ const CreateGlowave = () => {
           title={formValues.title}
           bio={formValues.bio}
           preview={preview}
+          backgroundColor={selectedBgColor}
+          widgets={widgets}
+          widgetBackgroundColor={selectedWidgetBgColor}
+          widgetTextColor={selectedIconColor}
         />
       </NavBar>
 
@@ -183,6 +225,10 @@ const CreateGlowave = () => {
               bio={formValues.bio}
               preview={preview}
               selectedSocialNetworks={selectedSocialNetworks}
+              backgroundColor={selectedBgColor}
+              widgets={widgets}
+              widgetBackgroundColor={selectedWidgetBgColor}
+              widgetTextColor={selectedIconColor}
             />
           </div>
         </div>

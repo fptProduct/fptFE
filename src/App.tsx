@@ -27,6 +27,7 @@ import DashboardPage from "./components/modules/dashboard/dashboard-page/index.t
 import Members from "./components/modules/dashboard/members/index.tsx";
 import MesClients from "./components/modules/dashboard/mes-clients/index.tsx";
 import MesGloWare from "./components/modules/dashboard/mes-gloWave/index.tsx";
+import NotificationModelPage from "./components/modules/dashboard/notification-model-page/index.tsx";
 import NotificationPushPage from "./components/modules/dashboard/notification-push-page/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
@@ -149,6 +150,10 @@ const router = createBrowserRouter([
               {
                 path: RouteNames.NotificationPush,
                 element: <NotificationPushPage />,
+              },
+              {
+                path: RouteNames.NotificationModel,
+                element: <NotificationModelPage />,
               },
             ],
           },

@@ -3,8 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 
 import Burger from "@/assets/burger.svg";
 import Dashboard from "@/assets/Dashboard.svg";
+import Mes from "@/assets/logo-figma.svg";
 import Members from "@/assets/Members.svg";
-import Mes from "@/assets/Mes.svg";
 import Notification from "@/assets/Notfication.svg";
 import Parrainage from "@/assets/Parrainage.svg";
 import Prospects from "@/assets/Prospects.svg";
@@ -115,7 +115,7 @@ const SidebarIphone = () => {
               key={item.id}
               to={item.to}
               className={cn(
-                "flex flex-col items-center gap-1",
+                "flex flex-1 flex-col items-center gap-1",
                 location.pathname === item.to
                   ? "text-white"
                   : "text-lavenderGray",
@@ -123,7 +123,7 @@ const SidebarIphone = () => {
               onClick={(e) => handleMenuClick(e, item.id)}
             >
               <img src={item.icon} alt={item.label} className="size-5" />
-              <span className="text-xs">{item.label}</span>
+              <span className="text-[10px]">{item.label}</span>
             </Link>
           ))}
         </nav>

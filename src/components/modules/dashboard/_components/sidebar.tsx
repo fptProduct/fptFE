@@ -4,9 +4,9 @@ import { Link, useLocation } from "react-router-dom";
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
+import Mes from "@/assets/logo-figma.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
-import Mes from "@/assets/Mes.svg";
 import Notification from "@/assets/Notfication.svg";
 import Parrainage from "@/assets/Parrainage.svg";
 import Prospects from "@/assets/Prospects.svg";
@@ -14,6 +14,7 @@ import Question from "@/assets/Question.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { getValidatedUserRole } from "@/utils/get-role";
 
 import PackProgress from "./pack-progress";
 import UserDropdown from "./user-dropdown";
@@ -63,6 +64,51 @@ const NAVIGATION_LINKS = [
     label: "Parrainage",
     alt: "Parrainage",
   },
+  // {
+  //   to: RouteNames.MesClients,
+  //   icon: Parrainage,
+  //   label: "Mes Clients",
+  //   alt: "Mes Clients",
+  // },
+];
+
+const NAVIGATION_LINKS_2 = [
+  {
+    to: RouteNames.DashBoard,
+    icon: Dashboard,
+    label: "Dashboard",
+    alt: "Dashboard",
+  },
+  {
+    to: RouteNames.MesGloWave,
+    icon: Mes,
+    label: "Mes GloWave",
+    alt: "Mes GloWave",
+  },
+  {
+    to: RouteNames.Notifications,
+    icon: Notification,
+    label: "Notifications",
+    alt: "Notifications",
+  },
+  {
+    to: RouteNames.Prospects,
+    icon: Prospects,
+    label: "Prospects",
+    alt: "Prospects",
+  },
+  {
+    to: "#",
+    icon: Statistiques,
+    label: "Statistiques",
+    alt: "Statistiques",
+  },
+  {
+    to: RouteNames.Membres,
+    icon: Members,
+    label: "Membres",
+    alt: "Membres",
+  },
   {
     to: RouteNames.MesClients,
     icon: Parrainage,
@@ -74,10 +120,17 @@ const NAVIGATION_LINKS = [
 interface SideBarProps {
   isCollapsed: boolean;
 }
+// Role-based navigation links
+const getNavigationLinks = (role: "user" | "sell") => {
+  return role === "sell" ? NAVIGATION_LINKS_2 : NAVIGATION_LINKS;
+};
 
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // Get navigation links based on current user role
+  const role = getValidatedUserRole();
+  const currentNavigationLinks = getNavigationLinks(role);
 
   return (
     <div
@@ -121,7 +174,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
 
       {/* Main nav */}
       <nav className="flex flex-col gap-2">
-        {NAVIGATION_LINKS.map((link) => (
+        {currentNavigationLinks.map((link) => (
           <Link
             key={link.label}
             to={link.to}

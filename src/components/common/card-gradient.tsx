@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+
 interface CardGradientProps {
   children: React.ReactNode;
   className?: string;

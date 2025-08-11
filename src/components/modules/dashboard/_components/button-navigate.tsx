@@ -23,7 +23,7 @@ const ButtonNavigate: React.FC<ButtonNavigateProps> = ({
     <button
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1 rounded-full border-2 px-2 py-1 text-xs font-medium transition-all duration-200 focus-visible:outline-none sm:gap-2 sm:px-3 sm:py-1.5 sm:text-sm md:py-[6px] lg:text-base",
+        "flex items-center justify-center gap-1 rounded-full border-2 px-2 py-1 text-base font-medium transition-all duration-200 focus-visible:outline-none sm:gap-2 sm:px-3 sm:py-1.5 md:py-[6px]",
         isActive
           ? "border-lightGray bg-lightGray text-white"
           : "border-transparent bg-transparent text-lavenderGray",

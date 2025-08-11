@@ -11,11 +11,12 @@ import type { Card } from ".";
 import Statistic from "./statistic";
 import Tag from "./tag";
 
-export type CardType = "scheduled" | "draft" | "sent";
+export type CardType = "scheduled" | "draft" | "sent" | "model";
 
 interface CardItemProps {
   card: Card;
   type: CardType;
+  tab?: string;
 }
 
 const cardTypeConfig = {
@@ -37,16 +38,28 @@ const cardTypeConfig = {
     textColor: "#10B981",
     label: "Envoyée",
   },
+  model: {
+    icon: "/assets/sheet-icon.svg",
+    borderColor: "#C2A6FF",
+    textColor: "#C2A6FF",
+    label: "Modèle",
+  },
 };
 
-const CardItem = ({ card, type }: CardItemProps) => {
+const CardItem = ({ card, type, tab }: CardItemProps) => {
   const config = cardTypeConfig[type];
   const navigate = useNavigate();
 
-  const handleModifier = () => {
-    navigate(RouteNames.NotificationPush, {
-      state: { id: "1", title: card.title, content: card.desc },
-    });
+  const handleModifier = (typeModifier: string) => () => {
+    if (typeModifier === "push") {
+      navigate(`${RouteNames.NotificationPush}?tab=${tab}`, {
+        state: { id: "1", title: card.title, content: card.desc },
+      });
+    } else {
+      navigate(`${RouteNames.NotificationModel}?tab=${tab}`, {
+        state: { id: "1", title: card.title, content: card.desc },
+      });
+    }
   };
 
   return (
@@ -94,15 +107,45 @@ const CardItem = ({ card, type }: CardItemProps) => {
           </>
         )}
       </div>
-      {type !== "sent" && (
+      {type !== "sent" && type !== "model" && (
         <CommonButton
           variant="secondary"
-          className="mt-2 w-full"
-          onClick={handleModifier}
+          className="mt-3 w-full"
+          classNameContent="gap-1"
+          onClick={handleModifier("push")}
         >
           <AppIcon src="/assets/edit-icon.svg" width={18} height={18} />
           <span className="text-base font-normal">Modifier</span>
         </CommonButton>
+      )}
+
+      {type === "model" && (
+        <div className="mt-3 flex flex-col gap-3 md:flex-row">
+          <CommonButton
+            variant="quaternary"
+            onClick={handleModifier("model")}
+            className="flex-1"
+            classNameContent="gap-1"
+          >
+            <div className="text-quaternary">
+              <AppIcon src="/assets/edit-icon.svg" width={20} height={20} />
+            </div>
+            <span className="text-quaternary text-base">Modifier</span>
+          </CommonButton>
+          <CommonButton
+            variant="secondary"
+            onClick={handleModifier("push")}
+            className="flex-1"
+          >
+            <AppIcon
+              src="/assets/arrow-right-2-icon.svg"
+              width={20}
+              height={20}
+              className="mt-[1px]"
+            />
+            <span className="text-base font-normal">Utiliser ce modèle</span>
+          </CommonButton>
+        </div>
       )}
     </CardGradient>
   );

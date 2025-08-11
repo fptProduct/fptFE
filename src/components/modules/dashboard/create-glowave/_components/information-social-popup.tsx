@@ -72,65 +72,65 @@ const InformationSocialPopup = ({
   if (!selectedSocialMedia) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center">
-      {/* Overlay */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={handleClose}
-      />
+    <>
+      <div className="fixed inset-0 z-[60] flex items-center justify-center">
+        <div
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          onClick={handleClose}
+        />
 
-      {/* Popup Content */}
-      <div
-        className={cn(
-          "input-border background-calendar relative w-full max-w-[400px] rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out",
-          isClosing ? "pointer-events-none opacity-0" : "opacity-100",
-        )}
-      >
-        <div className="flex items-center justify-between">
-          <button
-            className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
-            onClick={onBackToCard}
-          >
-            <AppIcon src="/assets/chevron-left.svg" width={6} height={14} />
-          </button>
-          <p className="text-base font-medium leading-[100%]">
-            {selectedSocialMedia?.name || "Social Media"}
-          </p>
-          <button
-            className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
-            onClick={handleClose}
-          >
-            <AppIcon src="/assets/Close.svg" width={18} height={18} />
-          </button>
-        </div>
-
-        <div className="my-[25px] w-full space-y-1">
-          <BaseLabel title="Lien" />
-          <Controller
-            control={control}
-            name="url"
-            render={({ field }) => (
-              <BaseInput
-                {...field}
-                className="h-[38px]"
-                placeholder={getPlaceholder()}
-              />
-            )}
-          />
-          {errors.url && (
-            <p className="text-sm text-red-500">{errors.url.message}</p>
+        <div
+          className={cn(
+            "input-border background-calendar relative w-full max-w-[400px] rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out",
+            isClosing ? "pointer-events-none opacity-0" : "opacity-100",
           )}
-        </div>
-        <CommonButton
-          variant="primary"
-          className="w-full"
-          onClick={handleSubmit(onSubmit)}
-          type="button"
         >
-          <span className="text-base font-normal">Ajouter</span>
-        </CommonButton>
+          <div className="flex items-center justify-between">
+            <button
+              className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
+              onClick={onBackToCard}
+            >
+              <AppIcon src="/assets/chevron-left.svg" width={6} height={14} />
+            </button>
+            <p className="text-base font-medium leading-[100%]">
+              {selectedSocialMedia?.name || "Social Media"}
+            </p>
+            <button
+              className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
+              onClick={handleClose}
+            >
+              <AppIcon src="/assets/Close.svg" width={18} height={18} />
+            </button>
+          </div>
+
+          <div className="my-[25px] w-full space-y-1">
+            <BaseLabel title="Lien" />
+            <Controller
+              control={control}
+              name="url"
+              render={({ field }) => (
+                <BaseInput
+                  {...field}
+                  className="h-[38px]"
+                  placeholder={getPlaceholder()}
+                />
+              )}
+            />
+            {errors.url && (
+              <p className="text-sm text-red-500">{errors.url.message}</p>
+            )}
+          </div>
+          <CommonButton
+            variant="primary"
+            className="w-full"
+            onClick={handleSubmit(onSubmit)}
+            type="button"
+          >
+            <span className="text-base font-normal">Ajouter</span>
+          </CommonButton>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
