@@ -1,7 +1,6 @@
+import AppIcon from "@/components/app/app-icon";
+
 import ArrowLeft from "@/assets/arrow-left.svg";
-import Contact from "@/assets/contact-copy.svg";
-import Download from "@/assets/Download.svg";
-import Exchange from "@/assets/exchange.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
@@ -81,7 +80,7 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <img src={Download} alt="download" className="size-5" />
+            <AppIcon src="/assets/download-icon.svg" width={18} height={18} />
             <p className={cn("text-sm font-medium", textMain)}>
               Installer l'application
             </p>
@@ -93,7 +92,7 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <img src={Picture} alt="notification" className="size-5" />
+            <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
             <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>
@@ -109,7 +108,7 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <img src={Contact} alt="contact" className="size-5" />
+            <AppIcon src="/assets/contact-icon.svg" width={18} height={18} />
             Contact
           </button>
           <button
@@ -119,7 +118,7 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <img src={Exchange} alt="exchange" className="size-5" />
+            <AppIcon src="/assets/exchange-icon.svg" width={18} height={18} />
             Échange
           </button>
         </div>

@@ -1,9 +1,5 @@
-// import AppIcon from "@/components/app/app-icon";
+import AppIcon from "@/components/app/app-icon";
 
-import Bell from "@/assets/bell-icon.svg";
-import Contact from "@/assets/contact-copy.svg";
-import Download from "@/assets/Download.svg";
-import Exchange from "@/assets/exchange.svg";
 import IconIphone from "@/assets/icon-iphone.svg";
 import Iphone from "@/assets/iphone.svg";
 import Picture from "@/assets/picture-icon.svg";
@@ -123,8 +119,7 @@ const IphoneLayout = ({
                 "px-4 py-2",
               )}
             >
-              <img src={Download} alt="download" className="size-4" />
-              {/* <AppIcon src={Download} className="size-4" /> */}
+              <AppIcon src="/assets/download-icon.svg" width={18} height={18} />
               <p className="text-sm">Installer l'application</p>
             </button>
             <button
@@ -135,8 +130,7 @@ const IphoneLayout = ({
                 "px-4 py-2",
               )}
             >
-              <img src={Bell} alt="notification" className="size-4" />
-              {/* <AppIcon src={Bell} className="size-4" /> */}
+              <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
               <p className="text-sm">Activer les notifications</p>
             </button>
           </div>
@@ -151,8 +145,7 @@ const IphoneLayout = ({
                 textMain,
               )}
             >
-              <img src={Contact} alt="contact" className="size-5" />
-              {/* <AppIcon src={Contact} className="size-5" /> */}
+              <AppIcon src="/assets/contact-icon.svg" className="size-5" />
               Contact
             </button>
             <button
@@ -163,8 +156,7 @@ const IphoneLayout = ({
                 textMain,
               )}
             >
-              <img src={Exchange} alt="exchange" className="size-5" />
-              {/* <AppIcon src={Exchange} className="size-5" /> */}
+              <AppIcon src="/assets/exchange-icon.svg" width={18} height={18} />
               Échange
             </button>
           </div>
