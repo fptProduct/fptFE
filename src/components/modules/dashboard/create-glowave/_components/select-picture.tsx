@@ -5,6 +5,7 @@ import CommonButton from "@/components/common/button";
 import Close from "@/assets/Close.svg";
 import Profile from "@/assets/sheet.svg";
 import { cn } from "@/lib/utils";
+import { updateManifestWithIcon } from "@/utils/updateManifest";
 
 interface SelectPictureProps {
   open: boolean;
@@ -74,11 +75,23 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
 
   const handleApply = () => {
     if (tempSelection) {
+      const appName = localStorage.getItem("customAppName") || "GloWave";
+
       if (tempSelection.type === "file") {
-        onSelect(tempSelection.value as File);
+        const file = tempSelection.value as File;
+        const fileUrl = URL.createObjectURL(file);
+
+        // Update PWA manifest with file
+        updateManifestWithIcon(fileUrl, appName);
+        onSelect(file);
       } else {
-        onSelectIcon(tempSelection.value as string);
+        const iconUrl = tempSelection.value as string;
+
+        // Update PWA manifest with selected icon
+        updateManifestWithIcon(iconUrl, appName);
+        onSelectIcon(iconUrl);
       }
+
       setTempSelection(null);
       setPreviewUrl(null);
       onClose();

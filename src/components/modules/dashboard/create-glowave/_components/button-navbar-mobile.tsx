@@ -17,6 +17,11 @@ interface ButtonNavbarMobileProps {
   widgets?: Array<{ icon: string; name: string; url: string }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
+  selectedSocialNetworks?: {
+    icon: string;
+    name: string;
+    value: string;
+  }[];
 }
 
 const ButtonNavbarMobile = ({
@@ -27,6 +32,7 @@ const ButtonNavbarMobile = ({
   widgets,
   widgetBackgroundColor,
   widgetTextColor,
+  selectedSocialNetworks,
 }: ButtonNavbarMobileProps) => {
   const [showPreview, setShowPreview] = useState(false);
   useLockScroll(showPreview);
@@ -85,6 +91,7 @@ const ButtonNavbarMobile = ({
           widgetBackgroundColor={widgetBackgroundColor}
           widgetTextColor={widgetTextColor}
           onClose={() => setShowPreview(false)}
+          selectedSocialNetworks={selectedSocialNetworks}
         />
       )}
     </>
