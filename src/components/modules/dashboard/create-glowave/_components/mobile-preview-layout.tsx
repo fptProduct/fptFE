@@ -1,7 +1,6 @@
+import AppIcon from "@/components/app/app-icon";
+
 import ArrowLeft from "@/assets/arrow-left.svg";
-import Contact from "@/assets/contact-copy.svg";
-import Download from "@/assets/Download.svg";
-import Exchange from "@/assets/exchange.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
@@ -107,24 +106,24 @@ const MobilePreviewLayout = ({
         <div className="mt-8 flex w-full flex-col space-y-3">
           <button
             className={cn(
-              "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3",
+              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
             )}
           >
-            <img src={Download} alt="download" className="size-5" />
+            <AppIcon src="/assets/download-icon.svg" width={18} height={18} />
             <p className={cn("text-sm font-medium", textMain)}>
               Installer l'application
             </p>
           </button>
           <button
             className={cn(
-              "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3",
+              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
             )}
           >
-            <img src={Picture} alt="notification" className="size-5" />
+            <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
             <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>
@@ -135,22 +134,22 @@ const MobilePreviewLayout = ({
         <div className="mt-6 flex gap-3">
           <button
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium",
+              "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
             )}
           >
-            <img src={Contact} alt="contact" className="size-5" />
+            <AppIcon src="/assets/contact-icon.svg" width={18} height={18} />
             Contact
           </button>
           <button
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium",
+              "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
             )}
           >
-            <img src={Exchange} alt="exchange" className="size-5" />
+            <AppIcon src="/assets/exchange-icon.svg" width={18} height={18} />
             Échange
           </button>
         </div>
