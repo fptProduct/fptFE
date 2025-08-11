@@ -63,74 +63,30 @@ const NAVIGATION_LINKS = [
     icon: Parrainage,
     label: "Parrainage",
     alt: "Parrainage",
-  },
-  // {
-  //   to: RouteNames.MesClients,
-  //   icon: Parrainage,
-  //   label: "Mes Clients",
-  //   alt: "Mes Clients",
-  // },
-];
-
-const NAVIGATION_LINKS_2 = [
-  {
-    to: RouteNames.DashBoard,
-    icon: Dashboard,
-    label: "Dashboard",
-    alt: "Dashboard",
-  },
-  {
-    to: RouteNames.MesGloWave,
-    icon: Mes,
-    label: "Mes GloWave",
-    alt: "Mes GloWave",
-  },
-  {
-    to: RouteNames.Notifications,
-    icon: Notification,
-    label: "Notifications",
-    alt: "Notifications",
-  },
-  {
-    to: RouteNames.Prospects,
-    icon: Prospects,
-    label: "Prospects",
-    alt: "Prospects",
-  },
-  {
-    to: "#",
-    icon: Statistiques,
-    label: "Statistiques",
-    alt: "Statistiques",
-  },
-  {
-    to: RouteNames.Membres,
-    icon: Members,
-    label: "Membres",
-    alt: "Membres",
+    role: "user",
   },
   {
     to: RouteNames.MesClients,
     icon: Parrainage,
     label: "Mes Clients",
     alt: "Mes Clients",
+    role: "sell",
   },
 ];
 
 interface SideBarProps {
   isCollapsed: boolean;
 }
-// Role-based navigation links
-const getNavigationLinks = (role: "user" | "sell") => {
-  return role === "sell" ? NAVIGATION_LINKS_2 : NAVIGATION_LINKS;
-};
-
+// Navigation links based on user role
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  // Get navigation links based on current user role
+  // "user" | "sell"
   const role = getValidatedUserRole();
-  const currentNavigationLinks = getNavigationLinks(role);
+
+  const currentNavigationLinks = NAVIGATION_LINKS.filter(
+    (link) => !link.role || link.role === role,
+  );
 
   return (
     <div

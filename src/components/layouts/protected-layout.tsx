@@ -28,13 +28,17 @@ function ProtectedLayout({ children }: PropsWithChildren) {
     }
   }, [isInitialized, user?._id]);
 
-  if (!isInitialized || !user || role === null) {
+  if (!isInitialized) {
     return <LoadingPage />;
   }
 
-  // if (!user) {
-  //   return <LoadingPage />;
-  // }
+  if (role === null) {
+    return <LoadingPage />;
+  }
+
+  if (!user) {
+    return <LoadingPage />;
+  }
 
   return children;
 }

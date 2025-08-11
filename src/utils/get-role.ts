@@ -6,7 +6,7 @@ export const getValidatedUserRole = (): UserRole => {
     return role;
   }
 
-  // Nếu không hợp lệ, set lại "user"
+  // Default to "user"
   localStorage.setItem("fakeRole", "user");
   return "user";
 };

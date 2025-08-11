@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import Burger from "@/assets/burger.svg";
@@ -11,8 +11,9 @@ import Prospects from "@/assets/Prospects.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { getValidatedUserRole } from "@/utils/get-role";
 
-const MOBILE_NAV_ITEMS = [
+const BASE_MOBILE_ITEMS = [
   {
     id: "dashboard",
     icon: Dashboard,
@@ -31,17 +32,21 @@ const MOBILE_NAV_ITEMS = [
     label: "Mes GloWave",
     to: RouteNames.MesGloWave,
   },
+  // just for user
   {
     id: "parrainage",
     icon: Parrainage,
     label: "Parrainage",
     to: RouteNames.Sponsorship,
+    role: "user",
   },
+  // just for sell
   {
     id: "mes-clients",
     icon: Parrainage,
-    label: "Mes clients",
+    label: "Mes Clients",
     to: RouteNames.MesClients,
+    role: "sell",
   },
   {
     id: "menu",
@@ -75,6 +80,14 @@ const MENU_ITEMS = [
 const SidebarIphone = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Role
+  const [role, setRole] = useState<"user" | "sell">("user");
+
+  // Get role from localStorage
+  useEffect(() => {
+    const savedRole = getValidatedUserRole();
+    setRole(savedRole);
+  }, []);
 
   const handleMenuClick = (e: React.MouseEvent, itemId: string) => {
     if (itemId === "menu") {
@@ -83,8 +96,14 @@ const SidebarIphone = () => {
     }
   };
 
+  // filter the navigation items based on role
+  const filteredNavItems = BASE_MOBILE_ITEMS.filter(
+    (item) => !item.role || item.role === role,
+  );
+
   return (
     <>
+      {/* Menu overlay */}
       {isMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-deepPurple backdrop-blur-sm lg:hidden"
@@ -108,9 +127,10 @@ const SidebarIphone = () => {
         </div>
       )}
 
+      {/* Bottom nav */}
       <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-GunmetalGray bg-black px-4 py-2 pb-4 lg:hidden">
         <nav className="flex items-center justify-between">
-          {MOBILE_NAV_ITEMS.map((item) => (
+          {filteredNavItems.map((item) => (
             <Link
               key={item.id}
               to={item.to}
