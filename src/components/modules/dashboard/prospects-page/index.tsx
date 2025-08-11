@@ -11,6 +11,7 @@ import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import { cn } from "@/lib/utils";
@@ -37,6 +38,21 @@ const attached = [
   { name: "Vente" },
 ];
 
+const columns = [
+  { key: "nom", label: "Nom" },
+  { key: "prenom", label: "Prénom" },
+  { key: "email", label: "Email" },
+  { key: "telephone", label: "Téléphone" },
+];
+
+const dateColumn = { key: "date", label: "Date de rencontre" };
+
+const fromDefault = new Date(
+  new Date().setDate(new Date().getDate() - 7),
+).toISOString();
+
+const toDefault = new Date().toISOString();
+
 const ProspectsPage = () => {
   const pageSize = 100;
   const { control } = useForm();
@@ -55,15 +71,15 @@ const ProspectsPage = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [currentPage, setCurrentPage] = useState(getCurrentPage());
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] = useState({
+    from: fromDefault,
+    to: toDefault,
+  });
 
-  const columns = [
-    { key: "nom", label: "Nom" },
-    { key: "prenom", label: "Prénom" },
-    { key: "email", label: "Email" },
-    { key: "telephone", label: "Téléphone" },
-  ];
-
-  const dateColumn = { key: "date", label: "Date de rencontre" };
+  console.log("selectedDateRange", {
+    fromFormatted: new Date(selectedDateRange.from).toLocaleDateString("fr-FR"),
+    toFormatted: new Date(selectedDateRange.to).toLocaleDateString("fr-FR"),
+  });
 
   const isAllSelected = () => {
     const startIndex = currentPage * pageSize;
@@ -123,9 +139,23 @@ const ProspectsPage = () => {
     setOpenSelect(false);
   };
 
+  const handleDateRangeChange = (
+    from: Date | undefined,
+    to: Date | undefined,
+  ) => {
+    if (from && to) {
+      const newDateRange = {
+        from: from.toISOString(),
+        to: to.toISOString(),
+      };
+
+      setSelectedDateRange(newDateRange);
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
-      const response = Array.from({ length: 1000 }, (_, i) => ({
+      const response = Array.from({ length: 500 }, (_, i) => ({
         id: i + 1,
         option: "Option 1",
         nom: "Miralles",
@@ -165,44 +195,11 @@ const ProspectsPage = () => {
         )}
       >
         <div className="flex items-center justify-between border bg-charcoalBlack p-3">
-          <div className="flex gap-3">
-            <div className="cursor-pointer" onClick={() => setOpenSearch(true)}>
-              <Controller
-                control={control}
-                name="search"
-                render={({ field }) => (
-                  <BaseInput
-                    {...field}
-                    className={cn(
-                      openSearch
-                        ? "h-[35px] w-[200px] transition-all duration-300 ease-in-out"
-                        : "size-[35px] rounded-xl",
-                    )}
-                    classNameInput={cn(
-                      openSearch
-                        ? "cursor-text"
-                        : "flex justify-center gap-[10px] p-0 cursor-pointer",
-                    )}
-                    classNameIcon={cn(openSearch ? "" : "top-[18px] right-2")}
-                    placeholder={openSearch ? "Rechercher" : ""}
-                    icon={
-                      <AppIcon
-                        src="/assets/search-icon.svg"
-                        width={18}
-                        height={18}
-                      />
-                    }
-                  />
-                )}
-              />
-            </div>
-            <ButtonAction
-              icon={
-                <AppIcon src="/assets/filter-icon.svg" width={14} height={14} />
-              }
-              className="flex size-[35px] rounded-xl md:hidden"
-            />
-            <div className="relative" onClick={() => setOpenSelect(true)}>
+          <div className="flex h-[33px] gap-3">
+            <div
+              className="relative h-full"
+              onClick={() => setOpenSelect(true)}
+            >
               <ButtonAction
                 icon={
                   <div className="flex cursor-pointer items-center gap-[6px]">
@@ -214,7 +211,7 @@ const ProspectsPage = () => {
                     />
                   </div>
                 }
-                className="h-[35px] w-[67px] rounded-xl"
+                className="h-full w-[67px] rounded-xl"
               />
 
               <>
@@ -237,22 +234,96 @@ const ProspectsPage = () => {
                 />
               </>
             </div>
+
+            <div
+              className="block cursor-pointer md:hidden"
+              onClick={() => setOpenSearch(true)}
+            >
+              <Controller
+                control={control}
+                name="search"
+                render={({ field }) => (
+                  <BaseInput
+                    {...field}
+                    className={cn(
+                      openSearch
+                        ? "h-[33px] w-[200px] transition-all duration-300 ease-in-out"
+                        : "size-[33px] rounded-xl",
+                    )}
+                    classNameInput={cn(
+                      openSearch
+                        ? "cursor-text"
+                        : "flex justify-center gap-[10px] p-0 cursor-pointer",
+                    )}
+                    classNameIcon={cn(
+                      openSearch ? "" : "top-[17px] right-[7px]",
+                    )}
+                    placeholder={openSearch ? "Rechercher" : ""}
+                    icon={
+                      <AppIcon
+                        src="/assets/search-icon.svg"
+                        width={18}
+                        height={18}
+                      />
+                    }
+                  />
+                )}
+              />
+            </div>
+            <div className="hidden md:block">
+              <Controller
+                control={control}
+                name="search"
+                render={({ field }) => (
+                  <BaseInput
+                    {...field}
+                    className="h-full w-[225px]"
+                    placeholder="Rechercher"
+                    icon={
+                      <AppIcon
+                        src="/assets/search-icon.svg"
+                        width={18}
+                        height={18}
+                      />
+                    }
+                  />
+                )}
+              />
+            </div>
+
+            <DateRangePicker
+              onUpdate={(values) => {
+                handleDateRangeChange(values.range.from, values.range.to);
+              }}
+              initialDateFrom={fromDefault}
+              initialDateTo={toDefault}
+              align="start"
+            />
           </div>
-          <ButtonAction
-            icon={
-              <AppIcon src="/assets/delete-icon.svg" width={14} height={14} />
-            }
-            className="size-6 rounded-[6px]"
-            onClick={() => setIsOpenDeleteCard(true)}
-            disabled={selectedItems.size === 0}
-          />
+          <div className="flex h-[33px] gap-2">
+            <ButtonAction
+              icon={
+                <AppIcon src="/assets/delete-icon.svg" width={14} height={14} />
+              }
+              className="h-full w-[33px] rounded-xl border text-lavenderGray"
+              onClick={() => setIsOpenDeleteCard(true)}
+              disabled={selectedItems.size === 0}
+            />
+
+            <ButtonAction
+              icon={
+                <AppIcon src="/assets/share-icon.svg" width={14} height={14} />
+              }
+              className="h-full w-[33px] rounded-xl border text-lavenderGray"
+            />
+          </div>
         </div>
         <Table className="hidden bg-blackViolet xl:table">
           <ColGroup list={[18, 51, 196, 196, 239, 176, 176]} />
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow className="border-x hover:bg-transparent">
               {/* column checkbox */}
-              <TableHead className="input-border border px-0 text-center text-sm text-lavenderGray">
+              <TableHead className="input-border border-y px-0 text-center text-sm text-lavenderGray">
                 <Checkbox
                   className="border-whiteSmokeTransparent"
                   checked={isAllSelected()}
@@ -260,20 +331,20 @@ const ProspectsPage = () => {
                 />
               </TableHead>
               {/* column option */}
-              <TableHead className="input-border border px-0 text-center text-sm text-lavenderGray">
+              <TableHead className="input-border border-y px-0 text-center text-sm text-lavenderGray">
                 Option
               </TableHead>
               {/* column others */}
               {columns.map((col) => (
                 <TableHead
                   key={col.key}
-                  className="input-border border p-3 text-sm text-lavenderGray"
+                  className="input-border border-y p-3 text-sm text-lavenderGray"
                 >
                   {col.label}
                 </TableHead>
               ))}
               {/* column date */}
-              <TableHead className="input-border border p-3 text-sm text-lavenderGray">
+              <TableHead className="input-border border-y p-3 text-sm text-lavenderGray">
                 <div className="flex items-center justify-between">
                   <span>{dateColumn.label}</span>
                   <div className="flex flex-col">
@@ -295,7 +366,7 @@ const ProspectsPage = () => {
         </Table>
       </div>
 
-      <div className="mt-[132px] xl:mt-[177px]">
+      <div className="mt-[130px] xl:mt-[175px]">
         <TableData
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}

@@ -14,17 +14,16 @@ const ButtonAction = ({
   disabled,
 }: ButtonActionProps) => {
   return (
-    <button
+    <div
       className={cn(
-        "input-gradient input-border flex size-[42px] items-center justify-center rounded-xl border",
+        "input-gradient input-border flex size-[42px] cursor-pointer items-center justify-center rounded-xl border",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
-      onClick={onClick}
-      disabled={disabled}
+      onClick={disabled ? undefined : onClick}
     >
       {icon}
-    </button>
+    </div>
   );
 };
 
