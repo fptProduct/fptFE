@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import PopupGenMe from "@/components/app/popup-gen-me";
 import PopupSubscription from "@/components/app/popup-subcription";
 
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 
 import PopupProfile from "../app/popup-profile";
@@ -39,6 +40,7 @@ const DashboardLayout = () => {
 
   const hasPopup = !isComplete && checkValue;
 
+  useLockScroll(showSubscriptionPopup || hasPopup);
   // useEffect(() => {
   //   if (hasPopup) {
   //     document.body.style.overflow = "hidden";
@@ -99,9 +101,13 @@ const DashboardLayout = () => {
 
             {/* Popup subscription */}
             {showSubscriptionPopup && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
-                <div className="relative z-10 max-h-[99vh] overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <PopupSubscription onComplete={handleSubscriptionComplete} />
+              <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex min-h-full items-center justify-center px-4 py-8">
+                  <div className="relative z-10">
+                    <PopupSubscription
+                      onComplete={handleSubscriptionComplete}
+                    />
+                  </div>
                 </div>
               </div>
             )}

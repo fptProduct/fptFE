@@ -65,6 +65,7 @@ export default {
         indigoBlackTransparent: "#08001480",
         Graphite: "#302543",
         Green: "#34D399",
+        orangeYellow: "#FF9D0A",
         glassWhite: "#FFFFFF0D",
         borderImg: "#FFFFFF26",
         negatif: {
@@ -73,6 +74,7 @@ export default {
         },
         lightGray: "#FFFFFF14",
         emerald: "#10B981",
+        translucentWhite: "#FFFFFFBF",
         greenItems: "#479d9d",
         card: {
           DEFAULT: "hsl(var(--card))",

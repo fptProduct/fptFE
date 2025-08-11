@@ -180,15 +180,14 @@ const IphoneLayout = ({
                 {widgets.map((widget, id) => (
                   <div
                     key={id}
-                    className="relative rounded-xl px-4 py-3 text-center"
+                    className="relative rounded-xl px-4 py-3 text-center text-white"
                     style={{
                       backgroundColor: widgetBackgroundColor,
                       color: widgetTextColor,
                     }}
                   >
-                    <img
+                    <AppIcon
                       src={widget.icon}
-                      alt={widget.name}
                       className="absolute left-2 top-1/2 size-5 -translate-y-1/2"
                     />
                     <span className="flex-1 text-sm">{widget.name}</span>

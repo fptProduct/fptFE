@@ -14,6 +14,7 @@ import Question from "@/assets/Question.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { getValidatedUserRole } from "@/utils/get-role";
 
 import PackProgress from "./pack-progress";
 import UserDropdown from "./user-dropdown";
@@ -62,16 +63,30 @@ const NAVIGATION_LINKS = [
     icon: Parrainage,
     label: "Parrainage",
     alt: "Parrainage",
+    role: "user",
+  },
+  {
+    to: RouteNames.MesClients,
+    icon: Parrainage,
+    label: "Mes Clients",
+    alt: "Mes Clients",
+    role: "sell",
   },
 ];
 
 interface SideBarProps {
   isCollapsed: boolean;
 }
-
+// Navigation links based on user role
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // "user" | "sell"
+  const role = getValidatedUserRole();
+
+  const currentNavigationLinks = NAVIGATION_LINKS.filter(
+    (link) => !link.role || link.role === role,
+  );
 
   return (
     <div
@@ -115,7 +130,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
 
       {/* Main nav */}
       <nav className="flex flex-col gap-2">
-        {NAVIGATION_LINKS.map((link) => (
+        {currentNavigationLinks.map((link) => (
           <Link
             key={link.label}
             to={link.to}

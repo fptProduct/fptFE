@@ -14,6 +14,7 @@ interface BaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   isShowClear?: boolean;
   setValue?: (name: string, value: string) => void;
   card?: boolean;
+  leftIcon?: React.ReactNode;
 }
 
 const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
@@ -28,6 +29,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
     name,
     setValue,
     isShowClear = true,
+    leftIcon,
   } = props;
   const [showPassword, setShowPassword] = useState(false);
 
@@ -44,7 +46,12 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
 
   return (
     <>
-      <div className={cn("input-gradient relative rounded-xl", className)}>
+      <div className={cn("input-gradient relative rounded-[14px]", className)}>
+        {leftIcon && (
+          <div className="absolute left-[10px] top-1/2 -translate-y-1/2">
+            {leftIcon}
+          </div>
+        )}
         <Input
           {...props}
           ref={ref}
@@ -52,6 +59,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
           className={cn(
             "input-border h-full w-full border py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-outerSpace focus:border-blueViolet focus:outline-none",
             error && "border-crimsonRed focus:border-crimsonRed",
+            leftIcon && "pl-[39px]",
             classNameInput,
           )}
           value={value}

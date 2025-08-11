@@ -356,7 +356,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                       <SocialMediaItem
                         icon={item.icon}
                         className={cn(
-                          "card-social h-20 w-20 shrink-0 cursor-pointer border border-transparent transition-all duration-300 ease-in-out hover:border-blueViolet",
+                          "card-social h-20 w-20 shrink-0 cursor-pointer border border-transparent text-lavenderGray transition-all duration-300 ease-in-out hover:border-blueViolet",
                           selected === item.name &&
                             "border-2 border-blueViolet",
                         )}
@@ -391,12 +391,14 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                     className="mt-3 w-full"
                     onClick={() => setShowCustomWidget(true)}
                   >
-                    <AppIcon
-                      src="/assets/pencil-icon.svg"
-                      width={18}
-                      height={18}
-                    />
-                    <span>Créer votre widget</span>
+                    <div className="flex items-center gap-1 text-lavenderGray">
+                      <AppIcon
+                        src="/assets/pencil-icon.svg"
+                        width={18}
+                        height={18}
+                      />
+                      <span>Créer votre widget</span>
+                    </div>
                   </CommonButton>
                 </div>
               </div>
