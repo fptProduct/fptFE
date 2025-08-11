@@ -20,6 +20,11 @@ interface SelectColorProps {
   onIconColorChange?: (color: string) => void;
   selectedIcon?: string;
   appTitle?: string;
+  selectedBgColor: string;
+  selectedWidgetBgColor?: string;
+  selectedIconColor?: string;
+  onBgColorChange: (color: string) => void;
+  onWidgetBgColorChange?: (color: string) => void;
 }
 
 const SelectColor = ({
@@ -27,18 +32,22 @@ const SelectColor = ({
   onIconColorChange,
   selectedIcon,
   appTitle,
+  selectedBgColor,
+  onBgColorChange,
+  onWidgetBgColorChange,
 }: SelectColorProps) => {
-  const [themeColor, setThemeColor] = useState("#00FFFF");
+  const [themeColor, setThemeColor] = useState("#479d9d");
   const [iconColor, setIconColor] = useState("#ffffff");
 
-  const [selectedBgColor, setSelectedBgColor] = useState<string>("#000000");
+  // Remove local selectedBgColor, use prop instead
+  // const [selectedBgColor, setSelectedBgColor] = useState<string>("#000000");
 
-  const backgroundColors = ["#000000", "#ffffff"];
+  const backgroundColors = ["#0f0915", "#ffffff"];
 
   const { control } = useForm<DesignFormValues>({
     resolver: zodResolver(designSchema),
     defaultValues: {
-      themeColor: "#00FFFF",
+      themeColor: "#479d9d",
       iconColor: "#ffffff",
     },
   });
@@ -47,8 +56,10 @@ const SelectColor = ({
   const setThemeColorAndUpdateManifest = (color: string) => {
     setThemeColor(color);
     onThemeColorChange?.(color);
+    // Also update widget background color with the theme color
+    onWidgetBgColorChange?.(color);
     if (selectedIcon && appTitle && color) {
-      updateManifestWithIcon(selectedIcon, appTitle, color);
+      updateManifestWithIcon(selectedIcon, appTitle);
     }
   };
 
@@ -68,7 +79,7 @@ const SelectColor = ({
                   : "border-transparent",
               )}
               style={{ backgroundColor: color }}
-              onClick={() => setSelectedBgColor(color)}
+              onClick={() => onBgColorChange(color)}
             />
           ))}
         </div>

@@ -119,11 +119,12 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
             <button
               key={icon}
               type="button"
-              className={`size-14 rounded-xl border-2 transition hover:border-lightIndigo ${
+              className={cn(
+                "size-14 rounded-xl border-2 transition hover:border-lightIndigo",
                 tempSelection?.type === "icon" && tempSelection.value === icon
                   ? "border-lightIndigo"
-                  : "border-transparent"
-              }`}
+                  : "border-transparent",
+              )}
               onClick={() => handleSelectIcon(icon)}
             >
               <img

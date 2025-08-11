@@ -33,7 +33,7 @@ export default defineConfig({
         description: "Custom PWA with dynamic icon",
         start_url: "/",
         display: "standalone",
-        background_color: "#ffffff",
+        background_color: "#FFFF00",
         theme_color: "#000",
         icons: [
           {

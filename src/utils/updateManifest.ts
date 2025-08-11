@@ -1,7 +1,7 @@
 export function updateManifestWithIcon(
   iconUrl: string,
   appName: string,
-  themeColor: string = "#317EFB",
+  // themeColor: string = "#317EFB",
 ) {
   const customManifest = {
     name: appName,
@@ -10,7 +10,7 @@ export function updateManifestWithIcon(
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: themeColor,
+    theme_color: "#317EFB",
     icons: [
       {
         src: iconUrl,
@@ -54,23 +54,23 @@ export function updateManifestWithIcon(
   }
 
   // update meta theme-color
-  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", themeColor);
-  }
+  // const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  // if (themeColorMeta) {
+  //   themeColorMeta.setAttribute("content", themeColor);
+  // }
 
   // save to localStorage
   localStorage.setItem("customIcon", iconUrl);
   localStorage.setItem("customAppName", appName);
-  localStorage.setItem("customThemeColor", themeColor);
+  // localStorage.setItem("customThemeColor", themeColor);
 
   console.log(
     "Manifest updated with icon:",
     iconUrl,
     "appName:",
     appName,
-    "themeColor:",
-    themeColor,
+    // "themeColor:",
+    // themeColor,
   );
 }
 
@@ -83,7 +83,7 @@ export function loadSavedManifest() {
     updateManifestWithIcon(
       savedIcon,
       savedAppName,
-      savedThemeColor || "#317EFB",
+      // savedThemeColor || "#317EFB",
     );
     return {
       icon: savedIcon,
