@@ -173,7 +173,7 @@ const Profil = ({
                   src={lockStates.avatar ? LockIcon : UnlockIcon}
                   alt={lockStates.avatar ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
+                    "size-6 rounded-sm p-[5px] transition-colors",
                     lockStates.avatar ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
@@ -191,7 +191,7 @@ const Profil = ({
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
+                    "size-6 rounded-sm p-[5px] transition-colors",
                     lockStates.title ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
@@ -246,7 +246,7 @@ const Profil = ({
                   src={lockStates.bio ? LockIcon : UnlockIcon}
                   alt={lockStates.bio ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
+                    "size-6 rounded-sm p-[5px] transition-colors",
                     lockStates.bio ? "bg-LockRed" : "bg-translucentWhite",
                   )}
                 />
@@ -329,7 +329,7 @@ const Profil = ({
                     src={lockStates.social ? LockIcon : UnlockIcon}
                     alt={lockStates.social ? "lock" : "unlock"}
                     className={cn(
-                      "rounded-sm p-[5px] transition-colors",
+                      "size-6 rounded-sm p-[5px] transition-colors",
                       lockStates.social ? "bg-LockRed" : "bg-translucentWhite",
                     )}
                   />

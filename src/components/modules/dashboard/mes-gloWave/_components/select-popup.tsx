@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import Choice from "@/components/app/popup-gen-me/components/choice";
 
 import { RouteNames } from "@/services/app/route-names";
+
+import CreateModelPopup from "./create-model-popup";
 
 interface SelectPopupProps {
   isOpen?: boolean;
@@ -32,6 +35,7 @@ const SelectPopup = ({
   onSelectOption,
 }: SelectPopupProps) => {
   const navigate = useNavigate();
+  const [showCreateModelPopup, setShowCreateModelPopup] = useState(false);
 
   if (!isOpen) return null;
 
@@ -70,14 +74,30 @@ const SelectPopup = ({
                 if (onSelectOption) {
                   onSelectOption(idx === 0 ? "glowave" : "module");
                 }
-                navigate(option.to);
-                onClose?.();
+                if (idx === 1) {
+                  setShowCreateModelPopup(true);
+                } else {
+                  navigate(option.to);
+                  onClose?.();
+                }
               }}
               className="rounded-[9px] p-3 transition-colors duration-200 hover:bg-white/10"
             />
           ))}
         </div>
       </div>
+
+      {/* Create Model Popup */}
+      <CreateModelPopup
+        isOpen={showCreateModelPopup}
+        onClose={() => {
+          setShowCreateModelPopup(false);
+          onClose?.();
+        }}
+        onBack={() => {
+          setShowCreateModelPopup(false);
+        }}
+      />
     </div>
   );
 };
