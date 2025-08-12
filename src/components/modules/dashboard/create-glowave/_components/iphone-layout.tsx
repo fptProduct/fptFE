@@ -98,11 +98,10 @@ const IphoneLayout = ({
                 className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <img
+                  <AppIcon
                     key={item.name}
                     src={item.icon}
-                    alt={item.name}
-                    className="size-5"
+                    // alt={item.name}
                   />
                 ))}
                 {selectedSocialNetworks.length > 5 && (

@@ -116,7 +116,7 @@ const DesignPage = ({
                   alt={lockStates.color ? "lock" : "unlock"}
                   className={cn(
                     "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.color ? "bg-LockRed" : "bg-translucentWhite",
+                    lockStates.color ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -148,7 +148,7 @@ const DesignPage = ({
                   alt={lockStates.title ? "lock" : "unlock"}
                   className={cn(
                     "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.title ? "bg-LockRed" : "bg-translucentWhite",
+                    lockStates.title ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -193,7 +193,7 @@ const DesignPage = ({
                   alt={lockStates.preview ? "lock" : "unlock"}
                   className={cn(
                     "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.preview ? "bg-LockRed" : "bg-translucentWhite",
+                    lockStates.preview ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -217,7 +217,7 @@ const DesignPage = ({
               onSelectIcon={handleSelectIcon}
             />
             {/* iphone */}
-            <div className="mt-4 min-h-[calc(100vh-300px)] rounded-xl bg-translucentWhite pb-6 md:mt-3 md:min-h-0 md:pb-[30px]">
+            <div className="background-iphone mt-4 min-h-[calc(100vh-300px)] rounded-xl pb-6 md:mt-3 md:min-h-0 md:pb-[30px]">
               <p className="pl-[15px] pt-[15px] text-xs text-lavenderGray">
                 Preview
               </p>

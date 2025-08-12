@@ -27,15 +27,18 @@ const ReferralCard = () => {
         {/* Reward 1 */}
         <div className="card-border-5 relative overflow-hidden rounded-xl bg-Graphite p-3 text-center">
           <div className="pointer-events-none absolute left-0 top-[40%] z-20 h-[60px] w-full -translate-y-1/2 bg-[linear-gradient(90deg,_rgba(141,59,255,0)_0%,_rgba(141,59,255,0.2)_50%,_rgba(141,59,255,0)_100%)] blur-[10px]"></div>
-          <div className="background-card-2 relative z-20 inline-flex rounded-[32px] px-[10px] py-1">
+
+          <div className="background-card-2 relative z-10 inline-flex rounded-[32px] px-[10px] py-1">
             <span className="gradient-text text-xs font-medium">Pour vous</span>
           </div>
+
           <div className="my-3 flex items-start justify-center">
             <span className="gradient-text-2 text-[35px] font-semibold leading-[30.2px]">
               20
             </span>
             <span className="gradient-text-2 text-base font-medium">€*</span>
           </div>
+
           <p className="mx-auto max-w-[150px] text-sm font-medium text-lavenderGray">
             à chaque filleul devenant client
           </p>
@@ -44,14 +47,17 @@ const ReferralCard = () => {
         {/* Reward 2 */}
         <div className="card-border-5 relative overflow-hidden rounded-xl bg-Graphite p-3 text-center">
           <div className="pointer-events-none absolute left-0 top-[40%] z-20 h-[60px] w-full -translate-y-1/2 bg-[linear-gradient(90deg,_rgba(141,59,255,0)_0%,_rgba(141,59,255,0.2)_50%,_rgba(141,59,255,0)_100%)] blur-[10px]"></div>
-          <div className="background-card-2 relative z-20 inline-flex rounded-[32px] px-[10px] py-1">
+
+          <div className="background-card-2 relative z-10 inline-flex rounded-[32px] px-[10px] py-1">
             <span className="gradient-text text-xs font-medium">
               Pour votre filleul
             </span>
           </div>
+
           <p className="gradient-text-2 my-3 text-[35px] font-semibold leading-[30.2px]">
             1 mois offert
           </p>
+
           <p className="mx-auto max-w-[190px] text-sm font-medium text-lavenderGray">
             Pour toute 1ère souscription à une formule
           </p>

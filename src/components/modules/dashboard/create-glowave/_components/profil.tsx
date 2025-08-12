@@ -3,6 +3,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
+import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
@@ -146,7 +147,7 @@ const Profil = ({
 
           {/* select picture */}
           <div
-            className="relative flex size-20 cursor-pointer items-center justify-center rounded-full bg-translucentWhite"
+            className="card-social relative flex size-20 cursor-pointer items-center justify-center rounded-full"
             onClick={() => fileInputRef.current?.click()}
           >
             {/* avatar */}
@@ -174,7 +175,7 @@ const Profil = ({
                   alt={lockStates.avatar ? "lock" : "unlock"}
                   className={cn(
                     "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.avatar ? "bg-LockRed" : "bg-translucentWhite",
+                    lockStates.avatar ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -192,7 +193,7 @@ const Profil = ({
                   alt={lockStates.title ? "lock" : "unlock"}
                   className={cn(
                     "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.title ? "bg-LockRed" : "bg-translucentWhite",
+                    lockStates.title ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -247,7 +248,7 @@ const Profil = ({
                   alt={lockStates.bio ? "lock" : "unlock"}
                   className={cn(
                     "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.bio ? "bg-LockRed" : "bg-translucentWhite",
+                    lockStates.bio ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -296,10 +297,10 @@ const Profil = ({
               <div className="flex items-center gap-[10px]">
                 <div className="flex gap-3">
                   {selectedSocialNetworks.map((network) => (
-                    <img
+                    <AppIcon
                       key={network.value}
                       src={network.icon}
-                      alt={network.name}
+                      // alt={network.name}
                       className="size-5"
                     />
                   ))}
@@ -330,7 +331,7 @@ const Profil = ({
                     alt={lockStates.social ? "lock" : "unlock"}
                     className={cn(
                       "size-6 rounded-sm p-[5px] transition-colors",
-                      lockStates.social ? "bg-LockRed" : "bg-translucentWhite",
+                      lockStates.social ? "bg-LockRed" : "card-social",
                     )}
                   />
                 </button>

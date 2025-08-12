@@ -73,7 +73,7 @@ const MENU_ITEMS = [
     id: "statistics",
     icon: Statistiques,
     label: "Statistiques",
-    to: "#",
+    to: RouteNames.Statistiques,
   },
 ];
 

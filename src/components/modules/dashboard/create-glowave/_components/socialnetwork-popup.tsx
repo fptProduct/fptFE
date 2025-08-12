@@ -3,6 +3,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
+import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import Overlay from "@/components/common/overlay";
 
@@ -113,11 +114,13 @@ const SocialNetworkPopup = ({
                     isSelected ? "bg-white/10" : "hover:bg-white/5",
                   )}
                 >
-                  <img
-                    src={network.icon}
-                    alt={network.name}
-                    className="size-6"
-                  />
+                  <div className="text-lavenderGray">
+                    <AppIcon
+                      src={network.icon}
+                      // alt={network.name}
+                      className="size-6"
+                    />
+                  </div>
                   <span className="text-white">{network.name}</span>
                   <span className="ml-auto">
                     <img src={Chaveron} alt="Chaveron" />
