@@ -25,8 +25,6 @@ import OptionsPopup from "./_components/options-popup";
 import Profil from "./_components/profil";
 import WidgetPage from "./_components/widget";
 
-import Optione from "/public/assets/setting-icon.svg";
-
 type TabType = "profil" | "design" | "widgets" | "contact";
 
 const CreateGlowave = () => {
@@ -182,7 +180,14 @@ const CreateGlowave = () => {
           <div className="hidden justify-center gap-[10px] md:flex">
             <div className="relative">
               <ButtonAction
-                icon={<img src={Optione} alt="Plus" width={18} height={18} />}
+                icon={
+                  <img
+                    src="/assets/setting-icon.svg"
+                    alt="Plus"
+                    width={18}
+                    height={18}
+                  />
+                }
                 onClick={() => setShowOptionsPopup(true)}
               />
 

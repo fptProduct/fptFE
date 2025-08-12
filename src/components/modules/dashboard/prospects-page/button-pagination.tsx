@@ -27,7 +27,7 @@ const ButtonPagination = ({
           <p>sur</p>
           <span>{totalPage}</span>
         </div>
-        <AppIcon src="/assets/select-icon.svg" width={6} height={8} />
+        <AppIcon src="/assets/select-icon.svg#id" width={6} height={8} />
       </div>
     </div>
   );

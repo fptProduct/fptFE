@@ -19,19 +19,19 @@ const ProspectInfo = ({ onShowEditForm, onClose }: ProspectInfoProps) => {
       <div className="mt-3">
         <div className="space-y-1 px-3 text-lavenderGray">
           <div className="flex items-center gap-1">
-            <AppIcon src="/assets/user-icon.svg" width={14} height={14} />
+            <AppIcon src="/assets/user-icon.svg#id" width={14} height={14} />
             <span className="text-sm font-medium">Stéphane Miralles</span>
           </div>
           <div className="flex items-center gap-1">
-            <AppIcon src="/assets/phone-icon.svg" width={14} height={14} />
+            <AppIcon src="/assets/phone-icon.svg#id" width={14} height={14} />
             <span className="text-sm font-medium">0102030405</span>
           </div>
           <div className="flex items-center gap-1">
-            <AppIcon src="/assets/email-icon.svg" width={14} height={14} />
+            <AppIcon src="/assets/email-icon.svg#id" width={14} height={14} />
             <span className="text-sm font-medium">s.miralles@anfci.fr</span>
           </div>
           <div className="flex items-center gap-1">
-            <AppIcon src="/assets/map-icon.svg" width={14} height={14} />
+            <AppIcon src="/assets/map-icon.svg#id" width={14} height={14} />
             <span className="text-sm font-medium">
               Salon de l’auto à Montpellier
             </span>
@@ -43,7 +43,7 @@ const ProspectInfo = ({ onShowEditForm, onClose }: ProspectInfoProps) => {
           className="mt-3 w-full"
           onClick={onShowEditForm}
         >
-          <AppIcon src="/assets/edit-icon.svg" width={18} height={18} />
+          <AppIcon src="/assets/edit-icon.svg#id" width={18} height={18} />
           <span className="text-base">Modifier</span>
         </CommonButton>
       </div>

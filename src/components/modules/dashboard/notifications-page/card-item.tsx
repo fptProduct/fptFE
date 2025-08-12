@@ -21,25 +21,25 @@ interface CardItemProps {
 
 const cardTypeConfig = {
   scheduled: {
-    icon: "/assets/calendar-icon.svg",
+    icon: "/assets/calendar-icon.svg#id",
     borderColor: "#FF9D0A",
     textColor: "#FF9D0A",
     label: "Programmée",
   },
   draft: {
-    icon: "/assets/sheet-icon.svg",
+    icon: "/assets/sheet-icon.svg#id",
     borderColor: "#C2A6FF",
     textColor: "#C2A6FF",
     label: "Brouillon",
   },
   sent: {
-    icon: "/assets/share-icon.svg",
+    icon: "/assets/share-icon.svg#id",
     borderColor: "#10B981",
     textColor: "#10B981",
     label: "Envoyée",
   },
   model: {
-    icon: "/assets/sheet-icon.svg",
+    icon: "/assets/sheet-icon.svg#id",
     borderColor: "#C2A6FF",
     textColor: "#C2A6FF",
     label: "Modèle",
@@ -89,19 +89,22 @@ const CardItem = ({ card, type, tab }: CardItemProps) => {
         <span className="text-xs font-medium text-lavenderGray">
           {card.code}
         </span>
-        <img src="/assets/list-icon.svg" width={12} height={12} />
+        <img src="/assets/list-icon.svg#id" width={12} height={12} />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Tag quantity={card.quantity} />
-        <Statistic icon="/assets/user-icon.svg" quantity={card.subscribers} />
+        <Statistic
+          icon="/assets/user-icon.svg#id"
+          quantity={card.subscribers}
+        />
         {type == "sent" && (
           <>
             <Statistic
-              icon="/assets/arrow-icon.svg"
+              icon="/assets/arrow-icon.svg#id"
               quantity={card.shipments || 0}
             />
             <Statistic
-              icon="/assets/eye-icon.svg"
+              icon="/assets/eye-icon.svg#id"
               quantity={card.clicks || 0}
             />
           </>
@@ -114,7 +117,7 @@ const CardItem = ({ card, type, tab }: CardItemProps) => {
           classNameContent="gap-1"
           onClick={handleModifier("push")}
         >
-          <AppIcon src="/assets/edit-icon.svg" width={18} height={18} />
+          <AppIcon src="/assets/edit-icon.svg#id" width={18} height={18} />
           <span className="text-base font-normal">Modifier</span>
         </CommonButton>
       )}
@@ -128,7 +131,7 @@ const CardItem = ({ card, type, tab }: CardItemProps) => {
             classNameContent="gap-1"
           >
             <div className="text-quaternary">
-              <AppIcon src="/assets/edit-icon.svg" width={20} height={20} />
+              <AppIcon src="/assets/edit-icon.svg#id" width={20} height={20} />
             </div>
             <span className="text-quaternary text-base">Modifier</span>
           </CommonButton>
@@ -138,7 +141,7 @@ const CardItem = ({ card, type, tab }: CardItemProps) => {
             className="flex-1"
           >
             <AppIcon
-              src="/assets/arrow-right-2-icon.svg"
+              src="/assets/arrow-right-2-icon.svg#id"
               width={20}
               height={20}
               className="mt-[1px]"

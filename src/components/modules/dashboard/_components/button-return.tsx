@@ -16,13 +16,13 @@ const ButtonReturn = ({ onClick, className = "" }: ButtonReturnProps) => {
       onClick={onClick}
     >
       <AppIcon
-        src="/assets/return-icon.svg"
+        src="/assets/return-icon.svg#id"
         width={5}
         height={8}
         className="hidden md:block"
       />
       <AppIcon
-        src="/assets/arrow-left-icon.svg"
+        src="/assets/arrow-left-icon.svg#id"
         width={18}
         height={18}
         className="block md:hidden"

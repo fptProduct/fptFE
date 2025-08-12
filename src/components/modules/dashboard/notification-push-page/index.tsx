@@ -253,7 +253,11 @@ const NotificationPushPage = () => {
               onClick={handleSubmit(onSubmit("draft"))}
             >
               <div className="text-quaternary flex items-center gap-1">
-                <AppIcon src="/assets/sheet-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/sheet-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
 
                 <span className="text-base">Brouillon</span>
               </div>
@@ -285,7 +289,7 @@ const NotificationPushPage = () => {
             >
               <div className="flex items-center gap-1">
                 <AppIcon
-                  src="/assets/arrow-right-icon.svg"
+                  src="/assets/arrow-right-icon.svg#id"
                   width={18}
                   height={18}
                   className="mt-[1px]"
@@ -301,7 +305,11 @@ const NotificationPushPage = () => {
               className="mx-auto mt-8 block"
               classNameContent="text-black"
             >
-              <AppIcon src="/assets/delete-icon.svg" width={18} height={18} />
+              <AppIcon
+                src="/assets/delete-icon.svg#id"
+                width={18}
+                height={18}
+              />
               <span className="text-base">Supprimer</span>
             </CommonButton>
           )}

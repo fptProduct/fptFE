@@ -28,7 +28,7 @@ const PersonalWidget = ({
 }: PersonalWidgetProps) => {
   const [showCreateIcon, setShowCreateIcon] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(
-    selectedSocialMedia?.icon || "/assets/youtube-icon.svg",
+    selectedSocialMedia?.icon || "/assets/youtube-icon.svg#id",
   );
 
   const {
@@ -70,7 +70,7 @@ const PersonalWidget = ({
             className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
             onClick={onBackToCard}
           >
-            <AppIcon src="/assets/chevron-left.svg" width={6} height={14} />
+            <AppIcon src="/assets/chevron-left.svg#id" width={6} height={14} />
           </button>
           <p className="text-base font-medium leading-[100%]">
             Widget personnalisé
@@ -79,7 +79,7 @@ const PersonalWidget = ({
             className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
             onClick={onBackToRoot}
           >
-            <AppIcon src="/assets/Close.svg" width={18} height={18} />
+            <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
           </button>
         </div>
         <div className="my-[25px] flex gap-[15px]">
@@ -90,7 +90,11 @@ const PersonalWidget = ({
           <div className="flex items-end">
             <CommonButton variant="secondary" onClick={handleCreateIcon}>
               <div className="flex items-center gap-1 text-lavenderGray">
-                <AppIcon src="/assets/pencil-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/pencil-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
                 <span>Créer votre widget</span>
               </div>
             </CommonButton>
@@ -133,7 +137,7 @@ const PersonalWidget = ({
           onClick={handleSubmit(onSubmit)}
         >
           <div className="flex items-center gap-1 text-lavenderGray">
-            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+            <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <span>Ajouter votre widget</span>
           </div>
         </CommonButton>

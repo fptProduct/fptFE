@@ -72,7 +72,7 @@ const UpdatePersonalWidget = ({
           className="card-social rounded-[5px] p-[2px] text-gray-400"
           onClick={onClose}
         >
-          <AppIcon src="/assets/Close.svg" width={18} height={18} />
+          <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
         </button>
       </div>
 
@@ -119,7 +119,7 @@ const UpdatePersonalWidget = ({
         className="mt-[25px] w-full"
         onClick={handleSubmit(onSubmit)}
       >
-        <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+        <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
         <span>Enregistrer</span>
       </CommonButton>
     </div>

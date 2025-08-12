@@ -7,55 +7,55 @@ import SocialMediaItem from "./social-media-item";
 
 const SOCIAL_MEDIA = [
   {
-    icon: "/assets/instagram-icon.svg",
+    icon: "/assets/instagram-icon.svg#id",
     name: "Instagram",
   },
   {
-    icon: "/assets/facebook-icon.svg",
+    icon: "/assets/facebook-icon.svg#id",
     name: "Facebook",
   },
   {
-    icon: "/assets/x-icon.svg",
+    icon: "/assets/x-icon.svg#id",
     name: "X",
   },
   {
-    icon: "/assets/tiktok-icon.svg",
+    icon: "/assets/tiktok-icon.svg#id",
     name: "Tiktok",
   },
   {
-    icon: "/assets/linkedin-icon.svg",
+    icon: "/assets/linkedin-icon.svg#id",
     name: "Linkedin",
   },
   {
-    icon: "/assets/snapchat-icon.svg",
+    icon: "/assets/snapchat-icon.svg#id",
     name: "Snapchat",
   },
   {
-    icon: "/assets/youtube-icon.svg",
+    icon: "/assets/youtube-icon.svg#id",
     name: "YouTube",
   },
   {
-    icon: "/assets/thread-icon.svg",
+    icon: "/assets/thread-icon.svg#id",
     name: "Thread",
   },
   {
-    icon: "/assets/whatsapp-icon.svg",
+    icon: "/assets/whatsapp-icon.svg#id",
     name: "WhatsApp",
   },
   {
-    icon: "/assets/discord-icon.svg",
+    icon: "/assets/discord-icon.svg#id",
     name: "Discord",
   },
   {
-    icon: "/assets/pinterest-icon.svg",
+    icon: "/assets/pinterest-icon.svg#id",
     name: "Pinterest",
   },
   {
-    icon: "/assets/teams-icon.svg",
+    icon: "/assets/teams-icon.svg#id",
     name: "Team",
   },
   {
-    icon: "/assets/slack-icon.svg",
+    icon: "/assets/slack-icon.svg#id",
     name: "Slack",
   },
 ];

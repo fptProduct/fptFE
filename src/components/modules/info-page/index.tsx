@@ -19,12 +19,12 @@ const mockUsers = {
     backgroundColor: "#ffffff",
     widgets: [
       {
-        icon: "/assets/contact-icon.svg",
+        icon: "/assets/contact-icon.svg#id",
         name: "Contact",
         url: "#",
       },
       {
-        icon: "/assets/exchange-icon.svg",
+        icon: "/assets/exchange-icon.svg#id",
         name: "Exchange",
         url: "#",
       },
@@ -33,12 +33,12 @@ const mockUsers = {
     widgetTextColor: "#ffffff",
     selectedSocialNetworks: [
       {
-        icon: "/assets/facebook-icon.svg",
+        icon: "/assets/facebook-icon.svg#id",
         name: "Facebook",
         value: "facebook",
       },
       {
-        icon: "/assets/x-icon.svg",
+        icon: "/assets/x-icon.svg#id",
         name: "x",
         value: "x",
       },
@@ -52,7 +52,7 @@ const mockUsers = {
     backgroundColor: "#ffffff",
     widgets: [
       {
-        icon: "/assets/contact-icon.svg",
+        icon: "/assets/contact-icon.svg#id",
         name: "Get in Touch",
         url: "#",
       },
@@ -61,12 +61,12 @@ const mockUsers = {
     widgetTextColor: "#ffffff",
     selectedSocialNetworks: [
       {
-        icon: "/assets/linkedin-icon.svg",
+        icon: "/assets/linkedin-icon.svg#id",
         name: "LinkedIn",
         value: "linkedin",
       },
       {
-        icon: "/assets/instagram-icon.svg",
+        icon: "/assets/instagram-icon.svg#id",
         name: "Instagram",
         value: "instagram",
       },
@@ -80,12 +80,12 @@ const mockUsers = {
     backgroundColor: "#0f0915",
     widgets: [
       {
-        icon: "/assets/youtube-icon.svg",
+        icon: "/assets/youtube-icon.svg#id",
         name: "Portfolio",
         url: "#",
       },
       {
-        icon: "/assets/contact-icon.svg",
+        icon: "/assets/contact-icon.svg#id",
         name: "Contact",
         url: "#",
       },
@@ -94,12 +94,12 @@ const mockUsers = {
     widgetTextColor: "#ffffff",
     selectedSocialNetworks: [
       {
-        icon: "/assets/x-icon.svg",
+        icon: "/assets/x-icon.svg#id",
         name: "Behance",
         value: "behance",
       },
       {
-        icon: "/assets/dribbble-icon.svg",
+        icon: "/assets/dribbble-icon.svg#id",
         name: "Dribbble",
         value: "dribbble",
       },
@@ -221,7 +221,11 @@ const InfoPage = () => {
               textMain,
             )}
           >
-            <AppIcon src="/assets/download-icon.svg" width={18} height={18} />
+            <AppIcon
+              src="/assets/download-icon.svg#id"
+              width={18}
+              height={18}
+            />
             <p className={cn("text-sm font-medium", textMain)}>
               Installer l'application
             </p>
@@ -233,7 +237,7 @@ const InfoPage = () => {
               textMain,
             )}
           >
-            <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
+            <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
             <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>
@@ -249,7 +253,7 @@ const InfoPage = () => {
               textMain,
             )}
           >
-            <AppIcon src="/assets/contact-icon.svg" width={18} height={18} />
+            <AppIcon src="/assets/contact-icon.svg#id" width={18} height={18} />
             Contact
           </button>
           <button
@@ -259,7 +263,11 @@ const InfoPage = () => {
               textMain,
             )}
           >
-            <AppIcon src="/assets/exchange-icon.svg" width={18} height={18} />
+            <AppIcon
+              src="/assets/exchange-icon.svg#id"
+              width={18}
+              height={18}
+            />
             Échange
           </button>
         </div>

@@ -15,7 +15,7 @@ const PopupIcon = () => {
           className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
           // onClick={onClose}
         >
-          <AppIcon src="/assets/Close.svg" width={18} height={18} />
+          <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
         </button>
       </div>
       <div className="my-[25px] w-full">
@@ -28,7 +28,11 @@ const PopupIcon = () => {
               className="h-[38px]"
               placeholder="Rechercher"
               icon={
-                <AppIcon src="/assets/search-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/search-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
               }
             />
           )}

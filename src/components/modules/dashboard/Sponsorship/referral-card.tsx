@@ -83,7 +83,7 @@ const ReferralCard = () => {
                     className="cursor-pointer"
                   >
                     <AppIcon
-                      src="/assets/copy-icon.svg"
+                      src="/assets/copy-icon.svg#id"
                       width={18}
                       height={18}
                     />
@@ -93,7 +93,7 @@ const ReferralCard = () => {
             )}
           />
           <CommonButton>
-            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+            <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <p className="text-base font-normal">Inviter</p>
           </CommonButton>
         </div>

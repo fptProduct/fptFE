@@ -21,7 +21,7 @@ const NoteInfo = ({ onShowEditForm }: NoteInfoProps) => {
           className="mt-3 w-full"
           onClick={onShowEditForm}
         >
-          <AppIcon src="/assets/edit-icon.svg" width={18} height={18} />
+          <AppIcon src="/assets/edit-icon.svg#id" width={18} height={18} />
           <span className="text-base">Modifier</span>
         </CommonButton>
       </div>

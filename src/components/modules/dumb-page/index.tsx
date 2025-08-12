@@ -17,7 +17,7 @@ function DumbPage() {
           type="text"
           placeholder="Enter text"
           className="w-full"
-          leftIcon={<AppIcon src="/assets/alarm-clock-svgrepo-com.svg" />}
+          leftIcon={<AppIcon src="/assets/alarm-clock-svgrepo-com.svg#id" />}
         />
         {/* <AppIcon src="/assets/alarm-clock-svgrepo-com.svg" /> */}
       </span>

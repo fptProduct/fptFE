@@ -105,7 +105,7 @@ const MemberCard = ({
         </div>
         <ButtonAction
           icon={
-            <AppIcon src="/assets/delete-icon.svg" width={14} height={14} />
+            <AppIcon src="/assets/delete-icon.svg#id" width={14} height={14} />
           }
           className="size-6 rounded-[6px] !bg-blackberryPlum"
           onClick={() => setIsOpenDeleteCard(true)}
