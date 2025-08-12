@@ -263,7 +263,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                   alt={lockStates.ajutor ? "lock" : "unlock"}
                   className={cn(
                     "rounded-sm p-[5px] transition-colors",
-                    lockStates.ajutor ? "bg-LockRed" : "bg-translucentWhite",
+                    lockStates.ajutor ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>

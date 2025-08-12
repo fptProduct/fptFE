@@ -30,6 +30,7 @@ import NotificationPushPage from "./components/modules/dashboard/notification-pu
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
 import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
+import Statistics from "./components/modules/dashboard/statistiques-page/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
 import InfoPage from "./components/modules/info-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
@@ -169,6 +170,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.MesClients,
             element: <MesClients />,
+          },
+          {
+            path: RouteNames.Statistiques,
+            element: <Statistics />,
           },
         ],
       },

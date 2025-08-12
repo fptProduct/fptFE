@@ -47,7 +47,7 @@ const NAVIGATION_LINKS = [
     alt: "Prospects",
   },
   {
-    to: "#",
+    to: RouteNames.Statistiques,
     icon: Statistiques,
     label: "Statistiques",
     alt: "Statistiques",
