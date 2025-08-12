@@ -10,7 +10,7 @@ sync-to-dev-repo:
     - git config --global user.email "ci-bot@example.com"
     - git config --global user.name "CI Bot"
     - git checkout dev
-    - git remote add dev-repo https://${USERNAME}:${ACCESS_TOKEN}@gitlab.com/hieunh.wiicamp/glowave-fe-dev.git
+    - git remote add dev-repo https://${USERNAME}:${ACCESS_TOKEN}@gitlab.com/${USERNAME}/glowave-fe-dev.git
     - git push --force dev-repo dev:dev
 
 sync-to-staging-repo:
@@ -22,6 +22,6 @@ sync-to-staging-repo:
     - git config --global user.email "ci-bot@example.com"
     - git config --global user.name "CI Bot"
     - git checkout staging
-    - git remote add staging-repo https://${USERNAME}:${ACCESS_TOKEN}@gitlab.com/hieunh.wiicamp/glowave-fe-staging.git
+    - git remote add staging-repo https://${USERNAME}:${ACCESS_TOKEN}@gitlab.com/${USERNAME}/glowave-fe-staging.git
     - git push --force staging-repo staging:staging
     # - git push --force staging-repo staging:dev
