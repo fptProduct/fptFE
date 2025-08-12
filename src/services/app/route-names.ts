@@ -15,4 +15,5 @@ export const RouteNames = {
   Sponsorship: "/sponsorship",
   MesClients: "/mes-clients",
   NotificationModel: "model",
+  Info: "/info/:id",
 };

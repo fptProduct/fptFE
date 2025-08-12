@@ -69,7 +69,7 @@ const ButtonNavbarMobile = ({
             <CommonButton
               key={button.id}
               variant="secondary"
-              className="flex w-full items-center justify-center gap-2 px-4 py-2"
+              className="flex w-full items-center justify-center gap-2"
               onClick={button.onClick}
             >
               <img src={button.icon} alt={button.alt} className="h-4 w-4" />

@@ -23,6 +23,7 @@ export default defineConfig({
         "apple-touch-icon.png",
         "masked-icon.svg",
       ],
+      injectRegister: "auto",
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,json,vue,txt,woff2}"],
         cleanupOutdatedCaches: true,
@@ -39,7 +40,7 @@ export default defineConfig({
         name: "GloWave",
         short_name: "GloWave",
         description: "Custom PWA with dynamic icon",
-        start_url: "/",
+        start_url: "/info/user-3",
         display: "standalone",
         orientation: "portrait",
         background_color: "#FFFF00",
