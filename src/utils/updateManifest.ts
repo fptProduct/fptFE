@@ -1,7 +1,7 @@
 export function updateManifestWithIcon(
   iconUrl: string,
   appName: string,
-  themeColor: string = "#317EFB",
+  themeColor: string = "#000",
 ) {
   const customManifest = {
     name: appName,
@@ -11,7 +11,43 @@ export function updateManifestWithIcon(
     display: "standalone",
     background_color: "#ffffff",
     theme_color: themeColor,
+    orientation: "portrait",
+    scope: "/",
+    id: "/",
+    categories: ["productivity", "utilities"],
+    lang: "vi-VN",
+    dir: "ltr",
     icons: [
+      {
+        src: iconUrl,
+        sizes: "72x72",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "96x96",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "128x128",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "144x144",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "152x152",
+        type: "image/png",
+        purpose: "any",
+      },
       {
         src: iconUrl,
         sizes: "192x192",
@@ -20,9 +56,27 @@ export function updateManifestWithIcon(
       },
       {
         src: iconUrl,
+        sizes: "384x384",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: iconUrl,
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };
@@ -35,23 +89,24 @@ export function updateManifestWithIcon(
   const manifestLink = document.querySelector('link[rel="manifest"]');
   if (manifestLink) {
     manifestLink.setAttribute("href", manifestURL);
+    manifestLink.setAttribute("crossorigin", "use-credentials");
   } else {
     const newLink = document.createElement("link");
     newLink.setAttribute("rel", "manifest");
     newLink.setAttribute("href", manifestURL);
+    newLink.setAttribute("crossorigin", "use-credentials");
     document.head.appendChild(newLink);
   }
 
-  // update apple-touch-icon
-  const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]');
-  if (appleTouchIcon) {
-    appleTouchIcon.setAttribute("href", iconUrl);
-  } else {
-    const newAppleIcon = document.createElement("link");
-    newAppleIcon.setAttribute("rel", "apple-touch-icon");
-    newAppleIcon.setAttribute("href", iconUrl);
-    document.head.appendChild(newAppleIcon);
-  }
+  // Update Android Chrome meta tags
+  updateAndroidMeta(appName, themeColor);
+
+  // Update iOS specific meta tags
+  updateAppleIcon(iconUrl);
+  updateAppleMeta(appName);
+
+  // Update desktop favicon (keep favicon.svg for desktop)
+  updateDesktopFavicon();
 
   // update meta theme-color
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -74,21 +129,169 @@ export function updateManifestWithIcon(
   );
 }
 
+// Function to update Android Chrome meta tags
+function updateAndroidMeta(appName: string, themeColor: string) {
+  // Update or create mobile-web-app-capable
+  let webAppCapable = document.querySelector(
+    'meta[name="mobile-web-app-capable"]',
+  );
+  if (!webAppCapable) {
+    webAppCapable = document.createElement("meta");
+    webAppCapable.setAttribute("name", "mobile-web-app-capable");
+    webAppCapable.setAttribute("content", "yes");
+    document.head.appendChild(webAppCapable);
+  }
+
+  // Update or create application-name
+  let appNameMeta = document.querySelector('meta[name="application-name"]');
+  if (appNameMeta) {
+    appNameMeta.setAttribute("content", appName);
+  } else {
+    appNameMeta = document.createElement("meta");
+    appNameMeta.setAttribute("name", "application-name");
+    appNameMeta.setAttribute("content", appName);
+    document.head.appendChild(appNameMeta);
+  }
+
+  // Update theme-color for different modes
+  const existingThemeColors = document.querySelectorAll(
+    'meta[name="theme-color"]',
+  );
+  existingThemeColors.forEach((meta) => {
+    const media = meta.getAttribute("media");
+    if (!media || media.includes("light")) {
+      meta.setAttribute("content", themeColor);
+    }
+  });
+
+  // Add viewport meta if not exists
+  let viewport = document.querySelector('meta[name="viewport"]');
+  if (!viewport) {
+    viewport = document.createElement("meta");
+    viewport.setAttribute("name", "viewport");
+    viewport.setAttribute(
+      "content",
+      "width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0",
+    );
+    document.head.appendChild(viewport);
+  }
+}
+
+// Function to update Apple Touch Icon for iOS
+function updateAppleIcon(iconUrl: string) {
+  // Remove existing apple touch icons
+  const existingAppleIcons = document.querySelectorAll(
+    'link[rel*="apple-touch-icon"]',
+  );
+  existingAppleIcons.forEach((icon) => icon.remove());
+
+  // Add new apple touch icons with different sizes
+  const appleSizes = [
+    "57x57",
+    "60x60",
+    "72x72",
+    "76x76",
+    "114x114",
+    "120x120",
+    "144x144",
+    "152x152",
+    "180x180",
+  ];
+
+  appleSizes.forEach((size) => {
+    const appleIcon = document.createElement("link");
+    appleIcon.setAttribute("rel", "apple-touch-icon");
+    appleIcon.setAttribute("sizes", size);
+    appleIcon.setAttribute("href", iconUrl);
+    document.head.appendChild(appleIcon);
+  });
+
+  // Add precomposed icon for older iOS devices
+  const precomposedIcon = document.createElement("link");
+  precomposedIcon.setAttribute("rel", "apple-touch-icon-precomposed");
+  precomposedIcon.setAttribute("href", iconUrl);
+  document.head.appendChild(precomposedIcon);
+}
+
+// Function to update Apple-specific meta tags
+function updateAppleMeta(appName: string) {
+  // Update or create apple-mobile-web-app-title
+  let appTitle = document.querySelector(
+    'meta[name="apple-mobile-web-app-title"]',
+  );
+  if (appTitle) {
+    appTitle.setAttribute("content", appName);
+  } else {
+    appTitle = document.createElement("meta");
+    appTitle.setAttribute("name", "apple-mobile-web-app-title");
+    appTitle.setAttribute("content", appName);
+    document.head.appendChild(appTitle);
+  }
+
+  // Update or create apple-mobile-web-app-capable
+  let appCapable = document.querySelector(
+    'meta[name="apple-mobile-web-app-capable"]',
+  );
+  if (!appCapable) {
+    appCapable = document.createElement("meta");
+    appCapable.setAttribute("name", "apple-mobile-web-app-capable");
+    appCapable.setAttribute("content", "yes");
+    document.head.appendChild(appCapable);
+  }
+
+  // Update or create apple-mobile-web-app-status-bar-style
+  let statusBar = document.querySelector(
+    'meta[name="apple-mobile-web-app-status-bar-style"]',
+  );
+  if (!statusBar) {
+    statusBar = document.createElement("meta");
+    statusBar.setAttribute("name", "apple-mobile-web-app-status-bar-style");
+    statusBar.setAttribute("content", "default");
+    document.head.appendChild(statusBar);
+  }
+}
+
+// Function to update desktop favicon (ensure favicon.svg is used for desktop)
+function updateDesktopFavicon() {
+  // Ensure favicon.svg exists for desktop
+  let svgFavicon = document.querySelector(
+    'link[rel="icon"][type="image/svg+xml"]',
+  );
+  if (!svgFavicon) {
+    svgFavicon = document.createElement("link");
+    svgFavicon.setAttribute("rel", "icon");
+    svgFavicon.setAttribute("type", "image/svg+xml");
+    svgFavicon.setAttribute("href", "/favicon.svg");
+    // Insert before other favicon links
+    const firstFavicon = document.querySelector('link[rel="icon"]');
+    if (firstFavicon) {
+      document.head.insertBefore(svgFavicon, firstFavicon);
+    } else {
+      document.head.appendChild(svgFavicon);
+    }
+  }
+
+  // Ensure fallback favicon.ico exists
+  let icoFavicon = document.querySelector('link[rel="shortcut icon"]');
+  if (!icoFavicon) {
+    icoFavicon = document.createElement("link");
+    icoFavicon.setAttribute("rel", "shortcut icon");
+    icoFavicon.setAttribute("href", "/favicon.ico");
+    document.head.appendChild(icoFavicon);
+  }
+}
+
 export function loadSavedManifest() {
   const savedIcon = localStorage.getItem("customIcon");
   const savedAppName = localStorage.getItem("customAppName");
   const savedThemeColor = localStorage.getItem("customThemeColor");
 
   if (savedIcon && savedAppName) {
-    updateManifestWithIcon(
-      savedIcon,
-      savedAppName,
-      savedThemeColor || "#317EFB",
-    );
+    updateManifestWithIcon(savedIcon, savedAppName, savedThemeColor || "#000");
     return {
       icon: savedIcon,
       appName: savedAppName,
-      themeColor: savedThemeColor || "#317EFB",
+      themeColor: savedThemeColor || "#000",
     };
   }
 

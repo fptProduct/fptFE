@@ -5,6 +5,7 @@ import CommonButton from "@/components/common/button";
 import Optione from "@/assets/option.svg";
 import Share from "@/assets/share.svg";
 import View from "@/assets/view.svg";
+import useLockScroll from "@/hooks/use-lock-scroll";
 
 import MobilePreviewLayout from "./mobile-preview-layout";
 
@@ -12,14 +13,29 @@ interface ButtonNavbarMobileProps {
   title?: string;
   bio?: string;
   preview?: string | null;
+  backgroundColor?: string;
+  widgets?: Array<{ icon: string; name: string; url: string }>;
+  widgetBackgroundColor?: string;
+  widgetTextColor?: string;
+  selectedSocialNetworks?: {
+    icon: string;
+    name: string;
+    value: string;
+  }[];
 }
 
 const ButtonNavbarMobile = ({
   title,
   bio,
   preview,
+  backgroundColor,
+  widgets,
+  widgetBackgroundColor,
+  widgetTextColor,
+  selectedSocialNetworks,
 }: ButtonNavbarMobileProps) => {
   const [showPreview, setShowPreview] = useState(false);
+  useLockScroll(showPreview);
 
   const navButtons = [
     {
@@ -53,7 +69,7 @@ const ButtonNavbarMobile = ({
             <CommonButton
               key={button.id}
               variant="secondary"
-              className="flex w-full items-center justify-center gap-2 px-4 py-2"
+              className="flex w-full items-center justify-center gap-2"
               onClick={button.onClick}
             >
               <img src={button.icon} alt={button.alt} className="h-4 w-4" />
@@ -70,7 +86,12 @@ const ButtonNavbarMobile = ({
           title={title}
           bio={bio}
           preview={preview}
+          backgroundColor={backgroundColor}
+          widgets={widgets}
+          widgetBackgroundColor={widgetBackgroundColor}
+          widgetTextColor={widgetTextColor}
           onClose={() => setShowPreview(false)}
+          selectedSocialNetworks={selectedSocialNetworks}
         />
       )}
     </>

@@ -4,9 +4,9 @@ import { Link, useLocation } from "react-router-dom";
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
+import Mes from "@/assets/logo-figma.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
-import Mes from "@/assets/Mes.svg";
 import Notification from "@/assets/Notfication.svg";
 import Parrainage from "@/assets/Parrainage.svg";
 import Prospects from "@/assets/Prospects.svg";
@@ -14,6 +14,7 @@ import Question from "@/assets/Question.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { getValidatedUserRole } from "@/utils/get-role";
 
 import PackProgress from "./pack-progress";
 import UserDropdown from "./user-dropdown";
@@ -46,32 +47,46 @@ const NAVIGATION_LINKS = [
     alt: "Prospects",
   },
   {
-    to: "#",
+    to: RouteNames.Statistiques,
     icon: Statistiques,
     label: "Statistiques",
     alt: "Statistiques",
   },
   {
-    to: "#",
+    to: RouteNames.Membres,
     icon: Members,
     label: "Membres",
     alt: "Membres",
   },
   {
-    to: "#",
+    to: RouteNames.Sponsorship,
     icon: Parrainage,
     label: "Parrainage",
     alt: "Parrainage",
+    role: "user",
+  },
+  {
+    to: RouteNames.MesClients,
+    icon: Parrainage,
+    label: "Mes Clients",
+    alt: "Mes Clients",
+    role: "sell",
   },
 ];
 
 interface SideBarProps {
   isCollapsed: boolean;
 }
-
+// Navigation links based on user role
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // "user" | "sell"
+  const role = getValidatedUserRole();
+
+  const currentNavigationLinks = NAVIGATION_LINKS.filter(
+    (link) => !link.role || link.role === role,
+  );
 
   return (
     <div
@@ -115,7 +130,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
 
       {/* Main nav */}
       <nav className="flex flex-col gap-2">
-        {NAVIGATION_LINKS.map((link) => (
+        {currentNavigationLinks.map((link) => (
           <Link
             key={link.label}
             to={link.to}

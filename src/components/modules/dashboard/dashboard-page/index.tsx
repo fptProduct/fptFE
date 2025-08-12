@@ -1,5 +1,6 @@
 // import CommonButton from "@/components/common/button";
 // import CardNotification from "@/components/common/card-notification";
+// import ChartDashboard from "@/components/common/chart";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import Button from "@/components/modules/dashboard/dashboard-page/components/button";
 import Chart from "@/components/modules/dashboard/dashboard-page/components/chart";
@@ -34,6 +35,7 @@ const DashboardPage = () => {
           {chartTitles.map((title) => (
             <Chart key={title} title={title} />
           ))}
+          {/* <ChartDashboard /> */}
         </div>
 
         <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 lg:grid-cols-4">

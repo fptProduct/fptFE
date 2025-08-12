@@ -25,7 +25,7 @@ const CreateMode = ({ onNext, onSkipToNameMode }: CreateModeProps) => {
           onClick={onNext}
         />
         <Choice
-          icon={"/assets/youtube-icon.svg"}
+          icon={"/assets/dashboard-icon.svg"}
           title="Créer un modèle"
           desc="Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs."
           onClick={onSkipToNameMode}

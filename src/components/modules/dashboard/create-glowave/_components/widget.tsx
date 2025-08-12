@@ -13,6 +13,8 @@ import SocialMediaItem from "@/components/app/popup-gen-me/components/social-med
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 
+import LockIcon from "@/assets/lock-red.svg";
+import UnlockIcon from "@/assets/un-lock.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 
@@ -25,13 +27,13 @@ import UpdatePersonalWidget from "./update-personal-widget";
 
 const SOCIAL_MEDIA = [
   { icon: "/assets/pdf-icon.svg", name: "PDF" },
-  { icon: "/assets/instagram-icon.svg", name: "Instagram" },
-  { icon: "/assets/facebook-icon.svg", name: "Facebook" },
-  { icon: "/assets/calendly-icon.svg", name: "Calendly" },
-  { icon: "/assets/uber-eats-icon.svg", name: "Uber Eats" },
-  { icon: "/assets/youtube-icon.svg", name: "Youtube" },
-  { icon: "/assets/x-icon.svg", name: "X" },
-  { icon: "/assets/snapchat-icon.svg", name: "Snapchat" },
+  { icon: "/assets/instagram-icon.svg", name: "Instagram" }, //
+  { icon: "/assets/facebook-icon.svg", name: "Facebook" }, //
+  { icon: "/assets/calendly-icon.svg", name: "Calendly" }, //
+  { icon: "/assets/uber-eats-icon.svg", name: "Uber Eats" }, //
+  { icon: "/assets/youtube-icon.svg", name: "Youtube" }, //
+  { icon: "/assets/x-icon.svg", name: "X" }, //
+  { icon: "/assets/snapchat-icon.svg", name: "Snapchat" }, //
   { icon: "/assets/linkedin-icon.svg", name: "Linkedin" },
   { icon: "/assets/discord-icon.svg", name: "Discord" },
   { icon: "/assets/thread-icon.svg", name: "Threads" },
@@ -62,28 +64,37 @@ const SOCIAL_MEDIA = [
   { icon: "/assets/google-drive-icon.svg", name: "Google drive" },
 ];
 
-const WidgetPage = () => {
+interface WidgetProps {
+  profileMode?: "glowave" | "module";
+  widgets: Array<{
+    icon: string;
+    name: string;
+    url: string;
+  }>;
+  setSavedWidgets: React.Dispatch<
+    React.SetStateAction<Array<{ icon: string; name: string; url: string }>>
+  >;
+}
+const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
   const [showCard, setShowCard] = useState(false);
   const [showPersonalWidget, setShowPersonalWidget] = useState(false);
   const [showAddSocial, setShowAddSocial] = useState(false);
   const [showCustomWidget, setShowCustomWidget] = useState(false);
+  const isModule = profileMode === "module";
   const [selectedSocialMedia, setSelectedSocialMedia] = useState<{
     icon: string;
     name: string;
   } | null>(null);
-  const [savedWidgets, setSavedWidgets] = useState<
-    Array<{
-      icon: string;
-      name: string;
-      url: string;
-    }>
-  >([]);
+  // Use widgets and setWidgets from props, not local state
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showPopup, setShowPopup] = useState(false);
   const [isPdfWidget, setIsPdfWidget] = useState(false);
   const [showEditPopup, setShowEditPopup] = useState(false);
+  const [lockStates, setLockStates] = useState({
+    ajutor: false,
+  });
   const [editingWidget, setEditingWidget] = useState<{
     icon: string;
     name: string;
@@ -197,6 +208,13 @@ const WidgetPage = () => {
     }
   };
 
+  const handleLockToggle = (section: string) => {
+    setLockStates((prev) => ({
+      ...prev,
+      [section]: !prev[section as keyof typeof prev],
+    }));
+  };
+
   if (showPersonalWidget) {
     return isPdfWidget ? (
       <SelectPicture
@@ -236,138 +254,157 @@ const WidgetPage = () => {
     <>
       <div className="relative transition-all duration-500">
         {/* Form */}
-        <div
-          className={cn(
-            "w-full transition-opacity duration-500 ease-in-out",
-            showCard ? "pointer-events-none opacity-0" : "opacity-100",
-          )}
-        >
-          <CommonButton className="w-full" onClick={() => setShowCard(true)}>
-            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
-            <span>Ajouter</span>
-          </CommonButton>
-        </div>
-
-        {/* Card */}
-        {showCard && (
-          <div className="input-border background-calendar w-full rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out">
-            <div className="flex items-center justify-between">
-              <p className="text-base font-medium leading-[100%]">
-                Ajouter vos widgets
-              </p>
-              <button
-                className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
-                onClick={() => {
-                  setShowCard(false);
-                  setSelected(null);
-                }}
-              >
-                <AppIcon src="/assets/Close.svg" width={18} height={18} />
+        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+          {isModule && (
+            <div className="flex w-full justify-end">
+              <button onClick={() => handleLockToggle("ajutor")}>
+                <img
+                  src={lockStates.ajutor ? LockIcon : UnlockIcon}
+                  alt={lockStates.ajutor ? "lock" : "unlock"}
+                  className={cn(
+                    "rounded-sm p-[5px] transition-colors",
+                    lockStates.ajutor ? "bg-LockRed" : "card-social",
+                  )}
+                />
               </button>
             </div>
+          )}
+          <div
+            className={cn(
+              "mt-3 w-full transition-opacity duration-500 ease-in-out",
+              showCard ? "pointer-events-none opacity-0" : "opacity-100",
+            )}
+          >
+            <CommonButton className="w-full" onClick={() => setShowCard(true)}>
+              <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+              <span>Ajouter</span>
+            </CommonButton>
+          </div>
 
-            <div className="my-[25px] w-full">
-              <Controller
-                control={control}
-                name="search"
-                render={({ field }) => (
-                  <BaseInput
-                    {...field}
-                    className="h-[38px]"
-                    placeholder="Rechercher"
-                    icon={
-                      <AppIcon
-                        src="/assets/search-icon.svg"
-                        width={18}
-                        height={18}
-                      />
-                    }
-                  />
-                )}
-              />
-            </div>
-
-            <div>
+          {/* Card */}
+          {showCard && (
+            <div className="input-border background-calendar w-full rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out">
               <div className="flex items-center justify-between">
                 <p className="text-base font-medium leading-[100%]">
-                  Widget prédéfini
+                  Ajouter vos widgets
                 </p>
-                <div className="flex items-center gap-2">
-                  <button onClick={scrollLeft}>
-                    <AppIcon
-                      src="/assets/arrow-left-1.svg"
-                      width={9}
-                      height={7}
-                    />
-                  </button>
-                  <button onClick={scrollRight}>
-                    <AppIcon
-                      src="/assets/arrow-right-1.svg"
-                      width={9}
-                      height={7}
-                    />
-                  </button>
-                </div>
+                <button
+                  className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
+                  onClick={() => {
+                    setShowCard(false);
+                    setSelected(null);
+                  }}
+                >
+                  <AppIcon src="/assets/Close.svg" width={18} height={18} />
+                </button>
               </div>
 
-              <div
-                ref={scrollRef}
-                className="no-scrollbar my-3 flex w-full gap-3 overflow-x-auto whitespace-nowrap pb-2"
-              >
-                {SOCIAL_MEDIA.map((item, index) => (
-                  <div
-                    key={index}
-                    onClick={() => handleSelect(item.name)}
-                    className="flex min-w-[80px] flex-col items-center"
-                  >
-                    <SocialMediaItem
-                      icon={item.icon}
-                      className={cn(
-                        "card-social h-20 w-20 shrink-0 cursor-pointer border border-transparent transition-all duration-300 ease-in-out hover:border-blueViolet",
-                        selected === item.name && "border-2 border-blueViolet",
-                      )}
+              <div className="my-[25px] w-full">
+                <Controller
+                  control={control}
+                  name="search"
+                  render={({ field }) => (
+                    <BaseInput
+                      {...field}
+                      className="h-[38px]"
+                      placeholder="Rechercher"
+                      icon={
+                        <AppIcon
+                          src="/assets/search-icon.svg"
+                          width={18}
+                          height={18}
+                        />
+                      }
                     />
-                    <span className="mt-[5px] text-center text-xs font-medium text-lavenderGray">
-                      {item.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div
-                className="flex cursor-pointer items-center justify-end gap-1"
-                onClick={() => setShowPopup(true)}
-              >
-                <p className="text-sm font-medium text-lightPurple">
-                  Voir tous les widgets
-                </p>
-                <AppIcon
-                  src="/assets/chevron-right-purple.svg"
-                  width={7}
-                  height={14}
+                  )}
                 />
               </div>
 
-              <div className="mt-[30px]">
-                <p className="text-base font-medium leading-[100%]">
-                  Widget personnalisé
-                </p>
-                <CommonButton
-                  variant="secondary"
-                  className="mt-3 w-full"
-                  onClick={() => setShowCustomWidget(true)}
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="text-base font-medium leading-[100%]">
+                    Widget prédéfini
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button onClick={scrollLeft}>
+                      <AppIcon
+                        src="/assets/arrow-left-1.svg"
+                        width={9}
+                        height={7}
+                      />
+                    </button>
+                    <button onClick={scrollRight}>
+                      <AppIcon
+                        src="/assets/arrow-right-1.svg"
+                        width={9}
+                        height={7}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  ref={scrollRef}
+                  className="no-scrollbar my-3 flex w-full gap-3 overflow-x-auto whitespace-nowrap pb-2"
                 >
+                  {SOCIAL_MEDIA.map((item, index) => (
+                    <div
+                      key={index}
+                      onClick={() => handleSelect(item.name)}
+                      className="flex min-w-[80px] flex-col items-center"
+                    >
+                      <SocialMediaItem
+                        icon={item.icon}
+                        className={cn(
+                          "card-social h-20 w-20 shrink-0 cursor-pointer border border-transparent text-lavenderGray transition-all duration-300 ease-in-out hover:border-blueViolet",
+                          selected === item.name &&
+                            "border-2 border-blueViolet",
+                        )}
+                      />
+                      <span className="mt-[5px] text-center text-xs font-medium text-lavenderGray">
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div
+                  className="flex cursor-pointer items-center justify-end gap-1"
+                  onClick={() => setShowPopup(true)}
+                >
+                  <p className="text-sm font-medium text-lightPurple">
+                    Voir tous les widgets
+                  </p>
                   <AppIcon
-                    src="/assets/pencil-icon.svg"
-                    width={18}
-                    height={18}
+                    src="/assets/chevron-right-purple.svg"
+                    width={7}
+                    height={14}
                   />
-                  <span>Créer votre widget</span>
-                </CommonButton>
+                </div>
+
+                <div className="mt-[30px]">
+                  <p className="text-base font-medium leading-[100%]">
+                    Widget personnalisé
+                  </p>
+                  <CommonButton
+                    variant="secondary"
+                    className="mt-3 w-full"
+                    onClick={() => setShowCustomWidget(true)}
+                  >
+                    <div className="flex items-center gap-1 text-lavenderGray">
+                      <AppIcon
+                        src="/assets/pencil-icon.svg"
+                        width={18}
+                        height={18}
+                      />
+                      <span>Créer votre widget</span>
+                    </div>
+                  </CommonButton>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {showPopup && (
@@ -382,17 +419,17 @@ const WidgetPage = () => {
       )}
 
       {/* Saved Widgets */}
-      {savedWidgets.length > 0 && (
+      {widgets.length > 0 && (
         <DndContext
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
           <SortableContext
-            items={savedWidgets.map((_, i) => i)}
+            items={widgets.map((_, i) => i)}
             strategy={verticalListSortingStrategy}
           >
             <div className="mt-6 space-y-4">
-              {savedWidgets.map((widget, index) => (
+              {widgets.map((widget, index) => (
                 <SortableWidgetCard
                   key={index}
                   id={index}
@@ -407,7 +444,7 @@ const WidgetPage = () => {
       )}
 
       {/* Empty state - only show when no widgets and card is not shown */}
-      {savedWidgets.length === 0 && (
+      {widgets.length === 0 && (
         <div className="mt-6 flex flex-col items-center justify-center">
           <AppIcon
             src="/assets/logo.svg"
@@ -420,6 +457,7 @@ const WidgetPage = () => {
           </p>
         </div>
       )}
+
       {showEditPopup && editingWidget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="relative z-10 w-[600px] max-w-[600px]">

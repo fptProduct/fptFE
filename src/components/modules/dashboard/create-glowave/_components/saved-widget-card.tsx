@@ -19,14 +19,16 @@ const SavedWidgetCard = ({
   return (
     <>
       <CardNotification classNameContent="!p-0">
-        <div className="relative z-20 flex cursor-pointer items-center justify-between rounded-xl p-3 [box-shadow:0px_0px_30px_0px_#6600ff33_inset]">
+        <div className="relative z-10 flex cursor-pointer items-center justify-between rounded-xl p-3 [box-shadow:0px_0px_30px_0px_#6600ff33_inset]">
           {/* Left side - Drag handle and content */}
           <div className="flex items-center gap-3">
             {/* Drag handle */}
             <AppIcon src="/assets/drag-drop-icon.svg" width={18} height={66} />
 
             {/* icon */}
-            <AppIcon src={widget.icon} width={44} height={44} />
+            <div className="text-lavenderGray">
+              <AppIcon src={widget.icon} width={44} height={44} />
+            </div>
 
             {/* Text content */}
             <div className="flex flex-col gap-1">

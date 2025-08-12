@@ -1,27 +1,49 @@
+import AppIcon from "@/components/app/app-icon";
+
 import ArrowLeft from "@/assets/arrow-left.svg";
-import Contact from "@/assets/contact-copy.svg";
-import Download from "@/assets/Download.svg";
-import Exchange from "@/assets/exchange.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
+import { cn } from "@/lib/utils";
 
 interface MobilePreviewLayoutProps {
   title?: string;
   bio?: string;
   preview?: string | null;
+  backgroundColor?: string;
+  widgets?: Array<{ icon: string; name: string; url: string }>;
+  widgetBackgroundColor?: string;
+  widgetTextColor?: string;
   onClose?: () => void;
+  selectedSocialNetworks?: {
+    icon: string;
+    name: string;
+    value: string;
+  }[];
 }
 
+import { getColorScheme } from "@/utils/colorScheme";
+
 const MobilePreviewLayout = ({
-  title = "Votre titre de l'application",
-  bio = "Votre bio ici...",
+  title,
+  bio,
   preview,
+  backgroundColor = "#ffffff",
+  widgets = [],
+  widgetBackgroundColor,
+  selectedSocialNetworks,
+  widgetTextColor = "#ffffff",
   onClose,
 }: MobilePreviewLayoutProps) => {
+  const { textMain, textSecondary, btnBg, btnLightBg } =
+    getColorScheme(backgroundColor);
+
   return (
-    <div className="fixed inset-0 z-20 bg-white md:hidden">
+    <div
+      className="fixed inset-0 z-50 flex flex-col md:hidden"
+      style={{ backgroundColor }}
+    >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 bg-black px-[15px] py-5">
+      <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 bg-black px-[15px] py-5">
         <p className="flex items-center gap-2 text-sm font-medium">
           <img src={Logo} alt="logo" className="size-[18px]" />
           Voici votre GloWave.
@@ -33,10 +55,15 @@ const MobilePreviewLayout = ({
       </div>
 
       {/* Content */}
-      <div className="h-[calc(100vh-64px)] overflow-y-auto p-6">
+      <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto p-6 pb-24">
         {/* App Icon */}
         <div className="flex flex-col items-center">
-          <div className="mt-3 size-20 rounded-full bg-gray-100 p-4">
+          <div
+            className={cn(
+              "mt-5 flex size-16 items-center justify-center rounded-full",
+              btnBg,
+            )}
+          >
             {preview ? (
               <img
                 src={preview}
@@ -44,28 +71,60 @@ const MobilePreviewLayout = ({
                 className="size-full rounded-full object-cover"
               />
             ) : (
-              <img src={Picture} alt="appIcon" className="size-full" />
+              <img src={Picture} alt="appIcon" className="size-8" />
             )}
           </div>
 
           {/* App Title */}
-          <h2 className="mt-4 text-center text-xl font-medium text-black">
+          <h2 className={cn("mt-4 text-center text-xl font-medium", textMain)}>
             {title}
           </h2>
-          <p className="text-sm text-gray-500">{bio}</p>
+          <p className={cn("text-sm", textSecondary)}>{bio}</p>
+
+          {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
+            <div
+              className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
+            >
+              {selectedSocialNetworks.slice(0, 5).map((item) => (
+                <AppIcon
+                  key={item.name}
+                  src={item.icon}
+                  // alt={item.name}
+                  className="size-5"
+                />
+              ))}
+              {selectedSocialNetworks.length > 5 && (
+                <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
+                  ...
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}
         <div className="mt-8 flex w-full flex-col space-y-3">
-          <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-darkTranslucen px-4 py-3">
-            <img src={Download} alt="download" className="size-5" />
-            <p className="text-sm font-medium text-black">
+          <button
+            className={cn(
+              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+              btnBg,
+              textMain,
+            )}
+          >
+            <AppIcon src="/assets/download-icon.svg" width={18} height={18} />
+            <p className={cn("text-sm font-medium", textMain)}>
               Installer l'application
             </p>
           </button>
-          <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-darkTranslucen px-4 py-3">
-            <img src={Picture} alt="notification" className="size-5" />
-            <p className="text-sm font-medium text-black">
+          <button
+            className={cn(
+              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+              btnBg,
+              textMain,
+            )}
+          >
+            <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
+            <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>
           </button>
@@ -73,15 +132,50 @@ const MobilePreviewLayout = ({
 
         {/* Contact and Exchange Buttons */}
         <div className="mt-6 flex gap-3">
-          <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-3 text-sm font-medium text-black">
-            <img src={Contact} alt="contact" className="size-5" />
+          <button
+            className={cn(
+              "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+              btnLightBg,
+              textMain,
+            )}
+          >
+            <AppIcon src="/assets/contact-icon.svg" width={18} height={18} />
             Contact
           </button>
-          <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 px-4 py-3 text-sm font-medium text-black">
-            <img src={Exchange} alt="exchange" className="size-5" />
+          <button
+            className={cn(
+              "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+              btnLightBg,
+              textMain,
+            )}
+          >
+            <AppIcon src="/assets/exchange-icon.svg" width={18} height={18} />
             Échange
           </button>
         </div>
+
+        {/* widgets */}
+        {widgets && widgets.length > 0 && (
+          <div className="mt-4 flex w-full flex-col gap-2">
+            {widgets.map((widget, idx) => (
+              <div
+                key={idx}
+                className="relative rounded-xl px-4 py-3 text-center"
+                style={{
+                  backgroundColor: widgetBackgroundColor,
+                  color: widgetTextColor,
+                }}
+              >
+                <img
+                  src={widget.icon}
+                  alt={widget.name}
+                  className="absolute left-2 top-1/2 size-5 -translate-y-1/2"
+                />
+                <span className="flex-1 text-sm">{widget.name}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

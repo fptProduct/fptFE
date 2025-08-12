@@ -3,10 +3,48 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
   <title>GloWave</title>
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#000" id="theme-color-meta" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+
+  <!-- Theme Color -->
+  <meta name="theme-color" content="#000" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#000" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+
+  <!-- PWA Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="GloWave" />
+
+  <!-- iOS PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GloWave" />
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" sizes="57x57" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="60x60" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="72x72" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="76x76" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="114x114" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/IMGPNG.png" />
+  <link rel="apple-touch-icon-precomposed" href="/icons/IMGPNG.png" />
+
+  <!-- Microsoft Tiles -->
+  <meta name="msapplication-TileColor" content="#000" />
+  <meta name="msapplication-TileImage" content="/icons/IMGPNG.png" />
+
+  <!-- General Icon - Desktop favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/IMGPNG.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/IMGPNG.png" />
+  <!-- Fallback favicon for older browsers -->
+  <link rel="shortcut icon" href="/favicon.ico" />
   <!-- <script crossOrigin="anonymous" src="//unpkg.com/react-scan/dist/auto.global.js"></script> -->
   <!-- <link rel="manifest" id="dynamic-manifest" href="/manifest.json"> -->
 </head>

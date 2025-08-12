@@ -98,7 +98,7 @@ const CreateIcon = ({ onClose, onIconSelect }: CreateIconProps) => {
               <SocialMediaItem
                 icon={item.icon}
                 className={cn(
-                  "card-social h-20 w-20 cursor-pointer border border-transparent transition-all duration-300 ease-in-out hover:border-blueViolet",
+                  "card-social h-20 w-20 cursor-pointer border border-transparent text-lavenderGray transition-all duration-300 ease-in-out hover:border-blueViolet",
                 )}
               />
             </div>

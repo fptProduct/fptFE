@@ -3,6 +3,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
+import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
@@ -16,7 +17,7 @@ import Right from "@/assets/right.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 
-import { SOCIAL_NETWORKS } from "./social-networks-data";
+import InformationSocialPopup from "./information-social-popup";
 import SocialNetworkPopup from "./socialnetwork-popup";
 
 export const profileSchema = z.object({
@@ -35,16 +36,20 @@ interface ProfilProps {
   preview: string | null;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
+  titleValue: string;
+  bioValue?: string;
   profileMode?: "glowave" | "module";
   selectedSocialNetworks?: {
     icon: string;
     name: string;
     value: string;
+    url?: string;
   }[];
-  onSocialNetworkSelect?: (network: {
+  onSocialNetworkAdd?: (network: {
     icon: string;
     name: string;
     value: string;
+    url: string;
   }) => void;
 }
 
@@ -54,10 +59,18 @@ const Profil = ({
   onFieldChange,
   profileMode = "glowave",
   selectedSocialNetworks = [],
-  onSocialNetworkSelect,
+  titleValue,
+  bioValue,
+  onSocialNetworkAdd,
 }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+  const [selectedNetwork, setSelectedNetwork] = useState<{
+    icon: string;
+    name: string;
+    value: string;
+  } | null>(null);
   const [titleLength, setTitleLength] = useState(0);
   const [bioLength, setBioLength] = useState(0);
   const [lockStates, setLockStates] = useState({
@@ -76,15 +89,30 @@ const Profil = ({
     },
   });
 
-  const handleSocialNetworkSelect = (networkValue: string) => {
-    // Find the selected network from the list
-    const selectedNetwork = SOCIAL_NETWORKS.find(
-      (network) => network.value === networkValue,
-    );
+  const handleSocialNetworkSelect = (network: {
+    icon: string;
+    name: string;
+    value: string;
+  }) => {
+    setSelectedNetwork(network);
+    // Don't close the social network popup when selecting an item
+  };
 
-    if (selectedNetwork && onSocialNetworkSelect) {
-      onSocialNetworkSelect(selectedNetwork);
+  const handleSocialNetworkAdd = (widget: {
+    icon: string;
+    name: string;
+    url: string;
+  }) => {
+    if (onSocialNetworkAdd && selectedNetwork) {
+      onSocialNetworkAdd({
+        icon: selectedNetwork.icon,
+        name: selectedNetwork.name,
+        value: selectedNetwork.value,
+        url: widget.url,
+      });
     }
+    setSelectedNetwork(null);
+    setIsPopupOpen(false);
   };
 
   const handleLockToggle = (section: string) => {
@@ -95,6 +123,8 @@ const Profil = ({
   };
 
   const isModule = profileMode === "module";
+
+  console.log("isOpen", isPopupOpen);
 
   return (
     <div className="">
@@ -117,7 +147,7 @@ const Profil = ({
 
           {/* select picture */}
           <div
-            className="relative flex size-20 cursor-pointer items-center justify-center rounded-full bg-TranslucentWhite"
+            className="card-social relative flex size-20 cursor-pointer items-center justify-center rounded-full"
             onClick={() => fileInputRef.current?.click()}
           >
             {/* avatar */}
@@ -144,8 +174,8 @@ const Profil = ({
                   src={lockStates.avatar ? LockIcon : UnlockIcon}
                   alt={lockStates.avatar ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
-                    lockStates.avatar ? "bg-LockRed" : "bg-TranslucentWhite",
+                    "size-6 rounded-sm p-[5px] transition-colors",
+                    lockStates.avatar ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -162,8 +192,8 @@ const Profil = ({
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
-                    lockStates.title ? "bg-LockRed" : "bg-TranslucentWhite",
+                    "size-6 rounded-sm p-[5px] transition-colors",
+                    lockStates.title ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -190,6 +220,7 @@ const Profil = ({
                         : "Titre de votre GloWave"
                     }
                     error={error?.message}
+                    value={titleValue}
                     isShowClear
                     maxLength={25}
                     onChange={(e) => {
@@ -216,8 +247,8 @@ const Profil = ({
                   src={lockStates.bio ? LockIcon : UnlockIcon}
                   alt={lockStates.bio ? "lock" : "unlock"}
                   className={cn(
-                    "rounded-sm p-[5px] transition-colors",
-                    lockStates.bio ? "bg-LockRed" : "bg-TranslucentWhite",
+                    "size-6 rounded-sm p-[5px] transition-colors",
+                    lockStates.bio ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
@@ -238,6 +269,7 @@ const Profil = ({
                     error={error?.message}
                     className="h-32"
                     maxLength={80}
+                    value={bioValue}
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("bio", e.target.value);
@@ -263,12 +295,12 @@ const Profil = ({
           >
             {selectedSocialNetworks.length > 0 ? (
               <div className="flex items-center gap-[10px]">
-                <div className="flex gap-1">
+                <div className="flex gap-3">
                   {selectedSocialNetworks.map((network) => (
-                    <img
+                    <AppIcon
                       key={network.value}
                       src={network.icon}
-                      alt={network.name}
+                      // alt={network.name}
                       className="size-5"
                     />
                   ))}
@@ -298,8 +330,8 @@ const Profil = ({
                     src={lockStates.social ? LockIcon : UnlockIcon}
                     alt={lockStates.social ? "lock" : "unlock"}
                     className={cn(
-                      "rounded-sm p-[5px] transition-colors",
-                      lockStates.social ? "bg-LockRed" : "bg-TranslucentWhite",
+                      "size-6 rounded-sm p-[5px] transition-colors",
+                      lockStates.social ? "bg-LockRed" : "card-social",
                     )}
                   />
                 </button>
@@ -317,6 +349,21 @@ const Profil = ({
             (network) => network.value,
           )}
         />
+
+        {/* Information Social Popup */}
+        {selectedNetwork && (
+          <InformationSocialPopup
+            selectedSocialMedia={selectedNetwork}
+            onBackToCard={() => {
+              setSelectedNetwork(null);
+            }}
+            onBackToRoot={() => {
+              setSelectedNetwork(null);
+              setIsPopupOpen(false);
+            }}
+            onWidgetAdded={handleSocialNetworkAdd}
+          />
+        )}
       </div>
 
       {/* Left right chevron */}

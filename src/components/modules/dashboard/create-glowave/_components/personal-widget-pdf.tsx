@@ -9,17 +9,7 @@ import CommonButton from "@/components/common/button";
 import Profile from "@/assets/sheet.svg"; // icon upload
 import { cn } from "@/lib/utils";
 
-const ACCEPTED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "image/svg+xml",
-  "image/bmp",
-  "image/heic",
-  "image/heif",
-];
+const ACCEPTED_TYPES = ["application/pdf"];
 
 interface PersonalWidgetPdfProps {
   onBackToRoot?: () => void;
@@ -107,8 +97,7 @@ const PersonalWidgetPdf = ({
           Sélectionnez le fichier à télécharger, ou faites-le glisser-déposer
         </div>
         <div className="text-[10px] text-textMeglowave">
-          Types de fichiers acceptés : JPEG, PNG, GIF, WebP, AVIF, SVG, BMP,
-          HEIC, HEIF
+          Types de fichiers acceptés : PDF
         </div>
         {selectedFile && (
           <div className="mt-2 text-xs text-white">{selectedFile.name}</div>

@@ -3,6 +3,8 @@
 // import AppIcon from "@/components/app/app-icon";
 // import BaseInput from "@/components/common/base-input";
 // import BaseLabel from "@/components/common/base-label";
+import AppIcon from "@/components/app/app-icon";
+import BaseInput from "@/components/common/base-input";
 
 // import { cn } from "@/lib/utils";
 
@@ -11,6 +13,12 @@ function DumbPage() {
     <div>
       Test CICD
       <span className="hover:text-red-500">
+        <BaseInput
+          type="text"
+          placeholder="Enter text"
+          className="w-full"
+          leftIcon={<AppIcon src="/assets/alarm-clock-svgrepo-com.svg" />}
+        />
         {/* <AppIcon src="/assets/alarm-clock-svgrepo-com.svg" /> */}
       </span>
       {/* <PopupGenMe onClose={() => {}} />
