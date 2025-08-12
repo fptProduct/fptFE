@@ -31,6 +31,7 @@ import NotificationsPage from "./components/modules/dashboard/notifications-page
 import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
 import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
+import InfoPage from "./components/modules/info-page/index.tsx";
 import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 import SignInForm from "./components/modules/sign-in/index.tsx";
@@ -171,6 +172,12 @@ const router = createBrowserRouter([
           },
         ],
       },
+
+      {
+        path: RouteNames.Info,
+        element: <InfoPage />,
+      },
+
       // SIGN IN && FORGOT PASSWORD
       {
         path: "/",
@@ -208,7 +215,6 @@ const router = createBrowserRouter([
           </div>
         ),
       },
-      {},
 
       // {
       //   path: "/",

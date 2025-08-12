@@ -108,7 +108,8 @@ const CreateGlowave = () => {
     // Handle different options here
     switch (optionId) {
       case "view-app":
-        // Handle view application
+        // Navigate to the info page with a default user ID for preview
+        navigate(`/info/user-3`);
         break;
       case "user-management":
         // Handle user management
@@ -179,9 +180,6 @@ const CreateGlowave = () => {
           <p className="text-lg font-semibold text-white">Ma GloWave</p>
 
           <div className="hidden justify-center gap-[10px] md:flex">
-            {/* <button className="flex items-center gap-2">
-              <img src={Optione} alt="Optione" />
-            </button> */}
             <div className="relative">
               <ButtonAction
                 icon={<img src={Optione} alt="Plus" width={18} height={18} />}
