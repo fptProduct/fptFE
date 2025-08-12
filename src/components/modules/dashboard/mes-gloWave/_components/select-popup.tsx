@@ -16,13 +16,13 @@ interface SelectPopupProps {
 
 const OPTIONS = [
   {
-    icon: "/assets/user-icon.svg",
+    icon: "/assets/user-icon.svg#id",
     title: "Créer une GloWave",
     desc: "Créez votre GloWave à partir de zéro ou en utilisant un modèle existant.",
     to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=glowave`,
   },
   {
-    icon: "/assets/widget.svg",
+    icon: "/assets/widget.svg#id",
     title: "Créer un modèle",
     desc: "Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs.",
     to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=module`,
@@ -58,7 +58,7 @@ const SelectPopup = ({
             onClick={onClose}
             className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
           >
-            <AppIcon src="/assets/Close.svg" width={18} height={18} />
+            <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
           </button>
         </div>
 

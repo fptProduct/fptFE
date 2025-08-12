@@ -126,12 +126,12 @@ const TableData = ({
                 <span>{dateColumn.label}</span>
                 <div className="flex flex-col">
                   <AppIcon
-                    src="/assets/sort-up-icon.svg"
+                    src="/assets/sort-up-icon.svg#id"
                     width={8}
                     height={8}
                   />
                   <AppIcon
-                    src="/assets/sort-down-icon.svg"
+                    src="/assets/sort-down-icon.svg#id"
                     width={8}
                     height={8}
                   />

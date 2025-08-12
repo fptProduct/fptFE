@@ -149,7 +149,7 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
             <div className="flex items-center justify-between">
               <BaseLabel title="Rôles" />
               <AppIcon
-                src="/assets/question-mark-icon.svg"
+                src="/assets/question-mark-icon.svg#id"
                 width={12}
                 height={12}
                 className="mt-[1px]"

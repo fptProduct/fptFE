@@ -242,7 +242,7 @@ const SubscriptionCheckout = ({
                         isShowClear={false}
                         icon={
                           <AppIcon
-                            src="/assets/tick-icon.svg"
+                            src="/assets/tick-icon.svg#id"
                             width={18}
                             height={18}
                             className="cursor-pointer"
@@ -255,7 +255,7 @@ const SubscriptionCheckout = ({
                         }
                         leftIcon={
                           <AppIcon
-                            src="/assets/coupon-icon.svg"
+                            src="/assets/coupon-icon.svg#id"
                             width={18}
                             height={18}
                           />
@@ -269,7 +269,7 @@ const SubscriptionCheckout = ({
                     <div className="flex flex-wrap justify-between">
                       <div className="flex items-center gap-[11px]">
                         <AppIcon
-                          src="/assets/coupon-icon.svg"
+                          src="/assets/coupon-icon.svg#id"
                           width={18}
                           height={18}
                         />
@@ -283,7 +283,7 @@ const SubscriptionCheckout = ({
                           {carteForm.watch("coupon")}
                         </p>
                         <AppIcon
-                          src="/assets/close-2.svg"
+                          src="/assets/close-2.svg#id"
                           width={18}
                           height={18}
                           className="cursor-pointer"
@@ -380,7 +380,7 @@ const SubscriptionCheckout = ({
                         }
                         leftIcon={
                           <AppIcon
-                            src="/assets/coupon-icon.svg"
+                            src="/assets/coupon-icon.svg#id"
                             width={18}
                             height={18}
                           />
@@ -393,7 +393,7 @@ const SubscriptionCheckout = ({
                     <div className="flex flex-wrap justify-between">
                       <div className="flex items-center gap-3">
                         <AppIcon
-                          src="/assets/coupon-icon.svg"
+                          src="/assets/coupon-icon.svg#id"
                           width={18}
                           height={18}
                         />
@@ -407,7 +407,7 @@ const SubscriptionCheckout = ({
                           {sepaForm.watch("sepaPromoCode")}
                         </p>
                         <AppIcon
-                          src="/assets/close-2.svg"
+                          src="/assets/close-2.svg#id"
                           width={18}
                           height={18}
                           className="cursor-pointer"

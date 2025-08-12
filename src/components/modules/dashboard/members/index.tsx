@@ -84,7 +84,7 @@ const Members = () => {
             classNameContent="gap-1"
             onClick={() => setIsOpenInvite(true)}
           >
-            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+            <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <span className="text-base">Inviter</span>
           </CommonButton>
         </div>
@@ -95,7 +95,7 @@ const Members = () => {
           <div className="flex flex-1 items-center gap-1">
             <p className="text-base font-semibold">Gestion des rôles</p>
             <AppIcon
-              src="/assets/question-mark-icon.svg"
+              src="/assets/question-mark-icon.svg#id"
               width={12}
               height={12}
               className="mt-[1px]"
@@ -112,7 +112,7 @@ const Members = () => {
                   placeholder="Rechercher"
                   icon={
                     <AppIcon
-                      src="/assets/search-icon.svg"
+                      src="/assets/search-icon.svg#id"
                       width={18}
                       height={18}
                     />
@@ -126,7 +126,7 @@ const Members = () => {
               classNameContent="gap-1"
               onClick={() => setIsOpenInvite(true)}
             >
-              <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+              <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
               <span className="text-base">Inviter</span>
             </CommonButton>
           </div>

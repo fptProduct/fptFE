@@ -180,7 +180,7 @@ const ProspectsPage = () => {
           </div>
 
           <CommonButton>
-            <AppIcon src="/assets/share-icon.svg" width={18} height={18} />
+            <AppIcon src="/assets/share-icon.svg#id" width={18} height={18} />
             <span className="text-base">Export</span>
           </CommonButton>
         </div>
@@ -205,7 +205,7 @@ const ProspectsPage = () => {
                   <div className="flex cursor-pointer items-center gap-[6px]">
                     <span className="text-sm font-medium">Tout</span>
                     <AppIcon
-                      src="/assets/select-icon.svg"
+                      src="/assets/select-icon.svg#id"
                       width={10}
                       height={10}
                     />
@@ -261,7 +261,7 @@ const ProspectsPage = () => {
                     placeholder={openSearch ? "Rechercher" : ""}
                     icon={
                       <AppIcon
-                        src="/assets/search-icon.svg"
+                        src="/assets/search-icon.svg#id"
                         width={18}
                         height={18}
                       />
@@ -281,7 +281,7 @@ const ProspectsPage = () => {
                     placeholder="Rechercher"
                     icon={
                       <AppIcon
-                        src="/assets/search-icon.svg"
+                        src="/assets/search-icon.svg#id"
                         width={18}
                         height={18}
                       />
@@ -303,7 +303,11 @@ const ProspectsPage = () => {
           <div className="flex h-[33px] gap-2">
             <ButtonAction
               icon={
-                <AppIcon src="/assets/delete-icon.svg" width={14} height={14} />
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={14}
+                  height={14}
+                />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
               onClick={() => setIsOpenDeleteCard(true)}
@@ -312,7 +316,11 @@ const ProspectsPage = () => {
 
             <ButtonAction
               icon={
-                <AppIcon src="/assets/share-icon.svg" width={14} height={14} />
+                <AppIcon
+                  src="/assets/share-icon.svg#id"
+                  width={14}
+                  height={14}
+                />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
             />
@@ -349,12 +357,12 @@ const ProspectsPage = () => {
                   <span>{dateColumn.label}</span>
                   <div className="flex flex-col">
                     <AppIcon
-                      src="/assets/sort-up-icon.svg"
+                      src="/assets/sort-up-icon.svg#id"
                       width={8}
                       height={8}
                     />
                     <AppIcon
-                      src="/assets/sort-down-icon.svg"
+                      src="/assets/sort-down-icon.svg#id"
                       width={8}
                       height={8}
                     />

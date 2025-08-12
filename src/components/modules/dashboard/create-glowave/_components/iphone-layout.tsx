@@ -123,7 +123,7 @@ const IphoneLayout = ({
                 )}
               >
                 <AppIcon
-                  src="/assets/download-icon.svg"
+                  src="/assets/download-icon.svg#id"
                   width={18}
                   height={18}
                 />
@@ -137,7 +137,11 @@ const IphoneLayout = ({
                   textMain,
                 )}
               >
-                <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/bell-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
                 <p className="text-sm">Activer les notifications</p>
               </button>
 
@@ -151,7 +155,7 @@ const IphoneLayout = ({
                   )}
                 >
                   <AppIcon
-                    src="/assets/contact-icon.svg"
+                    src="/assets/contact-icon.svg#id"
                     width={18}
                     height={18}
                   />
@@ -165,7 +169,7 @@ const IphoneLayout = ({
                   )}
                 >
                   <AppIcon
-                    src="/assets/exchange-icon.svg"
+                    src="/assets/exchange-icon.svg#id"
                     width={18}
                     height={18}
                   />

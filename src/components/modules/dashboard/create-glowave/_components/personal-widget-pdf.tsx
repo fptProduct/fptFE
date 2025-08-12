@@ -57,14 +57,14 @@ const PersonalWidgetPdf = ({
           className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
           onClick={onBackToCard}
         >
-          <AppIcon src="/assets/chevron-left.svg" width={6} height={14} />
+          <AppIcon src="/assets/chevron-left.svg#id" width={6} height={14} />
         </button>
         <p className="text-base font-medium leading-[100%]">Widget PDF</p>
         <button
           className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
           onClick={handleClose}
         >
-          <AppIcon src="/assets/Close.svg" width={18} height={18} />
+          <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
         </button>
       </div>
 
@@ -121,7 +121,7 @@ const PersonalWidgetPdf = ({
           Effacer
         </CommonButton>
         <CommonButton variant="secondary" className="flex-1" type="button">
-          <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+          <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
           <span className="text-base font-normal">Ajouter votre widget</span>
         </CommonButton>
       </div>

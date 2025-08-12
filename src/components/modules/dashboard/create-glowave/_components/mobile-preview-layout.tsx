@@ -111,7 +111,11 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <AppIcon src="/assets/download-icon.svg" width={18} height={18} />
+            <AppIcon
+              src="/assets/download-icon.svg#id"
+              width={18}
+              height={18}
+            />
             <p className={cn("text-sm font-medium", textMain)}>
               Installer l'application
             </p>
@@ -123,7 +127,7 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
+            <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
             <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>
@@ -139,7 +143,7 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <AppIcon src="/assets/contact-icon.svg" width={18} height={18} />
+            <AppIcon src="/assets/contact-icon.svg#id" width={18} height={18} />
             Contact
           </button>
           <button
@@ -149,7 +153,11 @@ const MobilePreviewLayout = ({
               textMain,
             )}
           >
-            <AppIcon src="/assets/exchange-icon.svg" width={18} height={18} />
+            <AppIcon
+              src="/assets/exchange-icon.svg#id"
+              width={18}
+              height={18}
+            />
             Échange
           </button>
         </div>

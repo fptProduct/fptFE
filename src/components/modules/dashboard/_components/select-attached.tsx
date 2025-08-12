@@ -30,7 +30,7 @@ const SelectAttached = ({
           <Check
             key={item.name}
             title={item.name}
-            icon={"/assets/group-user-icon.svg"}
+            icon={"/assets/group-user-icon.svg#id"}
           />
         ))}
 

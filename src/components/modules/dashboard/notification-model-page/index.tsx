@@ -207,7 +207,11 @@ const NotificationModelPage = () => {
               className="h-[38px]"
             >
               <div className="text-quaternary flex items-center gap-1">
-                <AppIcon src="/assets/delete-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
                 <span className="mt-[2px] text-base">Supprimer</span>
               </div>
             </CommonButton>
@@ -221,7 +225,7 @@ const NotificationModelPage = () => {
             >
               <div className="flex items-center gap-1">
                 <AppIcon
-                  src="/assets/update-icon.svg"
+                  src="/assets/update-icon.svg#id"
                   width={18}
                   height={18}
                   className="mt-[1px]"

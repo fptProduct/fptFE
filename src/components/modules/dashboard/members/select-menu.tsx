@@ -21,7 +21,7 @@ const SelectMenu = ({
       onClick={onOpen}
     >
       <span className="text-sm font-medium">{selectedValue}</span>
-      <AppIcon src="/assets/select-icon.svg" width={6} height={12} />
+      <AppIcon src="/assets/select-icon.svg#id" width={6} height={12} />
     </div>
   );
 };

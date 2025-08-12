@@ -84,7 +84,11 @@ const CreateModelPopup = ({
               className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
               onClick={handleBack}
             >
-              <AppIcon src="/assets/chevron-left.svg" width={6} height={14} />
+              <AppIcon
+                src="/assets/chevron-left.svg#id"
+                width={6}
+                height={14}
+              />
             </button>
             <p className="text-base font-medium leading-[100%] text-white">
               Créer un modèle
@@ -93,7 +97,7 @@ const CreateModelPopup = ({
               className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
               onClick={handleBack}
             >
-              <AppIcon src="/assets/Close.svg" width={18} height={18} />
+              <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
             </button>
           </div>
 

@@ -61,7 +61,11 @@ const Sponsorship = () => {
           <p className="text-base font-normal">Parrainage</p>
           <CommonButton variant="primary">
             <div className="text-white">
-              <AppIcon src="/assets/add-user-icon.svg" width={18} height={18} />
+              <AppIcon
+                src="/assets/add-user-icon.svg#id"
+                width={18}
+                height={18}
+              />
             </div>
             Parrainer
           </CommonButton>

@@ -109,7 +109,7 @@ const MesGloWare = () => {
                     placeholder="Rechercher"
                     icon={
                       <AppIcon
-                        src="/assets/search-icon.svg"
+                        src="/assets/search-icon.svg#id"
                         width={18}
                         height={18}
                       />
