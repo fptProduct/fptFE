@@ -129,6 +129,7 @@ const IphoneLayout = ({
                 />
                 <p className="text-sm">Installer l'application</p>
               </button>
+
               <button
                 className={cn(
                   "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",

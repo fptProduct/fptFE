@@ -16,4 +16,5 @@ export const RouteNames = {
   MesClients: "/mes-clients",
   NotificationModel: "model",
   Statistiques: "/statistiques",
+  Info: "/info/:id",
 };
