@@ -6,6 +6,8 @@
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 
+// import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
+
 // import { cn } from "@/lib/utils";
 
 function DumbPage() {
@@ -45,6 +47,7 @@ function DumbPage() {
         <BaseLabel title="DumbPage" />
         <BaseInput />
       </form> */}
+      {/* <ExchangePopup /> */}
     </div>
   );
 }
