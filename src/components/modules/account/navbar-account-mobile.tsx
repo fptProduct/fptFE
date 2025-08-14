@@ -24,7 +24,7 @@ const NAVIGATION_LINKS = [
     icon: "/assets/box-open-icon.svg#id",
   },
   {
-    to: RouteNames.DashBoard,
+    to: RouteNames.ManageNotifications,
     icon: "/assets/notification-icon.svg#id",
   },
 ];

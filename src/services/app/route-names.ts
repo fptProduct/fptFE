@@ -17,6 +17,7 @@ export const RouteNames = {
   NotificationModel: "model",
   Statistiques: "/statistiques",
   Info: "/info/:id",
-  Profile: "/profile",
-  Billing: "/billing",
+  Profile: "/manage-profile",
+  Billing: "/manage-billing",
+  ManageNotifications: "/manage-notifications",
 };

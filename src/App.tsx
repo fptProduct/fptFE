@@ -22,6 +22,7 @@ import CloseButton from "./components/common/close-button.tsx";
 import AccountLayout from "./components/layouts/account-layout.tsx";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import BillingPage from "./components/modules/account/billing-page/index.tsx";
+import ManageNotificationsPage from "./components/modules/account/manage-notifications-page/index.tsx";
 import ProfilePage from "./components/modules/account/profile-page/index.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
@@ -202,6 +203,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Billing,
             element: <BillingPage />,
+          },
+          {
+            path: RouteNames.ManageNotifications,
+            element: <ManageNotificationsPage />,
           },
         ],
       },

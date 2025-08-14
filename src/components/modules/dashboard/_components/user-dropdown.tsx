@@ -46,7 +46,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
     },
     {
       label: "Notifications",
-      to: "#",
+      to: RouteNames.ManageNotifications,
       className: "text-white/80",
     },
     {

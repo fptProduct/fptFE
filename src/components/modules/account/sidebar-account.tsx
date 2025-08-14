@@ -25,7 +25,7 @@ const NAVIGATION_LINKS = [
     label: "Suivie de commande",
   },
   {
-    to: RouteNames.DashBoard,
+    to: RouteNames.ManageNotifications,
     label: "Notifications",
   },
 ];
