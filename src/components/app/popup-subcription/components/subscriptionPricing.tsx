@@ -3,7 +3,6 @@ import Slider from "@mui/material/Slider";
 
 import InfoCard from "@/components/app/popup-subcription/components/info";
 import ButtonPrimary from "@/components/common/button-primary";
-import TitleCommon from "@/components/common/title";
 
 import tags from "@/assets/Tags.svg";
 import { cn } from "@/lib/utils";
@@ -14,8 +13,10 @@ interface SubscriptionPricingProps {
   setIsAnnual: (val: boolean) => void;
   memberCount: number;
   setMemberCount: (val: number) => void;
-  className?: string;
   classNameContent?: string;
+  title?: string;
+  className?: string;
+  description?: string;
 }
 
 const SLIDER_MARKS = [
@@ -34,8 +35,10 @@ const SubscriptionPricing = ({
   setIsAnnual,
   memberCount,
   setMemberCount,
-  className = "",
   classNameContent = "",
+  className,
+  title,
+  description,
 }: SubscriptionPricingProps) => {
   const {
     formState: { isSubmitting: isLoading },
@@ -72,12 +75,17 @@ const SubscriptionPricing = ({
         <div className="mx-auto w-full max-w-lg">
           {/* Header */}
           <div className="mb-[30px] text-center">
-            <TitleCommon
-              title="Choisir un abonnement"
-              className="text-[48px]"
-            />
+            <div className="font-bold">
+              <p
+                className={cn(
+                  "title-gradient text-center text-[48px] font-bold leading-[52px]",
+                )}
+              >
+                {title}
+              </p>
+            </div>
             <p className="mt-[10px] text-sm font-medium leading-none text-lavenderGray">
-              Commencez l'aventure GloWave
+              {description}
             </p>
           </div>
 

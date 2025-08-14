@@ -29,11 +29,13 @@ const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
         />
       ) : (
         <SubscriptionPricing
+          title="Choisir un abonnement"
           setCheck={setCheck}
           isAnnual={isAnnual}
           setIsAnnual={setIsAnnual}
           memberCount={memberCount}
           setMemberCount={setMemberCount}
+          description="Commencez l'aventure GloWave"
         />
       )}
     </>

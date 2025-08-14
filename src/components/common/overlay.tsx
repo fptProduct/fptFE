@@ -1,12 +1,19 @@
+import { PropsWithChildren } from "react";
+
 import { cn } from "@/lib/utils";
 
-interface OverlayProps {
+interface OverlayProps extends PropsWithChildren {
   isOpen: boolean;
   onClose: () => void;
   className?: string;
 }
 
-const Overlay = ({ isOpen, onClose, className = "" }: OverlayProps) => {
+const Overlay = ({
+  isOpen,
+  onClose,
+  className = "",
+  children,
+}: OverlayProps) => {
   return (
     <div
       className={cn(
@@ -18,7 +25,9 @@ const Overlay = ({ isOpen, onClose, className = "" }: OverlayProps) => {
         e.stopPropagation();
         onClose();
       }}
-    ></div>
+    >
+      {children}
+    </div>
   );
 };
 

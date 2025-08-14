@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 import Burger from "@/assets/burger.svg";
 import Dashboard from "@/assets/Dashboard.svg";
-import Mes from "@/assets/logo-figma.svg";
+import Mes from "@/assets/logo-icon.svg";
 import Members from "@/assets/Members.svg";
 import Notification from "@/assets/Notfication.svg";
 import Parrainage from "@/assets/Parrainage.svg";
