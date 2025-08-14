@@ -66,6 +66,7 @@ const SOCIAL_MEDIA = [
 
 interface WidgetProps {
   profileMode?: "glowave" | "module";
+  isEditMode?: boolean;
   widgets: Array<{
     icon: string;
     name: string;
@@ -75,14 +76,14 @@ interface WidgetProps {
     React.SetStateAction<Array<{ icon: string; name: string; url: string }>>
   >;
 }
-const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
+const WidgetPage = ({ profileMode, isEditMode = false, widgets, setSavedWidgets }: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
   const [showCard, setShowCard] = useState(false);
   const [showPersonalWidget, setShowPersonalWidget] = useState(false);
   const [showAddSocial, setShowAddSocial] = useState(false);
   const [showCustomWidget, setShowCustomWidget] = useState(false);
-  const isModule = profileMode === "module";
+  const isModule = profileMode === "module" && !isEditMode;
   const [selectedSocialMedia, setSelectedSocialMedia] = useState<{
     icon: string;
     name: string;

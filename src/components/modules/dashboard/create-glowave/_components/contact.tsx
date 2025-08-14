@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import BaseInput from "@/components/common/base-input";
@@ -10,10 +10,23 @@ import { cn } from "@/lib/utils";
 
 interface ContactProps {
   profileMode?: "glowave" | "module";
+  isEditMode?: boolean;
+  contactData?: {
+    enabled: boolean;
+    lastName: string;
+    firstName: string;
+    phone: string;
+    email: string;
+  };
 }
-const ContactPage = ({ profileMode = "glowave" }: ContactProps) => {
-  const [isEnabled, setIsEnabled] = useState(false);
-  const isModule = profileMode === "module";
+const ContactPage = ({
+  profileMode = "glowave",
+  isEditMode = false,
+  contactData,
+}: ContactProps) => {
+  const [isEnabled, setIsEnabled] = useState(contactData?.enabled || false);
+
+  const isModule = profileMode === "module" && !isEditMode;
   const [lockStates, setLockStates] = useState({
     color: false,
   });
@@ -22,14 +35,29 @@ const ContactPage = ({ profileMode = "glowave" }: ContactProps) => {
     setIsEnabled((prev) => !prev);
   };
 
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit, reset } = useForm({
     defaultValues: {
-      lastName: "",
-      firstName: "",
-      phone: "",
-      email: "",
+      lastName: contactData?.lastName || "",
+      firstName: contactData?.firstName || "",
+      phone: contactData?.phone || "",
+      email: contactData?.email || "",
     },
   });
+
+  // Update isEnabled and form data when contactData changes
+  useEffect(() => {
+    console.log("Contact data received:", contactData);
+    if (contactData) {
+      console.log("Setting enabled to:", contactData.enabled);
+      setIsEnabled(contactData.enabled);
+      reset({
+        lastName: contactData.lastName || "",
+        firstName: contactData.firstName || "",
+        phone: contactData.phone || "",
+        email: contactData.email || "",
+      });
+    }
+  }, [contactData, reset]);
   const handleLockToggle = (section: string) => {
     setLockStates((prev) => ({
       ...prev,
@@ -157,8 +185,6 @@ const ContactPage = ({ profileMode = "glowave" }: ContactProps) => {
           />
         </div>
       </form>
-      {/* {isEnabled && (
-      )} */}
     </div>
   );
 };

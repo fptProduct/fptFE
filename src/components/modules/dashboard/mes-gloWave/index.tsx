@@ -1,26 +1,37 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AnimatePresence, motion } from "framer-motion";
 import * as z from "zod";
 
 import AppIcon from "@/components/app/app-icon";
+import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
+import CloseButton from "@/components/common/close-button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 import PackProgress from "@/components/modules/dashboard/_components/pack-progress";
 import ListGlowave from "@/components/modules/dashboard/mes-gloWave/_components/list-glowave";
 import TeamList from "@/components/modules/dashboard/mes-gloWave/_components/team-list";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import Delete from "@/assets/Delete.svg";
 import Dilicate from "@/assets/Dulicate.svg";
 import Filter from "@/assets/filter-icon.svg";
+import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
+import RestantDropdown from "./_components/restant-dropdown";
 import SelectPopup from "./_components/select-popup";
 
 const searchSchema = z.object({
@@ -31,9 +42,13 @@ type FormValues = z.infer<typeof searchSchema>;
 type TabType = "mes" | "modeles";
 
 const MesGloWare = () => {
+  const [showSelectionBar, setShowSelectionBar] = useState(false);
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("mes");
+  const [isShowSubscription, setIsShowSubscription] = useState(false);
+  const [isAnnual, setIsAnnual] = useState(false);
+  const [memberCount, setMemberCount] = useState(1);
 
   useLockScroll(isSelectPopupOpen);
 
@@ -58,14 +73,36 @@ const MesGloWare = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <p className="text-lg font-semibold">Mes GloWave</p>
-          <CommonButton
-            variant="primary"
-            className="z-40"
-            onClick={() => setIsSelectPopupOpen(true)}
-          >
-            <img src={Plus} width={12} height={12} />
-            <span className="text-base">Créer</span>
-          </CommonButton>
+          <div className="flex items-center gap-3">
+            {/* register member */}
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger>
+                <CommonButton variant="secondary" className="hidden md:block">
+                  <img src={Logo} alt="Logo" className="size-4" />
+                  <p>restanst: 3</p>
+                </CommonButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="rounded-xl border-none bg-glassWhite p-0 backdrop-blur-[60px] backdrop-filter">
+                <DropdownMenuLabel className="p-0">
+                  <RestantDropdown
+                    current={3}
+                    total={10}
+                    onManage={() => setIsShowSubscription(true)}
+                  />
+                </DropdownMenuLabel>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* button create */}
+            <CommonButton
+              variant="primary"
+              className="z-40"
+              onClick={() => setIsSelectPopupOpen(true)}
+            >
+              <img src={Plus} width={12} height={12} />
+              <span className="text-base">Créer</span>
+            </CommonButton>
+          </div>
         </div>
       </NavBar>
       <div className="fixed left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
@@ -76,6 +113,37 @@ const MesGloWare = () => {
         isOpen={isSelectPopupOpen}
         onClose={() => setIsSelectPopupOpen(false)}
       />
+
+      {/* Subscription Pricing Popup (Gérer) */}
+      {isShowSubscription && (
+        <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div
+            className="fixed inset-0 bg-black/40"
+            onClick={() => setIsShowSubscription(false)}
+            style={{ zIndex: 51 }}
+          />
+          <div className="flex min-h-full items-center justify-center">
+            <div
+              className="filter-blur h-full rounded-xl bg-glassWhite px-6 py-6"
+              onClick={(e) => e.stopPropagation()}
+              style={{ zIndex: 52 }}
+            >
+              <div className="flex items-center justify-between">
+                <p>Modification du pack</p>
+                <CloseButton onClose={() => setIsShowSubscription(false)} />
+              </div>
+              <SubscriptionPricing
+                setCheck={() => setIsShowSubscription(false)}
+                isAnnual={isAnnual}
+                setIsAnnual={setIsAnnual}
+                memberCount={memberCount}
+                setMemberCount={setMemberCount}
+                className=""
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mt-[80px] flex h-full max-w-[1000px] flex-col gap-6 p-4 py-[97px] md:mx-3 lg:mx-5 lg:mt-8 lg:py-[73px] xl:mx-auto">
         {/* header button */}
@@ -125,9 +193,44 @@ const MesGloWare = () => {
           </div>
           {/* Action buttons */}
           <div className="flex w-full flex-row items-center justify-center gap-2 md:w-auto md:justify-end">
-            <button className="input-gradient input-border flex size-9 w-[71px] items-center justify-center rounded-xl border">
-              <p className="text-sm text-lavenderGray">Sélect.</p>
-            </button>
+            <AnimatePresence mode="wait">
+              {!showSelectionBar && (
+                <motion.button
+                  key="select"
+                  initial={{ x: -50, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.5 }}
+                  className="input-gradient input-border flex size-9 w-[71px] items-center justify-center rounded-xl border text-sm text-lavenderGray"
+                  onClick={() => setShowSelectionBar(true)}
+                >
+                  Sélect.
+                </motion.button>
+              )}
+
+              {showSelectionBar && (
+                <motion.div
+                  key="selectionBar"
+                  initial={{ x: 50, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.5 }}
+                  className="flex items-center gap-2"
+                >
+                  <button
+                    className="input-border flex size-9 w-[71px] items-center justify-center rounded-xl border bg-white/10 text-sm text-lavenderGray"
+                    onClick={() => setShowSelectionBar(false)}
+                  >
+                    Annuler
+                  </button>
+                  <button className="input-gradient input-border flex size-9 w-24 items-center justify-center rounded-xl border text-sm text-lavenderGray">
+                    Tout sélect
+                  </button>
+                  <p className="text-sm text-lavenderGray">
+                    1 items sélectionné
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <ButtonAction
               icon={<img src={Dilicate} width={14} height={14} />}
               className="size-9"

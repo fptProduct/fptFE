@@ -1,13 +1,18 @@
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 
 import CloseButton from "@/components/common/close-button";
 
 import Delete from "@/assets/Delete.svg";
 import Dulicate from "@/assets/Dulicate.svg";
 import Member from "@/assets/Members.svg";
+import Notfication from "@/assets/Notfication.svg";
 import Save from "@/assets/save.svg";
 import View from "@/assets/view.svg";
 import { cn } from "@/lib/utils";
+
+import Close from "/public/assets/close-2.svg";
+import Carte from "/public/assets/commander-icon.svg";
 
 interface OptionsPopupProps {
   isOpen: boolean;
@@ -21,6 +26,10 @@ const OptionsPopup = ({
   onOptionSelect,
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+
+  // Check if we're in edit mode based on URL
+  const isEditMode = location.search.includes("edit=true");
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -42,7 +51,8 @@ const OptionsPopup = ({
     };
   }, [isOpen, onClose]);
 
-  const menuItems = [
+  //setting create glowave and module glowave
+  const defaultMenuItems = [
     {
       id: "view-app",
       icon: View,
@@ -51,12 +61,12 @@ const OptionsPopup = ({
     {
       id: "user-management",
       icon: Member,
-      label: "Ajouter un modérateur",
+      label: "Gestion utilisateur",
     },
     {
       id: "duplicate-glowave",
       icon: Dulicate,
-      label: "Dupliquer le modèle",
+      label: "Dupliquer la GloWave",
     },
     {
       id: "delete-glowave",
@@ -64,6 +74,48 @@ const OptionsPopup = ({
       label: "Supprimer la GloWave",
     },
   ];
+
+  //setting edit glowave
+  const editModeMenuItems = [
+    {
+      id: "view-app",
+      icon: View,
+      label: "Voir l'application",
+    },
+    {
+      id: "user-management",
+      icon: Member,
+      label: "Gestion utilisateur",
+    },
+    {
+      id: "order-pvc",
+      icon: Carte,
+      label: "Commander une carte PVC",
+    },
+    {
+      id: "send-notification",
+      icon: Notfication,
+      label: "Envoyer une notification",
+    },
+    {
+      id: "duplicate-glowave",
+      icon: Dulicate,
+      label: "Dupliquer la GloWave",
+    },
+    {
+      id: "delete-glowave",
+      icon: Delete,
+      label: "Supprimer la GloWave",
+    },
+    {
+      id: "set-offline",
+      icon: Close,
+      label: "Mettre en hors ligne",
+    },
+  ];
+
+  // Choose menu settings
+  const menuItems = isEditMode ? editModeMenuItems : defaultMenuItems;
 
   const gwcId = "ID GWC-846964268-G1";
 
@@ -105,7 +157,7 @@ const OptionsPopup = ({
                 )}
               >
                 {/* <span className="text-sm">{item.icon}</span> */}
-                <img src={item.icon} alt="" className="size-4" />
+                <img src={item.icon} alt="" className="size-[18px]" />
                 <span className="text-sm">{item.label}</span>
               </button>
             ))}

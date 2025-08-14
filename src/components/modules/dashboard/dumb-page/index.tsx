@@ -1,5 +1,7 @@
 // import { Link } from "react-router-dom";
 
+import ExchangePopup from "../create-glowave/_components/exchange-popup";
+
 // import PopupGenMe from "@/components/app/popup-gen-me";
 // import PopupSubscription from "@/components/app/popup-subcription";
 // import BaseInput from "@/components/common/base-input";
@@ -19,6 +21,7 @@ function DumbPage() {
         Go back to <Link to={RouteNames.Home}>Home</Link>
         <NavbarIphone />
       </p> */}
+      <ExchangePopup />
     </div>
   );
 }
