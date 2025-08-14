@@ -76,6 +76,7 @@ export default {
         emerald: "#10B981",
         translucentWhite: "#FFFFFFBF",
         greenItems: "#479d9d",
+        almostTransparentWhite: "#FFFFFF05",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
