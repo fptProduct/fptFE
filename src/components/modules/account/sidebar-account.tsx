@@ -17,7 +17,7 @@ const NAVIGATION_LINKS = [
     label: "Profil",
   },
   {
-    to: RouteNames.DashBoard,
+    to: RouteNames.Billing,
     label: "Facturation",
   },
   {
@@ -57,7 +57,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
   return (
     <div
       className={cn(
-        "input-border bg-almostTransparentWhite fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r p-3",
+        "input-border fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r bg-almostTransparentWhite p-3",
         className,
       )}
     >

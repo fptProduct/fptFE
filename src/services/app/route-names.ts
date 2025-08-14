@@ -18,4 +18,5 @@ export const RouteNames = {
   Statistiques: "/statistiques",
   Info: "/info/:id",
   Profile: "/profile",
+  Billing: "/billing",
 };
