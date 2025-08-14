@@ -19,7 +19,9 @@ import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
 import CloseButton from "./components/common/close-button.tsx";
+import AccountLayout from "./components/layouts/account-layout.tsx";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
+import ProfilePage from "./components/modules/account/profile-page.tsx/index.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import Members from "./components/modules/dashboard/members/index.tsx";
@@ -183,6 +185,21 @@ const router = createBrowserRouter([
         element: <InfoPage />,
       },
 
+      // ACCOUNT
+      {
+        path: "/",
+        element: (
+          <ProtectedLayout>
+            <AccountLayout />
+          </ProtectedLayout>
+        ),
+        children: [
+          {
+            path: RouteNames.Profile,
+            element: <ProfilePage />,
+          },
+        ],
+      },
       // SIGN IN && FORGOT PASSWORD
       {
         path: "/",
