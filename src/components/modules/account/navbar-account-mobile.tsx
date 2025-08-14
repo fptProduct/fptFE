@@ -16,7 +16,7 @@ const NAVIGATION_LINKS = [
     icon: "/assets/user-icon.svg#id",
   },
   {
-    to: RouteNames.DashBoard,
+    to: RouteNames.Billing,
     icon: "/assets/wallet-icon.svg#id",
   },
   {
@@ -42,7 +42,7 @@ const NavbarAccountMobile = ({
     >
       <div
         className={cn(
-          "input-border inner-shadow-navbar flex h-full border p-1 inherit-rounded",
+          "input-border inner-shadow-navbar flex h-full gap-1 border p-1 inherit-rounded",
           classNameContent,
         )}
       >

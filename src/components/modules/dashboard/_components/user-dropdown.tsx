@@ -36,7 +36,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
     },
     {
       label: "Facturation",
-      to: "#",
+      to: RouteNames.Billing,
       className: "text-white/80",
     },
     {
