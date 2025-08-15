@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
-import Mes from "@/assets/logo-figma.svg";
+import Mes from "@/assets/logo-icon.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
 import Notification from "@/assets/Notfication.svg";
@@ -72,6 +79,13 @@ const NAVIGATION_LINKS = [
     alt: "Mes Clients",
     role: "sell",
   },
+];
+
+const FOOTER_MENU_ITEMS = [
+  { label: "FAQ" },
+  { label: "Contact support" },
+  { label: "Rejoindre la communauté" },
+  { label: "Conditions" },
 ];
 
 interface SideBarProps {
@@ -167,18 +181,28 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
               className="h-[25px] w-[100px] transition-transform duration-200 hover:scale-105"
             />
             <div className="flex items-center gap-3">
-              <Link
-                to={"#"}
-                className="transition-transform duration-200 hover:scale-110"
-              >
-                <img src={Question} alt="question" />
-              </Link>
-              <Link
-                to={"#"}
-                className="transition-transform duration-200 hover:scale-110"
-              >
-                <img src={Notification} alt="notification" />
-              </Link>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger className="transition-transform duration-200 hover:scale-110">
+                  <img src={Question} alt="question" className="size-[18px]" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="mb-2 w-56 rounded-xl border-none bg-glassWhite p-2 backdrop-blur-[60px] backdrop-filter">
+                  {FOOTER_MENU_ITEMS.map((item) => (
+                    <DropdownMenuItem
+                      key={item.label}
+                      className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-white"
+                    >
+                      {item.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <button className="transition-transform duration-200 hover:scale-110">
+                <img
+                  src={Notification}
+                  alt="notification"
+                  className="size-[18px]"
+                />
+              </button>
             </div>
           </div>
         </>

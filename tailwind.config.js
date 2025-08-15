@@ -73,6 +73,7 @@ export default {
         orangeYellow: "#FF9D0A",
         glassWhite: "#FFFFFF0D",
         borderImg: "#FFFFFF26",
+        plachorderBackground: "#FFFFFF73",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
@@ -81,6 +82,7 @@ export default {
         emerald: "#10B981",
         translucentWhite: "#FFFFFFBF",
         greenItems: "#479d9d",
+        almostTransparentWhite: "#FFFFFF05",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

@@ -25,6 +25,7 @@ const iconList = ["/icons/IMGPNG.png", "/icons/ADDRESSPNG.png"];
 
 interface DesignProps {
   profileMode?: "glowave" | "module";
+  isEditMode?: boolean;
   selectedBgColor: string;
   selectedWidgetBgColor: string;
   selectedIconColor?: string;
@@ -35,6 +36,7 @@ interface DesignProps {
 
 const DesignPage = ({
   profileMode = "glowave",
+  isEditMode = false,
   selectedBgColor,
   selectedWidgetBgColor,
   selectedIconColor,
@@ -102,38 +104,41 @@ const DesignPage = ({
 
   // Bottom
   const bottomApps = Array(4).fill(null);
-  const isModule = profileMode === "module";
+  const isModule = profileMode === "module" && !isEditMode;
 
   return (
     <>
       <div className="mt-[30px] md:px-0">
-        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-          {/* icon lock */}
-          {isModule && (
-            <div className="flex w-full justify-end">
-              <button onClick={() => handleLockToggle("color")}>
-                <img
-                  src={lockStates.color ? LockIcon : UnlockIcon}
-                  alt={lockStates.color ? "lock" : "unlock"}
-                  className={cn(
-                    "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.color ? "bg-LockRed" : "card-social",
-                  )}
-                />
-              </button>
-            </div>
-          )}
-          <SelectColor
-            selectedIcon={selectedIcon}
-            appTitle={appTitle}
-            selectedBgColor={selectedBgColor}
-            selectedWidgetBgColor={selectedWidgetBgColor}
-            selectedIconColor={selectedIconColor}
-            onBgColorChange={onBgColorChange}
-            onWidgetBgColorChange={onWidgetBgColorChange}
-            onIconColorChange={onIconColorChange}
-          />
-        </div>
+        {/* SelectColor Section - Hidden in edit mode */}
+        {!isEditMode && (
+          <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+            {/* icon lock */}
+            {isModule && (
+              <div className="flex w-full justify-end">
+                <button onClick={() => handleLockToggle("color")}>
+                  <img
+                    src={lockStates.color ? LockIcon : UnlockIcon}
+                    alt={lockStates.color ? "lock" : "unlock"}
+                    className={cn(
+                      "size-6 rounded-sm p-[5px] transition-colors",
+                      lockStates.color ? "bg-LockRed" : "card-social",
+                    )}
+                  />
+                </button>
+              </div>
+            )}
+            <SelectColor
+              selectedIcon={selectedIcon}
+              appTitle={appTitle}
+              selectedBgColor={selectedBgColor}
+              selectedWidgetBgColor={selectedWidgetBgColor}
+              selectedIconColor={selectedIconColor}
+              onBgColorChange={onBgColorChange}
+              onWidgetBgColorChange={onWidgetBgColorChange}
+              onIconColorChange={onIconColorChange}
+            />
+          </div>
+        )}
         {/* input */}
         <div
           className={cn(

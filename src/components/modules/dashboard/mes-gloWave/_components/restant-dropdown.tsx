@@ -1,0 +1,33 @@
+import CommonButton from "@/components/common/button";
+
+interface RestantDropdownProps {
+  current: number;
+  total: number;
+  onManage?: () => void;
+}
+
+const RestantDropdown = ({
+  current,
+  total,
+  onManage,
+}: RestantDropdownProps) => {
+  return (
+    <div className="w-[232px] bg-glassWhite p-3 text-white">
+      {/* Content */}
+      <div className="flex flex-col items-center gap-4 text-center">
+        {/* Count display */}
+        <div className="text-xl font-bold">
+          {current}
+          <span className="text-sm font-normal">/{total} GloWave restant</span>
+        </div>
+
+        {/* Manage button */}
+        <CommonButton variant="primary" className="w-full" onClick={onManage}>
+          Gérer
+        </CommonButton>
+      </div>
+    </div>
+  );
+};
+
+export default RestantDropdown;

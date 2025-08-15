@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,17 +11,35 @@ import Pen from "@/assets/pen-icon.svg";
 import save from "@/assets/save.svg";
 import share from "@/assets/share.svg";
 import view from "@/assets/view.svg";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
+
+import InviteUserPopup from "./invite-user-popup";
 
 export interface GloWaveItemProps {
   name: string;
   id: string;
   avatar: string;
+  bio?: string;
   views: number;
   subscribers: number;
   isOnline?: boolean;
   type: "online" | "offline";
-  utilisateurs: Array<{ name: string; avatar: string }>;
+  design?: {
+    backgroundColor: string;
+    widgetBackgroundColor: string;
+    iconColor: string;
+    appIcon: string;
+  };
+  contact?: {
+    enabled: boolean;
+    lastName: string;
+    firstName: string;
+    phone: string;
+    email: string;
+  };
+  utilisateurs: Array<{ name: string; avatar: string; email?: string }>;
 }
 
 // Helper function to generate user initials
@@ -42,6 +63,30 @@ const GloWaveItem = ({
   type,
   utilisateurs,
 }: GloWaveItemProps) => {
+  const [openInvite, setOpenInvite] = useState(false);
+  const navigate = useNavigate();
+
+  // Build invite member objects from utilisateurs
+  const inviteMembers = utilisateurs.map((u) => ({
+    name: u.name,
+    avatar: u.avatar,
+    email: u.email,
+    id: `${id.replace(/-G$/, "-U")}`,
+  }));
+  useLockScroll(openInvite);
+
+  const handleEditClick = () => {
+    const queryParams = new URLSearchParams({
+      mode: "glowave",
+      edit: "true",
+      userId: id,
+    });
+
+    navigate(
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+    );
+  };
+
   return (
     <CardGradient className="p-3" isDark={type === "offline"}>
       <div className="">
@@ -92,7 +137,10 @@ const GloWaveItem = ({
         {/* users */}
         <div className="mt-3">
           {/* button user */}
-          <button className="flex w-full items-center justify-between">
+          <button
+            className="flex w-full items-center justify-between"
+            onClick={() => setOpenInvite(true)}
+          >
             <p>Utilisateurs</p>
             <div className="flex items-center gap-3">
               <div className="flex -space-x-1">
@@ -131,11 +179,20 @@ const GloWaveItem = ({
           </div>
 
           {/* modifile */}
-          <CommonButton variant="secondary" className="mt-3 w-full">
+          <CommonButton
+            variant="secondary"
+            className="mt-3 w-full"
+            onClick={handleEditClick}
+          >
             <img src={Pen} alt="pen" />
             <p className="text-base">Modifier</p>
           </CommonButton>
         </div>
+        <InviteUserPopup
+          open={openInvite}
+          onClose={() => setOpenInvite(false)}
+          members={inviteMembers}
+        />
       </div>
     </CardGradient>
   );
