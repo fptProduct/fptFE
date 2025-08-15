@@ -60,114 +60,107 @@ const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black flex-center">
-      {/* Popup Content */}
-      <div className="scrollbar-hide relative z-10 max-h-[99vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in">
-        <div className="relative flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
-          {/* Close Button */}
+    <div className="relative flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
+      {/* Close Button */}
 
-          <div className="mb-5 text-center">
-            <TitleCommon
-              title="Bienvenue sur GloWave"
-              className="mb-2 text-5xl"
-              width={300}
-            />
-            <p className="text-sm text-lavenderGray">
-              Parlez-nous un peu de vous.
-            </p>
-          </div>
-
-          {/* Form */}
-          <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
-            {/* Address */}
-            <div className="mt-3 space-y-2">
-              <BaseLabel title="Adresse" />
-              <Controller
-                name="name"
-                control={control}
-                render={({ field, fieldState: { error } }) => (
-                  <BaseInput
-                    {...field}
-                    placeholder="Entrez votre adresse"
-                    error={error?.message}
-                  />
-                )}
-              />
-            </div>
-
-            {/* Additional Address */}
-            <div className="mt-3 space-y-2">
-              <BaseLabel title="Complément d'adresse (facultatif)" />
-              <Controller
-                name="additionalAddress"
-                control={control}
-                render={({ field, fieldState: { error } }) => (
-                  <BaseInput
-                    {...field}
-                    placeholder="Entrez votre complément d'adresse"
-                    error={error?.message}
-                  />
-                )}
-              />
-            </div>
-
-            {/* Postal Code */}
-            <div className="mt-3 space-y-2">
-              <BaseLabel title="Code postal" />
-              <Controller
-                name="postalCode"
-                control={control}
-                render={({ field, fieldState: { error } }) => (
-                  <BaseInput
-                    {...field}
-                    placeholder="Entrez votre code postal"
-                    error={error?.message}
-                  />
-                )}
-              />
-            </div>
-
-            {/* City */}
-            <div className="mt-3 space-y-2">
-              <BaseLabel title="Ville" />
-              <Controller
-                name="city"
-                control={control}
-                render={({ field, fieldState: { error } }) => (
-                  <BaseInput
-                    {...field}
-                    placeholder="Entrez votre ville"
-                    error={error?.message}
-                  />
-                )}
-              />
-            </div>
-
-            {/* Country */}
-            <div className="mt-3 space-y-2">
-              <BaseLabel title="Pays" />
-              <Controller
-                name="country"
-                control={control}
-                render={({ field, fieldState: { error } }) => (
-                  <BaseInput
-                    {...field}
-                    placeholder="Entrez votre pays"
-                    error={error?.message}
-                  />
-                )}
-              />
-            </div>
-
-            <ButtonPrimary
-              title="Continuer"
-              className="mb-4 mt-8 w-full px-5 py-2 md:mb-0"
-              type="submit"
-              isLoading={isLoading}
-            />
-          </form>
-        </div>
+      <div className="mb-5 text-center">
+        <TitleCommon
+          title="Bienvenue sur GloWave"
+          className="mb-2 text-5xl"
+          width={300}
+        />
+        <p className="text-sm text-lavenderGray">Parlez-nous un peu de vous.</p>
       </div>
+
+      {/* Form */}
+      <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
+        {/* Address */}
+        <div className="mt-3 space-y-2">
+          <BaseLabel title="Adresse" />
+          <Controller
+            name="name"
+            control={control}
+            render={({ field, fieldState: { error } }) => (
+              <BaseInput
+                {...field}
+                placeholder="Entrez votre adresse"
+                error={error?.message}
+              />
+            )}
+          />
+        </div>
+
+        {/* Additional Address */}
+        <div className="mt-3 space-y-2">
+          <BaseLabel title="Complément d'adresse (facultatif)" />
+          <Controller
+            name="additionalAddress"
+            control={control}
+            render={({ field, fieldState: { error } }) => (
+              <BaseInput
+                {...field}
+                placeholder="Entrez votre complément d'adresse"
+                error={error?.message}
+              />
+            )}
+          />
+        </div>
+
+        {/* Postal Code */}
+        <div className="mt-3 space-y-2">
+          <BaseLabel title="Code postal" />
+          <Controller
+            name="postalCode"
+            control={control}
+            render={({ field, fieldState: { error } }) => (
+              <BaseInput
+                {...field}
+                placeholder="Entrez votre code postal"
+                error={error?.message}
+              />
+            )}
+          />
+        </div>
+
+        {/* City */}
+        <div className="mt-3 space-y-2">
+          <BaseLabel title="Ville" />
+          <Controller
+            name="city"
+            control={control}
+            render={({ field, fieldState: { error } }) => (
+              <BaseInput
+                {...field}
+                placeholder="Entrez votre ville"
+                error={error?.message}
+              />
+            )}
+          />
+        </div>
+
+        {/* Country */}
+        <div className="mt-3 space-y-2">
+          <BaseLabel title="Pays" />
+          <Controller
+            name="country"
+            control={control}
+            render={({ field, fieldState: { error } }) => (
+              <BaseInput
+                {...field}
+                placeholder="Entrez votre pays"
+                error={error?.message}
+              />
+            )}
+          />
+        </div>
+
+        <ButtonPrimary
+          title="Continuer"
+          className="mb-4 mt-8 w-full px-5 py-2 md:mb-0"
+          type="submit"
+          isLoading={isLoading}
+        />
+      </form>
     </div>
   );
 };
