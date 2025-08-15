@@ -1,0 +1,275 @@
+import React from "react";
+import {
+  Button,
+  Card,
+  Chip,
+  cn,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+  Spacer,
+  Tab,
+  Tabs,
+} from "@heroui/react";
+import { Icon } from "@iconify/react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+} from "recharts";
+
+import { StatItem } from "./analytics-types";
+
+type Props = { title: string; stats: StatItem[] };
+
+const formatValue = (value: number, type: "number" | "percentage") => {
+  if (type === "number") {
+    if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + "M";
+    if (value >= 1_000) return (value / 1_000).toFixed(0) + "k";
+    return value.toLocaleString();
+  }
+  return `${value}%`;
+};
+
+const formatMonth = (month: string) => {
+  const map: Record<string, number> = {
+    Jan: 0,
+    Feb: 1,
+    Mar: 2,
+    Apr: 3,
+    May: 4,
+    Jun: 5,
+    Jul: 6,
+    Aug: 7,
+    Sep: 8,
+    Oct: 9,
+    Nov: 10,
+    Dec: 11,
+  };
+  return new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(
+    new Date(2024, map[month] ?? 0, 1),
+  );
+};
+
+export default function ChartDashboard({ title, stats }: Props) {
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const gradientId = `colorGradient-${title.replace(/\s+/g, "-").toLowerCase()}`;
+
+  if (!stats?.length) {
+    return (
+      <Card className="p-6">
+        <div className="text-default-500 text-small">No data</div>
+      </Card>
+    );
+  }
+
+  const active = stats[activeIndex];
+  const color =
+    active.changeType === "positive"
+      ? "success"
+      : active.changeType === "negative"
+        ? "danger"
+        : "default";
+
+  return (
+    <Card
+      as="dl"
+      className="min-h-[544px] border border-transparent dark:border-default-100"
+    >
+      <section className="flex flex-col flex-nowrap">
+        <div className="flex flex-col justify-between gap-y-2 p-6">
+          <div className="flex flex-col gap-y-2">
+            <dt className="font-medium text-foreground text-medium">{title}</dt>
+            <Spacer y={2} />
+            <Tabs size="sm">
+              <Tab key="6-months" title="6 Months" />
+              <Tab key="3-months" title="3 Months" />
+              <Tab key="30-days" title="30 Days" />
+              <Tab key="7-days" title="7 Days" />
+              <Tab key="24-hours" title="24 Hours" />
+            </Tabs>
+
+            <div className="mt-2 flex w-full items-center">
+              <div className="custom-scrollbar-2 -my-3 flex items-center gap-x-3 overflow-x-auto py-3">
+                {stats.map((s, i) => (
+                  <button
+                    key={`${s.name}-${i}`}
+                    className={cn(
+                      "flex w-full flex-col gap-2 rounded-medium p-3 transition-colors",
+                      { "bg-default-100": activeIndex === i },
+                    )}
+                    onClick={() => setActiveIndex(i)}
+                  >
+                    <span
+                      className={cn(
+                        "w-max text-sm font-medium text-default-500 transition-colors",
+                        { "text-primary": activeIndex === i },
+                      )}
+                    >
+                      {s.name}
+                    </span>
+                    <div className="flex items-center gap-x-3">
+                      <span className="text-3xl font-bold text-foreground">
+                        {formatValue(s.value, s.type)}
+                      </span>
+                      {s.change && (
+                        <Chip
+                          classNames={{ content: "font-medium" }}
+                          color={
+                            s.changeType === "positive"
+                              ? "success"
+                              : s.changeType === "negative"
+                                ? "danger"
+                                : "default"
+                          }
+                          radius="sm"
+                          size="sm"
+                          startContent={
+                            s.changeType === "positive" ? (
+                              <Icon
+                                height={16}
+                                width={16}
+                                icon="solar:arrow-right-up-linear"
+                              />
+                            ) : s.changeType === "negative" ? (
+                              <Icon
+                                height={16}
+                                width={16}
+                                icon="solar:arrow-right-down-linear"
+                              />
+                            ) : (
+                              <Icon
+                                height={16}
+                                width={16}
+                                icon="solar:arrow-right-linear"
+                              />
+                            )
+                          }
+                          variant="flat"
+                        >
+                          <span>{s.change}</span>
+                        </Chip>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ResponsiveContainer
+          className="[&_.recharts-surface]:outline-hidden min-h-[300px]"
+          height="100%"
+          width="100%"
+        >
+          <AreaChart
+            data={active.chartData}
+            height={300}
+            width={500}
+            margin={{ left: 0, right: 0 }}
+          >
+            <defs>
+              <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+                <stop
+                  offset="10%"
+                  stopColor={`hsl(var(--heroui-${color}-500))`}
+                  stopOpacity={0.3}
+                />
+                <stop
+                  offset="100%"
+                  stopColor={`hsl(var(--heroui-${color}-100))`}
+                  stopOpacity={0.1}
+                />
+              </linearGradient>
+            </defs>
+
+            <CartesianGrid
+              horizontalCoordinatesGenerator={() => [200, 150, 100, 50]}
+              stroke="hsl(var(--heroui-default-200))"
+              strokeDasharray="3 3"
+              vertical={false}
+            />
+
+            <XAxis
+              axisLine={false}
+              dataKey="month"
+              tickLine={false}
+              style={{
+                fontSize: "var(--heroui-font-size-tiny)",
+                transform: "translateX(-40px)",
+              }}
+            />
+
+            <Tooltip
+              cursor={{ strokeWidth: 0 }}
+              content={({ label, payload }) => (
+                <div className="flex h-auto min-w-[120px] items-center gap-x-2 rounded-medium bg-foreground p-2 shadow-small text-tiny">
+                  <div className="flex w-full flex-col gap-y-0">
+                    {payload?.map((p, idx) => (
+                      <div
+                        key={`${idx}-${p.name}`}
+                        className="flex w-full items-center gap-x-2"
+                      >
+                        <div className="flex w-full items-center gap-x-1 text-background text-small">
+                          <span>
+                            {formatValue(p.value as number, active.type)}
+                          </span>
+                          {active.suffix ? <span>{active.suffix}</span> : null}
+                        </div>
+                      </div>
+                    ))}
+                    <span className="font-medium text-foreground-400 text-small">
+                      {formatMonth(label)} 25, 2024
+                    </span>
+                  </div>
+                </div>
+              )}
+            />
+
+            <Area
+              dataKey="value"
+              type="monotone"
+              stroke={`hsl(var(--heroui-${color}))`}
+              strokeWidth={2}
+              fill={`url(#${gradientId})`}
+              animationDuration={1000}
+              animationEasing="ease"
+              activeDot={{
+                stroke: `hsl(var(--heroui-${color}))`,
+                strokeWidth: 2,
+                fill: "hsl(var(--heroui-background))",
+                r: 5,
+              }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+
+        <Dropdown
+          classNames={{ content: "min-w-[120px]" }}
+          placement="bottom-end"
+        >
+          <DropdownTrigger>
+            <Button
+              isIconOnly
+              className="absolute right-2 top-2 w-auto rounded-full"
+              size="sm"
+              variant="light"
+            >
+              <Icon height={16} width={16} icon="solar:menu-dots-bold" />
+            </Button>
+          </DropdownTrigger>
+          <DropdownMenu variant="flat" itemClasses={{ title: "text-tiny" }}>
+            <DropdownItem key="view-details">View Details</DropdownItem>
+            <DropdownItem key="export-data">Export Data</DropdownItem>
+            <DropdownItem key="set-alert">Set Alert</DropdownItem>
+          </DropdownMenu>
+        </Dropdown>
+      </section>
+    </Card>
+  );
+}

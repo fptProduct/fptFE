@@ -1,7 +1,12 @@
+const { heroui } = require("@heroui/theme");
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}",
+  ],
   theme: {
     extend: {
       screens: {
@@ -162,11 +167,11 @@ export default {
           "&::-webkit-scrollbar-thumb": {
             height: "90px",
             borderRadius: "3px",
-            background: "rgba(255, 255, 255, 0.1)",
+            background: "rgba(255,255,255,0.1)",
           },
           "&::-webkit-scrollbar-track": {
             borderRadius: "0px",
-            background: "rgba(255, 255, 255, 0.05)",
+            background: "rgba(255,255,255,0.05)",
           },
         },
         ".container-max-width": {
@@ -191,7 +196,7 @@ export default {
           position: "absolute",
           top: "50%",
           left: "50%",
-          transform: "translate(-50%, -50%)",
+          transform: "translate(-50%,-50%)",
         },
         ".page-title": {
           fontWeight: "600",
@@ -206,5 +211,7 @@ export default {
         },
       });
     },
+    heroui(),
   ],
+  presets: [require("@heroui/theme")],
 };

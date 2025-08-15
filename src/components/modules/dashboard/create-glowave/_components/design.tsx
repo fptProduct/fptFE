@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import AppIcon from "@/components/app/app-icon";
+// import IconIphone from "public/assets/icon-iphone.svg";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
-import IconIphone from "@/assets/icon-iphone.svg";
 import Iphone from "@/assets/iphone.svg";
 import LockIcon from "@/assets/lock-red.svg";
 import Pen from "@/assets/pen-icon.svg";
@@ -229,11 +230,18 @@ const DesignPage = ({
                     className="relative z-10 w-full md:w-auto"
                   />
                   <div className="absolute left-1/2 top-5 z-10 h-[30px] w-[95px] -translate-x-1/2 rounded-[20px] bg-black"></div>
-                  <img
-                    src={IconIphone}
-                    alt=""
-                    className="absolute right-5 top-7 z-10"
-                  />
+                  <div className="absolute right-5 top-[32px] z-10 text-black">
+                    {/* <img
+            src="/assets/icon-iphone.svg"
+            alt=""
+            // className="absolute right-5 top-[32px] z-10"
+          /> */}
+                    <AppIcon
+                      src="/assets/icon-iphone.svg#id"
+                      width={235}
+                      height={11}
+                    />
+                  </div>
                   {/* iPhone Screen Content */}
                   <div className="absolute inset-0 z-0 mx-auto flex w-[92%] flex-col items-center">
                     {/* Gradient Background */}

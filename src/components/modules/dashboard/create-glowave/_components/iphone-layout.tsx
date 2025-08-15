@@ -1,7 +1,7 @@
 import AppIcon from "@/components/app/app-icon";
 
-import IconIphone from "@/assets/icon-iphone.svg";
 import Iphone from "@/assets/iphone.svg";
+// import IconIphone from "@/assets/iphone-icon.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
@@ -45,18 +45,18 @@ const IphoneLayout = ({
 
         {/* Dynamic Island */}
         <div className="absolute left-1/2 top-[20px] z-10 h-[30px] w-[95px] -translate-x-1/2 rounded-[20px] bg-black"></div>
-        <div className={cn(textMain)}>
-          <img
-            src={IconIphone}
+        <div className={cn(textMain, "absolute right-5 top-[32px] z-10")}>
+          {/* <img
+            src="/assets/icon-iphone.svg"
             alt=""
-            className="absolute right-5 top-[32px] z-10"
-          />
-          {/* <AppIcon src={IconIphone} className="absolute right-5 top-[32px] z-10" /> */}
+            // className="absolute right-5 top-[32px] z-10"
+          /> */}
+          <AppIcon src="/assets/icon-iphone.svg#id" width={235} height={11} />
         </div>
 
         {/* Content Area */}
         <div
-          className="scrollbar-hide absolute inset-x-[15px] inset-y-[10px] z-0 w-[90%] overflow-y-auto rounded-[40px] pt-14"
+          className="absolute inset-x-[15px] inset-y-[10px] z-0 w-[90%] overflow-y-auto rounded-[40px] pt-14 scrollbar-hide"
           style={{ backgroundColor }}
         >
           {/* All Content - Scrollable */}
