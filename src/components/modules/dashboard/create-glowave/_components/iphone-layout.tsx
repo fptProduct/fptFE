@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import AppIcon from "@/components/app/app-icon";
 
 import IconIphone from "@/assets/icon-iphone.svg";
@@ -5,6 +7,8 @@ import Iphone from "@/assets/iphone.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
+
+import ExchangePopup from "./exchange-popup";
 
 interface IphoneLayoutProps {
   title?: string;
@@ -37,6 +41,7 @@ const IphoneLayout = ({
 }: IphoneLayoutProps) => {
   const { textMain, textSecondary, btnBg, btnLightBg } =
     getColorScheme(backgroundColor);
+  const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
 
   return (
     <div className="flex w-[400px] justify-center py-5">
@@ -68,6 +73,7 @@ const IphoneLayout = ({
                 btnBg,
               )}
             >
+              <div className=""></div>
               {preview ? (
                 <img
                   src={preview}
@@ -98,11 +104,7 @@ const IphoneLayout = ({
                 className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <AppIcon
-                    key={item.name}
-                    src={item.icon}
-                    // alt={item.name}
-                  />
+                  <AppIcon key={item.name} src={item.icon} />
                 ))}
                 {selectedSocialNetworks.length > 5 && (
                   <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
@@ -167,6 +169,9 @@ const IphoneLayout = ({
                     btnLightBg,
                     textMain,
                   )}
+                  onClick={() => {
+                    setIsExchangePopupOpen(true);
+                  }}
                 >
                   <AppIcon
                     src="/assets/exchange-icon.svg#id"
@@ -201,6 +206,13 @@ const IphoneLayout = ({
             )}
           </div>
         </div>
+
+        {/* Exchange Popup - Positioned over the entire iPhone frame */}
+        {isExchangePopupOpen && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center">
+            <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+          </div>
+        )}
       </div>
     </div>
   );

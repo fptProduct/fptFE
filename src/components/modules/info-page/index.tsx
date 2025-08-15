@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
@@ -8,6 +9,8 @@ import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { getColorScheme } from "@/utils/colorScheme";
+
+import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
 
 // Mock user data - in a real app, this would come from an API
 const mockUsers = {
@@ -108,6 +111,7 @@ const mockUsers = {
 };
 
 const InfoPage = () => {
+  const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -262,6 +266,9 @@ const InfoPage = () => {
               btnLightBg,
               textMain,
             )}
+            onClick={() => {
+              setIsExchangePopupOpen(true);
+            }}
           >
             <AppIcon
               src="/assets/exchange-icon.svg#id"
@@ -270,6 +277,12 @@ const InfoPage = () => {
             />
             Échange
           </button>
+
+          {isExchangePopupOpen && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center">
+              <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+            </div>
+          )}
         </div>
 
         {/* widgets */}

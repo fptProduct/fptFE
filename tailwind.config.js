@@ -68,6 +68,7 @@ export default {
         orangeYellow: "#FF9D0A",
         glassWhite: "#FFFFFF0D",
         borderImg: "#FFFFFF26",
+        plachorderBackground: "#FFFFFF73",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
