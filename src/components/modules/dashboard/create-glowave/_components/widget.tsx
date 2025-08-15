@@ -76,7 +76,12 @@ interface WidgetProps {
     React.SetStateAction<Array<{ icon: string; name: string; url: string }>>
   >;
 }
-const WidgetPage = ({ profileMode, isEditMode = false, widgets, setSavedWidgets }: WidgetProps) => {
+const WidgetPage = ({
+  profileMode,
+  isEditMode = false,
+  widgets,
+  setSavedWidgets,
+}: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
   const [showCard, setShowCard] = useState(false);

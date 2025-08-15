@@ -46,9 +46,7 @@ const ContactPage = ({
 
   // Update isEnabled and form data when contactData changes
   useEffect(() => {
-    console.log("Contact data received:", contactData);
     if (contactData) {
-      console.log("Setting enabled to:", contactData.enabled);
       setIsEnabled(contactData.enabled);
       reset({
         lastName: contactData.lastName || "",

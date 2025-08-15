@@ -21,10 +21,10 @@ import NavBar from "../_components/navbar";
 import ButtonNavbarMobile from "./_components/button-navbar-mobile";
 import ContactPage from "./_components/contact";
 import DesignPage from "./_components/design";
-import ExchangePopup from "./_components/exchange-popup";
 import IphoneLayout from "./_components/iphone-layout";
 import OptionsPopup from "./_components/options-popup";
 import Profil from "./_components/profil";
+import QrPopup from "./_components/qr-popup";
 import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
@@ -258,7 +258,7 @@ const CreateGlowave = () => {
               <p className="text-base font-normal">Partager</p>
             </CommonButton>
             {showExchangePopup && (
-              <ExchangePopup
+              <QrPopup
                 isOpen={showExchangePopup}
                 onClose={() => setShowExchangePopup(false)}
               />
