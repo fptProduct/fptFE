@@ -9,6 +9,7 @@ import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { getColorScheme } from "@/utils/colorScheme";
+
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
 
 // Mock user data - in a real app, this would come from an API

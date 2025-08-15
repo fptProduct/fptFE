@@ -133,7 +133,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
               )}
             />
           </div>
-          {/* Téléphone */}
+          {/* Telephone */}
           <div>
             <BaseLabel title="Téléphone" />
             <Controller
@@ -149,7 +149,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
               )}
             />
           </div>
-          {/* Toggle Ajout infos */}
+          {/* Toggle button */}
           <div className="mt-2 flex w-full items-center justify-between">
             <span className="text-sm font-medium text-[#b4b1c7]">
               Ajouter des informations
@@ -207,7 +207,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
 
           <span className="mb-2 mt-1 block text-[10px] font-medium text-[#b4b1c7]">
             En validant le formulaire, vous acceptez de vous conformer à la
-            Politique de confidentialité et aux Conditions générales de GloWave.
+            Politique de confidentialité et aux Conditions générales de GloWave.
           </span>
 
           <CommonButton variant="primary" className="w-full" type="submit">
