@@ -105,7 +105,7 @@ const MesGloWare = () => {
           </div>
         </div>
       </NavBar>
-      <div className="fixed left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
+      <div className="sticky left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
         <PackProgress current={5} total={10} />
       </div>
 
@@ -145,7 +145,7 @@ const MesGloWare = () => {
         </div>
       )}
 
-      <div className="mt-[80px] flex h-full max-w-[1000px] flex-col gap-6 p-4 py-[97px] md:mx-3 lg:mx-5 lg:mt-8 lg:py-[73px] xl:mx-auto">
+      <div className="mt-8 flex h-full max-w-[1000px] flex-col gap-6 px-4 pb-20 md:mx-3 lg:mx-5 lg:pb-4 xl:mx-auto">
         {/* header button */}
         <div className="flex items-center justify-center">
           <div className="flex items-center rounded-full border border-lightGray p-1">

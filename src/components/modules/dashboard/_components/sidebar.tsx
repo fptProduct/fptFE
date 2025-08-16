@@ -114,7 +114,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {/* Header */}
       <div className="relative">
         <div
-          className="mb-8 flex cursor-pointer items-center gap-2 rounded-[6px] bg-deepPurple px-2 py-[6px] transition-all duration-200 hover:bg-opacity-80 hover:shadow-lg"
+          className="mb-[15px] flex cursor-pointer items-center gap-2 rounded-[6px] bg-deepPurple px-2 py-[6px] transition-all duration-200 hover:bg-opacity-80 hover:shadow-lg"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <img

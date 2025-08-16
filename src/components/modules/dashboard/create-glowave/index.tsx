@@ -286,9 +286,9 @@ const CreateGlowave = () => {
       </NavBar>
 
       {/* Split Layout Content */}
-      <div className="mt-[72px] flex flex-col pt-[85px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
+      <div className="flex flex-col lg:min-h-screen lg:flex-row">
         {/* Left Panel - Editing Form */}
-        <div className="flex-1 overflow-y-auto p-4 lg:pt-[72px]">
+        <div className="flex-1 overflow-y-auto p-4 pt-8">
           <div className="mx-auto max-w-[600px]">
             <div className="mb-3 font-medium text-textMeglowave">
               {profileMode === "module" && !isEditMode ? (
@@ -337,7 +337,7 @@ const CreateGlowave = () => {
         {/* Right Panel - Preview */}
         <div className="hidden min-h-screen bg-darkMode md:block md:min-h-0">
           <div className="sticky top-0 min-h-screen">
-            <p className="mt-8 p-[15px] text-xs text-lavenderGray">Preview</p>
+            <p className="p-[15px] text-xs text-lavenderGray">Preview</p>
             <div className="flex h-full items-center justify-center pb-20">
               <IphoneLayout
                 title={formValues.title}

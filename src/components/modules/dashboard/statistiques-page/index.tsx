@@ -1,5 +1,3 @@
-import AppIcon from "@/components/app/app-icon";
-import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import NavBar from "../_components/navbar";
@@ -15,19 +13,11 @@ const Statistics = () => {
   return (
     <>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
-        <div className="flex w-full items-center justify-between">
-          <p className="text-base font-normal">Parrainage</p>
-          <CommonButton variant="primary">
-            <div className="text-white">
-              <AppIcon src="/assets/add-user-icon.svg" width={18} height={18} />
-            </div>
-            Parrainer
-          </CommonButton>
-        </div>
+        <p className="text-lg font-semibold">Statistique</p>
       </NavBar>
 
-      <div className="mb-16 mt-[72px] lg:mb-2">
-        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-2">
+      <div className="px-3 pb-16 lg:pb-0">
+        <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
           {chartsData.map((block) => (
             <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
               <ChartDashboard
@@ -39,7 +29,7 @@ const Statistics = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
           {chartKpiData.map((item, index) => (
             <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
               <ChartKpi key={index} {...item} index={index} />
@@ -47,7 +37,7 @@ const Statistics = () => {
           ))}
         </div>
 
-        <div className="p-3">
+        <div className="py-3">
           <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
             <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
               Widgets

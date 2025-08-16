@@ -111,8 +111,8 @@ const NotificationPushPage = () => {
           <div className="flex-1"></div>
         </div>
       </NavBar>
-      <div className="px-4 py-[72px] md:px-0">
-        <form className="input-border input-gradient mx-auto mt-8 max-w-[560px] rounded-[18px] border p-8 filter">
+      <div className="px-4 py-8 md:px-0">
+        <form className="input-border input-gradient mx-auto max-w-[560px] rounded-[18px] border p-8 filter">
           <div className="relative flex flex-col">
             <BaseLabel title="Titre de la notification" />
             <Controller

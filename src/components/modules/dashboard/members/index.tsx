@@ -71,7 +71,7 @@ const Members = () => {
   useLockScroll(isOpenInvite);
 
   return (
-    <div>
+    <div className="lg:pb-[130px]">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex flex-1 items-center justify-between">
           <div className="flex">
@@ -90,7 +90,7 @@ const Members = () => {
         </div>
       </NavBar>
 
-      <div className="mx-auto mt-[72px] max-w-[560px] px-4 pt-4 md:px-0 md:pt-8">
+      <div className="mx-auto max-w-[560px] px-4 pb-5 pt-8 md:px-0">
         <div className="flex items-center justify-between">
           <div className="flex flex-1 items-center gap-1">
             <p className="text-base font-semibold">Gestion des rôles</p>

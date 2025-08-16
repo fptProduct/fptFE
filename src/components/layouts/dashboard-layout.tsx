@@ -94,7 +94,7 @@ const DashboardLayout = () => {
           <div className="absolute inset-0 z-40 bg-black">
             {/* Popup profile */}
             <div className="fixed inset-0 z-50 bg-black flex-center">
-              <div className="scrollbar-hide relative z-10 max-h-[99vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in">
+              <div className="relative z-10 max-h-[99vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in scrollbar-hide">
                 <PopupProfile
                   isOpen={showProfilePopup}
                   onClose={() => setShowProfilePopup(false)}
