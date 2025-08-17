@@ -58,7 +58,7 @@ const Sponsorship = () => {
     <>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
-          <p className="text-base font-normal">Parrainage</p>
+          <p className="text-lg font-semibold">Parrainage</p>
           <CommonButton variant="primary">
             <div className="text-white">
               <AppIcon
@@ -71,7 +71,7 @@ const Sponsorship = () => {
           </CommonButton>
         </div>
       </NavBar>
-      <div className="mx-auto mt-[72px] max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
+      <div className="mx-auto max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
         <div>
           <h2 className="text-xl font-semibold text-white">Parrainage</h2>
           <p className="text-sm font-medium text-lavenderGray">

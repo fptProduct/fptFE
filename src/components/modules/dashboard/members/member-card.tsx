@@ -95,6 +95,7 @@ const MemberCard = ({
             onClose={() => setIsOpenMenu(false)}
             className="bg-transparent"
           />
+
           <DropdownOption
             isOpen={isOpenMenu}
             onClose={() => setIsOpenMenu(false)}

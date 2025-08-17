@@ -19,12 +19,12 @@ const NavBar = ({
   return (
     <div
       className={cn(
-        "fixed top-0 z-20 flex h-[72px] items-center gap-[10px] border-b border-GunmetalGray bg-black px-3 transition-all duration-200",
+        "sticky top-0 z-20 flex h-[72px] items-center gap-[10px] border-b border-GunmetalGray bg-black px-3 transition-all duration-200",
         // Desktop width
-        isCollapsed
-          ? "lg:right-0 lg:w-[calc(100%-var(--sidebar-collapsed-width))]"
-          : "lg:right-0 lg:w-[calc(100%-var(--sidebar-full-width))]",
-        "right-0 w-full",
+        // isCollapsed
+        //   ? "lg:right-0 lg:w-[calc(100%-var(--sidebar-collapsed-width))]"
+        //   : "lg:right-0 lg:w-[calc(100%-var(--sidebar-full-width))]",
+        // "right-0 w-full",
         className,
       )}
     >

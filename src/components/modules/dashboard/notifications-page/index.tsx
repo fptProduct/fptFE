@@ -83,7 +83,7 @@ const NotificationsPage = () => {
         </div>
       </NavBar>
 
-      <div className="mx-auto mt-[72px] max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
+      <div className="mx-auto max-w-[393px] px-4 pb-20 pt-8 sm:max-w-[560px] md:px-0 lg:pb-5">
         <div className="input-gradient mx-auto flex h-[42px] w-max items-center rounded-full border border-lightGray p-1">
           {tabs.map((tab) => (
             <ButtonNavigate

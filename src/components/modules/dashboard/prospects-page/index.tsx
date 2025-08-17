@@ -374,7 +374,7 @@ const ProspectsPage = () => {
         </Table>
       </div>
 
-      <div className="mt-[130px] xl:mt-[175px]">
+      <div className="mt-[58px] bg-blackViolet pb-14 xl:mt-[103px] xl:pb-0">
         <TableData
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}
