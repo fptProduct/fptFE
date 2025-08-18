@@ -84,7 +84,7 @@ const EditOption = ({
       <motion.div
         ref={editRef}
         className={cn(
-          "background-calendar filter-blur input-border relative h-[745px] w-[400px] cursor-default overflow-y-auto rounded-xl border p-3 scrollbar-hide",
+          "background-calendar filter-blur input-border relative h-[680px] w-[400px] cursor-default overflow-y-auto rounded-xl border p-3 scrollbar-hide md:h-[750px] lg:h-[650px] 2xl:h-[745px]",
           className,
         )}
         onClick={(e) => {
