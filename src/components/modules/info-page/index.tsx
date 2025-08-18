@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
@@ -9,6 +10,9 @@ import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { getColorScheme } from "@/utils/colorScheme";
 
+import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
+import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
+
 // Mock user data - in a real app, this would come from an API
 const mockUsers = {
   "user-1": {
@@ -19,12 +23,12 @@ const mockUsers = {
     backgroundColor: "#ffffff",
     widgets: [
       {
-        icon: "/assets/contact-icon.svg",
+        icon: "/assets/contact-icon.svg#id",
         name: "Contact",
         url: "#",
       },
       {
-        icon: "/assets/exchange-icon.svg",
+        icon: "/assets/exchange-icon.svg#id",
         name: "Exchange",
         url: "#",
       },
@@ -33,12 +37,12 @@ const mockUsers = {
     widgetTextColor: "#ffffff",
     selectedSocialNetworks: [
       {
-        icon: "/assets/facebook-icon.svg",
+        icon: "/assets/facebook-icon.svg#id",
         name: "Facebook",
         value: "facebook",
       },
       {
-        icon: "/assets/x-icon.svg",
+        icon: "/assets/x-icon.svg#id",
         name: "x",
         value: "x",
       },
@@ -52,7 +56,7 @@ const mockUsers = {
     backgroundColor: "#ffffff",
     widgets: [
       {
-        icon: "/assets/contact-icon.svg",
+        icon: "/assets/contact-icon.svg#id",
         name: "Get in Touch",
         url: "#",
       },
@@ -61,12 +65,12 @@ const mockUsers = {
     widgetTextColor: "#ffffff",
     selectedSocialNetworks: [
       {
-        icon: "/assets/linkedin-icon.svg",
+        icon: "/assets/linkedin-icon.svg#id",
         name: "LinkedIn",
         value: "linkedin",
       },
       {
-        icon: "/assets/instagram-icon.svg",
+        icon: "/assets/instagram-icon.svg#id",
         name: "Instagram",
         value: "instagram",
       },
@@ -80,12 +84,12 @@ const mockUsers = {
     backgroundColor: "#0f0915",
     widgets: [
       {
-        icon: "/assets/youtube-icon.svg",
+        icon: "/assets/youtube-icon.svg#id",
         name: "Portfolio",
         url: "#",
       },
       {
-        icon: "/assets/contact-icon.svg",
+        icon: "/assets/contact-icon.svg#id",
         name: "Contact",
         url: "#",
       },
@@ -94,12 +98,12 @@ const mockUsers = {
     widgetTextColor: "#ffffff",
     selectedSocialNetworks: [
       {
-        icon: "/assets/x-icon.svg",
+        icon: "/assets/x-icon.svg#id",
         name: "Behance",
         value: "behance",
       },
       {
-        icon: "/assets/dribbble-icon.svg",
+        icon: "/assets/youtube-icon.svg#id",
         name: "Dribbble",
         value: "dribbble",
       },
@@ -108,6 +112,8 @@ const mockUsers = {
 };
 
 const InfoPage = () => {
+  const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -140,7 +146,7 @@ const InfoPage = () => {
     selectedSocialNetworks,
   } = userData;
 
-  const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg } =
+  const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
     getColorScheme(backgroundColor);
 
   const handleBack = () => {
@@ -167,7 +173,23 @@ const InfoPage = () => {
       </div>
 
       {/* Content */}
-      <div className="scrollbar-hide container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto p-6 pb-24">
+      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto p-6 pb-24 scrollbar-hide">
+        <div
+          className={cn(
+            "flex w-full items-center justify-between px-4",
+            textMain,
+          )}
+        >
+          <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
+            <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+          </button>
+          <button
+            className={cn("rounded-full border p-2", btnBg, borderDark)}
+            onClick={() => setIsPopupOpen(true)}
+          >
+            <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+          </button>
+        </div>
         {/* App Icon */}
         <div className="flex flex-col items-center">
           <div
@@ -196,7 +218,7 @@ const InfoPage = () => {
           {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
             <div
               className={cn(
-                "mt-2 flex items-center gap-2 text-sm text-white",
+                "mt-2 flex items-center justify-center gap-2 text-sm",
                 textMain,
               )}
             >
@@ -221,7 +243,11 @@ const InfoPage = () => {
               textMain,
             )}
           >
-            <AppIcon src="/assets/download-icon.svg" width={18} height={18} />
+            <AppIcon
+              src="/assets/download-icon.svg#id"
+              width={18}
+              height={18}
+            />
             <p className={cn("text-sm font-medium", textMain)}>
               Installer l'application
             </p>
@@ -233,7 +259,7 @@ const InfoPage = () => {
               textMain,
             )}
           >
-            <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
+            <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
             <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>
@@ -249,7 +275,7 @@ const InfoPage = () => {
               textMain,
             )}
           >
-            <AppIcon src="/assets/contact-icon.svg" width={18} height={18} />
+            <AppIcon src="/assets/contact-icon.svg#id" width={18} height={18} />
             Contact
           </button>
           <button
@@ -258,10 +284,23 @@ const InfoPage = () => {
               btnLightBg,
               textMain,
             )}
+            onClick={() => {
+              setIsExchangePopupOpen(true);
+            }}
           >
-            <AppIcon src="/assets/exchange-icon.svg" width={18} height={18} />
+            <AppIcon
+              src="/assets/exchange-icon.svg#id"
+              width={18}
+              height={18}
+            />
             Échange
           </button>
+
+          {isExchangePopupOpen && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center">
+              <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+            </div>
+          )}
         </div>
 
         {/* widgets */}
@@ -278,7 +317,7 @@ const InfoPage = () => {
               >
                 <AppIcon
                   src={widget.icon}
-                  className="absolute left-2 top-1/2 size-5 -translate-y-1/2"
+                  className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
                 />
                 <span className="flex-1 text-sm">{widget.name}</span>
               </div>
@@ -286,6 +325,10 @@ const InfoPage = () => {
           </div>
         )}
       </div>
+
+      {isPopupOpen && (
+        <QrPopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} />
+      )}
     </div>
   );
 };

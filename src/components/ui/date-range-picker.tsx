@@ -259,7 +259,11 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
                     selectedPreset
                   : "Sélectionner une période"}
               </span>
-              <img src="/assets/chevron-down-icon.svg" width={10} height={10} />
+              <img
+                src="/assets/chevron-down-icon.svg#id"
+                width={10}
+                height={10}
+              />
             </Button>
             <Button
               variant="outline"
@@ -270,7 +274,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
             >
               <div className="text-lavenderGray">
                 <AppIcon
-                  src="/assets/calendar-icon.svg"
+                  src="/assets/calendar-icon.svg#id"
                   width={14}
                   height={14}
                 />
@@ -286,7 +290,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
             icon={
               <div className="text-lavenderGray">
                 <AppIcon
-                  src="/assets/calendar-icon.svg"
+                  src="/assets/calendar-icon.svg#id"
                   width={14}
                   height={14}
                 />

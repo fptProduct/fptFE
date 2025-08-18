@@ -59,19 +59,11 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
     },
   });
 
-  const handleOpenMenuRole = () => {
-    setIsOpenMenuRole(true);
-  };
-
   const handleOpenMenuAddTo = () => {
     setIsOpenMenuAddTo(true);
   };
 
-  const handleSelectRole = (
-    e: React.MouseEvent<HTMLSpanElement>,
-    value: string,
-  ) => {
-    e.stopPropagation();
+  const handleSelectRole = (value: string) => {
     setSelectedValueRole(value);
     setIsOpenMenuRole(false);
   };
@@ -135,10 +127,6 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
                     {...field}
                     placeholder="Adresse email"
                     error={error?.message}
-                    className={cn(
-                      (isOpenMenuRole || isOpenMenuAddTo) &&
-                        "pointer-events-none",
-                    )}
                   />
                 </>
               )}
@@ -149,30 +137,21 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
             <div className="flex items-center justify-between">
               <BaseLabel title="Rôles" />
               <AppIcon
-                src="/assets/question-mark-icon.svg"
+                src="/assets/question-mark-icon.svg#id"
                 width={12}
                 height={12}
                 className="mt-[1px]"
               />
             </div>
-            <div className="relative">
-              <SelectMenu
-                selectedValue={selectedValueRole}
-                onOpen={handleOpenMenuRole}
-                className={cn(
-                  "input-gradient filter-blur input-border w-full border bg-mutedAubergine",
-                  (isOpenMenuRole || isOpenMenuAddTo) && "pointer-events-none",
-                )}
-              />
-
-              <DropdownOption
-                isOpen={isOpenMenuRole}
-                onClose={() => setIsOpenMenuRole(false)}
-                options={options || []}
-                handleSelect={handleSelectRole}
-                className="left-0 right-0 w-full !bg-midnightPlum"
-              />
-            </div>
+            <DropdownOption
+              isOpen={isOpenMenuRole}
+              setIsOpen={setIsOpenMenuRole}
+              options={options || []}
+              selectedValue={selectedValueRole}
+              handleSelect={handleSelectRole}
+              className="w-full bg-midnightPlum"
+              classNameContent="w-[var(--radix-popover-trigger-width)]"
+            />
           </div>
 
           <div className="mt-3 space-y-[1px]">
@@ -184,7 +163,7 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
                 onOpen={handleOpenMenuAddTo}
                 className={cn(
                   "input-gradient input-border w-full border",
-                  (isOpenMenuRole || isOpenMenuAddTo) && "pointer-events-none",
+                  isOpenMenuAddTo && "pointer-events-none",
                 )}
               />
 

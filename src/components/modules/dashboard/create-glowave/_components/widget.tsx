@@ -26,46 +26,47 @@ import SortableWidgetCard from "./sortable-widget-card";
 import UpdatePersonalWidget from "./update-personal-widget";
 
 const SOCIAL_MEDIA = [
-  { icon: "/assets/pdf-icon.svg", name: "PDF" },
-  { icon: "/assets/instagram-icon.svg", name: "Instagram" }, //
-  { icon: "/assets/facebook-icon.svg", name: "Facebook" }, //
-  { icon: "/assets/calendly-icon.svg", name: "Calendly" }, //
-  { icon: "/assets/uber-eats-icon.svg", name: "Uber Eats" }, //
-  { icon: "/assets/youtube-icon.svg", name: "Youtube" }, //
-  { icon: "/assets/x-icon.svg", name: "X" }, //
-  { icon: "/assets/snapchat-icon.svg", name: "Snapchat" }, //
-  { icon: "/assets/linkedin-icon.svg", name: "Linkedin" },
-  { icon: "/assets/discord-icon.svg", name: "Discord" },
-  { icon: "/assets/thread-icon.svg", name: "Threads" },
-  { icon: "/assets/planity-icon.svg", name: "Planity" },
-  { icon: "/assets/tiktok-icon.svg", name: "TikTok" },
-  { icon: "/assets/aibnb-icon.svg", name: "Airbnb" },
-  { icon: "/assets/avis-google-icon.svg", name: "Avis Google" },
-  { icon: "/assets/whatsapp-icon.svg", name: "WhatsApp" },
-  { icon: "/assets/pinterest-icon.svg", name: "Pinterest" },
-  { icon: "/assets/teams-icon.svg", name: "Teams" },
-  { icon: "/assets/slack-icon.svg", name: "Slack" },
-  { icon: "/assets/doctolib-icon.svg", name: "Doctolib" },
-  { icon: "/assets/simplybook-icon.svg", name: "SimplyBook" },
-  { icon: "/assets/google-agenda-icon.svg", name: "Google Agenda" },
-  { icon: "/assets/bien-ici-icon.svg", name: "Bien ici" },
-  { icon: "/assets/se-loger-icon.svg", name: "Se Loger" },
-  { icon: "/assets/booking-icon.svg", name: "Booking" },
-  { icon: "/assets/deliveroo-icon.svg", name: "Deliveroo" },
-  { icon: "/assets/just-eat-icon.svg", name: "Just Eat" },
-  { icon: "/assets/the-fork-icon.svg", name: "The Fork" },
-  { icon: "/assets/trustpilot-icon.svg", name: "Trustpilot" },
-  { icon: "/assets/telephone-icon.svg", name: "Téléphone" },
-  { icon: "/assets/mail-icon.svg", name: "Mail" },
-  { icon: "/assets/google-maps-icon.svg", name: "Google Maps" },
-  { icon: "/assets/app-store-icon.svg", name: "App Store" },
-  { icon: "/assets/google-play-icon.svg", name: "Google Play" },
-  { icon: "/assets/dropbox-icon.svg", name: "Dropbox" },
-  { icon: "/assets/google-drive-icon.svg", name: "Google drive" },
+  { icon: "/assets/pdf-icon.svg#id", name: "PDF" },
+  { icon: "/assets/instagram-icon.svg#id", name: "Instagram" },
+  { icon: "/assets/facebook-icon.svg#id", name: "Facebook" },
+  { icon: "/assets/calendly-icon.svg#id", name: "Calendly" },
+  { icon: "/assets/uber-eats-icon.svg#id", name: "Uber Eats" },
+  { icon: "/assets/youtube-icon.svg#id", name: "Youtube" },
+  { icon: "/assets/x-icon.svg#id", name: "X" },
+  { icon: "/assets/snapchat-icon.svg#id", name: "Snapchat" },
+  { icon: "/assets/linkedin-icon.svg#id", name: "Linkedin" },
+  { icon: "/assets/discord-icon.svg#id", name: "Discord" },
+  { icon: "/assets/thread-icon.svg#id", name: "Threads" },
+  { icon: "/assets/planity-icon.svg#id", name: "Planity" },
+  { icon: "/assets/tiktok-icon.svg#id", name: "TikTok" },
+  { icon: "/assets/aibnb-icon.svg#id", name: "Airbnb" },
+  { icon: "/assets/avis-google-icon.svg#id", name: "Avis Google" },
+  { icon: "/assets/whatsapp-icon.svg#id", name: "WhatsApp" },
+  { icon: "/assets/pinterest-icon.svg#id", name: "Pinterest" },
+  { icon: "/assets/teams-icon.svg#id", name: "Teams" },
+  { icon: "/assets/slack-icon.svg#id", name: "Slack" },
+  { icon: "/assets/doctolib-icon.svg#id", name: "Doctolib" },
+  { icon: "/assets/simplybook-icon.svg#id", name: "SimplyBook" },
+  { icon: "/assets/google-agenda-icon.svg#id", name: "Google Agenda" },
+  { icon: "/assets/bien-ici-icon.svg#id", name: "Bien ici" },
+  { icon: "/assets/se-loger-icon.svg#id", name: "Se Loger" },
+  { icon: "/assets/booking-icon.svg#id", name: "Booking" },
+  { icon: "/assets/deliveroo-icon.svg#id", name: "Deliveroo" },
+  { icon: "/assets/just-eat-icon.svg#id", name: "Just Eat" },
+  { icon: "/assets/the-fork-icon.svg#id", name: "The Fork" },
+  { icon: "/assets/trustpilot-icon.svg#id", name: "Trustpilot" },
+  { icon: "/assets/telephone-icon.svg#id", name: "Téléphone" },
+  { icon: "/assets/mail-icon.svg#id", name: "Mail" },
+  { icon: "/assets/google-maps-icon.svg#id", name: "Google Maps" },
+  { icon: "/assets/app-store-icon.svg#id", name: "App Store" },
+  { icon: "/assets/google-play-icon.svg#id", name: "Google Play" },
+  { icon: "/assets/dropbox-icon.svg#id", name: "Dropbox" },
+  { icon: "/assets/google-drive-icon.svg#id", name: "Google drive" },
 ];
 
 interface WidgetProps {
   profileMode?: "glowave" | "module";
+  isEditMode?: boolean;
   widgets: Array<{
     icon: string;
     name: string;
@@ -75,14 +76,19 @@ interface WidgetProps {
     React.SetStateAction<Array<{ icon: string; name: string; url: string }>>
   >;
 }
-const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
+const WidgetPage = ({
+  profileMode,
+  isEditMode = false,
+  widgets,
+  setSavedWidgets,
+}: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
   const [showCard, setShowCard] = useState(false);
   const [showPersonalWidget, setShowPersonalWidget] = useState(false);
   const [showAddSocial, setShowAddSocial] = useState(false);
   const [showCustomWidget, setShowCustomWidget] = useState(false);
-  const isModule = profileMode === "module";
+  const isModule = profileMode === "module" && !isEditMode;
   const [selectedSocialMedia, setSelectedSocialMedia] = useState<{
     icon: string;
     name: string;
@@ -220,12 +226,14 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
       <SelectPicture
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
+        onWidgetAdded={handleWidgetAdded}
       />
     ) : (
       <PersonalWidget
         selectedSocialMedia={selectedSocialMedia}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
+        onWidgetAdded={handleWidgetAdded}
       />
     );
   }
@@ -246,6 +254,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
         selectedSocialMedia={null}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
+        onWidgetAdded={handleWidgetAdded}
       />
     );
   }
@@ -276,7 +285,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
             )}
           >
             <CommonButton className="w-full" onClick={() => setShowCard(true)}>
-              <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+              <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
               <span>Ajouter</span>
             </CommonButton>
           </div>
@@ -295,7 +304,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                     setSelected(null);
                   }}
                 >
-                  <AppIcon src="/assets/Close.svg" width={18} height={18} />
+                  <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
                 </button>
               </div>
 
@@ -310,7 +319,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                       placeholder="Rechercher"
                       icon={
                         <AppIcon
-                          src="/assets/search-icon.svg"
+                          src="/assets/search-icon.svg#id"
                           width={18}
                           height={18}
                         />
@@ -328,14 +337,14 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                   <div className="flex items-center gap-2">
                     <button onClick={scrollLeft}>
                       <AppIcon
-                        src="/assets/arrow-left-1.svg"
+                        src="/assets/arrow-left-1.svg#id"
                         width={9}
                         height={7}
                       />
                     </button>
                     <button onClick={scrollRight}>
                       <AppIcon
-                        src="/assets/arrow-right-1.svg"
+                        src="/assets/arrow-right-1.svg#id"
                         width={9}
                         height={7}
                       />
@@ -376,7 +385,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                     Voir tous les widgets
                   </p>
                   <AppIcon
-                    src="/assets/chevron-right-purple.svg"
+                    src="/assets/chevron-right-purple.svg#id"
                     width={7}
                     height={14}
                   />
@@ -393,7 +402,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
                   >
                     <div className="flex items-center gap-1 text-lavenderGray">
                       <AppIcon
-                        src="/assets/pencil-icon.svg"
+                        src="/assets/pencil-icon.svg#id"
                         width={18}
                         height={18}
                       />
@@ -428,7 +437,7 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
             items={widgets.map((_, i) => i)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="mt-6 space-y-4">
+            <div className="mb-16 mt-6 space-y-4 sm:mb-0">
               {widgets.map((widget, index) => (
                 <SortableWidgetCard
                   key={index}
@@ -445,9 +454,9 @@ const WidgetPage = ({ profileMode, widgets, setSavedWidgets }: WidgetProps) => {
 
       {/* Empty state - only show when no widgets and card is not shown */}
       {widgets.length === 0 && (
-        <div className="mt-6 flex flex-col items-center justify-center">
+        <div className="mb-16 mt-6 flex flex-col items-center justify-center sm:mb-0">
           <AppIcon
-            src="/assets/logo.svg"
+            src="/assets/logo.svg#id"
             width={70}
             height={70}
             className="mt-4"

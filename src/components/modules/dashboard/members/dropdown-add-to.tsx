@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 
+import useClickOutside from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
 
 interface DropdownAddToProps {
@@ -20,24 +21,14 @@ const DropdownAddTo = ({
   className = "",
 }: DropdownAddToProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        onClose();
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [onClose]);
+
+  useClickOutside(dropdownRef, onClose);
 
   return (
     <div
       ref={dropdownRef}
       className={cn(
-        "input-gradient filter-blur input-border absolute left-0 top-full z-50 w-[232px] rounded-xl border py-[10px] transition-all duration-300 ease-in-out",
+        "input-gradient filter-blur input-border absolute left-0 top-[38px] z-50 w-[232px] rounded-xl border py-[10px] transition-all duration-300 ease-in-out",
         isOpen ? "opacity-100" : "pointer-events-none opacity-0",
         className,
       )}
@@ -45,7 +36,7 @@ const DropdownAddTo = ({
       <div className="input-border border-b px-[18px] pb-3 text-sm font-medium text-mutedPurpleGray">
         Rechercher
       </div>
-      <div className="flex flex-col px-[10px] pt-1">
+      <div className="flex h-[130px] flex-col overflow-auto px-[10px] pt-1 custom-scrollbar">
         {options.map((option) => (
           <span
             key={option.value}

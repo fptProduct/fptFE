@@ -85,8 +85,8 @@ const TableData = ({
   //   updatePage(pageNum - 1);
   // };
 
-  const handleOptionClick = (rowIndex: number) => {
-    setOpenEditOptions(openEditOptions === rowIndex ? null : rowIndex);
+  const handleOptionClick = (id: number) => {
+    setOpenEditOptions(id);
   };
 
   const handleCloseEditOptions = () => {
@@ -126,12 +126,12 @@ const TableData = ({
                 <span>{dateColumn.label}</span>
                 <div className="flex flex-col">
                   <AppIcon
-                    src="/assets/sort-up-icon.svg"
+                    src="/assets/sort-up-icon.svg#id"
                     width={8}
                     height={8}
                   />
                   <AppIcon
-                    src="/assets/sort-down-icon.svg"
+                    src="/assets/sort-down-icon.svg#id"
                     width={8}
                     height={8}
                   />
@@ -160,7 +160,7 @@ const TableData = ({
               <TableCell className="input-border border-y px-0">
                 <div
                   className="relative mx-auto flex size-[18px] cursor-pointer items-center justify-center gap-[2px] rounded-full border border-lavenderGray"
-                  onClick={() => handleOptionClick(index)}
+                  onClick={() => handleOptionClick(row.id)}
                 >
                   {Array.from({ length: 3 }).map((_, index) => (
                     <div
@@ -168,17 +168,11 @@ const TableData = ({
                       className="size-[2px] rounded-full bg-lavenderGray"
                     ></div>
                   ))}
-                  {openEditOptions === index && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-30 cursor-default bg-transparent"
-                        onClick={handleCloseEditOptions}
-                      ></div>
-                      <EditOption
-                        className="absolute left-0 top-0 z-40"
-                        onCloseEditOptions={handleCloseEditOptions}
-                      />
-                    </>
+                  {openEditOptions === row.id && (
+                    <EditOption
+                      className="fixed right-0 top-1 z-40 md:top-[130px]"
+                      onCloseEditOptions={handleCloseEditOptions}
+                    />
                   )}
                 </div>
               </TableCell>
@@ -293,7 +287,7 @@ const TableData = ({
         </p>
       </div> */}
 
-      <div className="sticky bottom-[62px] flex h-[47px] w-full items-center justify-between border-t bg-blackViolet px-4 py-2 lg:bottom-0">
+      <div className="sticky bottom-[63px] flex h-[47px] w-full items-center justify-between border-t bg-blackViolet px-4 py-2 lg:bottom-0">
         <div className="hidden flex-1 sm:block"></div>
         <Pagination
           currentPage={currentPage + 1}

@@ -70,19 +70,19 @@ interface MessNotificationProps {
 const MessNotification = ({ activeTab }: MessNotificationProps) => {
   return (
     <div>
-      <SectionCard title="Programmée">
+      <SectionCard title="Programmée" className="mt-[30px]">
         {scheduledCards.map((card, index) => (
           <CardItem key={index} card={card} type="scheduled" tab={activeTab} />
         ))}
       </SectionCard>
 
-      <SectionCard title="Brouillon">
+      <SectionCard title="Brouillon" className="mt-[30px]">
         {draftCards.map((card, index) => (
           <CardItem key={index} card={card} type="draft" tab={activeTab} />
         ))}
       </SectionCard>
 
-      <SectionCard title="Historique">
+      <SectionCard title="Historique" className="mt-[30px]">
         {sentCards.map((card, index) => (
           <CardItem key={index} card={card} type="sent" />
         ))}

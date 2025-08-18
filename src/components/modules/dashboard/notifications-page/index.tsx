@@ -66,7 +66,7 @@ const NotificationsPage = () => {
         <div className="flex w-full items-center justify-between">
           <p className="text-lg font-semibold">Notification</p>
           <CommonButton variant="primary" className="z-40">
-            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+            <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <div
               onClick={handleRedirect(activeTab)}
               className="hidden text-base md:block"
@@ -83,7 +83,7 @@ const NotificationsPage = () => {
         </div>
       </NavBar>
 
-      <div className="mx-auto mt-[72px] max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
+      <div className="mx-auto max-w-[393px] px-4 pb-20 pt-8 sm:max-w-[560px] md:px-0 lg:pb-5">
         <div className="input-gradient mx-auto flex h-[42px] w-max items-center rounded-full border border-lightGray p-1">
           {tabs.map((tab) => (
             <ButtonNavigate
@@ -110,7 +110,7 @@ const NotificationsPage = () => {
                 placeholder="Rechercher"
                 icon={
                   <AppIcon
-                    src="/assets/search-icon.svg"
+                    src="/assets/search-icon.svg#id"
                     width={18}
                     height={18}
                   />
@@ -122,7 +122,11 @@ const NotificationsPage = () => {
           <button type="submit">
             <ButtonAction
               icon={
-                <AppIcon src="/assets/filter-icon.svg" width={14} height={14} />
+                <AppIcon
+                  src="/assets/filter-icon.svg#id"
+                  width={14}
+                  height={14}
+                />
               }
             />
           </button>

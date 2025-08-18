@@ -33,7 +33,7 @@ export default defineConfig({
       devOptions: {
         enabled: true,
         type: "module",
-        navigateFallback: "index.html",
+        // navigateFallback: "index.html",
       },
 
       manifest: {
@@ -42,7 +42,7 @@ export default defineConfig({
         description: "Custom PWA with dynamic icon",
         start_url: "/info/user-3",
         display: "standalone",
-        orientation: "portrait",
+        orientation: "any",
         background_color: "#FFFF00",
         theme_color: "#000",
         scope: "/",
@@ -52,43 +52,7 @@ export default defineConfig({
         icons: [
           {
             src: "icons/IMGPNG.png",
-            sizes: "72x72",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/IMGPNG.png",
-            sizes: "96x96",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/IMGPNG.png",
-            sizes: "128x128",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/IMGPNG.png",
-            sizes: "144x144",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/IMGPNG.png",
-            sizes: "152x152",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/IMGPNG.png",
             sizes: "192x192",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/IMGPNG.png",
-            sizes: "384x384",
             type: "image/png",
             purpose: "any",
           },
@@ -97,18 +61,6 @@ export default defineConfig({
             sizes: "512x512",
             type: "image/png",
             purpose: "any",
-          },
-          {
-            src: "icons/IMGPNG.png",
-            sizes: "192x192",
-            type: "image/png",
-            purpose: "maskable",
-          },
-          {
-            src: "icons/ADDRESSPNG.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable",
           },
         ],
       },

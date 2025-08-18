@@ -85,9 +85,9 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
             onClick={toggleShowPassword}
           >
             {showPassword ? (
-              <AppIcon src="/assets/eye-icon.svg" />
+              <AppIcon src="/assets/eye-icon.svg#id" />
             ) : (
-              <AppIcon src="/assets/hide-eye-icon.svg" />
+              <AppIcon src="/assets/hide-eye-icon.svg#id" />
             )}
           </span>
         )}
@@ -96,7 +96,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
             className="absolute right-[10px] top-1/2 -translate-y-1/2 cursor-pointer"
             onClick={handleClear}
           >
-            <AppIcon src="/assets/close-icon.svg" />
+            <AppIcon src="/assets/close-icon.svg#id" />
           </span>
         )}
       </div>

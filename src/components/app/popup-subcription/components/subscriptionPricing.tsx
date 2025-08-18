@@ -3,17 +3,20 @@ import Slider from "@mui/material/Slider";
 
 import InfoCard from "@/components/app/popup-subcription/components/info";
 import ButtonPrimary from "@/components/common/button-primary";
-import TitleCommon from "@/components/common/title";
 
 import tags from "@/assets/Tags.svg";
 import { cn } from "@/lib/utils";
 
 interface SubscriptionPricingProps {
-  setCheck: (check: boolean) => void;
+  setCheck?: (check: boolean) => void;
   isAnnual: boolean;
   setIsAnnual: (val: boolean) => void;
   memberCount: number;
   setMemberCount: (val: number) => void;
+  classNameContent?: string;
+  title?: string;
+  className?: string;
+  description?: string;
 }
 
 const SLIDER_MARKS = [
@@ -32,6 +35,10 @@ const SubscriptionPricing = ({
   setIsAnnual,
   memberCount,
   setMemberCount,
+  classNameContent = "",
+  className,
+  title,
+  description,
 }: SubscriptionPricingProps) => {
   const {
     formState: { isSubmitting: isLoading },
@@ -55,25 +62,30 @@ const SubscriptionPricing = ({
   };
 
   const handleClick = () => {
-    setCheck(true);
+    setCheck?.(true);
   };
 
   return (
-    <div className="w-[390px] sm:w-[460px]">
-      <div className="relative px-8 sm:px-8">
+    <div className={cn("w-[390px] sm:w-[460px]", className)}>
+      <div className={cn("relative px-8", classNameContent)}>
         <div
-          className="bg-glowave-gradient pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
+          className="bg-glowave-gradient pointer-events-none absolute left-1/2 top-[200px] z-0 h-[400px] w-full -translate-x-1/2 -translate-y-1/2 rounded-full sm:w-[400px]"
           aria-hidden="true"
         />
         <div className="mx-auto w-full max-w-lg">
           {/* Header */}
           <div className="mb-[30px] text-center">
-            <TitleCommon
-              title="Choisir un abonnement"
-              className="text-[48px]"
-            />
+            <div className="font-bold">
+              <p
+                className={cn(
+                  "title-gradient text-center text-[48px] font-bold leading-[52px]",
+                )}
+              >
+                {title}
+              </p>
+            </div>
             <p className="mt-[10px] text-sm font-medium leading-none text-lavenderGray">
-              Commencez l'aventure GloWave
+              {description}
             </p>
           </div>
 

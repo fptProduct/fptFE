@@ -6,7 +6,7 @@ const WalletCardMesClient = () => {
     <CardNotification className="my-[30px] p-3" shadow>
       {/* Header */}
       <p className="mb-2 flex items-center gap-[6px] text-base font-semibold text-lavenderGray">
-        <AppIcon src="/assets/wallet-icon.svg" width={16} height={16} />
+        <AppIcon src="/assets/wallet-icon.svg#id" width={16} height={16} />
         Mes commissions
       </p>
       {/* Buttons */}

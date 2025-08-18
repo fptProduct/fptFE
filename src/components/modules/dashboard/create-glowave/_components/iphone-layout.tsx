@@ -1,10 +1,17 @@
-import AppIcon from "@/components/app/app-icon";
+import { useState } from "react";
 
-import IconIphone from "@/assets/icon-iphone.svg";
+import AppIcon from "@/components/app/app-icon";
+import PwaInstallButton from "@/components/common/pwa-install-button";
+
 import Iphone from "@/assets/iphone.svg";
+// import IconIphone from "@/assets/iphone-icon.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
+
+import ExchangePopup from "./exchange-popup";
+import NotificationPopup from "./notification-popup";
+import QrPopup from "./qr-popup";
 
 interface IphoneLayoutProps {
   title?: string;
@@ -35,8 +42,12 @@ const IphoneLayout = ({
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",
 }: IphoneLayoutProps) => {
-  const { textMain, textSecondary, btnBg, btnLightBg } =
+  const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
+  const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  const [isQrPopup, setIsQrPopup] = useState(false);
+  const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
     <div className="flex w-[400px] justify-center py-5">
@@ -45,26 +56,53 @@ const IphoneLayout = ({
 
         {/* Dynamic Island */}
         <div className="absolute left-1/2 top-[20px] z-10 h-[30px] w-[95px] -translate-x-1/2 rounded-[20px] bg-black"></div>
-        <div className={cn(textMain)}>
-          <img
-            src={IconIphone}
+        <div className={cn(textMain, "absolute right-5 top-[32px] z-10")}>
+          {/* <img
+            src="/assets/icon-iphone.svg"
             alt=""
-            className="absolute right-5 top-[32px] z-10"
-          />
-          {/* <AppIcon src={IconIphone} className="absolute right-5 top-[32px] z-10" /> */}
+            // className="absolute right-5 top-[32px] z-10"
+          /> */}
+          <AppIcon src="/assets/icon-iphone.svg#id" width={235} height={11} />
         </div>
 
         {/* Content Area */}
         <div
-          className="scrollbar-hide absolute inset-x-[15px] inset-y-[10px] z-0 w-[90%] overflow-y-auto rounded-[40px] pt-14"
+          className="scrollbar-hide absolute inset-x-[15px] inset-y-[10px] z-0 flex w-[90%] flex-col items-end overflow-y-auto rounded-[40px] pt-14"
           style={{ backgroundColor }}
         >
+          <div
+            className={cn(
+              "flex w-full items-center justify-between px-4",
+              textMain,
+            )}
+          >
+            <button
+              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              onClick={() => {
+                setIsNotificationPopup(true);
+              }}
+            >
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+            </button>
+            <button
+              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              onClick={() => {
+                setIsQrPopup(true);
+              }}
+            >
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+            </button>
+
+            {isQrPopup && (
+              <QrPopup isOpen={isQrPopup} onClose={() => setIsQrPopup(false)} />
+            )}
+          </div>
           {/* All Content - Scrollable */}
           <div className="flex w-full flex-col items-center pb-6">
             {/* App Icon */}
             <div
               className={cn(
-                "mt-3 flex size-16 items-center justify-center rounded-full",
+                "flex size-16 items-center justify-center rounded-full",
                 btnBg,
               )}
             >
@@ -98,11 +136,7 @@ const IphoneLayout = ({
                 className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <AppIcon
-                    key={item.name}
-                    src={item.icon}
-                    // alt={item.name}
-                  />
+                  <AppIcon key={item.name} src={item.icon} />
                 ))}
                 {selectedSocialNetworks.length > 5 && (
                   <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
@@ -121,14 +155,19 @@ const IphoneLayout = ({
                   textMain,
                   "px-4 py-2",
                 )}
+                onClick={() => setIsPwaPopupOpen(true)}
               >
                 <AppIcon
-                  src="/assets/download-icon.svg"
+                  src="/assets/download-icon.svg#id"
                   width={18}
                   height={18}
                 />
                 <p className="text-sm">Installer l'application</p>
               </button>
+              <PwaInstallButton
+                isOpen={isPwaPopupOpen}
+                onClose={() => setIsPwaPopupOpen(false)}
+              />
 
               <button
                 className={cn(
@@ -137,7 +176,11 @@ const IphoneLayout = ({
                   textMain,
                 )}
               >
-                <AppIcon src="/assets/bell-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/bell-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
                 <p className="text-sm">Activer les notifications</p>
               </button>
 
@@ -151,7 +194,7 @@ const IphoneLayout = ({
                   )}
                 >
                   <AppIcon
-                    src="/assets/contact-icon.svg"
+                    src="/assets/contact-icon.svg#id"
                     width={18}
                     height={18}
                   />
@@ -163,9 +206,12 @@ const IphoneLayout = ({
                     btnLightBg,
                     textMain,
                   )}
+                  onClick={() => {
+                    setIsExchangePopupOpen(true);
+                  }}
                 >
                   <AppIcon
-                    src="/assets/exchange-icon.svg"
+                    src="/assets/exchange-icon.svg#id"
                     width={18}
                     height={18}
                   />
@@ -188,7 +234,7 @@ const IphoneLayout = ({
                   >
                     <AppIcon
                       src={widget.icon}
-                      className="absolute left-2 top-1/2 size-5 -translate-y-1/2"
+                      className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
                     />
                     <span className="flex-1 text-sm">{widget.name}</span>
                   </div>
@@ -197,6 +243,20 @@ const IphoneLayout = ({
             )}
           </div>
         </div>
+
+        {/* Exchange Popup - Positioned over the entire iPhone frame */}
+        {isExchangePopupOpen && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center">
+            <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+          </div>
+        )}
+
+        {/* Notification Popup - Positioned over the entire iPhone frame */}
+        {isNotificationPopup && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center">
+            <NotificationPopup onClose={() => setIsNotificationPopup(false)} />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { motion, Variants } from "framer-motion";
 
 import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
-import useLockScroll from "@/hooks/use-lock-scroll";
+// import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 
 import ComplementaryGroup from "./complementary-group";
@@ -17,14 +18,27 @@ interface EditOptionProps {
   onCloseEditOptions?: () => void;
 }
 
+const editVariants: Variants = {
+  hidden: {
+    opacity: 0,
+  },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.3,
+    },
+  },
+};
+
 const EditOption = ({
   className = "",
   onCloseEditOptions,
 }: EditOptionProps) => {
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const editRef = useRef<HTMLDivElement>(null);
 
-  useLockScroll(isOpenDeleteCard);
+  // useLockScroll(isOpenDeleteCard);
 
   const handleDownload = async () => {
     try {
@@ -41,6 +55,7 @@ const EditOption = ({
     try {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       toast.success("La fiche de contact a été supprimée");
+      onCloseEditOptions?.();
     } catch (error) {
       console.log(error);
       toast.error("Impossible de supprimer la fiche de contact");
@@ -49,16 +64,35 @@ const EditOption = ({
   const handleCloseDeleteCard = () => {
     setIsOpenDeleteCard(false);
   };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        editRef.current &&
+        !editRef.current.contains(event.target as Node) &&
+        !isOpenDeleteCard
+      ) {
+        onCloseEditOptions?.();
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [onCloseEditOptions, isOpenDeleteCard]);
+
   return (
     <>
-      <div
+      <motion.div
+        ref={editRef}
         className={cn(
-          "background-calendar filter-blur scrollbar-hide input-border relative h-[718px] w-[400px] cursor-default overflow-y-auto rounded-xl border p-3",
+          "background-calendar filter-blur input-border relative h-[680px] w-[400px] cursor-default overflow-y-auto rounded-xl border p-3 scrollbar-hide md:h-[750px] lg:h-[650px] 2xl:h-[745px]",
           className,
         )}
         onClick={(e) => {
           e.stopPropagation();
         }}
+        variants={editVariants}
+        initial="hidden"
+        animate="visible"
       >
         <ProspectGroup onClose={onCloseEditOptions} />
         <div className="mt-3">
@@ -85,7 +119,8 @@ const EditOption = ({
             Supprimer la fiche contact
           </p>
         </div>
-      </div>
+      </motion.div>
+
       {
         <>
           <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />

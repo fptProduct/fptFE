@@ -97,7 +97,7 @@ const Pagination: React.FC<PaginationProps> = ({
         )}
       >
         <AppIcon
-          src="/assets/return-icon.svg"
+          src="/assets/return-icon.svg#id"
           width={12}
           height={12}
           className="text-white"
@@ -147,7 +147,7 @@ const Pagination: React.FC<PaginationProps> = ({
         )}
       >
         <AppIcon
-          src="/assets/return-icon.svg"
+          src="/assets/return-icon.svg#id"
           width={12}
           height={12}
           className="rotate-180 text-white"

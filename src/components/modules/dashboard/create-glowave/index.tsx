@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
@@ -12,6 +12,7 @@ import Share from "@/assets/share.svg";
 import Sheet from "@/assets/sheet.svg";
 import Widget from "@/assets/widget.svg";
 import { RouteNames } from "@/services/app/route-names";
+import { getUserById } from "@/services/user-data";
 
 import ButtonAction from "../_components/button-action";
 import ButtonReturn from "../_components/button-return";
@@ -23,9 +24,8 @@ import DesignPage from "./_components/design";
 import IphoneLayout from "./_components/iphone-layout";
 import OptionsPopup from "./_components/options-popup";
 import Profil from "./_components/profil";
+import QrPopup from "./_components/qr-popup";
 import WidgetPage from "./_components/widget";
-
-import Optione from "/public/assets/setting-icon.svg";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
 
@@ -48,6 +48,7 @@ const CreateGlowave = () => {
     title: "",
     bio: "",
   });
+  const [showExchangePopup, setShowExchangePopup] = useState(false);
   const [selectedSocialNetworks, setSelectedSocialNetworks] = useState<
     {
       icon: string;
@@ -70,6 +71,43 @@ const CreateGlowave = () => {
   // Get profileMode from URL parameters, default to "glowave"
   const profileMode =
     (searchParams.get("mode") as "glowave" | "module") || "glowave";
+
+  // Check if we're in edit mode
+  const isEditMode = searchParams.get("edit") === "true";
+  const userId = searchParams.get("userId");
+
+  // Load user data if in edit mode
+  const [contactData, setContactData] = useState<any>(null);
+
+  useEffect(() => {
+    if (isEditMode && userId) {
+      // Find user by ID
+      const userData = getUserById(userId);
+
+      if (userData) {
+        setFormValues({
+          title: userData.name || "",
+          bio: userData.bio || "",
+        });
+        setPreview(userData.avatar || null);
+        setSelectedSocialNetworks([]); // Default empty for now
+        setSavedWidgets([]); // Default empty for now
+        setSelectedBgColor(userData.design?.backgroundColor || "#ffffff");
+        setSelectedWidgetBgColor(
+          userData.design?.widgetBackgroundColor || "#479d9d",
+        );
+        setSelectedIconColor(userData.design?.iconColor || "#ffffff");
+        const contactDataToSet = userData.contact || {
+          enabled: false,
+          lastName: "",
+          firstName: "",
+          phone: "",
+          email: "",
+        };
+        setContactData(contactDataToSet);
+      }
+    }
+  }, [isEditMode, userId]);
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
@@ -139,6 +177,7 @@ const CreateGlowave = () => {
             onFileChange={handleFileChange}
             onFieldChange={handleFieldChange}
             profileMode={profileMode}
+            isEditMode={isEditMode}
             selectedSocialNetworks={selectedSocialNetworks}
             onSocialNetworkAdd={handleSocialNetworkAdd}
             titleValue={formValues.title}
@@ -149,6 +188,7 @@ const CreateGlowave = () => {
         return (
           <DesignPage
             profileMode={profileMode}
+            isEditMode={isEditMode}
             selectedBgColor={selectedBgColor}
             selectedWidgetBgColor={selectedWidgetBgColor}
             selectedIconColor={selectedIconColor}
@@ -161,12 +201,19 @@ const CreateGlowave = () => {
         return (
           <WidgetPage
             profileMode={profileMode}
+            isEditMode={isEditMode}
             widgets={widgets}
             setSavedWidgets={setSavedWidgets}
           />
         );
       case "contact":
-        return <ContactPage profileMode={profileMode} />;
+        return (
+          <ContactPage
+            profileMode={profileMode}
+            isEditMode={isEditMode}
+            contactData={contactData}
+          />
+        );
       default:
         return null;
     }
@@ -182,7 +229,14 @@ const CreateGlowave = () => {
           <div className="hidden justify-center gap-[10px] md:flex">
             <div className="relative">
               <ButtonAction
-                icon={<img src={Optione} alt="Plus" width={18} height={18} />}
+                icon={
+                  <img
+                    src="/assets/setting-icon.svg"
+                    alt="Plus"
+                    width={18}
+                    height={18}
+                  />
+                }
                 onClick={() => setShowOptionsPopup(true)}
               />
 
@@ -193,13 +247,23 @@ const CreateGlowave = () => {
                 onOptionSelect={handleOptionSelect}
               />
             </div>
-            <CommonButton variant="secondary">
+            <CommonButton
+              variant="secondary"
+              onClick={() => setShowExchangePopup(true)}
+            >
               <div className="text-white">
                 <img src={Share} alt="Share" className="size-[18px]" />
               </div>
 
               <p className="text-base font-normal">Partager</p>
             </CommonButton>
+            {showExchangePopup && (
+              <QrPopup
+                isOpen={showExchangePopup}
+                onClose={() => setShowExchangePopup(false)}
+              />
+            )}
+
             <CommonButton variant="primary" className="">
               <p className="text-base font-normal">Publier</p>
             </CommonButton>
@@ -222,18 +286,30 @@ const CreateGlowave = () => {
       </NavBar>
 
       {/* Split Layout Content */}
-      <div className="mt-[72px] flex flex-col pt-[85px] lg:mt-8 lg:min-h-screen lg:flex-row lg:py-0">
+      <div className="flex flex-col lg:min-h-screen lg:flex-row">
         {/* Left Panel - Editing Form */}
-        <div className="flex-1 overflow-y-auto p-4 lg:pt-[72px]">
+        <div className="flex-1 overflow-y-auto p-4 pt-[100px] md:pt-8">
           <div className="mx-auto max-w-[600px]">
-            <div className="mb-3 text-base font-medium text-textMeglowave">
-              {profileMode === "module" ? (
-                <div className="flex items-center justify-center gap-2 text-center">
-                  <p>Team Support</p>
+            <div className="mb-3 font-medium text-textMeglowave">
+              {profileMode === "module" && !isEditMode ? (
+                <button className="flex w-full items-center justify-center gap-2">
+                  <p>Team exemple</p>
                   <img src={Pen} alt="Pen" />
-                </div>
+                </button>
               ) : (
-                <div className="text-center">GloWave sans modèle</div>
+                <div className="text-center">
+                  {isEditMode ? (
+                    <div className="flex justify-center">
+                      <p className="text-base">Team vente</p>
+                      <p className="mt-[1px] text-xs font-medium">?</p>
+                    </div>
+                  ) : (
+                    <div className="flex justify-center">
+                      <p className="text-base">GloWave sans modèle</p>
+                      <p className="mt-[1px] text-xs font-medium">?</p>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
             <div className="mb-[30px] flex items-center justify-center">
@@ -261,7 +337,7 @@ const CreateGlowave = () => {
         {/* Right Panel - Preview */}
         <div className="hidden min-h-screen bg-darkMode md:block md:min-h-0">
           <div className="sticky top-0 min-h-screen">
-            <p className="mt-8 p-[15px] text-xs text-lavenderGray">Preview</p>
+            <p className="p-[15px] text-xs text-lavenderGray">Preview</p>
             <div className="flex h-full items-center justify-center pb-20">
               <IphoneLayout
                 title={formValues.title}

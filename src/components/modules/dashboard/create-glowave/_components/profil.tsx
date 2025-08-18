@@ -39,6 +39,7 @@ interface ProfilProps {
   titleValue: string;
   bioValue?: string;
   profileMode?: "glowave" | "module";
+  isEditMode?: boolean;
   selectedSocialNetworks?: {
     icon: string;
     name: string;
@@ -58,6 +59,7 @@ const Profil = ({
   onFileChange,
   onFieldChange,
   profileMode = "glowave",
+  isEditMode = false,
   selectedSocialNetworks = [],
   titleValue,
   bioValue,
@@ -122,7 +124,7 @@ const Profil = ({
     }));
   };
 
-  const isModule = profileMode === "module";
+  const isModule = profileMode === "module" && !isEditMode;
 
   console.log("isOpen", isPopupOpen);
 
@@ -285,60 +287,62 @@ const Profil = ({
           </div>
         </div>
 
-        {/* Social Networks Section */}
-        <div className="mb-[30px] flex items-center gap-2 text-sm text-gray-400">
-          <div
-            className={cn(
-              "flex w-full justify-between",
-              isModule && "rounded-xl bg-lightGray p-3",
-            )}
-          >
-            {selectedSocialNetworks.length > 0 ? (
-              <div className="flex items-center gap-[10px]">
-                <div className="flex gap-3">
-                  {selectedSocialNetworks.map((network) => (
-                    <AppIcon
-                      key={network.value}
-                      src={network.icon}
-                      // alt={network.name}
-                      className="size-5"
-                    />
-                  ))}
+        {/* Social Networks Section - Hidden in edit mode */}
+        {!isEditMode && (
+          <div className="mb-[30px] flex items-center gap-2 text-sm text-gray-400">
+            <div
+              className={cn(
+                "flex w-full justify-between",
+                isModule && "rounded-xl bg-lightGray p-3",
+              )}
+            >
+              {selectedSocialNetworks.length > 0 ? (
+                <div className="flex items-center gap-[10px]">
+                  <div className="flex gap-3">
+                    {selectedSocialNetworks.map((network) => (
+                      <AppIcon
+                        key={network.value}
+                        src={network.icon}
+                        // alt={network.name}
+                        className="size-5"
+                      />
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => setIsPopupOpen(true)}
+                    className={cn(isModule && "opacity-50")}
+                  >
+                    <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => setIsPopupOpen(true)}
-                  className={cn(isModule && "opacity-50")}
-                >
-                  <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-[10px]">
-                Ajoutez vos réseaux sociaux
-                <button
-                  onClick={() => setIsPopupOpen(true)}
-                  className={cn(isModule && "opacity-50")}
-                >
-                  <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
-                </button>
-              </div>
-            )}
-            {isModule && (
-              <div className="">
-                <button onClick={() => handleLockToggle("social")}>
-                  <img
-                    src={lockStates.social ? LockIcon : UnlockIcon}
-                    alt={lockStates.social ? "lock" : "unlock"}
-                    className={cn(
-                      "size-6 rounded-sm p-[5px] transition-colors",
-                      lockStates.social ? "bg-LockRed" : "card-social",
-                    )}
-                  />
-                </button>
-              </div>
-            )}
+              ) : (
+                <div className="flex items-center gap-[10px]">
+                  Ajoutez vos réseaux sociaux
+                  <button
+                    onClick={() => setIsPopupOpen(true)}
+                    className={cn(isModule && "opacity-50")}
+                  >
+                    <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
+                  </button>
+                </div>
+              )}
+              {isModule && (
+                <div className="">
+                  <button onClick={() => handleLockToggle("social")}>
+                    <img
+                      src={lockStates.social ? LockIcon : UnlockIcon}
+                      alt={lockStates.social ? "lock" : "unlock"}
+                      className={cn(
+                        "size-6 rounded-sm p-[5px] transition-colors",
+                        lockStates.social ? "bg-LockRed" : "card-social",
+                      )}
+                    />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Social Network Popup */}
         <SocialNetworkPopup
@@ -367,7 +371,7 @@ const Profil = ({
       </div>
 
       {/* Left right chevron */}
-      <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1">
+      <div className="mx-auto mb-16 flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1 sm:mb-0">
         <button className="flex size-7 items-center justify-center rounded-full">
           <img src={Right} alt="Right" className="size-3" />
         </button>

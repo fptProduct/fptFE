@@ -1,12 +1,15 @@
+import { useRef } from "react";
+
 import CommonButton from "@/components/common/button";
 
+import useClickOutside from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
 
 import Check from "../notification-push-page/check";
 
 interface SelectAttachedProps {
   className?: string;
-  onClose?: () => void;
+  onClose: () => void;
   attached: { name: string }[];
 }
 const SelectAttached = ({
@@ -14,8 +17,13 @@ const SelectAttached = ({
   onClose,
   attached,
 }: SelectAttachedProps) => {
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useClickOutside(dropdownRef, onClose);
+
   return (
     <div
+      ref={dropdownRef}
       className={cn(
         "input-gradient filter-blur w-[232px] rounded-xl py-[10px]",
         className,
@@ -30,7 +38,7 @@ const SelectAttached = ({
           <Check
             key={item.name}
             title={item.name}
-            icon={"/assets/group-user-icon.svg"}
+            icon={"/assets/group-user-icon.svg#id"}
           />
         ))}
 

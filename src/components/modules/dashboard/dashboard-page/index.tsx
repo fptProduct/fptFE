@@ -30,7 +30,7 @@ const DashboardPage = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <p className="text-lg font-semibold">Dashboard</p>
       </NavBar>
-      <div className="dashboard-gradient1 py-[72px]">
+      <div className="px-3 pb-16 pt-3 lg:pb-3">
         <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2 lg:grid-cols-3">
           {chartTitles.map((title) => (
             <Chart key={title} title={title} />

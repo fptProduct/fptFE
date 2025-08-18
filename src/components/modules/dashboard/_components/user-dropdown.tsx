@@ -15,13 +15,11 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   if (!isOpen) return null;
 
   const handleLogout = () => {
-    // Xóa token và các dữ liệu khác
     AppActions.logout();
-    // Xóa check để không hiển thị popup khi đăng nhập lại
+
     localStorage.removeItem("check");
-    // Chuyển về trang sign-in
+
     navigate(RouteNames.SignIn);
-    // Đóng dropdown
     onClose();
   };
 
@@ -33,22 +31,22 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   }> = [
     {
       label: "Profil",
-      to: "#",
+      to: RouteNames.Profile,
       className: "text-white/80",
     },
     {
       label: "Facturation",
-      to: "#",
+      to: RouteNames.Billing,
       className: "text-white/80",
     },
-    {
-      label: "Commande",
-      to: "#",
-      className: "text-white/80",
-    },
+    // {
+    //   label: "Commande",
+    //   to: "#",
+    //   className: "text-white/80",
+    // },
     {
       label: "Notifications",
-      to: "#",
+      to: RouteNames.ManageNotifications,
       className: "text-white/80",
     },
     {
@@ -65,7 +63,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
 
       <div
         className={cn(
-          "absolute top-[calc(100%-25px)] z-50",
+          "absolute top-9 z-50",
           "min-w-[var(--sidebar-full-width)] overflow-hidden rounded-xl border border-white/10",
         )}
       >

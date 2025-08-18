@@ -61,6 +61,18 @@ const members: MemberCard[] = [
     email: "l.combe@anfci.fr",
     code: "GW-846964268-U4",
   },
+  {
+    avatar: "/assets/avatar.png",
+    name: "Laura Combe",
+    email: "l.combe@anfci.fr",
+    code: "GW-846964268-U4",
+  },
+  {
+    avatar: "/assets/avatar.png",
+    name: "Laura Combe",
+    email: "l.combe@anfci.fr",
+    code: "GW-846964268-U4",
+  },
 ];
 
 const Members = () => {
@@ -71,7 +83,7 @@ const Members = () => {
   useLockScroll(isOpenInvite);
 
   return (
-    <div>
+    <div className="">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex flex-1 items-center justify-between">
           <div className="flex">
@@ -84,18 +96,18 @@ const Members = () => {
             classNameContent="gap-1"
             onClick={() => setIsOpenInvite(true)}
           >
-            <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+            <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <span className="text-base">Inviter</span>
           </CommonButton>
         </div>
       </NavBar>
 
-      <div className="mx-auto mt-[72px] max-w-[560px] px-4 pt-4 md:px-0 md:pt-8">
+      <div className="mx-auto max-w-[560px] px-4 pb-5 pt-8 md:px-0">
         <div className="flex items-center justify-between">
           <div className="flex flex-1 items-center gap-1">
             <p className="text-base font-semibold">Gestion des rôles</p>
             <AppIcon
-              src="/assets/question-mark-icon.svg"
+              src="/assets/question-mark-icon.svg#id"
               width={12}
               height={12}
               className="mt-[1px]"
@@ -112,7 +124,7 @@ const Members = () => {
                   placeholder="Rechercher"
                   icon={
                     <AppIcon
-                      src="/assets/search-icon.svg"
+                      src="/assets/search-icon.svg#id"
                       width={18}
                       height={18}
                     />
@@ -126,13 +138,13 @@ const Members = () => {
               classNameContent="gap-1"
               onClick={() => setIsOpenInvite(true)}
             >
-              <AppIcon src="/assets/plus-icon.svg" width={12} height={12} />
+              <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
               <span className="text-base">Inviter</span>
             </CommonButton>
           </div>
         </div>
 
-        <div className="mt-[30px] space-y-3">
+        <div className="mt-[30px] space-y-3 pb-16 lg:pb-0">
           {members.map((member, index) => (
             <MemberCard key={index} {...member} options={options} />
           ))}

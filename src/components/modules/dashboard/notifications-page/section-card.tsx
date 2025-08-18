@@ -1,11 +1,12 @@
 interface SectionCardProps {
   title: string;
   children: React.ReactNode;
+  className?: string;
 }
 
-const SectionCard = ({ title, children }: SectionCardProps) => {
+const SectionCard = ({ title, children, className = "" }: SectionCardProps) => {
   return (
-    <div className="mb-[30px]">
+    <div className={className}>
       <p className="text-base font-medium text-lavenderGray">{title}</p>
       <div className="mt-3">
         <div className="space-y-[18px]">{children}</div>

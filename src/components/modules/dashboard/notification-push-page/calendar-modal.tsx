@@ -142,7 +142,7 @@ const CalendarModal = ({ onClose, onConfirm, defaultDate }: CalendarProps) => {
         onClick={handleConfirm}
       >
         <div className="text-white">
-          <AppIcon src="/assets/calendar-icon.svg" width={18} height={18} />
+          <AppIcon src="/assets/calendar-icon.svg#id" width={18} height={18} />
         </div>
         <span className="text-base">Programmer</span>
       </CommonButton>

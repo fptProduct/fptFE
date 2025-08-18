@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import AppIcon from "@/components/app/app-icon";
+// import IconIphone from "public/assets/icon-iphone.svg";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
-import IconIphone from "@/assets/icon-iphone.svg";
 import Iphone from "@/assets/iphone.svg";
 import LockIcon from "@/assets/lock-red.svg";
 import Pen from "@/assets/pen-icon.svg";
@@ -24,6 +25,7 @@ const iconList = ["/icons/IMGPNG.png", "/icons/ADDRESSPNG.png"];
 
 interface DesignProps {
   profileMode?: "glowave" | "module";
+  isEditMode?: boolean;
   selectedBgColor: string;
   selectedWidgetBgColor: string;
   selectedIconColor?: string;
@@ -34,6 +36,7 @@ interface DesignProps {
 
 const DesignPage = ({
   profileMode = "glowave",
+  isEditMode = false,
   selectedBgColor,
   selectedWidgetBgColor,
   selectedIconColor,
@@ -58,13 +61,14 @@ const DesignPage = ({
   }, []);
 
   // update manifest
-  const setAppTitle = (title: string) => {
-    if (title && title.trim() !== "") {
-      const savedThemeColor =
-        localStorage.getItem("customThemeColor") || "#000";
-      updateManifestWithIcon(selectedIcon, title, savedThemeColor);
-    }
-  };
+  const setAppTitle = useCallback(
+    (title: string) => {
+      if (title && title.trim() !== "") {
+        updateManifestWithIcon(selectedIcon, title);
+      }
+    },
+    [selectedIcon],
+  );
   const handleLockToggle = (section: string) => {
     setLockStates((prev) => ({
       ...prev,
@@ -78,8 +82,7 @@ const DesignPage = ({
   const handleSelect = (file: File) => {
     const url = URL.createObjectURL(file);
     setSelectedIcon(url);
-    const savedThemeColor = localStorage.getItem("customThemeColor") || "#000";
-    updateManifestWithIcon(url, appTitle, savedThemeColor);
+    updateManifestWithIcon(url, appTitle);
   };
 
   // // select Effacer
@@ -90,49 +93,61 @@ const DesignPage = ({
   const handleSelectIcon = (icon: string) => {
     setSelectedIcon(icon);
     // Cập nhật manifest với icon mới
-    const savedThemeColor = localStorage.getItem("customThemeColor") || "#000";
-    updateManifestWithIcon(icon, appTitle, savedThemeColor);
+    updateManifestWithIcon(icon, appTitle);
   };
-  const { control, watch } = useForm();
-  const appTitle = watch("title") || "ANFCI";
+  const { control, watch, setValue } = useForm();
+  const appTitle = watch("title") || "GloWave";
+
+  useEffect(() => {
+    const savedAppName = localStorage.getItem("customAppName");
+    if (savedAppName) {
+      setAppTitle(savedAppName);
+      setValue("title", savedAppName);
+      const savedIcon = localStorage.getItem("customIcon") || selectedIcon;
+      updateManifestWithIcon(savedIcon, savedAppName);
+    }
+  }, [setAppTitle, setValue, selectedIcon]);
 
   // Placeholder
   const placeholderApps = Array(3).fill(null);
 
   // Bottom
   const bottomApps = Array(4).fill(null);
-  const isModule = profileMode === "module";
+  const isModule = profileMode === "module" && !isEditMode;
 
   return (
     <>
       <div className="mt-[30px] md:px-0">
-        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-          {/* icon lock */}
-          {isModule && (
-            <div className="flex w-full justify-end">
-              <button onClick={() => handleLockToggle("color")}>
-                <img
-                  src={lockStates.color ? LockIcon : UnlockIcon}
-                  alt={lockStates.color ? "lock" : "unlock"}
-                  className={cn(
-                    "size-6 rounded-sm p-[5px] transition-colors",
-                    lockStates.color ? "bg-LockRed" : "card-social",
-                  )}
-                />
-              </button>
-            </div>
-          )}
-          <SelectColor
-            selectedIcon={selectedIcon}
-            appTitle={appTitle}
-            selectedBgColor={selectedBgColor}
-            selectedWidgetBgColor={selectedWidgetBgColor}
-            selectedIconColor={selectedIconColor}
-            onBgColorChange={onBgColorChange}
-            onWidgetBgColorChange={onWidgetBgColorChange}
-            onIconColorChange={onIconColorChange}
-          />
-        </div>
+        {/* SelectColor Section - Hidden in edit mode */}
+        {!isEditMode && (
+          <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+            {/* icon lock */}
+            {isModule && (
+              <div className="flex w-full justify-end">
+                <button onClick={() => handleLockToggle("color")}>
+                  <img
+                    src={lockStates.color ? LockIcon : UnlockIcon}
+                    alt={lockStates.color ? "lock" : "unlock"}
+                    className={cn(
+                      "size-6 rounded-sm p-[5px] transition-colors",
+                      lockStates.color ? "bg-LockRed" : "card-social",
+                    )}
+                  />
+                </button>
+              </div>
+            )}
+            <SelectColor
+              selectedIcon={selectedIcon}
+              appTitle={appTitle}
+              selectedBgColor={selectedBgColor}
+              selectedWidgetBgColor={selectedWidgetBgColor}
+              selectedIconColor={selectedIconColor}
+              onBgColorChange={onBgColorChange}
+              onWidgetBgColorChange={onWidgetBgColorChange}
+              onIconColorChange={onIconColorChange}
+            />
+          </div>
+        )}
         {/* input */}
         <div
           className={cn(
@@ -170,6 +185,11 @@ const DesignPage = ({
                     onChange={(e) => {
                       field.onChange(e);
                       setAppTitle(e.target.value);
+                      localStorage.setItem("customAppName", e.target.value);
+                      // Lấy lại icon từ localStorage nếu có
+                      const savedIcon =
+                        localStorage.getItem("customIcon") || selectedIcon;
+                      updateManifestWithIcon(savedIcon, e.target.value);
                     }}
                   />
                 </>
@@ -181,7 +201,7 @@ const DesignPage = ({
         {/* priview mobile */}
         <div
           className={cn(
-            "mt-6 flex flex-col gap-1 md:mt-[30px]",
+            "mb-16 mt-6 flex flex-col gap-1 sm:mb-0 md:mt-[30px]",
             isModule && "h-full rounded-xl bg-lightGray p-3",
           )}
         >
@@ -229,11 +249,18 @@ const DesignPage = ({
                     className="relative z-10 w-full md:w-auto"
                   />
                   <div className="absolute left-1/2 top-5 z-10 h-[30px] w-[95px] -translate-x-1/2 rounded-[20px] bg-black"></div>
-                  <img
-                    src={IconIphone}
-                    alt=""
-                    className="absolute right-5 top-7 z-10"
-                  />
+                  <div className="absolute right-5 top-[32px] z-10 text-black">
+                    {/* <img
+            src="/assets/icon-iphone.svg"
+            alt=""
+            // className="absolute right-5 top-[32px] z-10"
+          /> */}
+                    <AppIcon
+                      src="/assets/icon-iphone.svg#id"
+                      width={235}
+                      height={11}
+                    />
+                  </div>
                   {/* iPhone Screen Content */}
                   <div className="absolute inset-0 z-0 mx-auto flex w-[92%] flex-col items-center">
                     {/* Gradient Background */}

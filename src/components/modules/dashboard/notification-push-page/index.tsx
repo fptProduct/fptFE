@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +10,8 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
 import CommonButton from "@/components/common/button";
+import DeleteCard from "@/components/common/delete-card";
+import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { Switch } from "@/components/ui/switch";
 
@@ -39,6 +42,7 @@ const NotificationPushPage = () => {
   const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
   const [openSelect, setOpenSelect] = useState(false);
   const [activeButton, setActiveButton] = useState<string | null>(null);
+  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
 
   const navigate = useNavigate();
 
@@ -74,6 +78,19 @@ const NotificationPushPage = () => {
     setOpenCalendar(false);
   };
 
+  const handleCloseDeleteCard = () => {
+    setIsOpenDeleteCard(false);
+  };
+
+  const handleDelete = async () => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      toast.success("Le notification a été supprimé");
+    } catch (error) {
+      console.log(error);
+      toast.error("Impossible de supprimer la notification");
+    }
+  };
   const handleBackToRoot = () => {
     navigate(`${RouteNames.Notifications}?tab=${tab}`);
   };
@@ -94,8 +111,8 @@ const NotificationPushPage = () => {
           <div className="flex-1"></div>
         </div>
       </NavBar>
-      <div className="px-4 py-[72px] md:px-0">
-        <form className="input-border input-gradient mx-auto mt-8 max-w-[560px] rounded-[18px] border p-8 filter">
+      <div className="px-4 py-8 md:px-0">
+        <form className="input-border input-gradient mx-auto max-w-[560px] rounded-[18px] border p-8 filter">
           <div className="relative flex flex-col">
             <BaseLabel title="Titre de la notification" />
             <Controller
@@ -194,24 +211,16 @@ const NotificationPushPage = () => {
               onClick={() => {
                 setOpenSelect(true);
               }}
+              className={cn(openSelect && "pointer-events-none")}
             />
-            <>
-              <div
-                className={cn(
-                  "fixed inset-0 z-40 flex items-center justify-center bg-transparent",
-                  openSelect ? "flex" : "hidden",
-                )}
-                onClick={() => setOpenSelect(false)}
-              ></div>
-              <SelectAttached
-                attached={attached}
-                className={cn(
-                  "absolute top-6 z-50 transition-all duration-300 ease-in-out",
-                  openSelect ? "opacity-100" : "pointer-events-none opacity-0",
-                )}
-                onClose={() => setOpenSelect(false)}
-              />
-            </>
+            <SelectAttached
+              attached={attached}
+              className={cn(
+                "absolute top-6 z-50 transition-all duration-300 ease-in-out",
+                openSelect ? "opacity-100" : "pointer-events-none opacity-0",
+              )}
+              onClose={() => setOpenSelect(false)}
+            />
           </div>
 
           <div
@@ -253,7 +262,11 @@ const NotificationPushPage = () => {
               onClick={handleSubmit(onSubmit("draft"))}
             >
               <div className="text-quaternary flex items-center gap-1">
-                <AppIcon src="/assets/sheet-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/sheet-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
 
                 <span className="text-base">Brouillon</span>
               </div>
@@ -285,7 +298,7 @@ const NotificationPushPage = () => {
             >
               <div className="flex items-center gap-1">
                 <AppIcon
-                  src="/assets/arrow-right-icon.svg"
+                  src="/assets/arrow-right-icon.svg#id"
                   width={18}
                   height={18}
                   className="mt-[1px]"
@@ -300,8 +313,13 @@ const NotificationPushPage = () => {
               type="button"
               className="mx-auto mt-8 block"
               classNameContent="text-black"
+              onClick={() => setIsOpenDeleteCard(true)}
             >
-              <AppIcon src="/assets/delete-icon.svg" width={18} height={18} />
+              <AppIcon
+                src="/assets/delete-icon.svg#id"
+                width={18}
+                height={18}
+              />
               <span className="text-base">Supprimer</span>
             </CommonButton>
           )}
@@ -323,6 +341,17 @@ const NotificationPushPage = () => {
           </div>
         )}
       </div>
+
+      <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
+      <DeleteCard
+        className={cn(
+          "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
+          isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+        title="Supprimer la notification"
+        onClose={handleCloseDeleteCard}
+        handleDelete={handleDelete}
+      />
     </div>
   );
 };

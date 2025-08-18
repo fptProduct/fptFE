@@ -76,9 +76,9 @@ const NotificationModelPage = () => {
           <div className="flex-1"></div>
         </div>
       </NavBar>
-      <div className="px-4 py-[72px] md:px-0">
+      <div className="px-4 py-8 md:px-0">
         <form
-          className="input-border input-gradient mx-auto mt-8 max-w-[560px] rounded-[18px] border p-8 filter"
+          className="input-border input-gradient mx-auto max-w-[560px] rounded-[18px] border p-8 filter"
           onSubmit={handleSubmit(onSubmit)}
         >
           <div className="relative flex flex-col">
@@ -179,24 +179,16 @@ const NotificationModelPage = () => {
               onClick={() => {
                 setOpenSelect(true);
               }}
+              className={cn(openSelect && "pointer-events-none")}
             />
-            <>
-              <div
-                className={cn(
-                  "fixed inset-0 z-40 flex items-center justify-center bg-transparent",
-                  openSelect ? "flex" : "hidden",
-                )}
-                onClick={() => setOpenSelect(false)}
-              ></div>
-              <SelectAttached
-                attached={attached}
-                className={cn(
-                  "absolute top-6 z-50 transition-all duration-300 ease-in-out",
-                  openSelect ? "opacity-100" : "pointer-events-none opacity-0",
-                )}
-                onClose={() => setOpenSelect(false)}
-              />
-            </>
+            <SelectAttached
+              attached={attached}
+              className={cn(
+                "absolute top-6 z-50 transition-all duration-300 ease-in-out",
+                openSelect ? "opacity-100" : "pointer-events-none opacity-0",
+              )}
+              onClose={() => setOpenSelect(false)}
+            />
           </div>
 
           <div className="mt-[25px] flex flex-col space-y-3">
@@ -207,7 +199,11 @@ const NotificationModelPage = () => {
               className="h-[38px]"
             >
               <div className="text-quaternary flex items-center gap-1">
-                <AppIcon src="/assets/delete-icon.svg" width={18} height={18} />
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
                 <span className="mt-[2px] text-base">Supprimer</span>
               </div>
             </CommonButton>
@@ -221,7 +217,7 @@ const NotificationModelPage = () => {
             >
               <div className="flex items-center gap-1">
                 <AppIcon
-                  src="/assets/update-icon.svg"
+                  src="/assets/update-icon.svg#id"
                   width={18}
                   height={18}
                   className="mt-[1px]"

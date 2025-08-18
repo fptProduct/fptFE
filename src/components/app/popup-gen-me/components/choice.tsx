@@ -35,7 +35,7 @@ const Choice = ({
       </div>
 
       <div>
-        <AppIcon src="/assets/chevron-icon.svg" width={7} height={14} />
+        <AppIcon src="/assets/chevron-icon.svg#id" width={7} height={14} />
       </div>
     </div>
   );

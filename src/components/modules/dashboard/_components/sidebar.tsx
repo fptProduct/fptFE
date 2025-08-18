@@ -1,10 +1,21 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import CloseButton from "@/components/common/close-button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
-import Mes from "@/assets/logo-figma.svg";
+import Mes from "@/assets/logo-icon.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
 import Notification from "@/assets/Notfication.svg";
@@ -74,6 +85,13 @@ const NAVIGATION_LINKS = [
   },
 ];
 
+const FOOTER_MENU_ITEMS = [
+  { label: "FAQ" },
+  { label: "Contact support" },
+  { label: "Rejoindre la communauté" },
+  { label: "Conditions" },
+];
+
 interface SideBarProps {
   isCollapsed: boolean;
 }
@@ -88,6 +106,8 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     (link) => !link.role || link.role === role,
   );
 
+  const [open, setOpen] = useState(false);
+
   return (
     <div
       className={cn(
@@ -100,7 +120,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {/* Header */}
       <div className="relative">
         <div
-          className="mb-8 flex cursor-pointer items-center gap-2 rounded-[6px] bg-deepPurple px-2 py-[6px] transition-all duration-200 hover:bg-opacity-80 hover:shadow-lg"
+          className="mb-[15px] flex cursor-pointer items-center gap-2 rounded-[6px] bg-deepPurple px-2 py-[6px] transition-all duration-200 hover:bg-opacity-80 hover:shadow-lg"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <img
@@ -167,18 +187,66 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
               className="h-[25px] w-[100px] transition-transform duration-200 hover:scale-105"
             />
             <div className="flex items-center gap-3">
-              <Link
-                to={"#"}
-                className="transition-transform duration-200 hover:scale-110"
-              >
-                <img src={Question} alt="question" />
-              </Link>
-              <Link
-                to={"#"}
-                className="transition-transform duration-200 hover:scale-110"
-              >
-                <img src={Notification} alt="notification" />
-              </Link>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger className="transition-transform duration-200 hover:scale-110">
+                  <img src={Question} alt="question" className="size-[18px]" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  side="bottom"
+                  align="end"
+                  sideOffset={10}
+                  alignOffset={-210}
+                  className="background-calendar mb-2 w-56 rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
+                >
+                  {FOOTER_MENU_ITEMS.map((item) => (
+                    <DropdownMenuItem
+                      key={item.label}
+                      className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-faintWhite"
+                    >
+                      {item.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button className="transition-transform duration-200 hover:scale-110">
+                    <img
+                      src={Notification}
+                      alt="notification"
+                      className="size-[18px]"
+                    />
+                  </button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  side="bottom"
+                  align="end"
+                  sideOffset={10}
+                  alignOffset={-350}
+                  className="border-color background-calendar left-10 h-[185px] w-[370px] rounded-xl p-0 backdrop-blur-[60px] backdrop-filter"
+                >
+                  <DropdownMenuLabel className="p-0">
+                    <div className="mx-[10px] mb-3 mt-[10px] flex items-center justify-between">
+                      <p className="text-sm font-medium text-lavenderGray">
+                        Notification
+                      </p>
+                      <CloseButton
+                        className="card-social"
+                        onClose={() => setOpen(false)}
+                      />
+                    </div>
+                  </DropdownMenuLabel>
+
+                  <DropdownMenuSeparator className="border-color h-[1px]" />
+                  <DropdownMenuGroup>
+                    <p className="mx-[10px] my-1 text-sm text-white">
+                      Aucune notification
+                    </p>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </>

@@ -15,7 +15,7 @@ const CloseButton = ({ onClose, className = "" }: CloseButtonProps) => {
       )}
       onClick={onClose}
     >
-      <AppIcon src="/assets/close-2.svg" width={14} height={14} />
+      <AppIcon src="/assets/close-2.svg#id" width={14} height={14} />
     </div>
   );
 };

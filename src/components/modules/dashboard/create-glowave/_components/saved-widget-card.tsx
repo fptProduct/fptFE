@@ -18,12 +18,16 @@ const SavedWidgetCard = ({
 }: SavedWidgetCardProps) => {
   return (
     <>
-      <CardNotification classNameContent="!p-0">
-        <div className="relative z-10 flex cursor-pointer items-center justify-between rounded-xl p-3 [box-shadow:0px_0px_30px_0px_#6600ff33_inset]">
+      <CardNotification classNameContent="!p-0" shadow>
+        <div className="relative z-10 flex cursor-pointer items-center justify-between rounded-xl p-3">
           {/* Left side - Drag handle and content */}
           <div className="flex items-center gap-3">
             {/* Drag handle */}
-            <AppIcon src="/assets/drag-drop-icon.svg" width={18} height={66} />
+            <AppIcon
+              src="/assets/drag-drop-icon.svg#id"
+              width={18}
+              height={66}
+            />
 
             {/* icon */}
             <div className="text-lavenderGray">
@@ -42,7 +46,11 @@ const SavedWidgetCard = ({
                 <span className="line-clamp-1 max-w-[100px] break-all text-sm font-medium text-white">
                   {widget.name}
                 </span>
-                <AppIcon src="/assets/pencil-icon.svg" width={16} height={16} />
+                <AppIcon
+                  src="/assets/pencil-icon.svg#id"
+                  width={16}
+                  height={16}
+                />
               </div>
               <div
                 className="flex cursor-pointer items-center gap-2"
@@ -55,14 +63,18 @@ const SavedWidgetCard = ({
                   {widget.url}
                 </span>
                 <AppIcon
-                  src="/assets/pencil-icon-purple.svg"
+                  src="/assets/pencil-icon-purple.svg#id"
                   width={16}
                   height={16}
                   className="text-lavenderGray"
                 />
               </div>
               <div className="flex items-center gap-2 sm:hidden">
-                <AppIcon src="/assets/chart-icon.svg" width={16} height={15} />
+                <AppIcon
+                  src="/assets/chart-icon.svg#id"
+                  width={16}
+                  height={15}
+                />
                 <span className="text-sm font-medium text-lavenderGray">
                   34 clicks
                 </span>
@@ -74,7 +86,7 @@ const SavedWidgetCard = ({
           <div className="flex items-start gap-2">
             {/* Stats */}
             <div className="hidden items-center gap-2 sm:flex">
-              <AppIcon src="/assets/chart-icon.svg" width={16} height={15} />
+              <AppIcon src="/assets/chart-icon.svg#id" width={16} height={15} />
               <span className="text-sm font-medium text-lavenderGray">
                 34 clicks
               </span>
@@ -88,7 +100,7 @@ const SavedWidgetCard = ({
                   onEdit?.(widget);
                 }}
               >
-                <AppIcon src="/assets/dot-icon.svg" width={24} height={24} />
+                <AppIcon src="/assets/dot-icon.svg#id" width={24} height={24} />
               </div>
               <button
                 type="button"
@@ -106,7 +118,7 @@ const SavedWidgetCard = ({
                 }}
                 className="input-gradient cusor-pointer input-border flex h-6 w-6 items-center justify-center rounded-md border transition-colors hover:bg-white/10"
               >
-                <AppIcon src="/assets/close-2.svg" width={16} height={16} />
+                <AppIcon src="/assets/close-2.svg#id" width={16} height={16} />
               </button>
             </div>
           </div>
