@@ -93,10 +93,12 @@ const CardItem = ({ card, type, tab }: CardItemProps) => {
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Tag quantity={card.quantity} />
-        <Statistic
-          icon="/assets/user-icon.svg#id"
-          quantity={card.subscribers}
-        />
+        <div className="text-lavenderGray">
+          <Statistic
+            icon="/assets/user-icon.svg#id"
+            quantity={card.subscribers}
+          />
+        </div>
         {type == "sent" && (
           <>
             <Statistic
