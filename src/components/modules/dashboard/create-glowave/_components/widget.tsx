@@ -226,12 +226,14 @@ const WidgetPage = ({
       <SelectPicture
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
+        onWidgetAdded={handleWidgetAdded}
       />
     ) : (
       <PersonalWidget
         selectedSocialMedia={selectedSocialMedia}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
+        onWidgetAdded={handleWidgetAdded}
       />
     );
   }
@@ -252,6 +254,7 @@ const WidgetPage = ({
         selectedSocialMedia={null}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
+        onWidgetAdded={handleWidgetAdded}
       />
     );
   }

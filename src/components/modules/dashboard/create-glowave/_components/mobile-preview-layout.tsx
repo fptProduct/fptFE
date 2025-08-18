@@ -55,7 +55,7 @@ const MobilePreviewLayout = ({
       </div>
 
       {/* Content */}
-      <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto p-6 pb-24">
+      <div className="min-h-0 flex-1 overflow-y-auto p-6 pb-24 scrollbar-hide">
         {/* App Icon */}
         <div className="flex flex-col items-center">
           <div
@@ -174,10 +174,11 @@ const MobilePreviewLayout = ({
                   color: widgetTextColor,
                 }}
               >
-                <img
+                <AppIcon
                   src={widget.icon}
-                  alt={widget.name}
-                  className="absolute left-2 top-1/2 size-5 -translate-y-1/2"
+                  width={24}
+                  height={24}
+                  className="absolute left-4 top-1/2 -translate-y-1/2"
                 />
                 <span className="flex-1 text-sm">{widget.name}</span>
               </div>

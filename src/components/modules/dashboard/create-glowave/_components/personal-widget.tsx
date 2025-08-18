@@ -19,12 +19,14 @@ interface PersonalWidgetProps {
   selectedSocialMedia?: { icon: string; name: string } | null;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
+  onWidgetAdded?: (widget: { icon: string; name: string; url: string }) => void;
 }
 
 const PersonalWidget = ({
   selectedSocialMedia,
   onBackToCard,
   onBackToRoot,
+  onWidgetAdded,
 }: PersonalWidgetProps) => {
   const [showCreateIcon, setShowCreateIcon] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState(
@@ -44,7 +46,17 @@ const PersonalWidget = ({
   });
 
   const onSubmit = (data: PersonalWidgetFormValues) => {
-    console.log(data);
+    const widgetData = {
+      icon: selectedIcon,
+      name: data.title,
+      url: data.url,
+    };
+
+    // Call onWidgetAdded with the widget data
+    onWidgetAdded?.(widgetData);
+
+    // Navigate back to root after adding widget
+    onBackToRoot?.();
   };
 
   const handleCreateIcon = () => {
