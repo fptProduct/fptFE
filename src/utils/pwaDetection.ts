@@ -105,7 +105,7 @@ export function refreshPWAManifest() {
   // Reload saved manifest
   const saved = loadSavedManifest();
   if (saved) {
-    updateManifestWithIcon(saved.icon, saved.appName, saved.themeColor);
+    updateManifestWithIcon(saved.icon, saved.appName);
   }
 }
 
