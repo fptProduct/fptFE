@@ -69,7 +69,7 @@ export const onlineUsers: UserData[] = [
     ],
   },
   {
-    name: "Stéphane Miralles",
+    name: "SSSSSSSSSS",
     id: "GW-846964267-G",
     avatar: "https://randomuser.me/api/portraits/men/1.jpg",
     bio: "Expert en développement web et solutions e-commerce sur mesure.",
@@ -261,7 +261,7 @@ export const onlineUsers: UserData[] = [
 export const offlineUsers: UserData[] = [
   {
     name: "Aurélien Lafont",
-    id: "GW-846964268-G",
+    id: "GW-846964261-G",
     avatar: "https://randomuser.me/api/portraits/men/3.jpg",
     bio: "Votre contact dédié pour vous guider dans vos projets web et e-commerce.",
     views: 245,
@@ -293,7 +293,7 @@ export const offlineUsers: UserData[] = [
   },
   {
     name: "Laura Combe",
-    id: "GW-846964268-G",
+    id: "GW-846964260-G",
     avatar: "https://randomuser.me/api/portraits/women/1.jpg",
     bio: "Votre contact dédié pour vous guider dans vos projets web et e-commerce.",
     views: 0,
@@ -329,7 +329,7 @@ export const offlineUsers: UserData[] = [
   },
   {
     name: "Alexis Boutonnet",
-    id: "GW-846964270-G",
+    id: "GW-846964259-G",
     avatar: "https://randomuser.me/api/portraits/men/4.jpg",
     bio: "Votre contact dédié pour vous guider dans vos projets web et e-commerce.",
     views: 0,

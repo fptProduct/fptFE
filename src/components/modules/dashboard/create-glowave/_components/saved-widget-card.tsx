@@ -18,8 +18,8 @@ const SavedWidgetCard = ({
 }: SavedWidgetCardProps) => {
   return (
     <>
-      <CardNotification classNameContent="!p-0">
-        <div className="relative z-10 flex cursor-pointer items-center justify-between rounded-xl p-3 [box-shadow:0px_0px_30px_0px_#6600ff33_inset]">
+      <CardNotification classNameContent="!p-0" shadow>
+        <div className="relative z-10 flex cursor-pointer items-center justify-between rounded-xl p-3">
           {/* Left side - Drag handle and content */}
           <div className="flex items-center gap-3">
             {/* Drag handle */}

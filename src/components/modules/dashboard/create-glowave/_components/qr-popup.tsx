@@ -19,7 +19,9 @@ const QrPopup = ({ isOpen, onClose }: ExchangePopupProps) => {
       >
         <div className="flex flex-col gap-6">
           <div className="flex w-full items-center justify-between">
-            <p className="text-base font-medium">Partager votre GloWave</p>
+            <p className="text-base font-medium text-white">
+              Partager votre GloWave
+            </p>
             <CloseButton onClose={onClose} />
           </div>
 

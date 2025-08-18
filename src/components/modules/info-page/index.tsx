@@ -11,6 +11,7 @@ import { RouteNames } from "@/services/app/route-names";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
+import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 
 // Mock user data - in a real app, this would come from an API
 const mockUsers = {
@@ -102,7 +103,7 @@ const mockUsers = {
         value: "behance",
       },
       {
-        icon: "/assets/dribbble-icon.svg#id",
+        icon: "/assets/youtube-icon.svg#id",
         name: "Dribbble",
         value: "dribbble",
       },
@@ -112,6 +113,7 @@ const mockUsers = {
 
 const InfoPage = () => {
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -144,7 +146,7 @@ const InfoPage = () => {
     selectedSocialNetworks,
   } = userData;
 
-  const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg } =
+  const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
     getColorScheme(backgroundColor);
 
   const handleBack = () => {
@@ -172,6 +174,22 @@ const InfoPage = () => {
 
       {/* Content */}
       <div className="scrollbar-hide container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto p-6 pb-24">
+        <div
+          className={cn(
+            "flex w-full items-center justify-between px-4",
+            textMain,
+          )}
+        >
+          <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
+            <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+          </button>
+          <button
+            className={cn("rounded-full border p-2", btnBg, borderDark)}
+            onClick={() => setIsPopupOpen(true)}
+          >
+            <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+          </button>
+        </div>
         {/* App Icon */}
         <div className="flex flex-col items-center">
           <div
@@ -200,7 +218,7 @@ const InfoPage = () => {
           {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
             <div
               className={cn(
-                "mt-2 flex items-center gap-2 text-sm text-white",
+                "mt-2 flex items-center justify-center gap-2 text-sm",
                 textMain,
               )}
             >
@@ -307,6 +325,10 @@ const InfoPage = () => {
           </div>
         )}
       </div>
+
+      {isPopupOpen && (
+        <QrPopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} />
+      )}
     </div>
   );
 };

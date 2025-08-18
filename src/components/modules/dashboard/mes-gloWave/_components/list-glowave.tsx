@@ -9,7 +9,7 @@ interface ListGlowaveProps {
 const ListGlowave = ({ type }: ListGlowaveProps) => {
   return (
     <div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {type === "online" && (
           <>
             {onlineUsers.map((user, id) => (
