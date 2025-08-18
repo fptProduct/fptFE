@@ -50,7 +50,7 @@ const MesGloWare = () => {
   const [isAnnual, setIsAnnual] = useState(false);
   const [memberCount, setMemberCount] = useState(1);
 
-  useLockScroll(isSelectPopupOpen);
+  useLockScroll(isSelectPopupOpen || isShowSubscription);
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
@@ -118,7 +118,7 @@ const MesGloWare = () => {
       {isShowSubscription && (
         <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div
-            className="fixed inset-0 bg-black/40"
+            className="fixed inset-0 bg-black/50"
             onClick={() => setIsShowSubscription(false)}
             style={{ zIndex: 51 }}
           />

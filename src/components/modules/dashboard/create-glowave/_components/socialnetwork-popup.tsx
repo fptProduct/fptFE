@@ -1,15 +1,15 @@
-import { useEffect } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
+import CloseButton from "@/components/common/close-button";
 import Overlay from "@/components/common/overlay";
 
 import Chaveron from "@/assets/chevron-icon.svg";
-import Close from "@/assets/Close.svg";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { searchItems } from "@/utils/filter-search";
 
 import { SOCIAL_NETWORKS } from "./social-networks-data";
 
@@ -20,49 +20,21 @@ interface SocialNetworkPopupProps {
   selectedNetworks?: string[];
 }
 
-const searchSchema = z.object({
-  search: z.string(),
-});
-
-type FormValues = {
-  search: string;
-};
-
 const SocialNetworkPopup = ({
   isOpen,
   onClose,
   onSelect,
   selectedNetworks = [],
 }: SocialNetworkPopupProps) => {
-  const { control, watch } = useForm<FormValues>({
-    resolver: zodResolver(searchSchema),
-    defaultValues: {
-      search: "",
-    },
-  });
-
-  const searchQuery = watch("search");
+  const { control } = useForm();
+  const [search, setSearch] = useState("");
 
   // Handle body scroll lock
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
+  useLockScroll(!!isOpen);
 
   if (!isOpen) return null;
 
-  const filteredNetworks = SOCIAL_NETWORKS.filter((network) =>
-    network.name.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
-
-  console.log("isOpen", isOpen);
+  const filteredItems = searchItems(SOCIAL_NETWORKS, search);
 
   return (
     <>
@@ -72,15 +44,10 @@ const SocialNetworkPopup = ({
         <div className="relative w-full rounded-xl bg-darkGrape/50 p-6 backdrop-blur-md">
           {/* Header */}
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-medium text-white">
+            <h2 className="text-base font-medium text-white">
               Ajouter un réseau social
             </h2>
-            <button
-              onClick={onClose}
-              className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
-            >
-              <img src={Close} className="size-4" alt="Close" />
-            </button>
+            <CloseButton className="card-social" onClose={onClose} />
           </div>
 
           {/* Search Input */}
@@ -91,6 +58,8 @@ const SocialNetworkPopup = ({
               render={({ field, fieldState: { error } }) => (
                 <BaseInput
                   {...field}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
                   placeholder="Rechercher"
                   className="h-[38px] w-full border-none bg-white/5 text-white placeholder:text-gray-400"
                   error={error?.message}
@@ -100,8 +69,8 @@ const SocialNetworkPopup = ({
           </div>
 
           {/* Social Networks List */}
-          <div className="scrollbar-hide flex max-h-[300px] flex-col gap-2 overflow-y-auto">
-            {filteredNetworks.map((network) => {
+          <div className="flex h-[260px] flex-col gap-2 overflow-auto scrollbar-hide">
+            {filteredItems.map((network) => {
               const isSelected = selectedNetworks.includes(network.value);
               return (
                 <button
