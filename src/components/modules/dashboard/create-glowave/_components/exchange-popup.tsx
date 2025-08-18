@@ -70,7 +70,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
   return (
     <div
       ref={scrollRef}
-      className="scrollbar-hide mx-auto h-[551px] max-w-[276px] overflow-y-auto rounded-2xl bg-GunmetalGray/60 p-3 shadow-xl backdrop-blur-md"
+      className="scrollbar-hide popup-iphone mx-auto h-[80vh] w-full max-w-sm overflow-y-auto rounded-2xl p-5 shadow-xl backdrop-blur-[60px] sm:max-w-md"
     >
       <div className={cn("flex items-center justify-between")}>
         <p className="text-lg font-semibold text-white">
@@ -87,7 +87,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           {/* Prénom */}
           <div>
-            <BaseLabel title="Prénom" />
+            <BaseLabel title="Prénom" className="text-white/40" />
             <Controller
               name="firstName"
               control={control}
@@ -95,7 +95,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
                 <BaseInput
                   {...field}
                   placeholder="Votre Prénom"
-                  className="border-none bg-[#211d2a] text-white"
+                  classNameInput="placeholder:text-white/40"
                   error={error?.message}
                 />
               )}
@@ -103,7 +103,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
           </div>
           {/* Nom */}
           <div>
-            <BaseLabel title="Nom" />
+            <BaseLabel title="Nom" className="text-white/40" />
             <Controller
               name="lastName"
               control={control}
@@ -111,7 +111,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
                 <BaseInput
                   {...field}
                   placeholder="Votre Nom"
-                  className="border-none bg-[#211d2a] text-white"
+                  classNameInput="placeholder:text-white/40"
                   error={error?.message}
                 />
               )}
@@ -119,7 +119,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
           </div>
           {/* Email */}
           <div>
-            <BaseLabel title="Email" />
+            <BaseLabel title="Email" className="text-white/40" />
             <Controller
               name="email"
               control={control}
@@ -127,7 +127,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
                 <BaseInput
                   {...field}
                   placeholder="Votre adresse email"
-                  className="border-none bg-[#211d2a] text-white"
+                  classNameInput="placeholder:text-white/40"
                   error={error?.message}
                 />
               )}
@@ -135,7 +135,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
           </div>
           {/* Telephone */}
           <div>
-            <BaseLabel title="Téléphone" />
+            <BaseLabel title="Téléphone" className="text-white/40" />
             <Controller
               name="phone"
               control={control}
@@ -143,7 +143,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
                 <BaseInput
                   {...field}
                   placeholder="Votre téléphone"
-                  className="border-none bg-[#211d2a] text-white"
+                  classNameInput="placeholder:text-white/40"
                   error={error?.message}
                 />
               )}
@@ -173,7 +173,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
           {isEnabled && (
             <div className="flex flex-col">
               <div>
-                <BaseLabel title="Adresse" />
+                <BaseLabel title="Adresse" className="text-white/40" />
                 <Controller
                   name="address"
                   control={control}
@@ -181,14 +181,14 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
                     <BaseInput
                       {...field}
                       placeholder="Votre adresse"
-                      className="border-none bg-[#211d2a] text-white placeholder-[#b4b1c7]"
+                      classNameInput="placeholder:text-white/40"
                       error={error?.message}
                     />
                   )}
                 />
               </div>
               <div>
-                <BaseLabel title="Lieu de recontre" />
+                <BaseLabel title="Lieu de recontre" className="text-white/40" />
                 <Controller
                   name="meetingPlace"
                   control={control}
@@ -196,7 +196,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
                     <BaseInput
                       {...field}
                       placeholder="Votre lieu de recontre"
-                      className="border-none bg-[#211d2a] text-white"
+                      classNameInput="placeholder:text-white/40"
                       error={error?.message}
                     />
                   )}

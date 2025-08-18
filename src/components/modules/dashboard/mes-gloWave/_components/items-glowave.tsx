@@ -93,7 +93,7 @@ const GloWaveItem = ({
         {/* avatar infor */}
         <div className="flex-col gap-3 md:flex md:flex-row md:gap-4">
           {/* avatar */}
-          <div className="h-[300px] w-full md:size-20">
+          <div className="w-full md:size-20">
             <img
               src={avatar}
               alt={name}

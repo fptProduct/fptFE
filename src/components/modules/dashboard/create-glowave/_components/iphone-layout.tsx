@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
+import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import Iphone from "@/assets/iphone.svg";
 // import IconIphone from "@/assets/iphone-icon.svg";
@@ -9,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
+import NotificationPopup from "./notification-popup";
+import QrPopup from "./qr-popup";
 
 interface IphoneLayoutProps {
   title?: string;
@@ -39,9 +42,12 @@ const IphoneLayout = ({
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",
 }: IphoneLayoutProps) => {
-  const { textMain, textSecondary, btnBg, btnLightBg } =
+  const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  const [isQrPopup, setIsQrPopup] = useState(false);
+  const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
     <div className="flex w-[400px] justify-center py-5">
@@ -61,19 +67,45 @@ const IphoneLayout = ({
 
         {/* Content Area */}
         <div
-          className="absolute inset-x-[15px] inset-y-[10px] z-0 w-[90%] overflow-y-auto rounded-[40px] pt-14 scrollbar-hide"
+          className="scrollbar-hide absolute inset-x-[15px] inset-y-[10px] z-0 flex w-[90%] flex-col items-end overflow-y-auto rounded-[40px] pt-14"
           style={{ backgroundColor }}
         >
+          <div
+            className={cn(
+              "flex w-full items-center justify-between px-4",
+              textMain,
+            )}
+          >
+            <button
+              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              onClick={() => {
+                setIsNotificationPopup(true);
+              }}
+            >
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+            </button>
+            <button
+              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              onClick={() => {
+                setIsQrPopup(true);
+              }}
+            >
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+            </button>
+
+            {isQrPopup && (
+              <QrPopup isOpen={isQrPopup} onClose={() => setIsQrPopup(false)} />
+            )}
+          </div>
           {/* All Content - Scrollable */}
           <div className="flex w-full flex-col items-center pb-6">
             {/* App Icon */}
             <div
               className={cn(
-                "mt-3 flex size-16 items-center justify-center rounded-full",
+                "flex size-16 items-center justify-center rounded-full",
                 btnBg,
               )}
             >
-              <div className=""></div>
               {preview ? (
                 <img
                   src={preview}
@@ -123,6 +155,7 @@ const IphoneLayout = ({
                   textMain,
                   "px-4 py-2",
                 )}
+                onClick={() => setIsPwaPopupOpen(true)}
               >
                 <AppIcon
                   src="/assets/download-icon.svg#id"
@@ -131,6 +164,10 @@ const IphoneLayout = ({
                 />
                 <p className="text-sm">Installer l'application</p>
               </button>
+              <PwaInstallButton
+                isOpen={isPwaPopupOpen}
+                onClose={() => setIsPwaPopupOpen(false)}
+              />
 
               <button
                 className={cn(
@@ -211,6 +248,13 @@ const IphoneLayout = ({
         {isExchangePopupOpen && (
           <div className="absolute inset-0 z-20 flex items-center justify-center">
             <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+          </div>
+        )}
+
+        {/* Notification Popup - Positioned over the entire iPhone frame */}
+        {isNotificationPopup && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center">
+            <NotificationPopup onClose={() => setIsNotificationPopup(false)} />
           </div>
         )}
       </div>
