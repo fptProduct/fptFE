@@ -61,6 +61,18 @@ const members: MemberCard[] = [
     email: "l.combe@anfci.fr",
     code: "GW-846964268-U4",
   },
+  {
+    avatar: "/assets/avatar.png",
+    name: "Laura Combe",
+    email: "l.combe@anfci.fr",
+    code: "GW-846964268-U4",
+  },
+  {
+    avatar: "/assets/avatar.png",
+    name: "Laura Combe",
+    email: "l.combe@anfci.fr",
+    code: "GW-846964268-U4",
+  },
 ];
 
 const Members = () => {
@@ -71,7 +83,7 @@ const Members = () => {
   useLockScroll(isOpenInvite);
 
   return (
-    <div className="lg:pb-[130px]">
+    <div className="">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex flex-1 items-center justify-between">
           <div className="flex">
@@ -132,7 +144,7 @@ const Members = () => {
           </div>
         </div>
 
-        <div className="mt-[30px] space-y-3">
+        <div className="mt-[30px] space-y-3 pb-16 lg:pb-0">
           {members.map((member, index) => (
             <MemberCard key={index} {...member} options={options} />
           ))}

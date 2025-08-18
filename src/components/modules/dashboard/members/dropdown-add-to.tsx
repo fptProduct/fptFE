@@ -28,7 +28,7 @@ const DropdownAddTo = ({
     <div
       ref={dropdownRef}
       className={cn(
-        "input-gradient filter-blur input-border absolute left-0 top-full z-50 w-[232px] rounded-xl border py-[10px] transition-all duration-300 ease-in-out",
+        "input-gradient filter-blur input-border absolute left-0 top-[38px] z-50 w-[232px] rounded-xl border py-[10px] transition-all duration-300 ease-in-out",
         isOpen ? "opacity-100" : "pointer-events-none opacity-0",
         className,
       )}
