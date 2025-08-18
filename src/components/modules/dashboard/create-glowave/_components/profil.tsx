@@ -371,7 +371,7 @@ const Profil = ({
       </div>
 
       {/* Left right chevron */}
-      <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1">
+      <div className="mx-auto mb-16 flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1 sm:mb-0">
         <button className="flex size-7 items-center justify-center rounded-full">
           <img src={Right} alt="Right" className="size-3" />
         </button>

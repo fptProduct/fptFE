@@ -113,7 +113,7 @@ const ContactPage = ({
       <form
         onSubmit={handleSubmit(onSubmit)}
         className={cn(
-          "mt-2 space-y-4 overflow-hidden transition-all duration-300",
+          "mb-16 mt-2 space-y-4 overflow-hidden transition-all duration-300 sm:mb-0",
           isEnabled
             ? "pointer-events-auto max-h-[1000px] opacity-100"
             : "pointer-events-none max-h-0 opacity-0",

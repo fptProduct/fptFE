@@ -170,7 +170,7 @@ const TableData = ({
                   ))}
                   {openEditOptions === row.id && (
                     <EditOption
-                      className="fixed right-0 top-1 z-40 lg:top-[130px]"
+                      className="fixed right-0 top-1 z-40 md:top-[130px]"
                       onCloseEditOptions={handleCloseEditOptions}
                     />
                   )}

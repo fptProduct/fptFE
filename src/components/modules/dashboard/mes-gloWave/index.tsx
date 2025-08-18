@@ -163,7 +163,7 @@ const MesGloWare = () => {
         </div>
 
         {/* Search and short */}
-        <div className="mx-2 mb-4 flex flex-col gap-3 rounded-[18px] bg-lightGray p-3 md:mx-6 md:flex-row md:items-center md:justify-between md:p-3 lg:mx-[90px] lg:gap-0">
+        <div className="mx-2 mb-4 flex flex-col gap-3 rounded-[18px] bg-lightGray p-3 md:mx-6 md:flex-row md:items-center md:justify-between md:p-3 lg:gap-0 xl:mx-[90px]">
           {/* Search + filter */}
           <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
             <div className="relative flex w-full max-w-[500px] gap-2 md:w-auto md:max-w-none">

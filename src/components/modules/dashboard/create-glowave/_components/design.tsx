@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import AppIcon from "@/components/app/app-icon";
@@ -61,13 +61,14 @@ const DesignPage = ({
   }, []);
 
   // update manifest
-  const setAppTitle = (title: string) => {
-    if (title && title.trim() !== "") {
-      const savedThemeColor =
-        localStorage.getItem("customThemeColor") || "#000";
-      updateManifestWithIcon(selectedIcon, title, savedThemeColor);
-    }
-  };
+  const setAppTitle = useCallback(
+    (title: string) => {
+      if (title && title.trim() !== "") {
+        updateManifestWithIcon(selectedIcon, title);
+      }
+    },
+    [selectedIcon],
+  );
   const handleLockToggle = (section: string) => {
     setLockStates((prev) => ({
       ...prev,
@@ -81,8 +82,7 @@ const DesignPage = ({
   const handleSelect = (file: File) => {
     const url = URL.createObjectURL(file);
     setSelectedIcon(url);
-    const savedThemeColor = localStorage.getItem("customThemeColor") || "#000";
-    updateManifestWithIcon(url, appTitle, savedThemeColor);
+    updateManifestWithIcon(url, appTitle);
   };
 
   // // select Effacer
@@ -93,11 +93,20 @@ const DesignPage = ({
   const handleSelectIcon = (icon: string) => {
     setSelectedIcon(icon);
     // Cập nhật manifest với icon mới
-    const savedThemeColor = localStorage.getItem("customThemeColor") || "#000";
-    updateManifestWithIcon(icon, appTitle, savedThemeColor);
+    updateManifestWithIcon(icon, appTitle);
   };
-  const { control, watch } = useForm();
-  const appTitle = watch("title") || "ANFCI";
+  const { control, watch, setValue } = useForm();
+  const appTitle = watch("title") || "GloWave";
+
+  useEffect(() => {
+    const savedAppName = localStorage.getItem("customAppName");
+    if (savedAppName) {
+      setAppTitle(savedAppName);
+      setValue("title", savedAppName);
+      const savedIcon = localStorage.getItem("customIcon") || selectedIcon;
+      updateManifestWithIcon(savedIcon, savedAppName);
+    }
+  }, [setAppTitle, setValue, selectedIcon]);
 
   // Placeholder
   const placeholderApps = Array(3).fill(null);
@@ -176,6 +185,11 @@ const DesignPage = ({
                     onChange={(e) => {
                       field.onChange(e);
                       setAppTitle(e.target.value);
+                      localStorage.setItem("customAppName", e.target.value);
+                      // Lấy lại icon từ localStorage nếu có
+                      const savedIcon =
+                        localStorage.getItem("customIcon") || selectedIcon;
+                      updateManifestWithIcon(savedIcon, e.target.value);
                     }}
                   />
                 </>
@@ -187,7 +201,7 @@ const DesignPage = ({
         {/* priview mobile */}
         <div
           className={cn(
-            "mt-6 flex flex-col gap-1 md:mt-[30px]",
+            "mb-16 mt-6 flex flex-col gap-1 sm:mb-0 md:mt-[30px]",
             isModule && "h-full rounded-xl bg-lightGray p-3",
           )}
         >

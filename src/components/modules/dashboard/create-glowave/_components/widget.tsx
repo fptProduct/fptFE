@@ -437,7 +437,7 @@ const WidgetPage = ({
             items={widgets.map((_, i) => i)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="mt-6 space-y-4">
+            <div className="mb-16 mt-6 space-y-4 sm:mb-0">
               {widgets.map((widget, index) => (
                 <SortableWidgetCard
                   key={index}
@@ -454,7 +454,7 @@ const WidgetPage = ({
 
       {/* Empty state - only show when no widgets and card is not shown */}
       {widgets.length === 0 && (
-        <div className="mt-6 flex flex-col items-center justify-center">
+        <div className="mb-16 mt-6 flex flex-col items-center justify-center sm:mb-0">
           <AppIcon
             src="/assets/logo.svg#id"
             width={70}

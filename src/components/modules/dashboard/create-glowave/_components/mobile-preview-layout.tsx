@@ -1,9 +1,16 @@
+import { useState } from "react";
+
 import AppIcon from "@/components/app/app-icon";
+import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
+import { getColorScheme } from "@/utils/colorScheme";
+
+import ExchangePopup from "./exchange-popup";
+import QrPopup from "./qr-popup";
 
 interface MobilePreviewLayoutProps {
   title?: string;
@@ -21,8 +28,6 @@ interface MobilePreviewLayoutProps {
   }[];
 }
 
-import { getColorScheme } from "@/utils/colorScheme";
-
 const MobilePreviewLayout = ({
   title,
   bio,
@@ -34,8 +39,12 @@ const MobilePreviewLayout = ({
   widgetTextColor = "#ffffff",
   onClose,
 }: MobilePreviewLayoutProps) => {
-  const { textMain, textSecondary, btnBg, btnLightBg } =
+  const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
+
+  const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  const [isQrPopup, setIsQrPopup] = useState(false);
+  const [showPwaPopup, setShowPwaPopup] = useState(false);
 
   return (
     <div
@@ -55,12 +64,31 @@ const MobilePreviewLayout = ({
       </div>
 
       {/* Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-6 pb-24 scrollbar-hide">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-6 pb-24 scrollbar-hide">
+        <div
+          className={cn(
+            "flex w-full items-center justify-between px-4",
+            textMain,
+          )}
+        >
+          <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
+            <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+          </button>
+          <button
+            className={cn("rounded-full border p-2", btnBg, borderDark)}
+            onClick={() => setIsQrPopup(true)}
+          >
+            <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+          </button>
+          {isQrPopup && (
+            <QrPopup isOpen={isQrPopup} onClose={() => setIsQrPopup(false)} />
+          )}
+        </div>
         {/* App Icon */}
         <div className="flex flex-col items-center">
           <div
             className={cn(
-              "mt-5 flex size-16 items-center justify-center rounded-full",
+              "flex size-16 items-center justify-center rounded-full",
               btnBg,
             )}
           >
@@ -110,6 +138,7 @@ const MobilePreviewLayout = ({
               btnBg,
               textMain,
             )}
+            onClick={() => setShowPwaPopup(true)}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
@@ -120,6 +149,10 @@ const MobilePreviewLayout = ({
               Installer l'application
             </p>
           </button>
+          <PwaInstallButton
+            isOpen={showPwaPopup}
+            onClose={() => setShowPwaPopup(false)}
+          />
           <button
             className={cn(
               "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
@@ -152,6 +185,7 @@ const MobilePreviewLayout = ({
               btnLightBg,
               textMain,
             )}
+            onClick={() => setIsExchangePopupOpen(true)}
           >
             <AppIcon
               src="/assets/exchange-icon.svg#id"
@@ -186,6 +220,11 @@ const MobilePreviewLayout = ({
           </div>
         )}
       </div>
+      {isExchangePopupOpen && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center">
+          <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+        </div>
+      )}
     </div>
   );
 };
