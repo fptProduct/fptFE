@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 
+import useClickOutside from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
 
 interface DropdownAddToProps {
@@ -20,18 +21,8 @@ const DropdownAddTo = ({
   className = "",
 }: DropdownAddToProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        onClose();
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [onClose]);
+
+  useClickOutside(dropdownRef, onClose);
 
   return (
     <div

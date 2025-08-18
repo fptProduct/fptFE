@@ -88,12 +88,10 @@ const MemberCard = ({
           <SelectMenu
             selectedValue={selectedValue}
             onOpen={handleOpenMenu}
-            className="w-full md:w-[145px]"
-          />
-          <Overlay
-            isOpen={isOpenMenu}
-            onClose={() => setIsOpenMenu(false)}
-            className="bg-transparent"
+            className={cn(
+              "w-full md:w-[145px]",
+              isOpenMenu && "pointer-events-none",
+            )}
           />
 
           <DropdownOption

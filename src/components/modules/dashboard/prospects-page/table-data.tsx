@@ -85,8 +85,8 @@ const TableData = ({
   //   updatePage(pageNum - 1);
   // };
 
-  const handleOptionClick = (rowIndex: number) => {
-    setOpenEditOptions(openEditOptions === rowIndex ? null : rowIndex);
+  const handleOptionClick = (id: number) => {
+    setOpenEditOptions(id);
   };
 
   const handleCloseEditOptions = () => {
@@ -160,7 +160,7 @@ const TableData = ({
               <TableCell className="input-border border-y px-0">
                 <div
                   className="relative mx-auto flex size-[18px] cursor-pointer items-center justify-center gap-[2px] rounded-full border border-lavenderGray"
-                  onClick={() => handleOptionClick(index)}
+                  onClick={() => handleOptionClick(row.id)}
                 >
                   {Array.from({ length: 3 }).map((_, index) => (
                     <div
@@ -168,17 +168,11 @@ const TableData = ({
                       className="size-[2px] rounded-full bg-lavenderGray"
                     ></div>
                   ))}
-                  {openEditOptions === index && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-30 cursor-default bg-transparent"
-                        onClick={handleCloseEditOptions}
-                      ></div>
-                      <EditOption
-                        className="absolute left-0 top-0 z-40"
-                        onCloseEditOptions={handleCloseEditOptions}
-                      />
-                    </>
+                  {openEditOptions === row.id && (
+                    <EditOption
+                      className="fixed right-0 top-1 z-40 lg:top-[130px]"
+                      onCloseEditOptions={handleCloseEditOptions}
+                    />
                   )}
                 </div>
               </TableCell>

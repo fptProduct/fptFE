@@ -20,10 +20,10 @@ const NAVIGATION_LINKS = [
     to: RouteNames.Billing,
     label: "Facturation",
   },
-  {
-    to: RouteNames.DashBoard,
-    label: "Suivie de commande",
-  },
+  // {
+  //   to: RouteNames.DashBoard,
+  //   label: "Suivie de commande",
+  // },
   {
     to: RouteNames.ManageNotifications,
     label: "Notifications",
