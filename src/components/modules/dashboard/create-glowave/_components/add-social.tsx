@@ -70,7 +70,7 @@ const AddSocial = ({
   return (
     <div
       className={cn(
-        "input-border background-calendar rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out mb-16 sm:mb-0",
+        "input-border background-calendar mb-16 rounded-xl border p-5 backdrop-blur-[60px] backdrop-filter transition-opacity duration-500 ease-in-out sm:mb-0",
         isClosing ? "pointer-events-none opacity-0" : "opacity-100",
       )}
     >
