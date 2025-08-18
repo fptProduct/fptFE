@@ -135,10 +135,6 @@ const ProspectsPage = () => {
     setIsOpenDeleteCard(false);
   };
 
-  const handleCloseSelect = () => {
-    setOpenSelect(false);
-  };
-
   const handleDateRangeChange = (
     from: Date | undefined,
     to: Date | undefined,
@@ -197,7 +193,10 @@ const ProspectsPage = () => {
         <div className="flex items-center justify-between border bg-charcoalBlack p-3">
           <div className="flex h-[33px] gap-3">
             <div
-              className="relative h-full"
+              className={cn(
+                "relative h-full",
+                openSelect && "pointer-events-none",
+              )}
               onClick={() => setOpenSelect(true)}
             >
               <ButtonAction
@@ -214,25 +213,16 @@ const ProspectsPage = () => {
                 className="h-full w-[67px] rounded-xl"
               />
 
-              <>
-                <Overlay
-                  isOpen={openSelect}
-                  onClose={handleCloseSelect}
-                  className="bg-transparent"
-                />
-                <SelectAttached
-                  attached={attached}
-                  className={cn(
-                    "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
-                    openSelect
-                      ? "opacity-100"
-                      : "pointer-events-none opacity-0",
-                  )}
-                  onClose={() => {
-                    setOpenSelect(false);
-                  }}
-                />
-              </>
+              <SelectAttached
+                attached={attached}
+                className={cn(
+                  "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
+                  openSelect ? "opacity-100" : "pointer-events-none opacity-0",
+                )}
+                onClose={() => {
+                  setOpenSelect(false);
+                }}
+              />
             </div>
 
             <div

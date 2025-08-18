@@ -135,10 +135,6 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
                     {...field}
                     placeholder="Adresse email"
                     error={error?.message}
-                    className={cn(
-                      (isOpenMenuRole || isOpenMenuAddTo) &&
-                        "pointer-events-none",
-                    )}
                   />
                 </>
               )}
@@ -161,7 +157,7 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
                 onOpen={handleOpenMenuRole}
                 className={cn(
                   "input-gradient filter-blur input-border w-full border bg-mutedAubergine",
-                  (isOpenMenuRole || isOpenMenuAddTo) && "pointer-events-none",
+                  isOpenMenuRole && "pointer-events-none",
                 )}
               />
 
@@ -184,7 +180,7 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
                 onOpen={handleOpenMenuAddTo}
                 className={cn(
                   "input-gradient input-border w-full border",
-                  (isOpenMenuRole || isOpenMenuAddTo) && "pointer-events-none",
+                  isOpenMenuAddTo && "pointer-events-none",
                 )}
               />
 

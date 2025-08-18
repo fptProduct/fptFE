@@ -179,24 +179,16 @@ const NotificationModelPage = () => {
               onClick={() => {
                 setOpenSelect(true);
               }}
+              className={cn(openSelect && "pointer-events-none")}
             />
-            <>
-              <div
-                className={cn(
-                  "fixed inset-0 z-40 flex items-center justify-center bg-transparent",
-                  openSelect ? "flex" : "hidden",
-                )}
-                onClick={() => setOpenSelect(false)}
-              ></div>
-              <SelectAttached
-                attached={attached}
-                className={cn(
-                  "absolute top-6 z-50 transition-all duration-300 ease-in-out",
-                  openSelect ? "opacity-100" : "pointer-events-none opacity-0",
-                )}
-                onClose={() => setOpenSelect(false)}
-              />
-            </>
+            <SelectAttached
+              attached={attached}
+              className={cn(
+                "absolute top-6 z-50 transition-all duration-300 ease-in-out",
+                openSelect ? "opacity-100" : "pointer-events-none opacity-0",
+              )}
+              onClose={() => setOpenSelect(false)}
+            />
           </div>
 
           <div className="mt-[25px] flex flex-col space-y-3">
