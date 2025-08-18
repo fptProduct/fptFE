@@ -4,7 +4,7 @@
   "description": "Custom PWA with dynamic icon",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#FFFF00",
   "theme_color": "#000",
   "scope": "/",

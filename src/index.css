@@ -175,11 +175,9 @@ button:focus-visible {
 }
 
 .input-gradient {
-  background: linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(0deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      rgba(255, 255, 255, 0) 100%);
 }
 
 .title-gradient {
@@ -206,12 +204,10 @@ button:focus-visible {
 }
 
 .btn-gradient-border {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0) 50%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 255, 255, 0.1) 100%);
 }
 
 .bg-sideBar {
@@ -219,49 +215,39 @@ button:focus-visible {
 }
 
 .button-sidebar {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0) 50%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 255, 255, 0.1) 100%);
 }
 
 .bg-glowave-gradient {
-  background: radial-gradient(
-    circle,
-    rgba(141, 59, 255, 0.32) 0%,
-    rgba(141, 59, 255, 0.12) 40%,
-    rgba(141, 59, 255, 0.01) 70%,
-    transparent 100%
-  );
+  background: radial-gradient(circle,
+      rgba(141, 59, 255, 0.32) 0%,
+      rgba(141, 59, 255, 0.12) 40%,
+      rgba(141, 59, 255, 0.01) 70%,
+      transparent 100%);
   filter: blur(4px);
 }
 
 .dashboard-gradient {
-  background: radial-gradient(
-    80% 80% at 50% 0%,
-    rgba(132, 20, 255, 0.3) 0%,
-    rgba(15, 9, 21, 0) 100%
-  );
+  background: radial-gradient(80% 80% at 50% 0%,
+      rgba(132, 20, 255, 0.3) 0%,
+      rgba(15, 9, 21, 0) 100%);
 }
 
 .border-greean {
-  background: linear-gradient(
-    138.31deg,
-    #0f0915 21.29%,
-    #1b1127 50.05%,
-    #0f0915 78.81%
-  );
+  background: linear-gradient(138.31deg,
+      #0f0915 21.29%,
+      #1b1127 50.05%,
+      #0f0915 78.81%);
 }
 
 .list-gloware {
-  background: linear-gradient(
-    138.31deg,
-    #0f0915 21.29%,
-    #1b1127 50.05%,
-    #0f0915 78.81%
-  );
+  background: linear-gradient(138.31deg,
+      #0f0915 21.29%,
+      #1b1127 50.05%,
+      #0f0915 78.81%);
 }
 
 /* background: radial-gradient(
@@ -272,11 +258,9 @@ button:focus-visible {
 /* } */
 
 .card-gradient {
-  background: radial-gradient(
-    100% 100% at 50% 0%,
-    rgba(132, 20, 255, 0.3) 0%,
-    rgba(15, 9, 21, 0) 100%
-  );
+  background: radial-gradient(100% 100% at 50% 0%,
+      rgba(132, 20, 255, 0.3) 0%,
+      rgba(15, 9, 21, 0) 100%);
 }
 
 .input-border {
@@ -284,12 +268,10 @@ button:focus-visible {
 }
 
 .card-border {
-  background: linear-gradient(
-    136.74deg,
-    rgba(255, 255, 255, 0.15) 22.03%,
-    rgba(255, 255, 255, 0.05) 50.76%,
-    rgba(255, 255, 255, 0.15) 79.49%
-  );
+  background: linear-gradient(136.74deg,
+      rgba(255, 255, 255, 0.15) 22.03%,
+      rgba(255, 255, 255, 0.05) 50.76%,
+      rgba(255, 255, 255, 0.15) 79.49%);
 }
 
 .background-iphone {
@@ -297,11 +279,9 @@ button:focus-visible {
 }
 
 .button-border {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.05) 100%);
 }
 
 .card-shadow {
@@ -437,11 +417,9 @@ button:focus-visible {
 }
 
 .pagination-gradient {
-  background: linear-gradient(
-    180deg,
-    #7700ff 0%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
+  background: linear-gradient(180deg,
+      #7700ff 0%,
+      rgba(255, 255, 255, 0.05) 100%);
 }
 
 .pagination-shadow {
@@ -458,11 +436,9 @@ button:focus-visible {
 }
 
 .card-background {
-  background: radial-gradient(
-    60% 60% at 50% 0%,
-    rgba(132, 20, 255, 0.3) 0%,
-    rgba(15, 9, 21, 0) 100%
-  );
+  background: radial-gradient(60% 60% at 50% 0%,
+      rgba(132, 20, 255, 0.3) 0%,
+      rgba(15, 9, 21, 0) 100%);
 }
 
 .inner-shadow-navbar {
@@ -474,10 +450,12 @@ button:focus-visible {
 }
 
 .bill-card-gradient {
-  background: linear-gradient(
-    138.31deg,
-    #0f0915 21.29%,
-    #1b1127 50.05%,
-    #0f0915 78.81%
-  );
+  background: linear-gradient(138.31deg,
+      #0f0915 21.29%,
+      #1b1127 50.05%,
+      #0f0915 78.81%);
+}
+
+.popup-iphone {
+  background: rgba(55, 46, 71, 0.5);
 }

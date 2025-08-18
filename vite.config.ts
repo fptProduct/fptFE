@@ -33,7 +33,7 @@ export default defineConfig({
       devOptions: {
         enabled: true,
         type: "module",
-        navigateFallback: "index.html",
+        // navigateFallback: "index.html",
       },
 
       manifest: {
@@ -42,7 +42,7 @@ export default defineConfig({
         description: "Custom PWA with dynamic icon",
         start_url: "/info/user-3",
         display: "standalone",
-        orientation: "portrait",
+        orientation: "any",
         background_color: "#FFFF00",
         theme_color: "#000",
         scope: "/",

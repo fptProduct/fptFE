@@ -288,7 +288,7 @@ const CreateGlowave = () => {
       {/* Split Layout Content */}
       <div className="flex flex-col lg:min-h-screen lg:flex-row">
         {/* Left Panel - Editing Form */}
-        <div className="flex-1 overflow-y-auto p-4 pt-8">
+        <div className="flex-1 overflow-y-auto p-4 pt-[100px] md:pt-8">
           <div className="mx-auto max-w-[600px]">
             <div className="mb-3 font-medium text-textMeglowave">
               {profileMode === "module" && !isEditMode ? (

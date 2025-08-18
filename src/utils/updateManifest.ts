@@ -11,7 +11,7 @@ export function updateManifestWithIcon(
     display: "standalone",
     background_color: "#ffffff",
     theme_color: themeColor,
-    orientation: "portrait",
+    orientation: "any",
     scope: "/",
     id: "/",
     categories: ["productivity", "utilities"],
@@ -117,7 +117,6 @@ export function updateManifestWithIcon(
   // save to localStorage
   localStorage.setItem("customIcon", iconUrl);
   localStorage.setItem("customAppName", appName);
-  localStorage.setItem("customThemeColor", themeColor);
 
   console.log(
     "Manifest updated with icon:",
@@ -284,14 +283,12 @@ function updateDesktopFavicon() {
 export function loadSavedManifest() {
   const savedIcon = localStorage.getItem("customIcon");
   const savedAppName = localStorage.getItem("customAppName");
-  const savedThemeColor = localStorage.getItem("customThemeColor");
 
   if (savedIcon && savedAppName) {
-    updateManifestWithIcon(savedIcon, savedAppName, savedThemeColor || "#000");
+    updateManifestWithIcon(savedIcon, savedAppName);
     return {
       icon: savedIcon,
       appName: savedAppName,
-      themeColor: savedThemeColor || "#000",
     };
   }
 

@@ -1,8 +1,8 @@
 import React from "react";
 
-import AppIcon from "@/components/app/app-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+import Delete from "@/assets/Delete.svg";
 import Save from "@/assets/save.svg";
 
 import ButtonAction from "../../_components/button-action";
@@ -76,7 +76,8 @@ const MemberInvite: React.FC<MemberInviteProps> = ({
       <div className="flex items-center">
         <ButtonAction
           icon={
-            <AppIcon src="/assets/delete-icon.svg" width={14} height={14} />
+            // <AppIcon src="/assets/delete-icon.svg" width={14} height={14} />
+            <img src={Delete} alt="Delete" className="size-4" />
           }
           onClick={onDelete}
           className="size-6 rounded-[6px] p-1"
