@@ -6,6 +6,7 @@ import SocialMediaItem from "@/components/app/popup-gen-me/components/social-med
 import BaseInput from "@/components/common/base-input";
 
 import { cn } from "@/lib/utils";
+import { searchItems } from "@/utils/filter-search";
 
 const SOCIAL_MEDIA = [
   { icon: "/assets/pdf-icon.svg#id", name: "PDF" },
@@ -57,6 +58,7 @@ const PopupAddUtilitiesWidget = ({
 }: PopupAddUtilitiesWidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   const handleSelect = (itemName: string) => {
     setSelected(itemName);
@@ -68,6 +70,8 @@ const PopupAddUtilitiesWidget = ({
       }
     }
   };
+
+  const filteredItems = searchItems(SOCIAL_MEDIA, search);
   return (
     <div className="background-card card-border-3 rounded-xl p-6 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
@@ -88,6 +92,10 @@ const PopupAddUtilitiesWidget = ({
           render={({ field }) => (
             <BaseInput
               {...field}
+              onChange={(e) => {
+                field.onChange(e);
+                setSearch(e.target.value);
+              }}
               className="h-[38px]"
               placeholder="Rechercher"
               icon={
@@ -100,7 +108,7 @@ const PopupAddUtilitiesWidget = ({
       <p className="text-base font-medium leading-[100%]">Widget prédéfini</p>
       <div className="no-scrollbar mt-4 max-h-[400px] overflow-y-auto pr-2">
         <div className="grid-col-1 grid gap-x-12 sm:grid-cols-2">
-          {SOCIAL_MEDIA.map((item, index) => (
+          {filteredItems.map((item, index) => (
             <div
               key={index}
               onClick={() => handleSelect(item.name)}

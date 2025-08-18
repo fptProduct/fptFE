@@ -173,7 +173,7 @@ const InfoPage = () => {
       </div>
 
       {/* Content */}
-      <div className="scrollbar-hide container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto p-6 pb-24">
+      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto p-6 pb-24 scrollbar-hide">
         <div
           className={cn(
             "flex w-full items-center justify-between px-4",
@@ -317,7 +317,7 @@ const InfoPage = () => {
               >
                 <AppIcon
                   src={widget.icon}
-                  className="absolute left-2 top-1/2 size-5 -translate-y-1/2"
+                  className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
                 />
                 <span className="flex-1 text-sm">{widget.name}</span>
               </div>

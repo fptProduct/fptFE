@@ -201,7 +201,7 @@ const DesignPage = ({
         {/* priview mobile */}
         <div
           className={cn(
-            "mt-6 flex flex-col gap-1 md:mt-[30px]",
+            "mb-16 mt-6 flex flex-col gap-1 sm:mb-0 md:mt-[30px]",
             isModule && "h-full rounded-xl bg-lightGray p-3",
           )}
         >

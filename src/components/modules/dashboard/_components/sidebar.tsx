@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import CloseButton from "@/components/common/close-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -102,6 +106,8 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     (link) => !link.role || link.role === role,
   );
 
+  const [open, setOpen] = useState(false);
+
   return (
     <div
       className={cn(
@@ -185,24 +191,62 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 <DropdownMenuTrigger className="transition-transform duration-200 hover:scale-110">
                   <img src={Question} alt="question" className="size-[18px]" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="mb-2 w-56 rounded-xl border-none bg-glassWhite p-2 backdrop-blur-[60px] backdrop-filter">
+                <DropdownMenuContent
+                  side="bottom"
+                  align="end"
+                  sideOffset={10}
+                  alignOffset={-210}
+                  className="background-calendar mb-2 w-56 rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
+                >
                   {FOOTER_MENU_ITEMS.map((item) => (
                     <DropdownMenuItem
                       key={item.label}
-                      className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-white"
+                      className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-faintWhite"
                     >
                       {item.label}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <button className="transition-transform duration-200 hover:scale-110">
-                <img
-                  src={Notification}
-                  alt="notification"
-                  className="size-[18px]"
-                />
-              </button>
+
+              <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button className="transition-transform duration-200 hover:scale-110">
+                    <img
+                      src={Notification}
+                      alt="notification"
+                      className="size-[18px]"
+                    />
+                  </button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  side="bottom"
+                  align="end"
+                  sideOffset={10}
+                  alignOffset={-350}
+                  className="border-color background-calendar left-10 h-[185px] w-[370px] rounded-xl p-0 backdrop-blur-[60px] backdrop-filter"
+                >
+                  <DropdownMenuLabel className="p-0">
+                    <div className="mx-[10px] mb-3 mt-[10px] flex items-center justify-between">
+                      <p className="text-sm font-medium text-lavenderGray">
+                        Notification
+                      </p>
+                      <CloseButton
+                        className="card-social"
+                        onClose={() => setOpen(false)}
+                      />
+                    </div>
+                  </DropdownMenuLabel>
+
+                  <DropdownMenuSeparator className="border-color h-[1px]" />
+                  <DropdownMenuGroup>
+                    <p className="mx-[10px] my-1 text-sm text-white">
+                      Aucune notification
+                    </p>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </>

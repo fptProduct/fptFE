@@ -32,10 +32,16 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
 
         <div className="flex items-center gap-3">
           <Tag quantity={count} />
-          <button className="flex items-center gap-2 text-sm text-lavenderGray">
-            {id}
-            <img src={Save} alt="Save" className="size-3" />
-          </button>
+          <div
+            className="relative z-10 flex cursor-pointer gap-1"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigator.clipboard.writeText(id);
+            }}
+          >
+            <p className="text-xs text-lavenderGray">{id}</p>
+            <img src={Save} alt="save" className="size-[14px]" />
+          </div>
         </div>
 
         <div className="relative">

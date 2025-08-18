@@ -234,7 +234,7 @@ const IphoneLayout = ({
                   >
                     <AppIcon
                       src={widget.icon}
-                      className="absolute left-2 top-1/2 size-5 -translate-y-1/2"
+                      className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
                     />
                     <span className="flex-1 text-sm">{widget.name}</span>
                   </div>
