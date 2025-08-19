@@ -167,6 +167,8 @@ const IphoneLayout = ({
               <PwaInstallButton
                 isOpen={isPwaPopupOpen}
                 onClose={() => setIsPwaPopupOpen(false)}
+                avatar={preview}
+                title={title}
               />
 
               <button

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import AppIcon from "@/components/app/app-icon";
-// import IconIphone from "public/assets/icon-iphone.svg";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
@@ -21,7 +20,10 @@ import {
 import SelectColor from "./select-color";
 import SelectPicture from "./select-picture";
 
-const iconList = ["/icons/IMGPNG.png", "/icons/ADDRESSPNG.png"];
+const iconList = [
+  "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
+  "/icons/ADDRESSPNG.png",
+];
 
 interface DesignProps {
   profileMode?: "glowave" | "module";
@@ -44,7 +46,9 @@ const DesignPage = ({
   onWidgetBgColorChange,
   onIconColorChange,
 }: DesignProps) => {
-  const [selectedIcon, setSelectedIcon] = useState(iconList[0]);
+  const [selectedIcon, setSelectedIcon] = useState(
+    "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
+  );
   const [showSelectPicture, setShowSelectPicture] = useState(false);
   const [lockStates, setLockStates] = useState({
     color: false,
@@ -54,10 +58,22 @@ const DesignPage = ({
 
   // Load saved manifest khi component mount
   useEffect(() => {
-    const saved = loadSavedManifest();
-    if (saved) {
-      setSelectedIcon(saved.icon);
-    }
+    const loadSavedIcon = () => {
+      const saved = loadSavedManifest();
+      if (saved) {
+        setSelectedIcon(saved.icon);
+        return;
+      }
+
+      const savedIcon = localStorage.getItem("customIcon");
+      if (savedIcon) {
+        setSelectedIcon(savedIcon);
+        const savedAppName = localStorage.getItem("customAppName") || "GloWave";
+        updateManifestWithIcon(savedIcon, savedAppName);
+      }
+    };
+
+    loadSavedIcon();
   }, []);
 
   // update manifest
@@ -186,7 +202,6 @@ const DesignPage = ({
                       field.onChange(e);
                       setAppTitle(e.target.value);
                       localStorage.setItem("customAppName", e.target.value);
-                      // Lấy lại icon từ localStorage nếu có
                       const savedIcon =
                         localStorage.getItem("customIcon") || selectedIcon;
                       updateManifestWithIcon(savedIcon, e.target.value);
@@ -248,13 +263,7 @@ const DesignPage = ({
                     alt="Iphone"
                     className="relative z-10 w-full md:w-auto"
                   />
-                  <div className="absolute left-1/2 top-5 z-10 h-[30px] w-[95px] -translate-x-1/2 rounded-[20px] bg-black"></div>
                   <div className="absolute right-5 top-[32px] z-10 text-black">
-                    {/* <img
-            src="/assets/icon-iphone.svg"
-            alt=""
-            // className="absolute right-5 top-[32px] z-10"
-          /> */}
                     <AppIcon
                       src="/assets/icon-iphone.svg#id"
                       width={235}
@@ -282,7 +291,11 @@ const DesignPage = ({
                         <div className="flex flex-col items-center">
                           <div className="size-14 rounded-[18px] bg-white">
                             <img
-                              src={selectedIcon ? selectedIcon : iconList[0]}
+                              src={
+                                selectedIcon
+                                  ? selectedIcon
+                                  : "https://cdn-icons-png.freepik.com/512/9709/9709605.png"
+                              }
                               alt="AppIcon"
                               className="size-full rounded-[18px] object-cover"
                             />

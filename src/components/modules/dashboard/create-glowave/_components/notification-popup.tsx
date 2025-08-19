@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 import CloseButton from "@/components/common/close-button";
 
@@ -59,7 +59,6 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
       ...prev,
       [notificationId]: !prev[notificationId],
     }));
-    console.log("Notification action for:", notificationId);
   };
 
   return (
@@ -71,7 +70,7 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
 
       {/* Popup Content */}
       <div
-        className="popup-iphone mx-auto flex h-[80vh] w-full max-w-sm flex-col rounded-2xl shadow-xl backdrop-blur-[60px] sm:max-w-md"
+        className="popup-iphone mx-auto flex h-[80vh] w-full max-w-sm flex-col rounded-2xl shadow-xl backdrop-blur-3xl sm:max-w-md"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -83,7 +82,7 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
         {/* Scrollable Notification Items */}
         <div
           ref={scrollRef}
-          className="scrollbar-hide flex-1 overflow-y-auto px-3"
+          className="flex-1 overflow-y-auto px-3 scrollbar-hide"
         >
           <div className="flex flex-col gap-3 pb-3">
             {notifications.map((notification) => (
@@ -100,23 +99,36 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
                   </h3>
                   <button
                     onClick={() => handleToggle(notification.id)}
-                    className="flex-shrink-0 rounded-full p-2"
+                    className="flex-shrink-0 rounded-full p-2 text-white/30"
                   >
                     <img
                       src={
                         visibleStates[notification.id]
-                          ? "/assets/eye-icon.svg"
-                          : "/assets/hide-eye-icon.svg"
+                          ? "/assets/hide-eye-icon.svg#id"
+                          : "/assets/eye-icon.svg#id"
                       }
                     />
                   </button>
                 </div>
-                <p className="text-sm text-lavenderGray">
-                  {notification.content}
-                </p>
-                <p className="text-[10px] font-medium text-lavenderGray">
-                  {notification.timestamp}
-                </p>
+                <AnimatePresence>
+                  {!visibleStates[notification.id] && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{
+                        duration: 0.3,
+                      }}
+                    >
+                      <p className="text-sm text-white/30">
+                        {notification.content}
+                      </p>
+                      <p className="text-[10px] font-medium text-white/30">
+                        {notification.timestamp}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             ))}
           </div>
@@ -126,7 +138,7 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
         <div className="border-t border-white/10 p-3">
           <button
             onClick={handleDisableNotifications}
-            className="text-sm font-medium text-lavenderGray underline"
+            className="text-sm font-medium text-white/30 underline"
           >
             Désactiver les notifications
           </button>

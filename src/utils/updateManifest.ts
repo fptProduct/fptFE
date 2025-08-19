@@ -1,82 +1,36 @@
-export function updateManifestWithIcon(
-  iconUrl: string,
-  appName: string,
-  themeColor: string = "#000",
-) {
+export function updateManifestWithIcon(iconUrl: string, appName: string) {
+  const savedIcon = localStorage.getItem("customIcon");
+  const iconToUse =
+    iconUrl ||
+    savedIcon ||
+    `https://cdn-icons-png.freepik.com/512/9709/9709605.png`;
+
   const customManifest = {
     name: appName,
     short_name: appName,
     description: "Custom PWA with dynamic icon",
-    start_url: "/",
+    // start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: themeColor,
+    theme_color: "#000",
     orientation: "any",
-    scope: "/",
+    // scope: "/",
     id: "/",
     categories: ["productivity", "utilities"],
     lang: "vi-VN",
     dir: "ltr",
     icons: [
       {
-        src: iconUrl,
-        sizes: "72x72",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "96x96",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "128x128",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "144x144",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "152x152",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
+        src: iconToUse,
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: iconUrl,
-        sizes: "384x384",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
+        src: iconToUse,
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: iconUrl,
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
       },
     ],
   };
@@ -99,10 +53,10 @@ export function updateManifestWithIcon(
   }
 
   // Update Android Chrome meta tags
-  updateAndroidMeta(appName, themeColor);
+  updateAndroidMeta(appName, "#000");
 
   // Update iOS specific meta tags
-  updateAppleIcon(iconUrl);
+  updateAppleIcon(iconToUse);
   updateAppleMeta(appName);
 
   // Update desktop favicon (keep favicon.svg for desktop)
@@ -111,20 +65,19 @@ export function updateManifestWithIcon(
   // update meta theme-color
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", themeColor);
+    themeColorMeta.setAttribute("content", "#000");
   }
 
   // save to localStorage
-  localStorage.setItem("customIcon", iconUrl);
+  localStorage.setItem("customIcon", iconToUse);
   localStorage.setItem("customAppName", appName);
 
   console.log(
     "Manifest updated with icon:",
-    iconUrl,
+    iconToUse,
     "appName:",
     appName,
-    "themeColor:",
-    themeColor,
+    "themeColor: #000",
   );
 }
 
@@ -293,4 +246,20 @@ export function loadSavedManifest() {
   }
 
   return null;
+}
+
+export function getSavedIcon(): string | null {
+  return localStorage.getItem("customIcon");
+}
+
+export function updateManifestWithSavedIcon() {
+  const savedIcon = localStorage.getItem("customIcon");
+  const savedAppName = localStorage.getItem("customAppName") || "GloWave";
+
+  if (savedIcon) {
+    updateManifestWithIcon(savedIcon, savedAppName);
+    return true;
+  }
+
+  return false;
 }

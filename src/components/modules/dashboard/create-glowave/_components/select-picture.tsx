@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
 
@@ -28,20 +28,39 @@ const ACCEPTED_TYPES = [
   "image/heif",
 ];
 
-const SelectPicture: React.FC<SelectPictureProps> = ({
+const SelectPicture = ({
   open,
   onClose,
   onSelect,
   onClear,
   iconList,
   onSelectIcon,
-}) => {
+}: SelectPictureProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tempSelection, setTempSelection] = useState<{
     type: "file" | "icon";
     value: File | string;
   } | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // Load current icon from localStorage when component mounts
+  useEffect(() => {
+    if (open) {
+      const savedIcon = localStorage.getItem("customIcon");
+      if (savedIcon) {
+        const isInList = iconList.some((icon) => {
+          if (icon.startsWith("http://") || icon.startsWith("https://")) {
+            return savedIcon === icon;
+          } else {
+            const fullIconPath = `${window.location.origin}${icon}`;
+            return savedIcon === fullIconPath || savedIcon === icon;
+          }
+        });
+        if (isInList) {
+          setTempSelection({ type: "icon", value: savedIcon });
+        }
+      }
+    }
+  }, [open, iconList]);
 
   if (!open) return null;
 
@@ -71,7 +90,7 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
 
   const handleSelectIcon = (icon: string) => {
     setTempSelection({ type: "icon", value: icon });
-    setPreviewUrl(null); // Clear file preview when selecting icon
+    setPreviewUrl(null);
   };
 
   const handleApply = () => {
@@ -82,14 +101,25 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
         const file = tempSelection.value as File;
         const fileUrl = URL.createObjectURL(file);
 
-        // Update PWA manifest with file
         updateManifestWithIcon(fileUrl, appName);
+
+        localStorage.setItem("customIcon", fileUrl);
         onSelect(file);
       } else {
-        const iconUrl = tempSelection.value as string;
+        let iconUrl = tempSelection.value as string;
 
-        // Update PWA manifest with selected icon
+        if (
+          !iconUrl.startsWith("data:") &&
+          !iconUrl.startsWith("blob:") &&
+          !iconUrl.startsWith("http://") &&
+          !iconUrl.startsWith("https://")
+        ) {
+          iconUrl = `${window.location.origin}${iconUrl}`;
+        }
+
         updateManifestWithIcon(iconUrl, appName);
+
+        localStorage.setItem("customIcon", iconUrl);
         onSelectIcon(iconUrl);
       }
 
