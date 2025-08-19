@@ -1,20 +1,10 @@
-// import CommonButton from "@/components/common/button";
-// import CardNotification from "@/components/common/card-notification";
-// import ChartDashboard from "@/components/common/chart";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import Button from "@/components/modules/dashboard/dashboard-page/components/button";
-import Chart from "@/components/modules/dashboard/dashboard-page/components/chart";
 
 import NavBar from "../_components/navbar";
+import ChartKpi from "../statistiques-page/chart-kpi";
 
-const chartTitles = [
-  "Nombre de vues",
-  "Économies d’eau",
-  "Économies financières",
-  "Applications installées",
-  "Abonnés",
-  "Notifications envoyées",
-];
+import { chartKpiData } from "./chart-kpi-data";
 
 const buttonTitles = [
   "Créer une GloWave ou modèle",
@@ -32,10 +22,11 @@ const DashboardPage = () => {
       </NavBar>
       <div className="px-3 pb-16 pt-3 lg:pb-3">
         <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2 lg:grid-cols-3">
-          {chartTitles.map((title) => (
-            <Chart key={title} title={title} />
+          {chartKpiData.map((item, index) => (
+            <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
+              <ChartKpi key={index} {...item} index={index} />
+            </div>
           ))}
-          {/* <ChartDashboard /> */}
         </div>
 
         <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 lg:grid-cols-4">
