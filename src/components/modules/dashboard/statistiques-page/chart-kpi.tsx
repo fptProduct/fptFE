@@ -37,7 +37,9 @@ const ChartKpi = ({
         <div className="flex flex-col justify-between gap-y-2 px-4 pt-4">
           <div className="flex flex-col gap-y-2">
             <div className="flex flex-col gap-y-0">
-              <dt className="text-sm font-medium text-default-600">{title}</dt>
+              <dt className="text-lg font-semibold text-default-600">
+                {title}
+              </dt>
               <dt className="font-normal text-default-400 text-tiny">
                 {subtitle}
               </dt>

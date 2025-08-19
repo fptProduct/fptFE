@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import AppIcon from "@/components/app/app-icon";
@@ -5,6 +6,7 @@ import SocialMediaItem from "@/components/app/popup-gen-me/components/social-med
 import BaseInput from "@/components/common/base-input";
 
 import { cn } from "@/lib/utils";
+import { searchItems } from "@/utils/filter-search";
 
 const SOCIAL_MEDIA = [
   { icon: "/assets/pdf-icon.svg#id", name: "PDF" },
@@ -56,6 +58,10 @@ const CreateIcon = ({ onClose, onIconSelect }: CreateIconProps) => {
     onIconSelect?.(icon);
   };
 
+  const [search, setSearch] = useState("");
+
+  const filteredItems = searchItems(SOCIAL_MEDIA, search);
+
   return (
     <div>
       <div className="flex items-center justify-between">
@@ -77,6 +83,7 @@ const CreateIcon = ({ onClose, onIconSelect }: CreateIconProps) => {
           render={({ field }) => (
             <BaseInput
               {...field}
+              onChange={(e) => setSearch(e.target.value)}
               className="h-[38px]"
               placeholder="Rechercher"
               icon={
@@ -93,7 +100,7 @@ const CreateIcon = ({ onClose, onIconSelect }: CreateIconProps) => {
 
       <div className="no-scrollbar mt-4 max-h-[400px] overflow-y-auto">
         <div className="xs:grid-cols-2 grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {SOCIAL_MEDIA.map((item, index) => (
+          {filteredItems.map((item, index) => (
             <div
               key={index}
               onClick={() => handleIconClick(item.icon)}
