@@ -82,16 +82,19 @@ export function initializePWA() {
     if (saved) {
       console.log("Restored saved PWA manifest:", saved);
     } else {
-      updateManifestWithIcon("/icons/IMGPNG.png", "GloWave", "#000");
+      updateManifestWithIcon(
+        "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
+        "GloWave",
+      );
       console.log("Initialized default PWA manifest");
     }
 
     // Log PWA status
-    console.log("PWA Status:", {
-      supported: isPWASupported(),
-      installed: isPWAInstalled(),
-      standalone: window.matchMedia("(display-mode: standalone)").matches,
-    });
+    // console.log("PWA Status:", {
+    //   supported: isPWASupported(),
+    //   installed: isPWAInstalled(),
+    //   standalone: window.matchMedia("(display-mode: standalone)").matches,
+    // });
   } catch (error) {
     console.error("Error initializing PWA:", error);
   }

@@ -40,7 +40,7 @@ export default defineConfig({
         name: "GloWave",
         short_name: "GloWave",
         description: "Custom PWA with dynamic icon",
-        start_url: "/info/user-3",
+        start_url: "/",
         display: "standalone",
         orientation: "any",
         background_color: "#FFFF00",

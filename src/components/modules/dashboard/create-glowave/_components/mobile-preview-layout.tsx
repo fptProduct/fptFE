@@ -152,6 +152,8 @@ const MobilePreviewLayout = ({
           <PwaInstallButton
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
+            avatar={preview}
+            title={title}
           />
           <button
             className={cn(

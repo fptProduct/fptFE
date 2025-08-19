@@ -10,15 +10,21 @@ const AndroidPwaInstallButton = ({ onClose }: AndroidPwaInstallButtonProps) => {
 
   useEffect(() => {
     const handler = (e: any) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-      setAndroidReady(true);
+      console.log("beforeinstallprompt fired", e);
+      if (e && typeof e.prompt === "function") {
+        e.preventDefault();
+        setDeferredPrompt(e);
+        setAndroidReady(true);
+      } else {
+        console.error("Invalid beforeinstallprompt event", e);
+      }
     };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
   const handleInstallClick = async () => {
+    console.log("beforeinstallprompt fired", deferredPrompt);
     if (deferredPrompt) {
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
@@ -27,8 +33,6 @@ const AndroidPwaInstallButton = ({ onClose }: AndroidPwaInstallButtonProps) => {
       onClose();
     }
   };
-
-  if (!androidReady) return null;
 
   return (
     <div className="flex flex-col items-center text-center">
