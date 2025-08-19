@@ -17,6 +17,7 @@ import LockIcon from "@/assets/lock-red.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { searchItems } from "@/utils/filter-search";
 
 import AddSocial from "./add-social";
 import PersonalWidget from "./personal-widget";
@@ -106,6 +107,7 @@ const WidgetPage = ({
     name: string;
     url: string;
   } | null>(null);
+  const [search, setSearch] = useState("");
 
   useLockScroll(showPopup || showEditPopup);
 
@@ -259,6 +261,8 @@ const WidgetPage = ({
     );
   }
 
+  const filteredItems = searchItems(SOCIAL_MEDIA, search);
+
   return (
     <>
       <div className="relative transition-all duration-500">
@@ -315,6 +319,7 @@ const WidgetPage = ({
                   render={({ field }) => (
                     <BaseInput
                       {...field}
+                      onChange={(e) => setSearch(e.target.value)}
                       className="h-[38px]"
                       placeholder="Rechercher"
                       icon={
@@ -356,7 +361,7 @@ const WidgetPage = ({
                   ref={scrollRef}
                   className="no-scrollbar my-3 flex w-full gap-3 overflow-x-auto whitespace-nowrap pb-2"
                 >
-                  {SOCIAL_MEDIA.map((item, index) => (
+                  {filteredItems.map((item, index) => (
                     <div
                       key={index}
                       onClick={() => handleSelect(item.name)}
