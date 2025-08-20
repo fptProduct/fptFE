@@ -2,8 +2,7 @@
 const CACHE_NAME = 'glowave-v1';
 const urlsToCache = [
   '/',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
+  '/dashboard',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/favicon.ico',

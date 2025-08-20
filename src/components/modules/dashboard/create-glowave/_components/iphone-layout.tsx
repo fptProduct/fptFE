@@ -67,7 +67,7 @@ const IphoneLayout = ({
 
         {/* Content Area */}
         <div
-          className="scrollbar-hide absolute inset-x-[15px] inset-y-[10px] z-0 flex w-[90%] flex-col items-end overflow-y-auto rounded-[40px] pt-14"
+          className="absolute inset-x-[15px] inset-y-[10px] z-0 flex w-[90%] flex-col items-end overflow-y-auto rounded-[40px] pt-14 scrollbar-hide"
           style={{ backgroundColor }}
         >
           <div
