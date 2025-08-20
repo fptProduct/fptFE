@@ -11,7 +11,8 @@ import Prospects from "@/assets/Prospects.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole } from "@/utils/get-role";
+import type { UserRole } from "@/utils/get-role";
+import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 const BASE_MOBILE_ITEMS = [
   {
@@ -38,15 +39,15 @@ const BASE_MOBILE_ITEMS = [
     icon: Parrainage,
     label: "Parrainage",
     to: RouteNames.Sponsorship,
-    role: "user",
+    role: USER_ROLES.USER,
   },
-  // just for sell
+  // just for sale
   {
     id: "mes-clients",
     icon: Parrainage,
     label: "Mes Clients",
     to: RouteNames.MesClients,
-    role: "sell",
+    role: USER_ROLES.SALE,
   },
   {
     id: "menu",
@@ -81,7 +82,7 @@ const SidebarIphone = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Role
-  const [role, setRole] = useState<"user" | "sell">("user");
+  const [role, setRole] = useState<UserRole>(USER_ROLES.USER);
 
   // Get role from localStorage
   useEffect(() => {
