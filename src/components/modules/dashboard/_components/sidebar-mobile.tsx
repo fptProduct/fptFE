@@ -81,7 +81,7 @@ const SidebarIphone = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Role
-  const [role, setRole] = useState<"user" | "sell">("user");
+  const [role, setRole] = useState<"user" | "sale" | "superAdmin">("user");
 
   // Get role from localStorage
   useEffect(() => {
