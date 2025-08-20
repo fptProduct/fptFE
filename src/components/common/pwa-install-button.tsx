@@ -35,7 +35,7 @@ const PwaInstallButton = ({
     return (
       <Overlay isOpen={isOpen} onClose={onClose}>
         <div className="fixed left-1/2 top-1/2 z-[100] w-[350px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl dark:bg-GunmetalGray">
-          <div className="relative w-[350px] max-w-full rounded-xl p-3 shadow-lg dark:bg-GunmetalGray">
+          <div className="relative w-[350px] max-w-full rounded-xl dark:bg-GunmetalGray">
             <div className="mb-5 flex w-full items-center justify-end">
               <button className="text-white" onClick={onClose}>
                 <CloseButton onClose={onClose} />

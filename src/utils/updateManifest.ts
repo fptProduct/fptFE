@@ -5,17 +5,22 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
     savedIcon ||
     `https://cdn-icons-png.freepik.com/512/9709/9709605.png`;
 
+  // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
+  const origin = window.location.origin;
+  const absoluteStartUrl = `${origin}/dashboard`;
+  const absoluteScope = `${origin}/dashboard`;
+
   const customManifest = {
     name: appName,
     short_name: appName,
     description: "Custom PWA with dynamic icon",
-    // start_url: "/",
+    start_url: absoluteStartUrl,
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#000",
     orientation: "any",
-    // scope: "/",
-    id: "/",
+    scope: absoluteScope,
+    id: absoluteScope,
     categories: ["productivity", "utilities"],
     lang: "vi-VN",
     dir: "ltr",
