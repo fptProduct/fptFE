@@ -8,13 +8,16 @@ import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
+import { getValidatedUserRole } from "@/utils/get-role";
 
 import ButtonAction from "../_components/button-action";
 import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
+import MarketingNotification from "./marketing-notification";
 import MessNotification from "./mess-notification";
 import ModelNotification from "./model-notification";
+import NewsNotification from "./news-notification";
 
 export type Card = {
   title: string;
@@ -27,19 +30,27 @@ export type Card = {
   date?: string;
 };
 
-export type TabType = "notification" | "model";
+export type TabType = "notification" | "model" | "news" | "marketing";
 
 const tabs = [
   { id: "notification" as TabType, label: "Mes notifications" },
   { id: "model" as TabType, label: "Mes modèles" },
 ];
+
+const tabsAdmin = [
+  { id: "news" as TabType, label: "GloWave News" },
+  { id: "marketing" as TabType, label: "Marketing" },
+];
 const NotificationsPage = () => {
   const { handleSubmit, control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
+  const role = getValidatedUserRole();
+  const currentTab = role === "superAdmin" ? tabsAdmin : tabs;
+
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
-  const initialTab = (queryParams.get("tab") as TabType) || "notification";
+  const initialTab = (queryParams.get("tab") as TabType) || currentTab[0].id;
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
   const navigate = useNavigate();
@@ -85,7 +96,7 @@ const NotificationsPage = () => {
 
       <div className="mx-auto max-w-[393px] px-4 pb-20 pt-8 sm:max-w-[560px] md:px-0 lg:pb-5">
         <div className="input-gradient mx-auto flex h-[42px] w-max items-center rounded-full border border-lightGray p-1">
-          {tabs.map((tab) => (
+          {currentTab.map((tab) => (
             <ButtonNavigate
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
@@ -131,13 +142,23 @@ const NotificationsPage = () => {
             />
           </button>
         </form>
-        <div className="mt-[30px] w-full">
-          {activeTab === "notification" ? (
-            <MessNotification activeTab={activeTab} />
-          ) : (
-            <ModelNotification activeTab={activeTab} />
-          )}
-        </div>
+        {role === "superAdmin" ? (
+          <div className="mt-[30px] w-full">
+            {activeTab === "news" ? (
+              <NewsNotification activeTab={activeTab} />
+            ) : (
+              <MarketingNotification activeTab={activeTab} />
+            )}
+          </div>
+        ) : (
+          <div className="mt-[30px] w-full">
+            {activeTab === "notification" ? (
+              <MessNotification activeTab={activeTab} />
+            ) : (
+              <ModelNotification activeTab={activeTab} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

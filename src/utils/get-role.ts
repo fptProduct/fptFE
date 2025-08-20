@@ -1,8 +1,8 @@
-export type UserRole = "user" | "sell";
+export type UserRole = "user" | "sale" | "superAdmin";
 
 export const getValidatedUserRole = (): UserRole => {
-  const role = localStorage.getItem("fakeRole")?.toLowerCase();
-  if (role === "sell" || role === "user") {
+  const role = localStorage.getItem("fakeRole");
+  if (role === "sale" || role === "user" || role === "superAdmin") {
     return role;
   }
 

@@ -9,6 +9,8 @@ import { RouteNames } from "@/services/app/route-names";
 
 import type { Card } from ".";
 import Statistic from "./statistic";
+import TabSuperAdmin from "./tab-super-admin";
+import TabUser from "./tab-user";
 import Tag from "./tag";
 
 export type CardType = "scheduled" | "draft" | "sent" | "model";
@@ -17,6 +19,7 @@ interface CardItemProps {
   card: Card;
   type: CardType;
   tab?: string;
+  role?: string;
 }
 
 const cardTypeConfig = {
@@ -46,7 +49,7 @@ const cardTypeConfig = {
   },
 };
 
-const CardItem = ({ card, type, tab }: CardItemProps) => {
+const CardItem = ({ card, type, tab, role = "user" }: CardItemProps) => {
   const config = cardTypeConfig[type];
   const navigate = useNavigate();
 
@@ -85,33 +88,46 @@ const CardItem = ({ card, type, tab }: CardItemProps) => {
         <h4 className="text-lg font-semibold">{card.title}</h4>
         <p className="text-sm font-medium text-lavenderGray">{card.desc}</p>
       </div>
-      <div className="mt-[10px] flex items-center justify-end gap-[2px]">
-        <span className="text-xs font-medium text-lavenderGray">
-          {card.code}
-        </span>
-        <img src="/assets/list-icon.svg#id" width={12} height={12} />
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <Tag quantity={card.quantity} />
-        <div className="text-lavenderGray">
-          <Statistic
-            icon="/assets/user-icon.svg#id"
-            quantity={card.subscribers}
-          />
+      {role !== "superAdmin" && (
+        <div className="mt-[10px] flex items-center justify-end gap-[2px]">
+          <span className="text-xs font-medium text-lavenderGray">
+            {card.code}
+          </span>
+          <img src="/assets/list-icon.svg#id" width={12} height={12} />
         </div>
-        {type == "sent" && (
-          <>
+      )}
+
+      {role === "superAdmin" ? (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <TabSuperAdmin type="client" />
+          <TabSuperAdmin type="dealer" />
+          <TabSuperAdmin type="popup" />
+          <TabUser quantity={1876} />
+        </div>
+      ) : (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <Tag quantity={card.quantity} />
+          <div className="text-lavenderGray">
             <Statistic
-              icon="/assets/arrow-icon.svg#id"
-              quantity={card.shipments || 0}
+              icon="/assets/user-icon.svg#id"
+              quantity={card.subscribers}
             />
-            <Statistic
-              icon="/assets/eye-icon.svg#id"
-              quantity={card.clicks || 0}
-            />
-          </>
-        )}
-      </div>
+          </div>
+          {type == "sent" && (
+            <>
+              <Statistic
+                icon="/assets/arrow-icon.svg#id"
+                quantity={card.shipments || 0}
+              />
+              <Statistic
+                icon="/assets/eye-icon.svg#id"
+                quantity={card.clicks || 0}
+              />
+            </>
+          )}
+        </div>
+      )}
+
       {type !== "sent" && type !== "model" && (
         <CommonButton
           variant="secondary"
