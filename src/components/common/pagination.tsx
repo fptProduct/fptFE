@@ -11,12 +11,12 @@ interface PaginationProps {
   className?: string;
 }
 
-const Pagination: React.FC<PaginationProps> = ({
+const Pagination = ({
   currentPage,
   totalPages,
   onPageChange,
   className,
-}) => {
+}: PaginationProps) => {
   const getVisiblePages = () => {
     const pages: (number | string)[] = [];
     const delta = 1;
