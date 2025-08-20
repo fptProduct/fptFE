@@ -69,7 +69,7 @@ export const onlineUsers: UserData[] = [
     ],
   },
   {
-    name: "SSSSSSSSSS",
+    name: "Marc Leroy",
     id: "GW-846964267-G",
     avatar: "https://randomuser.me/api/portraits/men/1.jpg",
     bio: "Expert en développement web et solutions e-commerce sur mesure.",
