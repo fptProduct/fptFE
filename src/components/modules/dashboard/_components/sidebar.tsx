@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import CloseButton from "@/components/common/close-button";
@@ -27,7 +27,7 @@ import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole } from "@/utils/get-role";
+import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import PackProgress from "./pack-progress";
 import UserDropdown from "./user-dropdown";
@@ -124,7 +124,7 @@ const NAVIGATION_LINKS_SALE = [
   },
 ];
 
-const NAVIGATION_LINKS_ADMIN = [
+const NAVIGATION_LINKS_SUPER_ADMIN = [
   {
     to: RouteNames.DashBoard,
     icon: Dashboard,
@@ -174,21 +174,18 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   // "user" | "sale | "superAdmin"
   const role = getValidatedUserRole();
 
-  let currentNavigationLinks;
-
-  switch (role) {
-    case "user":
-      currentNavigationLinks = NAVIGATION_LINKS_USER;
-      break;
-    case "sale":
-      currentNavigationLinks = NAVIGATION_LINKS_SALE;
-      break;
-    case "superAdmin":
-      currentNavigationLinks = NAVIGATION_LINKS_ADMIN;
-      break;
-    default:
-      currentNavigationLinks = NAVIGATION_LINKS_USER;
-  }
+  const currentNavigationLinks = useMemo(() => {
+    switch (role) {
+      case USER_ROLES.USER:
+        return NAVIGATION_LINKS_USER;
+      case USER_ROLES.SALE:
+        return NAVIGATION_LINKS_SALE;
+      case USER_ROLES.SUPER_ADMIN:
+        return NAVIGATION_LINKS_SUPER_ADMIN;
+      default:
+        return NAVIGATION_LINKS_USER;
+    }
+  }, [role]);
 
   const [open, setOpen] = useState(false);
 
@@ -215,7 +212,9 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
           {!isCollapsed && (
             <>
               <span className="flex-1 text-sm text-white/80">
-                {role === "superAdmin" ? "Super Admin" : "exemple@domain..."}
+                {role === USER_ROLES.SUPER_ADMIN
+                  ? "Super Admin"
+                  : "exemple@domain..."}
               </span>
               <img
                 src={Left}
@@ -260,7 +259,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       </nav>
 
       {/* footer nav*/}
-      {role !== "superAdmin" ? (
+      {role !== USER_ROLES.SUPER_ADMIN ? (
         <div className={cn("mt-auto", isCollapsed && "hidden")}>
           <div className="mb-[60px]">
             <PackProgress current={8} total={30} />

@@ -6,6 +6,7 @@ import CardGradient from "@/components/common/card-gradient";
 
 // import CardNotification from "@/components/common/card-notification";
 import { RouteNames } from "@/services/app/route-names";
+import { USER_ROLES } from "@/utils/get-role";
 
 import type { Card } from ".";
 import Statistic from "./statistic";
@@ -49,7 +50,12 @@ const cardTypeConfig = {
   },
 };
 
-const CardItem = ({ card, type, tab, role = "user" }: CardItemProps) => {
+const CardItem = ({
+  card,
+  type,
+  tab,
+  role = USER_ROLES.USER,
+}: CardItemProps) => {
   const config = cardTypeConfig[type];
   const navigate = useNavigate();
 
@@ -88,7 +94,7 @@ const CardItem = ({ card, type, tab, role = "user" }: CardItemProps) => {
         <h4 className="text-lg font-semibold">{card.title}</h4>
         <p className="text-sm font-medium text-lavenderGray">{card.desc}</p>
       </div>
-      {role !== "superAdmin" && (
+      {role !== USER_ROLES.SUPER_ADMIN && (
         <div className="mt-[10px] flex items-center justify-end gap-[2px]">
           <span className="text-xs font-medium text-lavenderGray">
             {card.code}
@@ -97,7 +103,7 @@ const CardItem = ({ card, type, tab, role = "user" }: CardItemProps) => {
         </div>
       )}
 
-      {role === "superAdmin" ? (
+      {role === USER_ROLES.SUPER_ADMIN ? (
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <TabSuperAdmin type="client" />
           <TabSuperAdmin type="dealer" />

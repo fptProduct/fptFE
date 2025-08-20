@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole } from "@/utils/get-role";
+import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
@@ -42,7 +42,7 @@ const NotificationPushPage = () => {
           <div className="flex-1"></div>
         </div>
       </NavBar>
-      {role === "superAdmin" ? (
+      {role === USER_ROLES.SUPER_ADMIN ? (
         <NotificationPushAdmin />
       ) : (
         <NotificationPushUser />

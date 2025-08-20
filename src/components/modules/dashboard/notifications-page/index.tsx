@@ -8,7 +8,7 @@ import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole } from "@/utils/get-role";
+import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import ButtonAction from "../_components/button-action";
 import ButtonNavigate from "../_components/button-navigate";
@@ -46,7 +46,7 @@ const NotificationsPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const role = getValidatedUserRole();
-  const currentTab = role === "superAdmin" ? tabsAdmin : tabs;
+  const currentTab = role === USER_ROLES.SUPER_ADMIN ? tabsAdmin : tabs;
 
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
@@ -142,7 +142,7 @@ const NotificationsPage = () => {
             />
           </button>
         </form>
-        {role === "superAdmin" ? (
+        {role === USER_ROLES.SUPER_ADMIN ? (
           <div className="mt-[30px] w-full">
             {activeTab === "news" ? (
               <NewsNotification activeTab={activeTab} />

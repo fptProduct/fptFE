@@ -1,3 +1,5 @@
+import { USER_ROLES } from "@/utils/get-role";
+
 import type { Card } from ".";
 import CardItem from "./card-item";
 import SectionCard from "./section-card";
@@ -77,7 +79,7 @@ const NewsNotification = ({ activeTab }: NewsNotificationProps) => {
             card={card}
             type="scheduled"
             tab={activeTab}
-            role="superAdmin"
+            role={USER_ROLES.SUPER_ADMIN}
           />
         ))}
       </SectionCard>
@@ -89,14 +91,19 @@ const NewsNotification = ({ activeTab }: NewsNotificationProps) => {
             card={card}
             type="draft"
             tab={activeTab}
-            role="superAdmin"
+            role={USER_ROLES.SUPER_ADMIN}
           />
         ))}
       </SectionCard>
 
       <SectionCard title="Historique" className="mt-[30px]">
         {sentCards.map((card, index) => (
-          <CardItem key={index} card={card} type="sent" role="superAdmin" />
+          <CardItem
+            key={index}
+            card={card}
+            type="sent"
+            role={USER_ROLES.SUPER_ADMIN}
+          />
         ))}
       </SectionCard>
     </div>
