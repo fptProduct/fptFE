@@ -13,10 +13,10 @@ const signupSchema = z.object({
   firstName: z.string().min(1, "Champs requis."),
   lastName: z.string().min(1, "Champs requis."),
   company: z.string().min(1, "Champs requis."),
-  password: z
-    .string()
-    .min(1, "Champs requis.")
-    .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+  // password: z
+  //   .string()
+  //   .min(1, "Champs requis.")
+  //   .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
 
 type FormValues = z.infer<typeof signupSchema>;
@@ -24,7 +24,7 @@ import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
 
-const FormSignup = () => {
+const FormSignin = () => {
   const {
     control,
     handleSubmit,
@@ -35,7 +35,7 @@ const FormSignup = () => {
       firstName: "",
       lastName: "",
       company: "",
-      password: "",
+      // password: "",
     },
   });
 
@@ -136,7 +136,7 @@ const FormSignup = () => {
         </div>
 
         {/* Password */}
-        <div className="mt-3 space-y-2">
+        {/* <div className="mt-3 space-y-2">
           <BaseLabel title="Définir un mot de passe" />
           <div className="relative">
             <Controller
@@ -154,7 +154,7 @@ const FormSignup = () => {
               )}
             />
           </div>
-        </div>
+        </div> */}
 
         <ButtonPrimary
           title="Continuer"
@@ -167,4 +167,4 @@ const FormSignup = () => {
   );
 };
 
-export default FormSignup;
+export default FormSignin;
