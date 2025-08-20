@@ -37,11 +37,11 @@ import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
 import Statistics from "./components/modules/dashboard/statistiques-page/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
 import InfoPage from "./components/modules/info-page/index.tsx";
-import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
-import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
-import SignInForm from "./components/modules/sign-in/index.tsx";
-import HeaderSignup from "./components/modules/sign-up/_components/Validate-signup/header-signup.tsx";
-import SignUp from "./components/modules/sign-up/index.tsx";
+// import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
+// import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
+// import SignInForm from "./components/modules/sign-in/index.tsx";
+import HeaderSignup from "./components/modules/sign-in/_components/Validate-signup/header-signup.tsx";
+import SignIn from "./components/modules/sign-in/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { cn } from "./lib/utils.ts";
 import { AppActions } from "./services/app/actions.ts";
@@ -110,9 +110,10 @@ const router = createBrowserRouter([
         element: <DumbPage />,
       },
 
+      // SIGN IN
       {
-        path: RouteNames.SignUp,
-        element: <SignUp />,
+        path: RouteNames.SignIn,
+        element: <SignIn />,
       },
 
       // DASHBOARD
@@ -211,31 +212,31 @@ const router = createBrowserRouter([
         ],
       },
       // SIGN IN && FORGOT PASSWORD
-      {
-        path: "/",
-        element: (
-          <div className="flex h-screen flex-col">
-            <HeaderSignin />
-            <div className="flex-1 flex-center">
-              <Outlet />
-            </div>
-          </div>
-        ),
-        children: [
-          {
-            path: RouteNames.SignIn,
-            element: <SignInForm />,
-          },
-          {
-            path: RouteNames.forgotPass,
-            element: <ForgotPass />,
-          },
-          // {
-          //   path: RouteNames.Subscription,
-          //   element: <SubscriptionPricing />,
-          // },
-        ],
-      },
+      // {
+      //   path: "/",
+      //   element: (
+      //     <div className="flex h-screen flex-col">
+      //       <HeaderSignin />
+      //       <div className="flex-1 flex-center">
+      //         <Outlet />
+      //       </div>
+      //     </div>
+      //   ),
+      //   children: [
+      //     {
+      //       path: RouteNames.SignIn,
+      //       element: <SignInForm />,
+      //     },
+      //     {
+      //       path: RouteNames.forgotPass,
+      //       element: <ForgotPass />,
+      //     },
+      //     // {
+      //     //   path: RouteNames.Subscription,
+      //     //   element: <SubscriptionPricing />,
+      //     // },
+      //   ],
+      // },
       {
         path: "/",
         element: (

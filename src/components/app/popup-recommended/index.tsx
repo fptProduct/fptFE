@@ -1,7 +1,8 @@
+import { useState } from "react";
+
 import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useState } from "react";
 
 interface PopupRecommendedProps {
   onRecommended: () => void;
@@ -17,7 +18,11 @@ const PopupRecommended = ({ onRecommended }: PopupRecommendedProps) => {
         className="h-[111px] text-5xl font-bold leading-[52px]"
       />
       <div className="input-border mx-auto mt-[30px] flex w-[400px] gap-3 rounded-[18px] border bg-glassWhite p-3">
-        <Checkbox className="mt-1 border-lavenderGray" checked={isChecked} onCheckedChange={setIsChecked} />
+        <Checkbox
+          className="mt-1 border-lavenderGray"
+          checked={isChecked}
+          onCheckedChange={setIsChecked}
+        />
         <div className="space-y-6">
           <p className="text-sm font-bold text-lavenderGray">
             Indispensable pour bien utiliser votre GloWave. Recevez les

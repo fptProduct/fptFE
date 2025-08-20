@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -11,49 +10,60 @@ import logo from "@/assets/Logo.svg";
 
 const emailSchema = z.object({
   email: z.string().min(1, "Champs requis.").email("Adresse email invalide"),
-  verificationCode: z.string().optional(),
+  code: z.string().min(1, "Champs requis."),
 });
 
 type FormValues = z.infer<typeof emailSchema>;
 
 interface SignInFormProps {
-  onVerified: (email: string) => void;
+  isVerification: boolean;
+  setIsVerification: (show: boolean) => void;
+  setUserEmail: (email: string) => void;
+  setShowVerification: (show: boolean) => void;
+  setCurrentStage: (stage: "email" | "signin" | "recommended") => void;
 }
 
-const SignInForm = ({ onVerified }: SignInFormProps) => {
-  const [showVerification, setShowVerification] = useState(false);
+const EmailForm = ({
+  setUserEmail,
+  setShowVerification,
+  isVerification,
+  setIsVerification,
+  setCurrentStage,
+}: SignInFormProps) => {
+  // Remove local showVerification state, use prop from parent instead
 
   const {
     control,
     handleSubmit,
     formState: { isSubmitting: isLoading },
+    getValues,
+    trigger,
   } = useForm<FormValues>({
     resolver: zodResolver(emailSchema),
     defaultValues: {
       email: "",
-      verificationCode: "",
+      code: "",
     },
   });
 
+  const handleSubmitEmail = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    const isValid = await trigger("email");
+    if (isValid) {
+      console.log(getValues("email"));
+      setIsVerification(true);
+      setUserEmail(getValues("email"));
+      setShowVerification(true);
+    }
+  };
+
   const onSubmit = async (data: FormValues) => {
     try {
+      console.log("data:", data);
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      if (!showVerification) {
-        // Validate email first
-        if (!data.email) {
-          return;
-        }
-        setShowVerification(true);
-      } else {
-        // Validate verification code
-        if (!data.verificationCode || data.verificationCode.trim() === "") {
-          return;
-        }
-        // Call onVerified with the email when verification is successful
-        onVerified(data.email);
-      }
+      setCurrentStage("recommended");
+      console.log(data);
     } catch (error) {
       console.error(error);
     }
@@ -65,8 +75,11 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
       <img src={logo} alt="GloWave Logo" className="mb-1 size-10" />
 
       {/* Title */}
-      <p className="mb-8 text-xl">Quelle est votre adresse e-mail ?</p>
-
+      {isVerification ? (
+        <p className="mb-8 text-xl">Vérifiez votre adresse e-mail</p>
+      ) : (
+        <p className="mb-8 text-xl">Quelle est votre adresse e-mail ?</p>
+      )}
       {/* Form */}
       <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
         <div className="space-y-2">
@@ -82,8 +95,8 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
                     type="text"
                     placeholder="Votre adresse email"
                     error={error?.message}
-                    disabled={showVerification}
-                    isShowClear={!showVerification}
+                    disabled={isVerification}
+                    isShowClear={!isVerification}
                   />
                 </>
               )}
@@ -91,12 +104,12 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
           </div>
         </div>
 
-        {showVerification && (
+        {isVerification && (
           <div className="mt-4 space-y-2">
             <BaseLabel title="Code d'inscription – Nous venons de l'envoyer à votre adresse e-mail" />
             <div className="relative">
               <Controller
-                name="verificationCode"
+                name="code"
                 control={control}
                 render={({ field, fieldState: { error } }) => (
                   <>
@@ -112,16 +125,25 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
             </div>
           </div>
         )}
-
-        <ButtonPrimary
-          title={showVerification ? "Continuer" : "Continuer avec l'e-mail"}
-          className="mt-8 w-full px-5 py-2 text-base"
-          type="submit"
-          isLoading={isLoading}
-        />
+        {isVerification ? (
+          <ButtonPrimary
+            title="Continuer"
+            className="mt-8 w-full px-5 py-2 text-base"
+            type="submit"
+            isLoading={isLoading}
+          />
+        ) : (
+          <ButtonPrimary
+            title="Se connecter"
+            className="mt-8 w-full px-5 py-2 text-base"
+            type="button"
+            isLoading={isLoading}
+            onClick={handleSubmitEmail}
+          />
+        )}
 
         {/* Note */}
-        <p className="mt-4 text-center text-sm font-medium text-lavenderGray">
+        {/* <p className="mt-4 text-center text-sm font-medium text-lavenderGray">
           En vous inscrivant, vous acceptez nos{" "}
           <a href="#" className="font-medium underline">
             conditions d'utilisation
@@ -131,10 +153,14 @@ const SignInForm = ({ onVerified }: SignInFormProps) => {
             notre politique de confidentialité
           </a>
           .
-        </p>
+        </p> */}
+        {/* Change email link */}
+        {/* <p className="mt-[20px] text-center text-sm font-medium text-white underline">
+          Changer l’adresse email
+        </p> */}
       </form>
     </div>
   );
 };
 
-export default SignInForm;
+export default EmailForm;
