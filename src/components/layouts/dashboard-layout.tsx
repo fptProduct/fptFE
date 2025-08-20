@@ -82,7 +82,7 @@ const DashboardLayout = () => {
             "dashboard-gradient min-h-screen transition-all duration-200",
             isCollapsed
               ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
-              : "lg:ml-[calc(var(--sidebar-full-width)-2px)]",
+              : "lg:ml-[var(--sidebar-full-width)]",
             hasPopup && "overflow-hidden",
           )}
         >

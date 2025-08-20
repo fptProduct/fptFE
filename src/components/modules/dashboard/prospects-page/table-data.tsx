@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
 import ColGroup from "@/components/common/col-group";
+import Pagination from "@/components/common/pagination";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -17,7 +18,6 @@ import {
 import EditOption from "./edit-option";
 // import EditPagination from "./edit-pagination";
 import type { Item } from "./index";
-import Pagination from "./pagination";
 
 interface Column {
   key: keyof Item;

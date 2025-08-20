@@ -20,7 +20,7 @@ const Overlay = ({
   return createPortal(
     <div
       className={cn(
-        "fixed inset-0 z-[9999] flex h-full w-full cursor-default items-center justify-center bg-black/50",
+        "fixed inset-0 z-40 flex h-full w-full cursor-default items-center justify-center bg-black/50",
         className,
       )}
       onClick={(e) => {

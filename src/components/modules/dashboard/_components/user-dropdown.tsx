@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
@@ -57,13 +58,13 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
     },
   ];
 
-  return (
+  return createPortal(
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
       <div
         className={cn(
-          "absolute top-9 z-50",
+          "absolute left-[10px] top-[50px] z-50",
           "min-w-[var(--sidebar-full-width)] overflow-hidden rounded-xl border border-white/10",
         )}
       >
@@ -86,7 +87,8 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 };
 

@@ -132,7 +132,7 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
     alt: "Dashboard",
   },
   {
-    to: "#",
+    to: RouteNames.CustomerAccounts,
     icon: User,
     label: "Comptes clients",
     alt: "Comptes clients",
@@ -339,7 +339,10 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
         <img
           src={LogoGloware}
           alt="logo Gloware"
-          className="mx-auto mb-3 mt-auto h-[25px] w-[100px]"
+          className={cn(
+            "mx-auto mb-3 mt-auto h-[25px] w-[100px]",
+            isCollapsed && "hidden",
+          )}
         />
       )}
     </div>
