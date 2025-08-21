@@ -1,6 +1,4 @@
 import { Controller, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
-import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -12,51 +10,40 @@ import TitleCommon from "@/components/common/title";
 const signupSchema = z.object({
   firstName: z.string().min(1, "Champs requis."),
   lastName: z.string().min(1, "Champs requis."),
-  company: z.string().min(1, "Champs requis."),
-  // password: z
-  //   .string()
-  //   .min(1, "Champs requis.")
-  //   .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+  companyName: z.string().min(1, "Champs requis."),
 });
 
-type FormValues = z.infer<typeof signupSchema>;
-import { AppActions } from "@/services/app/actions";
-import { RouteNames } from "@/services/app/route-names";
-import { UserActions } from "@/services/user/actions";
+export type BasicProfileFormValues = z.infer<typeof signupSchema>;
 
-const FormSignin = () => {
+interface PopupBasicProfileProps {
+  onComplete: () => void;
+  setBasicProfile: (value: BasicProfileFormValues) => void;
+}
+
+const PopupBasicProfile = ({
+  onComplete,
+  setBasicProfile,
+}: PopupBasicProfileProps) => {
   const {
     control,
     handleSubmit,
     formState: { isSubmitting: isLoading },
-  } = useForm<FormValues>({
+  } = useForm<BasicProfileFormValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
-      company: "",
-      // password: "",
+      companyName: "",
     },
   });
 
-  const navigate = useNavigate();
-
-  // Helper function to convert setValue to the expected type
-
-  const onSubmit = async () => {
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      toast.success("Votre compte a été créé avec succès");
-      // Navigate to profile page
-      AppActions.setAccessToken("token");
-      UserActions.setState({ user: { _id: "id" } as any });
-      navigate(RouteNames.DashBoard);
-      localStorage.setItem("check", JSON.stringify(true));
-    } catch (error) {
-      console.error(error);
-      toast.error("Veuillez réessayer plus tard");
-    }
+  const onSubmit = async (data: BasicProfileFormValues) => {
+    setBasicProfile({
+      firstName: data.firstName.trim(),
+      lastName: data.lastName.trim(),
+      companyName: data.companyName.trim(),
+    });
+    onComplete();
   };
 
   return (
@@ -119,7 +106,7 @@ const FormSignin = () => {
           <BaseLabel title="Entreprise" />
           <div className="relative">
             <Controller
-              name="company"
+              name="companyName"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <>
@@ -134,28 +121,6 @@ const FormSignin = () => {
             />
           </div>
         </div>
-
-        {/* Password */}
-        {/* <div className="mt-3 space-y-2">
-          <BaseLabel title="Définir un mot de passe" />
-          <div className="relative">
-            <Controller
-              name="password"
-              control={control}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <BaseInput
-                    {...field}
-                    type="password"
-                    placeholder="Entrez le mot de passe"
-                    error={error?.message}
-                  />
-                </>
-              )}
-            />
-          </div>
-        </div> */}
-
         <ButtonPrimary
           title="Continuer"
           className="mt-8 w-full px-5 py-2"
@@ -167,4 +132,4 @@ const FormSignin = () => {
   );
 };
 
-export default FormSignin;
+export default PopupBasicProfile;

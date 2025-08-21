@@ -1,2 +1,2 @@
-export const Locales = ["en", "vi"] as const;
-export const LocaleDefault = "en";
+export const Locales = ["en", "fr"] as const;
+export const LocaleDefault = "fr";

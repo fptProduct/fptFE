@@ -20,25 +20,21 @@ function InitLayout({ children }: { children: React.ReactNode }) {
       const accessToken = AppActions.getAccessToken();
 
       await delay(1000);
-      console.log(accessToken);
 
       if (accessToken) {
         setAxiosToken(accessToken);
 
-        // UserActions.GetMe()
-        //   .then((r) => UserActions.setState({ user: r.payload }))
-        //   .catch(() => {
-        //     UserActions.setState({ user: null as any });
-        //     AppActions.setAccessToken("");
-        //     setAxiosToken("");
-        //     return null;
-        //   })
-        //   .finally(() =>
-        //     AppActions.setState({ status: AppStatus.INITIALIZED }),
-        //   );
-
-        UserActions.setState({ user: { _id: "id" } as any });
-        AppActions.setState({ status: AppStatus.INITIALIZED });
+        UserActions.GetMe()
+          .then((r) => UserActions.setState({ user: r.payload }))
+          .catch(() => {
+            UserActions.setState({ user: null as any });
+            AppActions.setAccessToken("");
+            setAxiosToken("");
+            return null;
+          })
+          .finally(() =>
+            AppActions.setState({ status: AppStatus.INITIALIZED }),
+          );
       } else {
         AppActions.setState({ status: AppStatus.INITIALIZED });
       }

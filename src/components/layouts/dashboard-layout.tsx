@@ -6,10 +6,16 @@ import PopupSubscription from "@/components/app/popup-subcription";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { useUserStores } from "@/services/user/stores";
 
 import PopupProfile from "../app/popup-profile";
+import PopupRecommended from "../app/popup-recommended";
 import SideBar from "../modules/dashboard/_components/sidebar";
 import SidebarIphone from "../modules/dashboard/_components/sidebar-mobile";
+import HeaderSignIn from "../modules/sign-in/_components/basic-profile/header-sign-in";
+import PopupBasicProfile, {
+  BasicProfileFormValues,
+} from "../modules/sign-in/_components/basic-profile/popup-basic-profile";
 
 interface DashboardContextType {
   isCollapsed: boolean;
@@ -30,28 +36,24 @@ export const useDashboard = () => {
 
 const DashboardLayout = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [showProfilePopup, setShowProfilePopup] = useState(true);
+  const [showProfilePopup, setShowProfilePopup] = useState(false);
   const [showSubscriptionPopup, setShowSubscriptionPopup] = useState(false);
   const [showGenMePopup, setShowGenMePopup] = useState(false);
+  const [showRecommendedPopup, setShowRecommendedPopup] = useState(true);
+  const [showBasicProfilePopup, setShowBasicProfilePopup] = useState(false);
+
   const [isComplete, setIsComplete] = useState(false);
+  const [basicProfile, setBasicProfile] = useState<BasicProfileFormValues>({
+    firstName: "",
+    lastName: "",
+    companyName: "",
+  });
 
-  const check = localStorage.getItem("check");
-  const checkValue = check ? JSON.parse(check) : false;
+  const user = useUserStores((state) => state.user!);
 
-  const hasPopup = !isComplete && checkValue;
+  const hasPopup = !isComplete && !user.isUpdatedProfile;
 
   useLockScroll(showSubscriptionPopup || hasPopup);
-  // useEffect(() => {
-  //   if (hasPopup) {
-  //     document.body.style.overflow = "hidden";
-  //   } else {
-  //     document.body.style.overflow = "auto";
-  //   }
-
-  //   return () => {
-  //     document.body.style.overflow = "auto";
-  //   };
-  // }, [hasPopup]);
 
   const handleProfileComplete = () => {
     setShowProfilePopup(false);
@@ -65,6 +67,16 @@ const DashboardLayout = () => {
 
   const handleGenMeComplete = () => {
     setIsComplete(true);
+  };
+
+  const handleRecommendedComplete = () => {
+    setShowRecommendedPopup(false);
+    setShowBasicProfilePopup(true);
+  };
+
+  const handleBasicProfileComplete = () => {
+    setShowBasicProfilePopup(false);
+    setShowProfilePopup(true);
   };
 
   return (
@@ -91,33 +103,53 @@ const DashboardLayout = () => {
 
         {/* Popup flow */}
         {hasPopup && (
-          <div className="absolute inset-0 z-40 bg-black">
-            {/* Popup profile */}
-            <div className="fixed inset-0 z-50 bg-black flex-center">
-              <div className="relative z-10 max-h-[99vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in scrollbar-hide">
+          <div className="fixed inset-0 z-40 bg-black">
+            <HeaderSignIn
+              className="absolute top-0 w-full"
+              email={user?.email}
+            />
+            <div className="flex h-full items-center justify-center">
+              {/* Popup recommended */}
+              {showRecommendedPopup && !user?.isUpdatedProfile && (
+                <div className="relative z-10 max-h-[99vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in scrollbar-hide">
+                  <PopupRecommended onRecommended={handleRecommendedComplete} />
+                </div>
+              )}
+
+              {/* Popup basic profile */}
+              {showBasicProfilePopup && (
+                <PopupBasicProfile
+                  onComplete={handleBasicProfileComplete}
+                  setBasicProfile={setBasicProfile}
+                />
+              )}
+
+              {/* Popup profile */}
+              {showProfilePopup && (
                 <PopupProfile
                   isOpen={showProfilePopup}
                   onClose={() => setShowProfilePopup(false)}
                   onComplete={handleProfileComplete}
+                  basicProfile={basicProfile}
                 />
-              </div>
-            </div>
+              )}
 
-            {/* Popup subscription */}
-            {showSubscriptionPopup && (
-              <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="flex min-h-full items-center justify-center px-4 py-8">
-                  <div className="relative z-10">
-                    <PopupSubscription
-                      onComplete={handleSubscriptionComplete}
-                    />
+              {/* Popup subscription */}
+              {showSubscriptionPopup && (
+                <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="flex min-h-full items-center justify-center px-4 py-8">
+                    <div className="relative z-10">
+                      <PopupSubscription
+                        onComplete={handleSubscriptionComplete}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Popup GenMe */}
-            {showGenMePopup && <PopupGenMe onClose={handleGenMeComplete} />}
+              {/* Popup GenMe */}
+              {showGenMePopup && <PopupGenMe onClose={handleGenMeComplete} />}
+            </div>
           </div>
         )}
       </div>
