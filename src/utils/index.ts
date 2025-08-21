@@ -107,6 +107,14 @@ export const setFormErrorsOrHandleError = (
   }
 };
 
+export const setGeneralErrorsOrHandleError = (
+  error: any,
+  t: (key: string) => string,
+) => {
+  // Handle general errors, not form errors
+  handleError(error, undefined, t);
+};
+
 export const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
 export const randomUID = () => {

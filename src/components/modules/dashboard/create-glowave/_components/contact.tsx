@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useState } from "react";
+import { Controller, ControllerRenderProps, useForm } from "react-hook-form";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
@@ -8,23 +8,22 @@ import LockIcon from "@/assets/lock-red.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 
+import { ContactType } from "..";
+
 interface ContactProps {
   profileMode?: "glowave" | "module";
   isEditMode?: boolean;
-  contactData?: {
-    enabled: boolean;
-    lastName: string;
-    firstName: string;
-    phone: string;
-    email: string;
-  };
+  contact?: ContactType;
+  setContact: React.Dispatch<React.SetStateAction<ContactType>>;
 }
+
 const ContactPage = ({
   profileMode = "glowave",
   isEditMode = false,
-  contactData,
+  contact,
+  setContact,
 }: ContactProps) => {
-  const [isEnabled, setIsEnabled] = useState(contactData?.enabled || false);
+  const [isEnabled, setIsEnabled] = useState(true);
 
   const isModule = profileMode === "module" && !isEditMode;
   const [lockStates, setLockStates] = useState({
@@ -35,36 +34,32 @@ const ContactPage = ({
     setIsEnabled((prev) => !prev);
   };
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit } = useForm({
     defaultValues: {
-      lastName: contactData?.lastName || "",
-      firstName: contactData?.firstName || "",
-      phone: contactData?.phone || "",
-      email: contactData?.email || "",
+      firstName: contact?.firstName || "",
+      lastName: contact?.lastName || "",
+      phone: contact?.phone || "",
+      email: contact?.email || "",
     },
   });
-
-  // Update isEnabled and form data when contactData changes
-  useEffect(() => {
-    if (contactData) {
-      setIsEnabled(contactData.enabled);
-      reset({
-        lastName: contactData.lastName || "",
-        firstName: contactData.firstName || "",
-        phone: contactData.phone || "",
-        email: contactData.email || "",
-      });
-    }
-  }, [contactData, reset]);
   const handleLockToggle = (section: string) => {
     setLockStates((prev) => ({
       ...prev,
       [section]: !prev[section as keyof typeof prev],
     }));
   };
-
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: ContactType) => {
     console.log(data);
+    // setContact(data);
+  };
+
+  const onFieldChange = (
+    field: ControllerRenderProps<ContactType>,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const { name, value } = e.target;
+    field.onChange(value);
+    setContact((prev) => ({ ...prev, [name]: value }));
   };
 
   return (
@@ -130,6 +125,7 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre nom"
                 error={error?.message}
+                onChange={(e) => onFieldChange(field, e)}
               />
             )}
           />
@@ -146,6 +142,7 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre prénom"
                 error={error?.message}
+                onChange={(e) => onFieldChange(field, e)}
               />
             )}
           />
@@ -162,6 +159,7 @@ const ContactPage = ({
                 {...field}
                 placeholder="06 46 40 28 81"
                 error={error?.message}
+                onChange={(e) => onFieldChange(field, e)}
               />
             )}
           />
@@ -178,6 +176,7 @@ const ContactPage = ({
                 {...field}
                 placeholder="s.miralles@anfci.fr"
                 error={error?.message}
+                onChange={(e) => onFieldChange(field, e)}
               />
             )}
           />

@@ -11,7 +11,9 @@ import Pen from "@/assets/pen-icon.svg";
 import Share from "@/assets/share.svg";
 import Sheet from "@/assets/sheet.svg";
 import Widget from "@/assets/widget.svg";
+import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
+import { UploadActions } from "@/services/upload-image/actions";
 import { getUserById } from "@/services/user-data";
 
 import ButtonAction from "../_components/button-action";
@@ -29,7 +31,14 @@ import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
 
+export type ContactType = {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+};
 const CreateGlowave = () => {
+  const handleError = useHandleError();
   // Add background color state
   const [selectedBgColor, setSelectedBgColor] = useState<string>("#ffffff");
   // Add widget background color state
@@ -58,8 +67,15 @@ const CreateGlowave = () => {
     }[]
   >([]);
 
+  const [contact, setContact] = useState<ContactType>({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    email: "",
+  });
+  console.log(contact);
+
   const navigate = useNavigate();
-  // Widget/social state for widgets tab and preview
   const [widgets, setSavedWidgets] = useState<
     {
       icon: string;
@@ -75,9 +91,6 @@ const CreateGlowave = () => {
   // Check if we're in edit mode
   const isEditMode = searchParams.get("edit") === "true";
   const userId = searchParams.get("userId");
-
-  // Load user data if in edit mode
-  const [contactData, setContactData] = useState<any>(null);
 
   useEffect(() => {
     if (isEditMode && userId) {
@@ -97,14 +110,12 @@ const CreateGlowave = () => {
           userData.design?.widgetBackgroundColor || "#479d9d",
         );
         setSelectedIconColor(userData.design?.iconColor || "#ffffff");
-        const contactDataToSet = userData.contact || {
-          enabled: false,
-          lastName: "",
-          firstName: "",
-          phone: "",
-          email: "",
-        };
-        setContactData(contactDataToSet);
+        setContact({
+          firstName: userData.contact?.firstName || "",
+          lastName: userData.contact?.lastName || "",
+          phone: userData.contact?.phone || "",
+          email: userData.contact?.email || "",
+        });
       }
     }
   }, [isEditMode, userId]);
@@ -116,12 +127,19 @@ const CreateGlowave = () => {
   const handleRedirect = () => {
     navigate(RouteNames.MesGloWave);
   };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload image
+  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setPreview(url);
+    if (!file) return;
+
+    try {
+      const res = await UploadActions.UploadFile(file);
+      const uploadedUrl = res?.payload?.[0];
+      if (uploadedUrl) {
+        setPreview(uploadedUrl);
+      }
+    } catch (err: any) {
+      handleError(err);
     }
   };
 
@@ -142,7 +160,7 @@ const CreateGlowave = () => {
   };
 
   const handleOptionSelect = (optionId: string) => {
-    console.log("Selected option:", optionId);
+    // console.log("Selected option:", optionId);
     // Handle different options here
     switch (optionId) {
       case "view-app":
@@ -174,7 +192,7 @@ const CreateGlowave = () => {
         return (
           <Profil
             preview={preview}
-            onFileChange={handleFileChange}
+            onFileChange={onFileChange}
             onFieldChange={handleFieldChange}
             profileMode={profileMode}
             isEditMode={isEditMode}
@@ -211,7 +229,8 @@ const CreateGlowave = () => {
           <ContactPage
             profileMode={profileMode}
             isEditMode={isEditMode}
-            contactData={contactData}
+            contact={contact}
+            setContact={setContact}
           />
         );
       default:
