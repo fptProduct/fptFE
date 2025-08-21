@@ -16,7 +16,7 @@ import HomePage from "@/components/modules/home-page/index";
 import { RouteNames } from "@/services/app/route-names.ts";
 
 import en from "../messages/en.json";
-import vi from "../messages/vi.json";
+import fr from "../messages/fr.json";
 
 import CloseButton from "./components/common/close-button.tsx";
 import AccountLayout from "./components/layouts/account-layout.tsx";
@@ -40,7 +40,7 @@ import InfoPage from "./components/modules/info-page/index.tsx";
 // import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 // import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 // import SignInForm from "./components/modules/sign-in/index.tsx";
-import HeaderSignup from "./components/modules/sign-in/_components/Validate-signup/header-signup.tsx";
+import HeaderSignup from "./components/modules/sign-in/_components/basic-profile/header-sign-in.tsx";
 import SignIn from "./components/modules/sign-in/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { cn } from "./lib/utils.ts";
@@ -363,8 +363,8 @@ function App() {
   const getLocale = AppActions.getLocale();
 
   const messages = useMemo(() => {
-    if (getLocale === "vi") return vi;
-    return en;
+    if (getLocale === "en") return en;
+    return fr;
   }, [getLocale]);
 
   return (

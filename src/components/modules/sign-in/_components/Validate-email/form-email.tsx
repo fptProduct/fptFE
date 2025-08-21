@@ -1,4 +1,6 @@
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -7,6 +9,12 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
 import logo from "@/assets/Logo.svg";
+import useHandleFormError from "@/hooks/use-handle-form-error";
+import { setAxiosToken } from "@/lib/axios";
+import { AppActions } from "@/services/app/actions";
+import { RouteNames } from "@/services/app/route-names";
+import { AuthActions } from "@/services/auth/actions";
+import { UserActions } from "@/services/user/actions";
 
 const emailSchema = z.object({
   email: z.string().min(1, "Champs requis.").email("Adresse email invalide"),
@@ -15,22 +23,13 @@ const emailSchema = z.object({
 
 type FormValues = z.infer<typeof emailSchema>;
 
-interface SignInFormProps {
+interface FormEmailProps {
   isVerification: boolean;
   setIsVerification: (show: boolean) => void;
-  setUserEmail: (email: string) => void;
-  setShowVerification: (show: boolean) => void;
-  setCurrentStage: (stage: "email" | "signin" | "recommended") => void;
 }
 
-const EmailForm = ({
-  setUserEmail,
-  setShowVerification,
-  isVerification,
-  setIsVerification,
-  setCurrentStage,
-}: SignInFormProps) => {
-  // Remove local showVerification state, use prop from parent instead
+const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
+  const handleError = useHandleFormError();
 
   const {
     control,
@@ -38,6 +37,7 @@ const EmailForm = ({
     formState: { isSubmitting: isLoading },
     getValues,
     trigger,
+    ...form
   } = useForm<FormValues>({
     resolver: zodResolver(emailSchema),
     defaultValues: {
@@ -46,26 +46,35 @@ const EmailForm = ({
     },
   });
 
+  const navigate = useNavigate();
+
   const handleSubmitEmail = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     const isValid = await trigger("email");
+
     if (isValid) {
-      console.log(getValues("email"));
       setIsVerification(true);
-      setUserEmail(getValues("email"));
-      setShowVerification(true);
+      try {
+        const res = await AuthActions.SendCode(getValues("email"));
+        toast.success(res.message);
+      } catch (error: any) {
+        handleError(form as any, error);
+      }
     }
   };
 
   const onSubmit = async (data: FormValues) => {
     try {
-      console.log("data:", data);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setCurrentStage("recommended");
-      console.log(data);
-    } catch (error) {
-      console.error(error);
+      const res = await AuthActions.VerifyCode(data.email, data.code);
+      toast.success(res.message);
+      setAxiosToken(res.payload.accessToken);
+
+      const user = await UserActions.GetMe();
+      AppActions.setAccessToken(res.payload.accessToken);
+      UserActions.setState({ user: user.payload });
+      navigate(RouteNames.DashBoard);
+    } catch (error: any) {
+      handleError(form as any, error);
     }
   };
 
@@ -163,4 +172,4 @@ const EmailForm = ({
   );
 };
 
-export default EmailForm;
+export default FormEmail;

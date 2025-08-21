@@ -85,10 +85,11 @@ export const getFormErrors = (error: any): IErrorForm[] => {
 export const setFormErrors = (
   errors: IErrorForm[],
   form: UseFormReturn<any>,
+  t: (key: string) => string,
 ) => {
   errors.forEach((e) => {
     form.setError(e.param as keyof typeof form.getValues, {
-      message: e.msg,
+      message: t(e.key),
     });
   });
 };
@@ -96,13 +97,13 @@ export const setFormErrors = (
 export const setFormErrorsOrHandleError = (
   error: any,
   form: UseFormReturn<any>,
-  mes?: string,
+  t: (key: string) => string,
 ) => {
   const errors = getFormErrors(error);
   if (errors.length) {
-    setFormErrors(errors, form);
+    setFormErrors(errors, form, t);
   } else {
-    handleError(error, mes);
+    handleError(error);
   }
 };
 

@@ -11,6 +11,7 @@ import { LoadingPage } from "../common/loading";
 function ProtectedLayout({ children }: PropsWithChildren) {
   const { isInitialized } = useAppStatus();
   const { user } = useUserStores();
+
   const navigate = useNavigate();
 
   const [role, setRole] = useState<string | null>(null);

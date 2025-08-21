@@ -2,8 +2,8 @@ import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
-import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
+import { UserActions } from "@/services/user/actions";
 
 interface UserDropdownProps {
   isOpen: boolean;
@@ -16,10 +16,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   if (!isOpen) return null;
 
   const handleLogout = () => {
-    AppActions.logout();
-
-    localStorage.removeItem("check");
-
+    UserActions.Logout();
     navigate(RouteNames.SignIn);
     onClose();
   };

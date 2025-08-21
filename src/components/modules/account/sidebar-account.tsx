@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { UserActions } from "@/services/user/actions";
 
 import ButtonReturn from "../dashboard/_components/button-return";
 
@@ -47,6 +48,7 @@ const linkVariants: Variants = {
 const SidebarAccount = ({ className }: SidebarAccountProps) => {
   const navigate = useNavigate();
   const handleLogout = () => {
+    UserActions.Logout();
     navigate(RouteNames.SignIn);
   };
 

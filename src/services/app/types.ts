@@ -10,6 +10,7 @@ export interface IErrorForm {
   msg: string;
   param: string;
   value: string;
+  key: string;
 }
 
 export type Theme = "dark" | "light" | "system";
