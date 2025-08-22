@@ -6,31 +6,75 @@ import BaseInput from "@/components/common/base-input";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
-import type { SocialMediaItemType } from "./social-media";
+import { SocialNetworks } from "@/services/glowave/types";
+import { Icon } from "@/services/icon/types";
+
 import SocialMediaItem from "./social-media-item";
 
-function buildSchema(listSocials: SocialMediaItemType[]) {
+function buildSchema(listSocials: Icon[]) {
   return z.object(
     Object.fromEntries(
-      listSocials.map((item) => [
-        item.name,
-        z.string().min(1, "Champs requis."),
-      ]),
+      listSocials.map((item) => {
+        const socialMediaName = item.name;
+
+        // Check for specific types
+        const isPhoneType =
+          socialMediaName === "WhatsApp" || socialMediaName === "Téléphone";
+        const isMailType = socialMediaName === "Mail";
+
+        // Define schema based on type
+        if (isPhoneType) {
+          return [
+            item.name,
+            z.object({
+              icon: z.string(),
+              value: z
+                .string()
+                .min(1, "Champs requis.")
+                .regex(/^\+?[1-9]\d{7,11}$/, "Numéro de téléphone invalide")
+                .max(15, "Max 15 caractères"),
+            }),
+          ];
+        }
+
+        if (isMailType) {
+          return [
+            item.name,
+            z.object({
+              icon: z.string(),
+              value: z
+                .string()
+                .min(1, "Champs requis.")
+                .email("Email invalide"),
+            }),
+          ];
+        }
+
+        // Default: URL
+        return [
+          item.name,
+          z.object({
+            icon: z.string(),
+            value: z.string().min(1, "Champs requis.").url("URL invalide"),
+          }),
+        ];
+      }),
     ),
   );
 }
 
-type FormValues = Record<string, string>;
+type FormValues = Record<string, { icon: string; value: string }>;
 
 interface AddLinkProps {
-  listSocials: SocialMediaItemType[];
+  listSocials: Icon[];
   onNext: () => void;
+  setSocialNetworks: (socialNetworks: SocialNetworks[]) => void;
 }
 
-const AddLink = ({ onNext, listSocials }: AddLinkProps) => {
+const AddLink = ({ onNext, listSocials, setSocialNetworks }: AddLinkProps) => {
   const schema = buildSchema(listSocials);
   const defaultValues = Object.fromEntries(
-    listSocials.map((item) => [item.name, ""]),
+    listSocials.map((item) => [item.name, { icon: item._id, value: "" }]),
   );
   const {
     handleSubmit,
@@ -41,9 +85,23 @@ const AddLink = ({ onNext, listSocials }: AddLinkProps) => {
     defaultValues,
   });
 
+  const getPlaceholder = (item: Icon) => {
+    if (item?.name === "WhatsApp") {
+      return "+84 912 345 678";
+    }
+    if (item?.name === "Téléphone") {
+      return "+84 912 345 678";
+    }
+    if (item?.name === "Mail") {
+      return "email@example.com";
+    }
+    // Default placeholder for other social media
+    return "https://domain.com";
+  };
+
   const onSubmit = async (data: FormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log(data);
+    const dataArray = Object.values(data);
+    setSocialNetworks(dataArray);
     onNext();
   };
 
@@ -63,19 +121,19 @@ const AddLink = ({ onNext, listSocials }: AddLinkProps) => {
         {listSocials.map((item) => (
           <div className="flex w-full items-center gap-3" key={item.name}>
             <SocialMediaItem
-              icon={item.icon}
+              icon={item.image}
               className="size-12 cursor-default self-start"
               widthIcon={32}
               heightIcon={32}
             />
             <div className="flex-1">
               <Controller
-                name={item.name}
+                name={`${item.name}.value`}
                 control={control}
                 render={({ field, fieldState: { error } }) => (
                   <BaseInput
                     {...field}
-                    placeholder="@username"
+                    placeholder={getPlaceholder(item)}
                     className="h-[38px] w-full"
                     error={error?.message}
                   />

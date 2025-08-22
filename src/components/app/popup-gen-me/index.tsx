@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 
+import { SocialNetworks } from "@/services/glowave/types";
+import { Icon } from "@/services/icon/types";
+
 import AddLink from "./components/add-link";
 import CreateMode from "./components/create-mode";
 import CreateNameMode from "./components/create-name-mode";
 import CreateProfile from "./components/create-profile";
 import HeaderPopup from "./components/header-popup";
-import type { SocialMediaItemType } from "./components/social-media";
 import SocialMedia from "./components/social-media";
 
 const steps = [
@@ -21,21 +23,19 @@ interface PopupGenMeProps {
 }
 const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [selectedSocials, setSelectedSocials] = useState<SocialMediaItemType[]>(
-    [],
-  );
-
+  const [selectedSocials, setSelectedSocials] = useState<Icon[]>([]);
+  const [socialNetworks, setSocialNetworks] = useState<SocialNetworks[]>([]);
   const [checkSkipToNameMode, setCheckSkipToNameMode] = useState(false);
 
-  const handleNext = () => {
+  const onNext = () => {
     if (checkSkipToNameMode || currentStep === steps.length - 2) {
-      onClose();
+      onClose?.();
     } else {
       setCurrentStep((prev) => Math.min(prev + 1, steps.length - 2));
     }
   };
 
-  const handleBack = () => {
+  const onBack = () => {
     if (checkSkipToNameMode) {
       setCurrentStep(0);
       setCheckSkipToNameMode(false);
@@ -49,7 +49,7 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
       case "createMode":
         return (
           <CreateMode
-            onNext={handleNext}
+            onNext={onNext}
             onSkipToNameMode={() => {
               setCheckSkipToNameMode(true);
               setCurrentStep(4);
@@ -59,30 +59,43 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
       case "socialMedia":
         return (
           <SocialMedia
-            onNext={handleNext}
+            onNext={onNext}
             selected={selectedSocials}
             setSelected={setSelectedSocials}
           />
         );
       case "addLink":
-        return <AddLink onNext={handleNext} listSocials={selectedSocials} />;
+        return (
+          <AddLink
+            onNext={onNext}
+            listSocials={selectedSocials}
+            setSocialNetworks={setSocialNetworks}
+          />
+        );
       case "createProfile":
-        return <CreateProfile onClose={onClose} />;
+        return (
+          <CreateProfile onClose={onClose} socialNetworks={socialNetworks} />
+        );
       case "createNameMode":
         return <CreateNameMode onClose={onClose} />;
       default:
         return null;
     }
-  }, [currentStep, selectedSocials, handleNext]);
+  }, [currentStep, selectedSocials, onNext]);
 
   return (
-    <div className="scrollbar-hide fixed inset-0 z-50 max-h-[100vh] overflow-y-auto bg-black">
+    <div className="fixed inset-0 z-50 max-h-[100vh] overflow-y-auto bg-black scrollbar-hide">
       <HeaderPopup
         progressValue={steps[currentStep].progress}
-        onNext={currentStep === steps.length - 1 ? onClose : handleNext}
-        onBack={handleBack}
+        onNext={
+          currentStep === steps.length - 1 || currentStep === 0
+            ? onClose
+            : onNext
+        }
+        onBack={onBack}
         canGoBack={currentStep > 0}
         canGoNext={true}
+        currentStep={currentStep}
       />
       {StepComponent}
     </div>

@@ -1,29 +1,42 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Control, Controller } from "react-hook-form";
 
 import pen from "@/assets/pen-icon.svg";
 import picture from "@/assets/picture-icon.svg";
+import useHandleError from "@/hooks/use-handle-error";
+import { UploadActions } from "@/services/upload-image/actions";
 
 import type { CreateProfileFormValues } from "./validate-popup";
 
 interface AvatarUploadProps {
   control: Control<CreateProfileFormValues>;
   name: string;
+  preview: string;
+  setPreview: (preview: string) => void;
 }
 
-const AvatarUpload = ({ control, name }: AvatarUploadProps) => {
+const AvatarUpload = ({
+  control,
+  name,
+  preview,
+  setPreview,
+}: AvatarUploadProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
 
-  const handleFileChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    onChange: (file: File) => void,
-  ) => {
+  const handleError = useHandleError();
+
+  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setPreview(url);
-      onChange(file);
+      try {
+        const res = await UploadActions.UploadFile(file);
+        const uploadedUrl = res?.payload?.[0];
+        if (uploadedUrl) {
+          setPreview(uploadedUrl);
+        }
+      } catch (err: any) {
+        handleError(err);
+      }
     }
   };
 
@@ -31,14 +44,14 @@ const AvatarUpload = ({ control, name }: AvatarUploadProps) => {
     <Controller
       name={name as keyof CreateProfileFormValues}
       control={control}
-      render={({ field }) => (
+      render={() => (
         <div>
           <input
             type="file"
             hidden
             accept="image/*"
             ref={fileInputRef}
-            onChange={(e) => handleFileChange(e, field.onChange)}
+            onChange={(e) => onFileChange(e)}
           />
           <div
             className="relative flex size-[128px] cursor-pointer items-center justify-center rounded-full bg-charcoalPurple"
