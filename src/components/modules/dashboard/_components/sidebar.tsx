@@ -195,7 +195,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   return (
     <div
       className={cn(
-        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 pt-3 transition-all duration-300",
+        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
         isCollapsed
           ? "w-[var-(--sidebar-collapsed-width)]"
           : "w-[var(--sidebar-full-width)]",
@@ -266,7 +266,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             <PackProgress current={8} total={30} />
           </div>
 
-          <div className="mb-[78px] flex items-end justify-between">
+          <div className="flex items-end justify-between">
             <img
               src={LogoGloware}
               alt="logo Gloware"
