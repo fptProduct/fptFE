@@ -7,10 +7,37 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import { NAME_REGEX } from "@/services/app/regex";
+
 const signupSchema = z.object({
-  firstName: z.string().min(1, "Champs requis."),
-  lastName: z.string().min(1, "Champs requis."),
-  companyName: z.string().min(1, "Champs requis."),
+  firstName: z
+    .string()
+    .min(1, "Champ requis.")
+    .min(2, "Le prénom doit comporter au moins 2 caractères")
+    .max(50, "Le prénom doit comporter moins de 50 caractères")
+
+    // handle first name cannot contain numbers or special characters
+    .regex(
+      NAME_REGEX,
+      "Le prénom ne peut pas contenir de chiffres ni de caractères spéciaux",
+    ),
+  lastName: z
+    .string()
+    .min(1, "Champ requis.")
+    .min(2, "Le nom doit comporter au moins 2 caractères")
+    .max(50, "Le nom doit comporter moins de 50 caractères")
+
+    // handle last name cannot contain numbers or special characters
+    .regex(
+      NAME_REGEX,
+      "Le nom ne peut pas contenir de chiffres ni de caractères spéciaux",
+    ),
+  companyName: z
+    .string()
+    .min(2, "Le nom de l'entreprise doit comporter au moins 2 caractères")
+    .max(100, "Le nom de l'entreprise doit comporter moins de 100 caractères")
+    .optional()
+    .or(z.literal("")),
 });
 
 export type BasicProfileFormValues = z.infer<typeof signupSchema>;
@@ -41,7 +68,7 @@ const PopupBasicProfile = ({
     setBasicProfile({
       firstName: data.firstName.trim(),
       lastName: data.lastName.trim(),
-      companyName: data.companyName.trim(),
+      companyName: data.companyName?.trim(),
     });
     onComplete();
   };

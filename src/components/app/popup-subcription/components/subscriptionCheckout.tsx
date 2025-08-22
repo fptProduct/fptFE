@@ -22,13 +22,13 @@ import { PAYMENT_CARDS } from "./payment-cards";
 import PaymentMethod from "./payment-method";
 
 interface SubscriptionCheckoutProps {
-  isAnnual: boolean;
+  pricingPlan: boolean;
   currentPrice: number;
   onComplete?: () => void;
 }
 
 const SubscriptionCheckout = ({
-  isAnnual,
+  pricingPlan,
   currentPrice,
   onComplete,
 }: SubscriptionCheckoutProps) => {
@@ -120,7 +120,7 @@ const SubscriptionCheckout = ({
             })}
           </span>
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-            /{isAnnual ? "an" : "mois"}
+            /{pricingPlan ? "an" : "mois"}
           </span>
         </div>
         <div className="mb-2 gap-[6px] flex-center">

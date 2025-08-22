@@ -4,7 +4,12 @@ import { AppActions } from "../app/actions";
 
 import { UserEndPoints } from "./constants";
 import { useUserStores } from "./stores";
-import { IUserResponse, IUserUpdate } from "./types";
+import {
+  BuyMemberShipRequest,
+  BuyMemberShipResponse,
+  IUserResponse,
+  IUserUpdate,
+} from "./types";
 
 export const UserActions = {
   setState: useUserStores.setState,
@@ -17,6 +22,14 @@ export const UserActions = {
 
   UpdateMe: async (data: IUserUpdate) => {
     const res = await axios.put<IUserResponse>(UserEndPoints.UpdateMe, data);
+    return res.data;
+  },
+
+  BuyMemberShip: async (data: BuyMemberShipRequest) => {
+    const res = await axios.post<BuyMemberShipResponse>(
+      UserEndPoints.BuyMemberShip,
+      data,
+    );
     return res.data;
   },
 

@@ -55,8 +55,10 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
     if (isValid) {
       setIsVerification(true);
       try {
-        const res = await AuthActions.SendCode(getValues("email"));
-        toast.success(res.message);
+        await AuthActions.SendCode(getValues("email"));
+        toast.success(
+          "Un code de vérification vous sera envoyé par e-mail. Veuillez vérifier votre boîte de réception.",
+        );
       } catch (error: any) {
         handleError(form as any, error);
       }
@@ -66,7 +68,6 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   const onSubmit = async (data: FormValues) => {
     try {
       const res = await AuthActions.VerifyCode(data.email, data.code);
-      toast.success(res.message);
       setAxiosToken(res.payload.accessToken);
 
       const user = await UserActions.GetMe();

@@ -27,6 +27,7 @@ import Filter from "@/assets/filter-icon.svg";
 import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -47,7 +48,7 @@ const MesGloWare = () => {
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("mes");
   const [isShowSubscription, setIsShowSubscription] = useState(false);
-  const [isAnnual, setIsAnnual] = useState(false);
+  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
 
   useLockScroll(isSelectPopupOpen || isShowSubscription);
@@ -134,8 +135,8 @@ const MesGloWare = () => {
               </div>
               <SubscriptionPricing
                 setCheck={() => setIsShowSubscription(false)}
-                isAnnual={isAnnual}
-                setIsAnnual={setIsAnnual}
+                pricingPlan={pricingPlan}
+                setPricingPlan={setPricingPlan}
                 memberCount={memberCount}
                 setMemberCount={setMemberCount}
                 className=""
