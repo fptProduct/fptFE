@@ -126,7 +126,7 @@ const Profil = ({
 
   const isModule = profileMode === "module" && !isEditMode;
 
-  console.log("isOpen", isPopupOpen);
+  // console.log("isOpen", isPopupOpen);
 
   return (
     <div className="">
