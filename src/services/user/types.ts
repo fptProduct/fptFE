@@ -23,10 +23,34 @@ export type IUser = {
 export type IUserUpdate = {
   firstName: string;
   lastName: string;
-  companyName: string;
+  companyName?: string;
   address: string;
-  additionalAddress: string | undefined;
+  additionalAddress?: string;
   country: string;
   city: string;
   postalCode: string;
+};
+
+export type BuyMemberShipRequest = {
+  totalGlowaves: string;
+  days: string;
+};
+
+export type BuyMemberShip = {
+  team: string;
+  user: string;
+  totalGlowave: number;
+  usedGlowave: number;
+  expiredAt: string;
+  isCancelSubscription: boolean;
+  isTrial: boolean;
+  voucher: string | null;
+  amount: number;
+  _id: string;
+};
+
+export type BuyMemberShipResponse = {
+  status: boolean;
+  message: string;
+  data: BuyMemberShip;
 };

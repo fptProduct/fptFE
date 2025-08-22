@@ -27,6 +27,7 @@ import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import PackProgress from "./pack-progress";
@@ -170,6 +171,8 @@ interface SideBarProps {
 // Navigation links based on user role
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
+  const { user } = useUserStores();
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   // "user" | "sale | "superAdmin"
   const role = getValidatedUserRole();
@@ -212,9 +215,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
           {!isCollapsed && (
             <>
               <span className="flex-1 text-sm text-white/80">
-                {role === USER_ROLES.SUPER_ADMIN
-                  ? "Super Admin"
-                  : "exemple@domain..."}
+                {role === USER_ROLES.SUPER_ADMIN ? "Super Admin" : user?.email}
               </span>
               <img
                 src={Left}

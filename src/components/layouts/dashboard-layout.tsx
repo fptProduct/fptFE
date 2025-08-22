@@ -51,7 +51,8 @@ const DashboardLayout = () => {
 
   const user = useUserStores((state) => state.user!);
 
-  const hasPopup = !isComplete && !user.isUpdatedProfile;
+  const hasPopup =
+    !isComplete && (!user.isUpdatedProfile || !user.isMembership);
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
@@ -103,9 +104,9 @@ const DashboardLayout = () => {
 
         {/* Popup flow */}
         {hasPopup && (
-          <div className="fixed inset-0 z-40 bg-black">
+          <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-black [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <HeaderSignIn
-              className="absolute top-0 w-full"
+              className="fixed top-0 z-50 w-full"
               email={user?.email}
             />
             <div className="flex h-full items-center justify-center">
@@ -135,15 +136,12 @@ const DashboardLayout = () => {
               )}
 
               {/* Popup subscription */}
-              {showSubscriptionPopup && (
-                <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <div className="flex min-h-full items-center justify-center px-4 py-8">
-                    <div className="relative z-10">
-                      <PopupSubscription
-                        onComplete={handleSubscriptionComplete}
-                      />
-                    </div>
-                  </div>
+              {(showSubscriptionPopup ||
+                (!showProfilePopup &&
+                  user?.isUpdatedProfile &&
+                  !user?.isMembership)) && (
+                <div className="h-full py-16">
+                  <PopupSubscription onComplete={handleSubscriptionComplete} />
                 </div>
               )}
 

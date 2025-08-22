@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import Slider from "@mui/material/Slider";
 
 import InfoCard from "@/components/app/popup-subcription/components/info";
@@ -6,17 +7,20 @@ import ButtonPrimary from "@/components/common/button-primary";
 
 import tags from "@/assets/Tags.svg";
 import { cn } from "@/lib/utils";
+import { UserActions } from "@/services/user/actions";
+import { BuyMemberShipRequest } from "@/services/user/types";
 
 interface SubscriptionPricingProps {
   setCheck?: (check: boolean) => void;
-  isAnnual: boolean;
-  setIsAnnual: (val: boolean) => void;
+  isAnnual: number;
+  setIsAnnual: (val: number) => void;
   memberCount: number;
   setMemberCount: (val: number) => void;
   classNameContent?: string;
   title?: string;
   className?: string;
   description?: string;
+  onComplete?: () => void;
 }
 
 const SLIDER_MARKS = [
@@ -30,7 +34,7 @@ const marks = SLIDER_MARKS.map((val) => ({
 }));
 
 const SubscriptionPricing = ({
-  setCheck,
+  // setCheck,
   isAnnual,
   setIsAnnual,
   memberCount,
@@ -39,6 +43,7 @@ const SubscriptionPricing = ({
   className,
   title,
   description,
+  onComplete,
 }: SubscriptionPricingProps) => {
   const {
     formState: { isSubmitting: isLoading },
@@ -46,7 +51,8 @@ const SubscriptionPricing = ({
 
   const monthlyPrice = 9.9;
   const annualPrice = monthlyPrice * 10 * memberCount;
-  const currentPrice = isAnnual ? annualPrice : monthlyPrice * memberCount;
+  const currentPrice =
+    isAnnual == 365 ? annualPrice : monthlyPrice * memberCount;
 
   const formatMemberCount = (count: number) => {
     if (count >= 100) return "100+";
@@ -61,8 +67,19 @@ const SubscriptionPricing = ({
     }
   };
 
-  const handleClick = () => {
-    setCheck?.(true);
+  const onPayments = async () => {
+    // setCheck?.(true);
+    const dataRequest: BuyMemberShipRequest = {
+      totalGlowaves: memberCount.toString(),
+      days: isAnnual.toString(),
+    };
+    try {
+      const res = await UserActions.BuyMemberShip(dataRequest);
+      toast.success(res.message);
+      onComplete?.();
+    } catch (error: any) {
+      toast.error(error.response.data.message);
+    }
   };
 
   return (
@@ -97,21 +114,21 @@ const SubscriptionPricing = ({
               <div className="mb-4 flex items-center justify-center">
                 <div className="flex items-center gap-1 rounded-full border-2 border-indigoPlum bg-blackViolet p-1">
                   <button
-                    onClick={() => setIsAnnual(false)}
+                    onClick={() => setIsAnnual(30)}
                     className={cn(
                       "rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 hover:bg-shadowPurple focus-visible:outline-none",
-                      isAnnual
-                        ? "border-transparent bg-transparent text-lavenderGray"
-                        : "border-darkLavenderGrey bg-darkIndigo text-white",
+                      isAnnual === 30
+                        ? "border-darkLavenderGrey bg-darkIndigo text-white"
+                        : "border-transparent bg-transparent text-lavenderGray",
                     )}
                   >
                     Mensuel
                   </button>
-                  <button
-                    onClick={() => setIsAnnual(true)}
+                  <div
+                    onClick={() => setIsAnnual(365)}
                     className={cn(
                       "flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 hover:bg-shadowPurple focus:outline-none",
-                      isAnnual
+                      isAnnual === 365
                         ? "border-2 border-darkLavenderGrey bg-darkIndigo"
                         : "border-2 border-transparent bg-transparent",
                     )}
@@ -119,7 +136,7 @@ const SubscriptionPricing = ({
                     <button
                       className={cn(
                         "rounded-full py-1 pl-3 pr-1 text-base font-medium transition-all duration-200 focus-visible:outline-none",
-                        isAnnual ? "text-white" : "text-lavenderGray",
+                        isAnnual === 365 ? "text-white" : "text-lavenderGray",
                       )}
                     >
                       Annuel
@@ -129,7 +146,7 @@ const SubscriptionPricing = ({
                         2 mois offerts
                       </span>
                     </button>
-                  </button>
+                  </div>
                 </div>
               </div>
               {/* Always show 2 months free badge */}
@@ -209,7 +226,7 @@ const SubscriptionPricing = ({
                 className="w-full px-5 py-2"
                 type="button"
                 isLoading={isLoading}
-                onClick={handleClick}
+                onClick={onPayments}
               />
               {/* Disclaimer */}
               <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
