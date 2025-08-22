@@ -171,7 +171,7 @@ interface SideBarProps {
 // Navigation links based on user role
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
-  const { user } = useUserStores();
+  const user = useUserStores((state) => state.user!);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   // "user" | "sale | "superAdmin"
@@ -215,7 +215,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
           {!isCollapsed && (
             <>
               <span className="flex-1 text-sm text-white/80">
-                {role === USER_ROLES.SUPER_ADMIN ? "Super Admin" : user?.email}
+                {role === USER_ROLES.SUPER_ADMIN ? "Super Admin" : user.email}
               </span>
               <img
                 src={Left}

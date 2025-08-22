@@ -7,13 +7,14 @@ import ButtonPrimary from "@/components/common/button-primary";
 
 import tags from "@/assets/Tags.svg";
 import { cn } from "@/lib/utils";
+import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { UserActions } from "@/services/user/actions";
 import { BuyMemberShipRequest } from "@/services/user/types";
 
 interface SubscriptionPricingProps {
   setCheck?: (check: boolean) => void;
-  isAnnual: number;
-  setIsAnnual: (val: number) => void;
+  pricingPlan: number;
+  setPricingPlan: (val: number) => void;
   memberCount: number;
   setMemberCount: (val: number) => void;
   classNameContent?: string;
@@ -35,8 +36,8 @@ const marks = SLIDER_MARKS.map((val) => ({
 
 const SubscriptionPricing = ({
   // setCheck,
-  isAnnual,
-  setIsAnnual,
+  pricingPlan,
+  setPricingPlan,
   memberCount,
   setMemberCount,
   classNameContent = "",
@@ -52,7 +53,9 @@ const SubscriptionPricing = ({
   const monthlyPrice = 9.9;
   const annualPrice = monthlyPrice * 10 * memberCount;
   const currentPrice =
-    isAnnual == 365 ? annualPrice : monthlyPrice * memberCount;
+    pricingPlan == SUBSCRIPTION_PLAN.YEAR
+      ? annualPrice
+      : monthlyPrice * memberCount;
 
   const formatMemberCount = (count: number) => {
     if (count >= 100) return "100+";
@@ -71,7 +74,7 @@ const SubscriptionPricing = ({
     // setCheck?.(true);
     const dataRequest: BuyMemberShipRequest = {
       totalGlowaves: memberCount.toString(),
-      days: isAnnual.toString(),
+      days: pricingPlan.toString(),
     };
     try {
       const res = await UserActions.BuyMemberShip(dataRequest);
@@ -114,10 +117,10 @@ const SubscriptionPricing = ({
               <div className="mb-4 flex items-center justify-center">
                 <div className="flex items-center gap-1 rounded-full border-2 border-indigoPlum bg-blackViolet p-1">
                   <button
-                    onClick={() => setIsAnnual(30)}
+                    onClick={() => setPricingPlan(SUBSCRIPTION_PLAN.MONTH)}
                     className={cn(
                       "rounded-full border-2 px-3 py-2 text-base font-medium transition-all duration-200 hover:bg-shadowPurple focus-visible:outline-none",
-                      isAnnual === 30
+                      pricingPlan === SUBSCRIPTION_PLAN.MONTH
                         ? "border-darkLavenderGrey bg-darkIndigo text-white"
                         : "border-transparent bg-transparent text-lavenderGray",
                     )}
@@ -125,10 +128,10 @@ const SubscriptionPricing = ({
                     Mensuel
                   </button>
                   <div
-                    onClick={() => setIsAnnual(365)}
+                    onClick={() => setPricingPlan(SUBSCRIPTION_PLAN.YEAR)}
                     className={cn(
                       "flex cursor-pointer items-center rounded-full p-1 transition-all duration-200 hover:bg-shadowPurple focus:outline-none",
-                      isAnnual === 365
+                      pricingPlan === SUBSCRIPTION_PLAN.YEAR
                         ? "border-2 border-darkLavenderGrey bg-darkIndigo"
                         : "border-2 border-transparent bg-transparent",
                     )}
@@ -136,7 +139,9 @@ const SubscriptionPricing = ({
                     <button
                       className={cn(
                         "rounded-full py-1 pl-3 pr-1 text-base font-medium transition-all duration-200 focus-visible:outline-none",
-                        isAnnual === 365 ? "text-white" : "text-lavenderGray",
+                        pricingPlan === SUBSCRIPTION_PLAN.YEAR
+                          ? "text-white"
+                          : "text-lavenderGray",
                       )}
                     >
                       Annuel
@@ -214,7 +219,7 @@ const SubscriptionPricing = ({
                       {currentPrice.toFixed(2).replace(".", ",")}€
                     </span>
                     <span className="-mt-1 text-base text-lavenderGray">
-                      /{isAnnual ? "an" : "mois"}
+                      /{pricingPlan ? "an" : "mois"}
                     </span>
                   </div>
                 </div>
@@ -232,7 +237,7 @@ const SubscriptionPricing = ({
               <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
                 0€ pour 14 jours, puis{" "}
                 {currentPrice.toFixed(2).replace(".", ",")}€ par{" "}
-                {isAnnual ? "an" : "mois"}.<br />
+                {pricingPlan ? "an" : "mois"}.<br />
                 Annulation possible à tout moment.
               </p>
             </div>

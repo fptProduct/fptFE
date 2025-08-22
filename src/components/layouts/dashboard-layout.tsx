@@ -138,8 +138,8 @@ const DashboardLayout = () => {
               {/* Popup subscription */}
               {(showSubscriptionPopup ||
                 (!showProfilePopup &&
-                  user?.isUpdatedProfile &&
-                  !user?.isMembership)) && (
+                  user.isUpdatedProfile &&
+                  !user.isMembership)) && (
                 <div className="h-full py-16">
                   <PopupSubscription onComplete={handleSubscriptionComplete} />
                 </div>

@@ -7,14 +7,18 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import { NAME_REGEX } from "@/services/app/regex";
+
 const signupSchema = z.object({
   firstName: z
     .string()
     .min(1, "Champ requis.")
     .min(2, "Le prénom doit comporter au moins 2 caractères")
     .max(50, "Le prénom doit comporter moins de 50 caractères")
+
+    // handle first name cannot contain numbers or special characters
     .regex(
-      /^[A-Za-zÀ-ỹ\s]+$/,
+      NAME_REGEX,
       "Le prénom ne peut pas contenir de chiffres ni de caractères spéciaux",
     ),
   lastName: z
@@ -22,8 +26,10 @@ const signupSchema = z.object({
     .min(1, "Champ requis.")
     .min(2, "Le nom doit comporter au moins 2 caractères")
     .max(50, "Le nom doit comporter moins de 50 caractères")
+
+    // handle last name cannot contain numbers or special characters
     .regex(
-      /^[A-Za-zÀ-ỹ\s]+$/,
+      NAME_REGEX,
       "Le nom ne peut pas contenir de chiffres ni de caractères spéciaux",
     ),
   companyName: z
