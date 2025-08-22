@@ -31,9 +31,9 @@ const Statistics = () => {
 
         <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
           {chartKpiData.map((item, index) => (
-            <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
-              <ChartKpi key={index} {...item} index={index} />
-            </div>
+            <ChartKpi key={index} {...item} index={index} />
+            // <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
+            // </div>
           ))}
         </div>
 

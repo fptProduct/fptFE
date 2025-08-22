@@ -40,10 +40,7 @@ const DashboardPage = () => {
       <div className="px-3 pb-16 pt-3 lg:pb-3">
         <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2 lg:grid-cols-3">
           {chartKpiData.map((item, index) => (
-            <div
-              key={index}
-              className="card-border-2 card-border-5 rounded-[18px] p-[10px]"
-            >
+            <div key={index}>
               <ChartKpi key={index} {...item} index={index} />
             </div>
           ))}
