@@ -22,21 +22,17 @@ import SocialNetworkPopup from "./socialnetwork-popup";
 
 export const profileSchema = z.object({
   avatar: z.any().optional(),
-  title: z
-    .string()
-    .min(1, "Le titre est requis")
-    .max(25, "Maximum 25 caractères"),
-  name: z.string().min(1, "Le nom est requis"),
+  name: z.string().min(1, "Le nom est requis").max(25, "Maximum 25 caractères"),
   bio: z.string().max(80, "Maximum 80 caractères").optional(),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;
 
 interface ProfilProps {
-  preview: string | null;
+  avatar: string | null;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
-  titleValue: string;
+  nameValue: string;
   bioValue?: string;
   profileMode?: "glowave" | "module";
   isEditMode?: boolean;
@@ -55,13 +51,13 @@ interface ProfilProps {
 }
 
 const Profil = ({
-  preview,
+  avatar,
   onFileChange,
   onFieldChange,
   profileMode = "glowave",
   isEditMode = false,
   selectedSocialNetworks = [],
-  titleValue,
+  nameValue,
   bioValue,
   onSocialNetworkAdd,
 }: ProfilProps) => {
@@ -85,7 +81,6 @@ const Profil = ({
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      title: "",
       name: "",
       bio: "",
     },
@@ -97,7 +92,6 @@ const Profil = ({
     value: string;
   }) => {
     setSelectedNetwork(network);
-    // Don't close the social network popup when selecting an item
   };
 
   const handleSocialNetworkAdd = (widget: {
@@ -153,9 +147,9 @@ const Profil = ({
             onClick={() => fileInputRef.current?.click()}
           >
             {/* avatar */}
-            {preview ? (
+            {avatar ? (
               <img
-                src={preview}
+                src={avatar}
                 alt="avatar"
                 className="size-full rounded-full object-cover"
               />
@@ -209,7 +203,7 @@ const Profil = ({
             />
 
             <Controller
-              name="title"
+              name="name"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <>
@@ -222,12 +216,12 @@ const Profil = ({
                         : "Titre de votre GloWave"
                     }
                     error={error?.message}
-                    value={titleValue}
+                    value={nameValue}
                     isShowClear
                     maxLength={25}
                     onChange={(e) => {
                       field.onChange(e);
-                      onFieldChange("title", e.target.value);
+                      onFieldChange("name", e.target.value);
                       setTitleLength(e.target.value.length);
                     }}
                   />

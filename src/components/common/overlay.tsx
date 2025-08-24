@@ -1,5 +1,4 @@
 import { PropsWithChildren } from "react";
-import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
@@ -17,7 +16,7 @@ const Overlay = ({
 }: OverlayProps) => {
   if (!isOpen) return null;
 
-  return createPortal(
+  return (
     <div
       className={cn(
         "fixed inset-0 z-40 flex h-full w-full cursor-default items-center justify-center bg-black/50",
@@ -29,8 +28,7 @@ const Overlay = ({
       }}
     >
       {children}
-    </div>,
-    document.body,
+    </div>
   );
 };
 

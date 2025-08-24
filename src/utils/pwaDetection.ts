@@ -32,8 +32,6 @@ export function setupPWAInstallPrompt() {
 
     deferredPrompt = e;
 
-    console.log("PWA install prompt ready");
-
     window.dispatchEvent(new CustomEvent("pwa-installable"));
   });
 
@@ -78,16 +76,10 @@ export function initializePWA() {
     // Setup install prompt
     setupPWAInstallPrompt();
 
-    const saved = loadSavedManifest();
-    if (saved) {
-      console.log("Restored saved PWA manifest:", saved);
-    } else {
-      updateManifestWithIcon(
-        "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
-        "GloWave",
-      );
-      console.log("Initialized default PWA manifest");
-    }
+    updateManifestWithIcon(
+      "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
+      "GloWave",
+    );
 
     // Log PWA status
     // console.log("PWA Status:", {

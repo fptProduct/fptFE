@@ -13,7 +13,7 @@ import ExchangePopup from "./exchange-popup";
 import QrPopup from "./qr-popup";
 
 interface MobilePreviewLayoutProps {
-  title?: string;
+  name?: string;
   bio?: string;
   preview?: string | null;
   backgroundColor?: string;
@@ -29,7 +29,7 @@ interface MobilePreviewLayoutProps {
 }
 
 const MobilePreviewLayout = ({
-  title,
+  name,
   bio,
   preview,
   backgroundColor = "#ffffff",
@@ -105,7 +105,7 @@ const MobilePreviewLayout = ({
 
           {/* App Title */}
           <h2 className={cn("mt-4 text-center text-xl font-medium", textMain)}>
-            {title}
+            {name}
           </h2>
           <p className={cn("text-sm", textSecondary)}>{bio}</p>
 
@@ -153,7 +153,7 @@ const MobilePreviewLayout = ({
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
             avatar={preview}
-            title={title}
+            name={name}
           />
           <button
             className={cn(

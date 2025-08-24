@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+
 import Overlay from "@/components/common/overlay";
 
 import User from "@/assets/Members.svg";
@@ -10,7 +12,7 @@ interface PwaInstallButtonProps {
   isOpen: boolean;
   onClose: () => void;
   avatar?: string | null;
-  title?: string;
+  name?: string;
 }
 
 const isIOS = () => {
@@ -27,12 +29,12 @@ const PwaInstallButton = ({
   isOpen,
   onClose,
   avatar,
-  title,
+  name,
 }: PwaInstallButtonProps) => {
   if (!isOpen) return null;
 
   if (isAndroid()) {
-    return (
+    return createPortal(
       <Overlay isOpen={isOpen} onClose={onClose}>
         <div className="fixed left-1/2 top-1/2 z-[100] w-[350px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl dark:bg-GunmetalGray">
           <div className="relative w-[350px] max-w-full rounded-xl dark:bg-GunmetalGray">
@@ -44,11 +46,12 @@ const PwaInstallButton = ({
             <AndroidPwaInstallButton onClose={onClose} />
           </div>
         </div>
-      </Overlay>
+      </Overlay>,
+      document.body,
     );
   }
 
-  return (
+  return createPortal(
     <Overlay isOpen={isOpen} onClose={onClose}>
       <div className="fixed left-1/2 top-1/2 w-[350px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6 shadow-xl dark:bg-GunmetalGray">
         <div className="w-[350px] max-w-full">
@@ -69,8 +72,8 @@ const PwaInstallButton = ({
               />
               {/* Titre */}
               <h2 className="mb-2 text-base font-semibold">
-                Ajouter <span className="capitalize">{title || "GloWave"}</span>
-                à votre écran d'accueil&nbsp;?
+                Ajouter <span className="capitalize">{name || "GloWave"}</span>à
+                votre écran d'accueil&nbsp;?
               </h2>
               {/* Description */}
               <p className="mb-4 text-sm text-lavenderGray">
@@ -100,7 +103,8 @@ const PwaInstallButton = ({
           )}
         </div>
       </div>
-    </Overlay>
+    </Overlay>,
+    document.body,
   );
 };
 

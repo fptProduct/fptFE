@@ -10,7 +10,7 @@ import useLockScroll from "@/hooks/use-lock-scroll";
 import MobilePreviewLayout from "./mobile-preview-layout";
 
 interface ButtonNavbarMobileProps {
-  title?: string;
+  name?: string;
   bio?: string;
   preview?: string | null;
   backgroundColor?: string;
@@ -25,7 +25,7 @@ interface ButtonNavbarMobileProps {
 }
 
 const ButtonNavbarMobile = ({
-  title,
+  name,
   bio,
   preview,
   backgroundColor,
@@ -83,7 +83,7 @@ const ButtonNavbarMobile = ({
 
       {showPreview && (
         <MobilePreviewLayout
-          title={title}
+          name={name}
           bio={bio}
           preview={preview}
           backgroundColor={backgroundColor}

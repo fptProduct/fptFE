@@ -17,21 +17,27 @@ interface ContactProps {
   setContact: React.Dispatch<React.SetStateAction<ContactType>>;
 }
 
+interface ContactPageProps extends ContactProps {
+  isEnabled: boolean;
+  onToggleEnabled: () => void;
+}
+
 const ContactPage = ({
   profileMode = "glowave",
   isEditMode = false,
   contact,
   setContact,
-}: ContactProps) => {
-  const [isEnabled, setIsEnabled] = useState(true);
-
+  isEnabled,
+  onToggleEnabled,
+}: ContactPageProps) => {
   const isModule = profileMode === "module" && !isEditMode;
   const [lockStates, setLockStates] = useState({
     color: false,
   });
 
+  // toggleSwitch is now handled by parent
   const toggleSwitch = () => {
-    setIsEnabled((prev) => !prev);
+    onToggleEnabled();
   };
 
   const { control, handleSubmit } = useForm({
