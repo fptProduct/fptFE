@@ -14,9 +14,9 @@ import NotificationPopup from "./notification-popup";
 import QrPopup from "./qr-popup";
 
 interface IphoneLayoutProps {
-  title?: string;
+  name?: string;
   bio?: string;
-  preview?: string | null;
+  avatar?: string | null;
   selectedSocialNetworks?: {
     icon: string;
     name: string;
@@ -33,9 +33,9 @@ interface IphoneLayoutProps {
 }
 
 const IphoneLayout = ({
-  title = "Votre titre de l'application",
+  name = "Votre titre de l'application",
   bio = "Votre bio ici...",
-  preview,
+  avatar,
   selectedSocialNetworks,
   backgroundColor = "#ffffff",
   widgets = [],
@@ -50,8 +50,14 @@ const IphoneLayout = ({
   const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
-    <div className="flex w-[400px] justify-center py-5">
+    <div className="flex w-[300px] justify-center py-5 xl:w-[400px]">
       <div className="relative">
+        {/* <div
+          className="text-center text-xl font-bold"
+          style={{ color: textMain }}
+        >
+          {name}
+        </div> */}
         <img src={Iphone} alt="Iphone" className="relative w-[280px]" />
 
         {/* Dynamic Island */}
@@ -106,9 +112,9 @@ const IphoneLayout = ({
                 btnBg,
               )}
             >
-              {preview ? (
+              {avatar ? (
                 <img
-                  src={preview}
+                  src={avatar}
                   alt="appIcon"
                   className="size-full rounded-full object-cover"
                 />
@@ -120,11 +126,11 @@ const IphoneLayout = ({
             {/* App Title */}
             <h2
               className={cn(
-                "mt-4 max-w-[200px] truncate text-center text-lg font-medium",
+                "max-w-[200px] truncate text-center text-lg font-medium",
                 textMain,
               )}
             >
-              {title}
+              {name}
             </h2>
             <p className={cn("max-w-[100px] truncate text-sm", textSecondary)}>
               {bio}
@@ -167,8 +173,8 @@ const IphoneLayout = ({
               <PwaInstallButton
                 isOpen={isPwaPopupOpen}
                 onClose={() => setIsPwaPopupOpen(false)}
-                avatar={preview}
-                title={title}
+                avatar={avatar}
+                name={name}
               />
 
               <button

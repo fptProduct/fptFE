@@ -70,7 +70,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
   return (
     <div
       ref={scrollRef}
-      className="scrollbar-hide popup-iphone mx-auto h-[80vh] w-full max-w-sm overflow-y-auto rounded-2xl p-5 shadow-xl backdrop-blur-[60px] sm:max-w-md"
+      className="popup-iphone mx-auto h-[80vh] w-full max-w-sm overflow-y-auto rounded-2xl p-5 shadow-xl backdrop-blur-[60px] scrollbar-hide sm:max-w-md"
     >
       <div className={cn("flex items-center justify-between")}>
         <p className="text-lg font-semibold text-white">

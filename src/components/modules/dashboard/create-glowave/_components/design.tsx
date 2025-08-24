@@ -20,35 +20,33 @@ import {
 import SelectColor from "./select-color";
 import SelectPicture from "./select-picture";
 
-const iconList = [
-  "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
-  "/icons/ADDRESSPNG.png",
-];
-
 interface DesignProps {
+  avatarPwa: string;
   profileMode?: "glowave" | "module";
   isEditMode?: boolean;
   selectedBgColor: string;
-  selectedWidgetBgColor: string;
-  selectedIconColor?: string;
   onBgColorChange: (color: string) => void;
   onWidgetBgColorChange?: (color: string) => void;
   onIconColorChange?: (color: string) => void;
+  selectedWidgetBgColor: string;
+  selectedIconColor: string;
+  onAppNameChange?: (name: string) => void;
+  onFileChange: (file: File) => Promise<string | undefined>;
 }
 
 const DesignPage = ({
   profileMode = "glowave",
   isEditMode = false,
   selectedBgColor,
-  selectedWidgetBgColor,
-  selectedIconColor,
   onBgColorChange,
   onWidgetBgColorChange,
   onIconColorChange,
+  selectedWidgetBgColor,
+  selectedIconColor,
+  onAppNameChange,
+  onFileChange,
+  avatarPwa,
 }: DesignProps) => {
-  const [selectedIcon, setSelectedIcon] = useState(
-    "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
-  );
   const [showSelectPicture, setShowSelectPicture] = useState(false);
   const [lockStates, setLockStates] = useState({
     color: false,
@@ -60,14 +58,10 @@ const DesignPage = ({
   useEffect(() => {
     const loadSavedIcon = () => {
       const saved = loadSavedManifest();
-      if (saved) {
-        setSelectedIcon(saved.icon);
-        return;
-      }
+      if (saved) return;
 
       const savedIcon = localStorage.getItem("customIcon");
       if (savedIcon) {
-        setSelectedIcon(savedIcon);
         const savedAppName = localStorage.getItem("customAppName") || "GloWave";
         updateManifestWithIcon(savedIcon, savedAppName);
       }
@@ -80,10 +74,10 @@ const DesignPage = ({
   const setAppTitle = useCallback(
     (title: string) => {
       if (title && title.trim() !== "") {
-        updateManifestWithIcon(selectedIcon, title);
+        updateManifestWithIcon(avatarPwa, title);
       }
     },
-    [selectedIcon],
+    [avatarPwa],
   );
   const handleLockToggle = (section: string) => {
     setLockStates((prev) => ({
@@ -94,21 +88,16 @@ const DesignPage = ({
 
   useLockScroll(showSelectPicture);
 
-  // select file
-  const handleSelect = (file: File) => {
-    const url = URL.createObjectURL(file);
-    setSelectedIcon(url);
+  const handleFileChange = (url: string) => {
     updateManifestWithIcon(url, appTitle);
+    localStorage.setItem("customIcon", url);
   };
-
-  // // select Effacer
+  // select Effacer
   const handleClear = () => {
     // close popup
   };
 
   const handleSelectIcon = (icon: string) => {
-    setSelectedIcon(icon);
-    // Cập nhật manifest với icon mới
     updateManifestWithIcon(icon, appTitle);
   };
   const { control, watch, setValue } = useForm();
@@ -119,10 +108,9 @@ const DesignPage = ({
     if (savedAppName) {
       setAppTitle(savedAppName);
       setValue("title", savedAppName);
-      const savedIcon = localStorage.getItem("customIcon") || selectedIcon;
-      updateManifestWithIcon(savedIcon, savedAppName);
+      updateManifestWithIcon(avatarPwa, savedAppName);
     }
-  }, [setAppTitle, setValue, selectedIcon]);
+  }, [setAppTitle, setValue, avatarPwa]);
 
   // Placeholder
   const placeholderApps = Array(3).fill(null);
@@ -153,14 +141,12 @@ const DesignPage = ({
               </div>
             )}
             <SelectColor
-              selectedIcon={selectedIcon}
-              appTitle={appTitle}
               selectedBgColor={selectedBgColor}
-              selectedWidgetBgColor={selectedWidgetBgColor}
-              selectedIconColor={selectedIconColor}
               onBgColorChange={onBgColorChange}
               onWidgetBgColorChange={onWidgetBgColorChange}
               onIconColorChange={onIconColorChange}
+              themeColorValue={selectedWidgetBgColor}
+              iconColorValue={selectedIconColor}
             />
           </div>
         )}
@@ -202,9 +188,8 @@ const DesignPage = ({
                       field.onChange(e);
                       setAppTitle(e.target.value);
                       localStorage.setItem("customAppName", e.target.value);
-                      const savedIcon =
-                        localStorage.getItem("customIcon") || selectedIcon;
-                      updateManifestWithIcon(savedIcon, e.target.value);
+                      updateManifestWithIcon(avatarPwa, e.target.value);
+                      onAppNameChange?.(e.target.value);
                     }}
                   />
                 </>
@@ -243,12 +228,13 @@ const DesignPage = ({
               <img src={Pen} alt="Pen" className="size-4" />
               <span className="ml-2">Modifier l'icône</span>
             </CommonButton>
+
             <SelectPicture
               open={showSelectPicture}
               onClose={() => setShowSelectPicture(false)}
-              onSelect={handleSelect}
+              onSelect={handleFileChange}
               onClear={handleClear}
-              iconList={iconList}
+              onFileChange={onFileChange}
               onSelectIcon={handleSelectIcon}
             />
             {/* iphone */}
@@ -292,9 +278,8 @@ const DesignPage = ({
                           <div className="size-14 rounded-[18px] bg-white">
                             <img
                               src={
-                                selectedIcon
-                                  ? selectedIcon
-                                  : "https://cdn-icons-png.freepik.com/512/9709/9709605.png"
+                                avatarPwa ||
+                                "https://cdn-icons-png.freepik.com/512/9709/9709605.png"
                               }
                               alt="AppIcon"
                               className="size-full rounded-[18px] object-cover"

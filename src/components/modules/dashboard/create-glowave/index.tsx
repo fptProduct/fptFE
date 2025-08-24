@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
@@ -13,6 +14,8 @@ import Sheet from "@/assets/sheet.svg";
 import Widget from "@/assets/widget.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
+import { MesGlowaveActions } from "@/services/mes-glowave/actions";
+import type { CreateGlowaveRequest } from "@/services/mes-glowave/types";
 import { UploadActions } from "@/services/upload-image/actions";
 import { getUserById } from "@/services/user-data";
 
@@ -38,23 +41,29 @@ export type ContactType = {
   email: string;
 };
 const CreateGlowave = () => {
+  const [contactEnabled, setContactEnabled] = useState<boolean>(true);
   const handleError = useHandleError();
-  // Add background color state
+  const [appName, setAppName] = useState<string>("GloWave");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
   const [selectedBgColor, setSelectedBgColor] = useState<string>("#ffffff");
-  // Add widget background color state
+
   const [selectedWidgetBgColor, setSelectedWidgetBgColor] =
     useState<string>("#479d9d");
-  // Add icon color state for widget text
+
   const [selectedIconColor, setSelectedIconColor] = useState<string>("#ffffff");
-  // Options popup state
+
   const [showOptionsPopup, setShowOptionsPopup] = useState(false);
 
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>("profil");
-  const [preview, setPreview] = useState<string | null>(null);
+  const [previewPwa, setPreviewPwa] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(() =>
+    localStorage.getItem("avatarUrl"),
+  );
   const [formValues, setFormValues] = useState({
-    title: "",
+    name: "",
     bio: "",
   });
   const [showExchangePopup, setShowExchangePopup] = useState(false);
@@ -73,7 +82,6 @@ const CreateGlowave = () => {
     phone: "",
     email: "",
   });
-  console.log(contact);
 
   const navigate = useNavigate();
   const [widgets, setSavedWidgets] = useState<
@@ -84,13 +92,61 @@ const CreateGlowave = () => {
     }[]
   >([]);
 
-  // Get profileMode from URL parameters, default to "glowave"
   const profileMode =
     (searchParams.get("mode") as "glowave" | "module") || "glowave";
 
-  // Check if we're in edit mode
   const isEditMode = searchParams.get("edit") === "true";
   const userId = searchParams.get("userId");
+
+  const onSubmit = async () => {
+    const submitData: Partial<CreateGlowaveRequest> = {
+      // profil
+      name: formValues.name.trim(),
+      bio: formValues.bio,
+      avatar: localStorage.getItem("avatarUrl") || "",
+      // design
+      config: {
+        name: appName,
+        themeColor: selectedBgColor.toUpperCase(),
+        widgetColor: selectedIconColor,
+        logoColor: selectedWidgetBgColor,
+        logo: previewPwa || "",
+      },
+      // contact
+      ...(contactEnabled && {
+        contact: {
+          firstName: contact?.firstName,
+          lastName: contact?.lastName,
+          phoneNumber: contact?.phone,
+          email: contact?.email,
+          isPublished: contactEnabled,
+        },
+      }),
+      // social networks
+      socialNetworks: selectedSocialNetworks.map((sn) => ({
+        icon: sn.icon,
+        value: sn.value || sn.url || "",
+        isPublished: true,
+      })),
+      // widgets
+      widgets: widgets.map((w, idx) => ({
+        icon: w.icon,
+        name: w.name,
+        value: w.url,
+        position: idx,
+        isPublished: true,
+      })),
+      isPublished: true,
+    };
+    try {
+      const response = await MesGlowaveActions.CreateGlowave(submitData);
+      toast.success(response.message);
+    } catch (error: any) {
+      handleError(error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     if (isEditMode && userId) {
@@ -99,7 +155,7 @@ const CreateGlowave = () => {
 
       if (userData) {
         setFormValues({
-          title: userData.name || "",
+          name: userData.name || "",
           bio: userData.bio || "",
         });
         setPreview(userData.avatar || null);
@@ -134,10 +190,23 @@ const CreateGlowave = () => {
 
     try {
       const res = await UploadActions.UploadFile(file);
-      const uploadedUrl = res?.payload?.[0];
+      const uploadedUrl = res.payload[0];
       if (uploadedUrl) {
         setPreview(uploadedUrl);
+        localStorage.setItem("avatarUrl", uploadedUrl);
       }
+    } catch (err: any) {
+      handleError(err);
+    }
+  };
+
+  const onFileChangePWA = async (file: File): Promise<string | undefined> => {
+    try {
+      const res = await UploadActions.UploadFile(file);
+      const uploadedUrl = res.payload[0];
+      setPreviewPwa(uploadedUrl);
+      localStorage.setItem("customIcon", uploadedUrl);
+      return uploadedUrl;
     } catch (err: any) {
       handleError(err);
     }
@@ -191,28 +260,33 @@ const CreateGlowave = () => {
       case "profil":
         return (
           <Profil
-            preview={preview}
+            avatar={preview}
             onFileChange={onFileChange}
             onFieldChange={handleFieldChange}
             profileMode={profileMode}
             isEditMode={isEditMode}
-            selectedSocialNetworks={selectedSocialNetworks}
             onSocialNetworkAdd={handleSocialNetworkAdd}
-            titleValue={formValues.title}
+            //save state
+            nameValue={formValues.name}
             bioValue={formValues.bio}
+            selectedSocialNetworks={selectedSocialNetworks}
           />
         );
       case "design":
         return (
           <DesignPage
+            avatarPwa={previewPwa || ""}
             profileMode={profileMode}
             isEditMode={isEditMode}
-            selectedBgColor={selectedBgColor}
-            selectedWidgetBgColor={selectedWidgetBgColor}
-            selectedIconColor={selectedIconColor}
             onBgColorChange={setSelectedBgColor}
             onWidgetBgColorChange={setSelectedWidgetBgColor}
             onIconColorChange={setSelectedIconColor}
+            onAppNameChange={setAppName}
+            onFileChange={onFileChangePWA}
+            // save state colors
+            selectedBgColor={selectedBgColor}
+            selectedWidgetBgColor={selectedWidgetBgColor}
+            selectedIconColor={selectedIconColor}
           />
         );
       case "widgets":
@@ -231,6 +305,8 @@ const CreateGlowave = () => {
             isEditMode={isEditMode}
             contact={contact}
             setContact={setContact}
+            isEnabled={contactEnabled}
+            onToggleEnabled={() => setContactEnabled((prev) => !prev)}
           />
         );
       default:
@@ -283,17 +359,35 @@ const CreateGlowave = () => {
               />
             )}
 
-            <CommonButton variant="primary" className="">
-              <p className="text-base font-normal">Publier</p>
+            <CommonButton
+              variant="primary"
+              className=""
+              onClick={() => {
+                onSubmit();
+              }}
+              disabled={isSubmitting}
+            >
+              <p className="text-base font-normal">
+                {isSubmitting ? "Création en cours..." : "Publier"}
+              </p>
             </CommonButton>
           </div>
 
-          <CommonButton variant="primary" className="md:hidden">
-            <p className="text-base font-normal">Publier</p>
+          <CommonButton
+            variant="primary"
+            className="md:hidden"
+            onClick={() => {
+              onSubmit();
+            }}
+            disabled={isSubmitting}
+          >
+            <p className="text-base font-normal">
+              {isSubmitting ? "Création en cours..." : "Publier"}
+            </p>
           </CommonButton>
         </div>
         <ButtonNavbarMobile
-          title={formValues.title}
+          name={formValues.name}
           bio={formValues.bio}
           preview={preview}
           backgroundColor={selectedBgColor}
@@ -359,9 +453,9 @@ const CreateGlowave = () => {
             <p className="p-[15px] text-xs text-lavenderGray">Preview</p>
             <div className="flex h-full items-center justify-center pb-20">
               <IphoneLayout
-                title={formValues.title}
+                name={formValues.name}
                 bio={formValues.bio}
-                preview={preview}
+                avatar={preview}
                 selectedSocialNetworks={selectedSocialNetworks}
                 backgroundColor={selectedBgColor}
                 widgets={widgets}

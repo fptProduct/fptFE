@@ -6,7 +6,6 @@ import * as z from "zod";
 import BaseInput from "@/components/common/base-input";
 
 import { cn } from "@/lib/utils";
-import { updateManifestWithIcon } from "@/utils/updateManifest";
 
 const designSchema = z.object({
   themeColor: z.string().min(1, "Couleur requise"),
@@ -18,39 +17,44 @@ type DesignFormValues = z.infer<typeof designSchema>;
 interface SelectColorProps {
   onThemeColorChange?: (color: string) => void;
   onIconColorChange?: (color: string) => void;
-  selectedIcon?: string;
-  appTitle?: string;
   selectedBgColor: string;
-  selectedWidgetBgColor?: string;
-  selectedIconColor?: string;
   onBgColorChange: (color: string) => void;
   onWidgetBgColorChange?: (color: string) => void;
+  themeColorValue: string;
+  iconColorValue: string;
 }
 
 const SelectColor = ({
   onThemeColorChange,
   onIconColorChange,
-  selectedIcon,
-  appTitle,
   selectedBgColor,
   onBgColorChange,
   onWidgetBgColorChange,
+  themeColorValue,
+  iconColorValue,
 }: SelectColorProps) => {
-  const [themeColor, setThemeColor] = useState("#479d9d");
-  const [iconColor, setIconColor] = useState("#ffffff");
+  const [themeColor, setThemeColor] = useState(themeColorValue);
+  const [iconColor, setIconColor] = useState(iconColorValue);
 
-  // Remove local selectedBgColor, use prop instead
-  // const [selectedBgColor, setSelectedBgColor] = useState<string>("#000000");
-
-  const backgroundColors = ["#0f0915", "#ffffff"];
+  const backgroundColors = ["black", "white"];
 
   const { control } = useForm<DesignFormValues>({
     resolver: zodResolver(designSchema),
     defaultValues: {
-      themeColor: "#479d9d",
-      iconColor: "#ffffff",
+      themeColor: themeColorValue,
+      iconColor: iconColorValue,
     },
   });
+
+  // useEffect(() => {
+  //   setThemeColor(themeColorValue);
+  //   setValue("themeColor", themeColorValue);
+  // }, [themeColorValue, setValue]);
+
+  // useEffect(() => {
+  //   setIconColor(iconColorValue);
+  //   setValue("iconColor", iconColorValue);
+  // }, [iconColorValue, setValue]);
 
   // Function theme color and update manifest
   const setThemeColorAndUpdateManifest = (color: string) => {
@@ -58,16 +62,13 @@ const SelectColor = ({
     onThemeColorChange?.(color);
     // Also update widget background color with the theme color
     onWidgetBgColorChange?.(color);
-    if (selectedIcon && appTitle && color) {
-      updateManifestWithIcon(selectedIcon, appTitle);
-    }
   };
 
   return (
     <div className="flex flex-col gap-6 md:flex-row md:justify-between">
       {/* Background */}
       <div className="flex flex-col gap-1">
-        <p className="text-base font-medium">Background</p>
+        <p className="text-base font-medium">Theme Color</p>
         <div className="flex gap-2">
           {backgroundColors.map((color) => (
             <button

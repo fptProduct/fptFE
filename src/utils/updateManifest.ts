@@ -1,9 +1,6 @@
 export function updateManifestWithIcon(iconUrl: string, appName: string) {
   const savedIcon = localStorage.getItem("customIcon");
-  const iconToUse =
-    iconUrl ||
-    savedIcon ||
-    `https://cdn-icons-png.freepik.com/512/9709/9709605.png`;
+  const iconToUse = iconUrl || savedIcon || "";
 
   // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
   const origin = window.location.origin;
@@ -22,7 +19,7 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
     scope: absoluteScope,
     id: absoluteScope,
     categories: ["productivity", "utilities"],
-    lang: "vi-VN",
+    lang: "fr",
     dir: "ltr",
     icons: [
       {
@@ -76,14 +73,6 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
   // save to localStorage
   localStorage.setItem("customIcon", iconToUse);
   localStorage.setItem("customAppName", appName);
-
-  console.log(
-    "Manifest updated with icon:",
-    iconToUse,
-    "appName:",
-    appName,
-    "themeColor: #000",
-  );
 }
 
 // Function to update Android Chrome meta tags
