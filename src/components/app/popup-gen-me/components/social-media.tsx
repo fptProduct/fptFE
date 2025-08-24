@@ -16,22 +16,21 @@ interface SocialMediaProps {
   onNext: () => void;
 }
 const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
+  const handleError = useHandleError();
   const [socialMedia, setSocialMedia] = useState<Icon[]>([]);
 
-  const handleError = useHandleError();
-
   useEffect(() => {
+    const fetchSocialMedia = async () => {
+      try {
+        const res = await IconActions.GetListIcon();
+        setSocialMedia(res.payload);
+      } catch (error: any) {
+        handleError(error);
+      }
+    };
     fetchSocialMedia();
   }, []);
 
-  const fetchSocialMedia = async () => {
-    try {
-      const res = await IconActions.GetListIcon();
-      setSocialMedia(res.payload);
-    } catch (error: any) {
-      handleError(error);
-    }
-  };
   const handleSelect = (item: Icon) => {
     const exists = selected.some((s) => s.name === item.name);
     if (exists) {

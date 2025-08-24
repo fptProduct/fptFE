@@ -6,12 +6,13 @@ import BaseInput from "@/components/common/base-input";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import { PHONE_NUMBER_REGEX } from "@/services/app/regex";
 import { SocialNetworks } from "@/services/glowave/types";
 import { Icon } from "@/services/icon/types";
 
 import SocialMediaItem from "./social-media-item";
 
-function buildSchema(listSocials: Icon[]) {
+const buildSchema = (listSocials: Icon[]) => {
   return z.object(
     Object.fromEntries(
       listSocials.map((item) => {
@@ -31,7 +32,7 @@ function buildSchema(listSocials: Icon[]) {
               value: z
                 .string()
                 .min(1, "Champs requis.")
-                .regex(/^\+?[1-9]\d{7,11}$/, "Numéro de téléphone invalide")
+                .regex(PHONE_NUMBER_REGEX, "Numéro de téléphone invalide")
                 .max(15, "Max 15 caractères"),
             }),
           ];
@@ -61,7 +62,7 @@ function buildSchema(listSocials: Icon[]) {
       }),
     ),
   );
-}
+};
 
 type FormValues = Record<string, { icon: string; value: string }>;
 

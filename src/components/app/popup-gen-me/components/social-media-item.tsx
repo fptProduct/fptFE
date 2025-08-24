@@ -21,7 +21,7 @@ const SocialMediaItem = ({
         className,
       )}
     >
-      <img src={icon} width={widthIcon} height={heightIcon} />
+      <img src={icon} width={widthIcon} height={heightIcon} alt={name} />
       {name && <p className="text-sm font-medium">{name}</p>}
     </div>
   );

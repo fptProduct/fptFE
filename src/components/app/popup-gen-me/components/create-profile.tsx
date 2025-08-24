@@ -22,6 +22,7 @@ interface CreateProfileProps {
 }
 const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
   const handleError = useHandleFormError();
+  const [preview, setPreview] = useState("");
 
   const {
     handleSubmit,
@@ -36,8 +37,6 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
       avatar: undefined,
     },
   });
-
-  const [preview, setPreview] = useState("");
 
   const onSubmit = async (data: CreateProfileFormValues) => {
     const dataRequest: CreateGlowaveRequest = {
