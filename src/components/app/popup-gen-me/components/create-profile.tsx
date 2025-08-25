@@ -22,7 +22,7 @@ interface CreateProfileProps {
 }
 const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
   const handleError = useHandleFormError();
-  const [preview, setPreview] = useState("");
+  const [preview, setPreview] = useState<string | undefined>(undefined);
 
   const {
     handleSubmit,
@@ -34,7 +34,6 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
     defaultValues: {
       name: "",
       bio: "",
-      avatar: undefined,
     },
   });
 
@@ -43,7 +42,7 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
       socialNetworks,
       name: data.name,
       bio: data.bio,
-      avatar: data.avatar,
+      avatar: preview,
     };
 
     try {

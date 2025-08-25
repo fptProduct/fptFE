@@ -1,3 +1,5 @@
+import { IUser } from "../user/types";
+
 export type SocialNetworks = {
   icon: string;
   value: string;
@@ -30,7 +32,7 @@ export type Config = {
 export type CreateGlowaveRequest = {
   name: string;
   bio: string;
-  avatar: string;
+  avatar?: string;
   socialNetworks: SocialNetworks[];
   widgets?: Widgets[];
   contact?: Contact;
@@ -56,4 +58,27 @@ export type CreateGlowaveResponse = {
   status: boolean;
   message: string;
   payload: PayLoad;
+};
+
+export type Members = {
+  _id: string;
+  user: IUser;
+};
+export type Glowave = {
+  _id: string;
+  team: string;
+  avatar: string;
+  name: string;
+  totalViews: number;
+  isPublished: boolean;
+  followersCount: number;
+  members: Members[];
+};
+export type PayloadGetGlowave = {
+  data: Glowave[];
+};
+export type GetGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: PayloadGetGlowave;
 };

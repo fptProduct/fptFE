@@ -20,7 +20,7 @@ const ListMemberInvite: React.FC<ListMemberInviteProps> = ({
   }
 
   return (
-    <div className="flex h-[180px] flex-col gap-3 overflow-auto pr-2 custom-scrollbar">
+    <div className="flex h-max max-h-[180px] flex-col gap-3 overflow-auto pr-2 custom-scrollbar">
       {members.map((member, index) => (
         <MemberInvite
           key={`${member.email ?? member.name}-${index}`}

@@ -61,8 +61,14 @@ const InviteUser = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
-      <div className="background-calendar filter-blur w-full max-w-[600px] rounded-2xl p-5 text-white shadow-2xl">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="background-calendar filter-blur w-full max-w-[600px] rounded-2xl p-5 text-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex flex-col gap-6">
           <div className="space-y-3">
             <p className="text-base font-semibold text-white/90">Utilisateur</p>
@@ -79,7 +85,7 @@ const InviteUser = ({
               <SelectMenu
                 selectedValue={selectedIndex}
                 onOpen={handleOpenMenu}
-                className="w-full"
+                className="input-border input-gradient w-full border"
               />
               <Overlay
                 isOpen={isOpenMenu}

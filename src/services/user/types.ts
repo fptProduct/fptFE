@@ -6,6 +6,7 @@ export type IUser = {
   _id: string;
   email: string;
   name: string;
+  avatar: string;
   referralCode: string;
   isUpdatedProfile: false;
   additionalAddress: string;
