@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import AppIcon from "@/components/app/app-icon";
@@ -8,13 +8,21 @@ import CommonButton from "@/components/common/button";
 
 import Profile from "@/assets/sheet.svg"; // icon upload
 import { cn } from "@/lib/utils";
+import { IconActions } from "@/services/icon/actions";
+import { type Icon } from "@/services/icon/types";
+import { handleError } from "@/utils";
 
 const ACCEPTED_TYPES = ["application/pdf"];
 
 interface PersonalWidgetPdfProps {
   onBackToRoot?: () => void;
   onBackToCard?: () => void;
-  onWidgetAdded?: (widget: { icon: string; name: string; url: string }) => void;
+  onWidgetAdded?: (widget: {
+    icon: string;
+    name: string;
+    url: string;
+    image: string;
+  }) => void;
 }
 
 const PersonalWidgetPdf = ({
@@ -26,16 +34,32 @@ const PersonalWidgetPdf = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isClosing, setIsClosing] = useState(false);
+  const [pdfIcon, setPdfIcon] = useState<Icon | null>(null);
+
+  // Fetch icons to get the PDF icon (id + image)
+  useEffect(() => {
+    const fetchIcons = async () => {
+      try {
+        const res = await IconActions.GetListIcon();
+        const found = res.payload.find((i) => i.name.toLowerCase() === "pdf");
+        if (found) setPdfIcon(found);
+      } catch (err) {
+        handleError(err);
+      }
+    };
+    fetchIcons();
+  }, []);
 
   const onSubmit = (data: any) => {
     if (!selectedFile) {
-      return; // Don't submit if no file is selected
+      return;
     }
 
     const widgetData = {
-      icon: "/assets/pdf-icon.svg#id", // Use PDF icon
+      icon: pdfIcon?._id || "",
       name: data.title,
-      url: URL.createObjectURL(selectedFile), // Create object URL for the file
+      url: URL.createObjectURL(selectedFile),
+      image: pdfIcon?.image || "",
     };
 
     // Call onWidgetAdded with the widget data

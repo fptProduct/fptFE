@@ -6,55 +6,23 @@ import SocialMediaItem from "@/components/app/popup-gen-me/components/social-med
 import BaseInput from "@/components/common/base-input";
 
 import { cn } from "@/lib/utils";
+import { Icon } from "@/services/icon/types";
 import { searchItems } from "@/utils/filter-search";
-
-const SOCIAL_MEDIA = [
-  { icon: "/assets/pdf-icon.svg#id", name: "PDF" },
-  { icon: "/assets/instagram-icon.svg#id", name: "Instagram" },
-  { icon: "/assets/facebook-icon.svg#id", name: "Facebook" },
-  { icon: "/assets/calendly-icon.svg#id", name: "Calendly" },
-  { icon: "/assets/uber-eats-icon.svg#id", name: "Uber Eats" },
-  { icon: "/assets/youtube-icon.svg#id", name: "Youtube" },
-  { icon: "/assets/x-icon.svg#id", name: "X" },
-  { icon: "/assets/snapchat-icon.svg#id", name: "Snapchat" },
-  { icon: "/assets/linkedin-icon.svg#id", name: "Linkedin" },
-  { icon: "/assets/discord-icon.svg#id", name: "Discord" },
-  { icon: "/assets/thread-icon.svg#id", name: "Threads" },
-  { icon: "/assets/planity-icon.svg#id", name: "Planity" },
-  { icon: "/assets/tiktok-icon.svg#id", name: "TikTok" },
-  { icon: "/assets/aibnb-icon.svg#id", name: "Airbnb" },
-  { icon: "/assets/avis-google-icon.svg#id", name: "Avis Google" },
-  { icon: "/assets/whatsapp-icon.svg#id", name: "WhatsApp" },
-  { icon: "/assets/pinterest-icon.svg#id", name: "Pinterest" },
-  { icon: "/assets/teams-icon.svg#id", name: "Teams" },
-  { icon: "/assets/slack-icon.svg#id", name: "Slack" },
-  { icon: "/assets/doctolib-icon.svg#id", name: "Doctolib" },
-  { icon: "/assets/simplybook-icon.svg#id", name: "SimplyBook" },
-  { icon: "/assets/google-agenda-icon.svg#id", name: "Google Agenda" },
-  { icon: "/assets/bien-ici-icon.svg#id", name: "Bien ici" },
-  { icon: "/assets/se-loger-icon.svg#id", name: "Se Loger" },
-  { icon: "/assets/booking-icon.svg#id", name: "Booking" },
-  { icon: "/assets/deliveroo-icon.svg#id", name: "Deliveroo" },
-  { icon: "/assets/just-eat-icon.svg#id", name: "Just Eat" },
-  { icon: "/assets/the-fork-icon.svg#id", name: "The Fork" },
-  { icon: "/assets/trustpilot-icon.svg#id", name: "Trustpilot" },
-  { icon: "/assets/telephone-icon.svg#id", name: "Téléphone" },
-  { icon: "/assets/mail-icon.svg#id", name: "Mail" },
-  { icon: "/assets/google-maps-icon.svg#id", name: "Google Maps" },
-  { icon: "/assets/app-store-icon.svg#id", name: "App Store" },
-  { icon: "/assets/google-play-icon.svg#id", name: "Google Play" },
-  { icon: "/assets/dropbox-icon.svg#id", name: "Dropbox" },
-  { icon: "/assets/google-drive-icon.svg#id", name: "Google drive" },
-];
 
 interface PopupAddUtilitiesWidgetProps {
   onClose: () => void;
-  onSocialMediaSelect?: (social: { icon: string; name: string }) => void;
+  onSocialMediaSelect?: (social: {
+    icon: string;
+    name: string;
+    image: string;
+  }) => void;
+  icons: Icon[];
 }
 
 const PopupAddUtilitiesWidget = ({
   onClose,
   onSocialMediaSelect,
+  icons,
 }: PopupAddUtilitiesWidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
@@ -63,15 +31,20 @@ const PopupAddUtilitiesWidget = ({
   const handleSelect = (itemName: string) => {
     setSelected(itemName);
     if (onSocialMediaSelect) {
-      const selectedItem = SOCIAL_MEDIA.find((item) => item.name === itemName);
+      const selectedItem = icons.find((item) => item.name === itemName);
       if (selectedItem) {
-        onSocialMediaSelect(selectedItem);
+        // Map API icon to the shape expected by parent
+        onSocialMediaSelect({
+          icon: selectedItem._id,
+          name: selectedItem.name,
+          image: selectedItem.image,
+        });
         onClose();
       }
     }
   };
 
-  const filteredItems = searchItems(SOCIAL_MEDIA, search);
+  const filteredItems = searchItems(icons, search);
   return (
     <div className="background-card card-border-3 rounded-xl p-6 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
@@ -117,7 +90,7 @@ const PopupAddUtilitiesWidget = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-[15px]">
                   <SocialMediaItem
-                    icon={item.icon}
+                    icon={item.image}
                     className={cn(
                       "card-social h-20 w-20 shrink-0 cursor-pointer text-lavenderGray transition-all duration-200",
                       selected === item.name,

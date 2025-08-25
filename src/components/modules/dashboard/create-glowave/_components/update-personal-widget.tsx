@@ -16,12 +16,14 @@ interface UpdatePersonalWidgetProps {
     icon: string;
     name: string;
     url: string;
+    image: string;
   };
   onClose?: () => void;
   onUpdate?: (updatedWidget: {
     icon: string;
     name: string;
     url: string;
+    image: string;
   }) => void;
 }
 
@@ -58,6 +60,7 @@ const UpdatePersonalWidget = ({
         icon: widget.icon,
         name: data.name,
         url: data.url,
+        image: widget.image,
       });
       onClose?.();
     }
@@ -78,7 +81,7 @@ const UpdatePersonalWidget = ({
 
       <div className="my-[25px] flex gap-[15px]">
         <div className="card-social shrink-0 cursor-pointer rounded-xl p-[18px] flex-center">
-          <AppIcon src={widget.icon} width={44} height={44} />
+          <img alt={widget.name} src={widget.image} width={44} height={44} />
         </div>
       </div>
 

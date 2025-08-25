@@ -9,9 +9,15 @@ interface SortableWidgetCardProps {
     icon: string;
     name: string;
     url: string;
+    image: string;
   };
   onDelete?: () => void;
-  onEdit?: (widget: { icon: string; name: string; url: string }) => void;
+  onEdit?: (widget: {
+    icon: string;
+    name: string;
+    url: string;
+    image: string;
+  }) => void;
 }
 
 export default function SortableWidgetCard({

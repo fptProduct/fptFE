@@ -27,6 +27,7 @@ interface IphoneLayoutProps {
     icon: string;
     name: string;
     url: string;
+    image: string;
   }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
@@ -245,11 +246,14 @@ const IphoneLayout = ({
                       color: widgetTextColor,
                     }}
                   >
-                    <AppIcon
-                      src={widget.icon}
+                    <img
+                      alt={widget.name}
+                      src={widget.image}
                       className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
                     />
-                    <span className="flex-1 text-sm">{widget.name}</span>
+                    <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
+                      {widget.name}
+                    </span>
                   </div>
                 ))}
               </div>
