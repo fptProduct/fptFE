@@ -4,6 +4,7 @@ import { GlowaveEndPoints } from "./constants";
 import {
   CreateGlowaveRequest,
   CreateGlowaveResponse,
+  GetGlowaveRequest,
   GetGlowaveResponse,
 } from "./types";
 
@@ -16,18 +17,14 @@ export const GlowaveActions = {
     return res.data;
   },
 
-  GetGlowave: async (
-    limit: number = 10,
-    page: number = 1,
-    isPublished: boolean = true,
-  ) => {
+  GetGlowave: async (data: GetGlowaveRequest) => {
     const res = await axios.get<GetGlowaveResponse>(
       GlowaveEndPoints.GetGlowave,
       {
         params: {
-          limit,
-          page,
-          isPublished,
+          limit: data.limit,
+          page: data.page,
+          isPublished: data.isPublished,
         },
       },
     );

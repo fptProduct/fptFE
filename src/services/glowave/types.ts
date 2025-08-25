@@ -77,6 +77,12 @@ export type Glowave = {
 export type PayloadGetGlowave = {
   data: Glowave[];
 };
+
+export type GetGlowaveRequest = {
+  limit: number;
+  page: number;
+  isPublished: boolean;
+};
 export type GetGlowaveResponse = {
   status: boolean;
   message: string;
