@@ -10,6 +10,7 @@ import TitleCommon from "@/components/common/title";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
+import { POSTAL_CODE_REGEX } from "@/services/app/regex";
 import { UserActions } from "@/services/user/actions";
 import { IUserUpdate } from "@/services/user/types";
 
@@ -25,7 +26,10 @@ export const profileSchema = z.object({
   additionalAddress: z.string(),
   country: z.string().min(1, "Champs requis."),
   city: z.string().min(1, "Champs requis."),
-  postalCode: z.string().min(1, "Champs requis."),
+  postalCode: z
+    .string()
+    .min(1, "Champs requis.")
+    .regex(POSTAL_CODE_REGEX, "Code postal invalide."),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
@@ -65,8 +69,8 @@ const PopupProfile = ({
     };
 
     try {
-      const res = await UserActions.UpdateMe(dataRequest);
-      toast.success(res.message);
+      await UserActions.UpdateMe(dataRequest);
+      toast.success("Profil mis à jour avec succès");
       onClose();
       onComplete();
     } catch (error: any) {

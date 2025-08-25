@@ -4,7 +4,6 @@ import AppIcon from "@/components/app/app-icon";
 import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import Iphone from "@/assets/iphone.svg";
-// import IconIphone from "@/assets/iphone-icon.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
@@ -20,7 +19,8 @@ interface IphoneLayoutProps {
   selectedSocialNetworks?: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
+    url: string;
   }[];
   backgroundColor?: string;
   widgets?: Array<{
@@ -142,7 +142,12 @@ const IphoneLayout = ({
                 className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <AppIcon key={item.name} src={item.icon} />
+                  <img
+                    className="size-5"
+                    alt={item.name}
+                    key={item.name}
+                    src={item.image}
+                  />
                 ))}
                 {selectedSocialNetworks.length > 5 && (
                   <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
