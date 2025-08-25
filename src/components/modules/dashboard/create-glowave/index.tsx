@@ -14,8 +14,8 @@ import Sheet from "@/assets/sheet.svg";
 import Widget from "@/assets/widget.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
-import { MesGlowaveActions } from "@/services/mes-glowave/actions";
-import type { CreateGlowaveRequest } from "@/services/mes-glowave/types";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { CreateGlowaveRequest } from "@/services/glowave/types";
 import { UploadActions } from "@/services/upload-image/actions";
 import { getUserById } from "@/services/user-data";
 
@@ -99,7 +99,7 @@ const CreateGlowave = () => {
   const userId = searchParams.get("userId");
 
   const onSubmit = async () => {
-    const submitData: Partial<CreateGlowaveRequest> = {
+    const submitData: CreateGlowaveRequest = {
       // profil
       name: formValues.name.trim(),
       bio: formValues.bio,
@@ -139,7 +139,7 @@ const CreateGlowave = () => {
       isPublished: true,
     };
     try {
-      const response = await MesGlowaveActions.CreateGlowave(submitData);
+      const response = await GlowaveActions.CreateGlowave(submitData);
       toast.success(response.message);
     } catch (error: any) {
       handleError(error);

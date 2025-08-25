@@ -24,6 +24,7 @@ export type Config = {
   widgetColor: string;
   logoColor: string;
   logo: string;
+  name: string;
 };
 
 export type CreateGlowaveRequest = {
