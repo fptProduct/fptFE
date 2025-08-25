@@ -20,7 +20,8 @@ interface ButtonNavbarMobileProps {
   selectedSocialNetworks?: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
+    url: string;
   }[];
 }
 

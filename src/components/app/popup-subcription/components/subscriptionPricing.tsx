@@ -80,8 +80,8 @@ const SubscriptionPricing = ({
       days: pricingPlan.toString(),
     };
     try {
-      const res = await UserActions.BuyMemberShip(dataRequest);
-      toast.success(res.message);
+      await UserActions.BuyMemberShip(dataRequest);
+      toast.success("Adhésion achetée avec succès");
       onComplete?.();
     } catch (error: any) {
       handleError(error);

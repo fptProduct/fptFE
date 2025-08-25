@@ -24,7 +24,8 @@ interface MobilePreviewLayoutProps {
   selectedSocialNetworks?: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
+    url: string;
   }[];
 }
 

@@ -41,12 +41,12 @@ export type ContactType = {
   email: string;
 };
 const CreateGlowave = () => {
-  const [contactEnabled, setContactEnabled] = useState<boolean>(true);
+  const [contactEnabled, setContactEnabled] = useState<boolean>(false);
   const handleError = useHandleError();
   const [appName, setAppName] = useState<string>("GloWave");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const [selectedBgColor, setSelectedBgColor] = useState<string>("#ffffff");
+  const [selectedBgColor, setSelectedBgColor] = useState<string>("white");
 
   const [selectedWidgetBgColor, setSelectedWidgetBgColor] =
     useState<string>("#479d9d");
@@ -59,9 +59,7 @@ const CreateGlowave = () => {
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>("profil");
   const [previewPwa, setPreviewPwa] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(() =>
-    localStorage.getItem("avatarUrl"),
-  );
+  const [preview, setPreview] = useState<string | null>(null);
   const [formValues, setFormValues] = useState({
     name: "",
     bio: "",
@@ -71,8 +69,8 @@ const CreateGlowave = () => {
     {
       icon: string;
       name: string;
-      value: string;
-      url?: string;
+      image: string;
+      url: string;
     }[]
   >([]);
 
@@ -125,7 +123,7 @@ const CreateGlowave = () => {
       // social networks
       socialNetworks: selectedSocialNetworks.map((sn) => ({
         icon: sn.icon,
-        value: sn.value || sn.url || "",
+        value: sn.url || "",
         isPublished: true,
       })),
       // widgets
@@ -139,8 +137,8 @@ const CreateGlowave = () => {
       isPublished: true,
     };
     try {
-      const response = await GlowaveActions.CreateGlowave(submitData);
-      toast.success(response.message);
+      await GlowaveActions.CreateGlowave(submitData);
+      toast.success("Glowave créé avec succès");
     } catch (error: any) {
       handleError(error);
     } finally {
@@ -193,7 +191,7 @@ const CreateGlowave = () => {
       const uploadedUrl = res.payload[0];
       if (uploadedUrl) {
         setPreview(uploadedUrl);
-        localStorage.setItem("avatarUrl", uploadedUrl);
+        // localStorage.setItem("avatarUrl", uploadedUrl);
       }
     } catch (err: any) {
       handleError(err);
@@ -222,10 +220,18 @@ const CreateGlowave = () => {
   const handleSocialNetworkAdd = (network: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
     url: string;
   }) => {
-    setSelectedSocialNetworks([...selectedSocialNetworks, network]);
+    setSelectedSocialNetworks([
+      ...selectedSocialNetworks,
+      {
+        icon: network.icon,
+        name: network.name,
+        image: network.image,
+        url: network.url,
+      },
+    ]);
   };
 
   const handleOptionSelect = (optionId: string) => {

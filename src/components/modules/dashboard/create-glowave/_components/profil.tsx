@@ -3,7 +3,6 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
-import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
@@ -39,13 +38,13 @@ interface ProfilProps {
   selectedSocialNetworks?: {
     icon: string;
     name: string;
-    value: string;
-    url?: string;
+    image: string;
+    url: string;
   }[];
   onSocialNetworkAdd?: (network: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
     url: string;
   }) => void;
 }
@@ -67,7 +66,7 @@ const Profil = ({
   const [selectedNetwork, setSelectedNetwork] = useState<{
     icon: string;
     name: string;
-    value: string;
+    image: string;
   } | null>(null);
   const [titleLength, setTitleLength] = useState(0);
   const [bioLength, setBioLength] = useState(0);
@@ -89,7 +88,7 @@ const Profil = ({
   const handleSocialNetworkSelect = (network: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
   }) => {
     setSelectedNetwork(network);
   };
@@ -97,13 +96,14 @@ const Profil = ({
   const handleSocialNetworkAdd = (widget: {
     icon: string;
     name: string;
+    image: string;
     url: string;
   }) => {
     if (onSocialNetworkAdd && selectedNetwork) {
       onSocialNetworkAdd({
         icon: selectedNetwork.icon,
         name: selectedNetwork.name,
-        value: selectedNetwork.value,
+        image: selectedNetwork.image,
         url: widget.url,
       });
     }
@@ -119,8 +119,6 @@ const Profil = ({
   };
 
   const isModule = profileMode === "module" && !isEditMode;
-
-  // console.log("isOpen", isPopupOpen);
 
   return (
     <div className="">
@@ -294,10 +292,10 @@ const Profil = ({
                 <div className="flex items-center gap-[10px]">
                   <div className="flex gap-3">
                     {selectedSocialNetworks.map((network) => (
-                      <AppIcon
-                        key={network.value}
-                        src={network.icon}
-                        // alt={network.name}
+                      <img
+                        key={network.image}
+                        src={network.image}
+                        alt={network.name}
                         className="size-5"
                       />
                     ))}
@@ -344,7 +342,7 @@ const Profil = ({
           onClose={() => setIsPopupOpen(false)}
           onSelect={handleSocialNetworkSelect}
           selectedNetworks={selectedSocialNetworks.map(
-            (network) => network.value,
+            (network) => network.image,
           )}
         />
 
