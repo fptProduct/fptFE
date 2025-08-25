@@ -6,6 +6,7 @@ import InfoCard from "@/components/app/popup-subcription/components/info";
 import ButtonPrimary from "@/components/common/button-primary";
 
 import tags from "@/assets/Tags.svg";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { UserActions } from "@/services/user/actions";
@@ -50,6 +51,8 @@ const SubscriptionPricing = ({
     formState: { isSubmitting: isLoading },
   } = useForm();
 
+  const handleError = useHandleError();
+
   const monthlyPrice = 9.9;
   const annualPrice = monthlyPrice * 10 * memberCount;
   const currentPrice =
@@ -81,7 +84,7 @@ const SubscriptionPricing = ({
       toast.success(res.message);
       onComplete?.();
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      handleError(error);
     }
   };
 

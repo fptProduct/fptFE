@@ -1,0 +1,58 @@
+export type SocialNetworks = {
+  icon: string;
+  value: string;
+};
+
+export type Widgets = {
+  icon: string;
+  name: string;
+  value: string;
+  position: number;
+  isPublished: boolean;
+};
+
+export type Contact = {
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  email: string;
+  isPublished: boolean;
+};
+
+export type Config = {
+  themeColor: string;
+  widgetColor: string;
+  logoColor: string;
+  logo: string;
+};
+
+export type CreateGlowaveRequest = {
+  name: string;
+  bio: string;
+  avatar: string;
+  socialNetworks: SocialNetworks[];
+  widgets?: Widgets[];
+  contact?: Contact;
+  config?: Config;
+  isPublished?: boolean;
+};
+
+export type PayLoad = {
+  user: string;
+  team: string;
+  slug: string;
+  avatar: string;
+  name: string;
+  bio: string;
+  socialNetworks: SocialNetworks[];
+  widgets: Widgets[];
+  totalViews: number;
+  isPublished: boolean;
+  _id: string;
+};
+
+export type CreateGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: PayLoad;
+};

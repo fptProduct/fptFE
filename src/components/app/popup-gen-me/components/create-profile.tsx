@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import BaseInput from "@/components/common/base-input";
@@ -7,17 +9,26 @@ import BaseTextarea from "@/components/common/base-textarea";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import useHandleFormError from "@/hooks/use-handle-form-error";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { CreateGlowaveRequest, SocialNetworks } from "@/services/glowave/types";
+
 import AvatarUpload from "./avatar-upload";
 import { CreateProfileFormValues, createProfileSchema } from "./validate-popup";
 
 interface CreateProfileProps {
   onClose: () => void;
+  socialNetworks: SocialNetworks[];
 }
-const CreateProfile = ({ onClose }: CreateProfileProps) => {
+const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
+  const handleError = useHandleFormError();
+  const [preview, setPreview] = useState("");
+
   const {
     handleSubmit,
     control,
     formState: { isSubmitting: isLoading },
+    ...form
   } = useForm<CreateProfileFormValues>({
     resolver: zodResolver(createProfileSchema),
     defaultValues: {
@@ -28,9 +39,20 @@ const CreateProfile = ({ onClose }: CreateProfileProps) => {
   });
 
   const onSubmit = async (data: CreateProfileFormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log(data);
-    onClose();
+    const dataRequest: CreateGlowaveRequest = {
+      socialNetworks,
+      name: data.name,
+      bio: data.bio,
+      avatar: data.avatar,
+    };
+
+    try {
+      const res = await GlowaveActions.CreateGlowave(dataRequest);
+      toast.success(res.message);
+      onClose();
+    } catch (error: any) {
+      handleError(form as any, error);
+    }
   };
 
   return (
@@ -46,7 +68,12 @@ const CreateProfile = ({ onClose }: CreateProfileProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="mt-[30px] flex w-full flex-col items-center"
       >
-        <AvatarUpload control={control} name="avatar" />
+        <AvatarUpload
+          control={control}
+          name="avatar"
+          preview={preview}
+          setPreview={setPreview}
+        />
         <div className="w-full">
           <div className="relative mt-[30px] flex flex-col">
             <BaseLabel title="Titre de la GloWave" />
