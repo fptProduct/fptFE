@@ -46,8 +46,8 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
     };
 
     try {
-      const res = await GlowaveActions.CreateGlowave(dataRequest);
-      toast.success(res.message);
+      await GlowaveActions.CreateGlowave(dataRequest);
+      toast.success("Glowave créé avec succès");
       onClose();
     } catch (error: any) {
       handleError(form as any, error);
