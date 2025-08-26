@@ -8,11 +8,11 @@ import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
 
 import ButtonAdd from "@/assets/button_add.svg";
-import Cheveron from "@/assets/chevron-icon.svg";
+// import Cheveron from "@/assets/chevron-icon.svg";
 import LockIcon from "@/assets/lock-red.svg";
 import pen from "@/assets/pen-icon.svg";
 import picture from "@/assets/picture-icon.svg";
-import Right from "@/assets/right.svg";
+// import Right from "@/assets/right.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 
@@ -363,14 +363,14 @@ const Profil = ({
       </div>
 
       {/* Left right chevron */}
-      <div className="mx-auto mb-16 flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1 sm:mb-0">
+      {/* <div className="mx-auto mb-16 flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1 sm:mb-0">
         <button className="flex size-7 items-center justify-center rounded-full">
           <img src={Right} alt="Right" className="size-3" />
         </button>
         <button className="flex size-7 items-center justify-center rounded-full">
           <img src={Cheveron} alt="cheveron" className="size-3" />
         </button>
-      </div>
+      </div> */}
     </div>
   );
 };

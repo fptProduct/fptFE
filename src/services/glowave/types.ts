@@ -146,3 +146,7 @@ export type GetDetailGlowaveResponse = {
   message: string;
   payload: GlowaveDetailPayload;
 };
+
+// Update glowave types
+export type UpdateGlowaveRequest = CreateGlowaveRequest;
+export type UpdateGlowaveResponse = GetDetailGlowaveResponse;
