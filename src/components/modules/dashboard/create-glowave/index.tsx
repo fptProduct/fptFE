@@ -16,6 +16,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import { CreateGlowaveRequest } from "@/services/glowave/types";
+import { useMembershipStore } from "@/services/membership/stores";
 import { UploadActions } from "@/services/upload-image/actions";
 import { getUserById } from "@/services/user-data";
 
@@ -41,8 +42,10 @@ export type ContactType = {
   email: string;
 };
 const CreateGlowave = () => {
-  const [contactEnabled, setContactEnabled] = useState<boolean>(false);
   const handleError = useHandleError();
+  const { fetchMembership } = useMembershipStore();
+
+  const [contactEnabled, setContactEnabled] = useState<boolean>(false);
   const [appName, setAppName] = useState<string>("GloWave");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -206,6 +209,7 @@ const CreateGlowave = () => {
       await GlowaveActions.CreateGlowave(submitData);
       toast.success("Glowave créé avec succès");
       navigate(RouteNames.MesGloWave);
+      fetchMembership();
     } catch (error: any) {
       handleError(error);
     } finally {

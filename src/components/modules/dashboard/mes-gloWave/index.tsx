@@ -16,7 +16,7 @@ import TeamList from "@/components/modules/dashboard/mes-gloWave/_components/tea
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuLabel,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -27,6 +27,7 @@ import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
+import { useMembershipStore } from "@/services/membership/stores";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -43,13 +44,17 @@ type FormValues = z.infer<typeof searchSchema>;
 type TabType = "mes" | "modeles";
 
 const MesGloWare = () => {
-  const [showSelectionBar, setShowSelectionBar] = useState(false);
+  const { usedGlowaves, totalGlowaves } = useMembershipStore();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+
+  const [showSelectionBar, setShowSelectionBar] = useState(false);
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("mes");
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
+
+  const remaining = totalGlowaves - usedGlowaves;
 
   useLockScroll(isSelectPopupOpen || isShowSubscription);
 
@@ -80,17 +85,17 @@ const MesGloWare = () => {
               <DropdownMenuTrigger>
                 <CommonButton variant="secondary" className="hidden md:block">
                   <img src={Logo} alt="Logo" className="size-4" />
-                  <p>restanst: 3</p>
+                  <p>restanst: {remaining}</p>
                 </CommonButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="rounded-xl border-none bg-glassWhite p-0 backdrop-blur-[60px] backdrop-filter">
-                <DropdownMenuLabel className="p-0">
+                <DropdownMenuItem className="p-0">
                   <RestantDropdown
-                    current={3}
-                    total={10}
+                    current={remaining}
+                    total={totalGlowaves}
                     onManage={() => setIsShowSubscription(true)}
                   />
-                </DropdownMenuLabel>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -107,7 +112,7 @@ const MesGloWare = () => {
         </div>
       </NavBar>
       <div className="sticky left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
-        <PackProgress current={5} total={10} />
+        <PackProgress current={usedGlowaves} total={totalGlowaves} />
       </div>
 
       <SelectPopup
