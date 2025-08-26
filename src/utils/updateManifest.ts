@@ -4,7 +4,7 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
 
   // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
   const origin = window.location.origin;
-  const absoluteStartUrl = `${origin}/dashboard`;
+  const absoluteStartUrl = `${origin}/info/user-3`;
   const absoluteScope = `${origin}/dashboard`;
 
   const customManifest = {
