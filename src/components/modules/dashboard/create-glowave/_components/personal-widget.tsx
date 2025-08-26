@@ -19,7 +19,12 @@ interface PersonalWidgetProps {
   selectedSocialMedia?: { icon: string; name: string } | null;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
-  onWidgetAdded?: (widget: { icon: string; name: string; url: string }) => void;
+  onWidgetAdded?: (widget: {
+    icon: string;
+    name: string;
+    url: string;
+    image: string;
+  }) => void;
 }
 
 const PersonalWidget = ({
@@ -50,6 +55,7 @@ const PersonalWidget = ({
       icon: selectedIcon,
       name: data.title,
       url: data.url,
+      image: selectedIcon,
     };
 
     // Call onWidgetAdded with the widget data

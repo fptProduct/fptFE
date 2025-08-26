@@ -15,7 +15,7 @@ import {
 } from "./validate-input";
 
 interface AddSocialProps {
-  selectedSocialMedia?: { icon: string; name: string; image?: string } | null;
+  selectedSocialMedia?: { icon: string; name: string; image: string } | null;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: {

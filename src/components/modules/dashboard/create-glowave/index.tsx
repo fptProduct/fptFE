@@ -87,8 +87,10 @@ const CreateGlowave = () => {
       icon: string;
       name: string;
       url: string;
+      image: string;
     }[]
   >([]);
+  console.log("widgets", widgets);
 
   const profileMode =
     (searchParams.get("mode") as "glowave" | "module") || "glowave";
@@ -101,7 +103,7 @@ const CreateGlowave = () => {
       // profil
       name: formValues.name.trim(),
       bio: formValues.bio,
-      avatar: localStorage.getItem("avatarUrl") || "",
+      avatar: preview || "",
       // design
       config: {
         name: appName,
