@@ -28,7 +28,7 @@ export const profileSchema = z.object({
 export type ProfileFormValues = z.infer<typeof profileSchema>;
 
 interface ProfilProps {
-  avatar: string | null;
+  avatar: string | undefined;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
   nameValue: string;
