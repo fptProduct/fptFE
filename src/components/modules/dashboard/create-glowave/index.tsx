@@ -141,6 +141,7 @@ const CreateGlowave = () => {
     try {
       await GlowaveActions.CreateGlowave(submitData);
       toast.success("Glowave créé avec succès");
+      navigate(RouteNames.MesGloWave);
     } catch (error: any) {
       handleError(error);
     } finally {
