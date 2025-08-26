@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
 import CloseButton from "@/components/common/close-button";
 import {
   DropdownMenu,
@@ -26,7 +27,9 @@ import Seller from "@/assets/seller-icon.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
+import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
@@ -172,10 +175,14 @@ interface SideBarProps {
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
   const user = useUserStores((state) => state.user!);
-
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  // "user" | "sale | "superAdmin"
+  const { usedGlowaves, totalGlowaves, fetchMembership } = useMembershipStore();
   const role = getValidatedUserRole();
+
+  const [open, setOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isShowSubscription, setIsShowSubscription] = useState(false);
+  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
+  const [memberCount, setMemberCount] = useState(1);
 
   const currentNavigationLinks = useMemo(() => {
     switch (role) {
@@ -190,7 +197,9 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     }
   }, [role]);
 
-  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    fetchMembership();
+  }, []);
 
   return (
     <div
@@ -263,7 +272,11 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {role !== USER_ROLES.SUPER_ADMIN ? (
         <div className={cn("mt-auto", isCollapsed && "hidden")}>
           <div className="mb-[60px]">
-            <PackProgress current={8} total={30} />
+            <PackProgress
+              current={usedGlowaves}
+              total={totalGlowaves}
+              onManage={() => setIsShowSubscription(true)}
+            />
           </div>
 
           <div className="flex items-end justify-between">
@@ -345,6 +358,36 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             isCollapsed && "hidden",
           )}
         />
+      )}
+
+      {isShowSubscription && (
+        <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setIsShowSubscription(false)}
+            style={{ zIndex: 51 }}
+          />
+          <div className="flex min-h-full items-center justify-center">
+            <div
+              className="filter-blur h-full rounded-xl bg-glassWhite px-6 py-6"
+              onClick={(e) => e.stopPropagation()}
+              style={{ zIndex: 52 }}
+            >
+              <div className="flex items-center justify-between">
+                <p>Modification du pack</p>
+                <CloseButton onClose={() => setIsShowSubscription(false)} />
+              </div>
+              <SubscriptionPricing
+                setCheck={() => setIsShowSubscription(false)}
+                pricingPlan={pricingPlan}
+                setPricingPlan={setPricingPlan}
+                memberCount={memberCount}
+                setMemberCount={setMemberCount}
+                className=""
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import tags from "@/assets/Tags.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
+import { useMembershipStore } from "@/services/membership/stores";
 import { UserActions } from "@/services/user/actions";
 import { BuyMemberShipRequest } from "@/services/user/types";
 
@@ -52,6 +53,7 @@ const SubscriptionPricing = ({
   } = useForm();
 
   const handleError = useHandleError();
+  const { fetchMembership } = useMembershipStore();
 
   const monthlyPrice = 9.9;
   const annualPrice = monthlyPrice * 10 * memberCount;
@@ -82,6 +84,7 @@ const SubscriptionPricing = ({
     try {
       await UserActions.BuyMemberShip(dataRequest);
       toast.success("Adhésion achetée avec succès");
+      fetchMembership();
       onComplete?.();
     } catch (error: any) {
       handleError(error);
