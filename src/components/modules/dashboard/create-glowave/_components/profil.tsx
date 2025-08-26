@@ -32,7 +32,7 @@ interface ProfilProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
   nameValue: string;
-  bioValue?: string;
+  bioValue: string;
   profileMode?: "glowave" | "module";
   isEditMode?: boolean;
   selectedSocialNetworks?: {
@@ -68,8 +68,8 @@ const Profil = ({
     name: string;
     image: string;
   } | null>(null);
-  const [titleLength, setTitleLength] = useState(0);
-  const [bioLength, setBioLength] = useState(0);
+  // const [titleLength, setTitleLength] = useState(0);
+  // const [bioLength, setBioLength] = useState(0);
   const [lockStates, setLockStates] = useState({
     avatar: false,
     title: false,
@@ -220,11 +220,11 @@ const Profil = ({
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("name", e.target.value);
-                      setTitleLength(e.target.value.length);
+                      // setTitleLength(e.target.value.length);
                     }}
                   />
                   <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                    {titleLength}/25
+                    {nameValue.length}/25
                   </p>
                 </>
               )}
@@ -267,11 +267,11 @@ const Profil = ({
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("bio", e.target.value);
-                      setBioLength(e.target.value.length);
+                      // setBioLength(e.target.value.length);
                     }}
                   />
                   <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                    {bioLength}/80
+                    {bioValue.length}/80
                   </p>
                 </>
               )}

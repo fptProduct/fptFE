@@ -1,5 +1,6 @@
 export function getColorScheme(backgroundColor: string) {
-  const isDarkBg = backgroundColor === "black";
+  const normalized = (backgroundColor || "").toUpperCase();
+  const isDarkBg = normalized === "BLACK";
 
   return {
     isDarkBg,

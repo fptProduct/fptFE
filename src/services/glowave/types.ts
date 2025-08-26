@@ -88,3 +88,61 @@ export type GetGlowaveResponse = {
   message: string;
   payload: PayloadGetGlowave;
 };
+
+// Types detail glowave API
+export type SocialNetworkIcon = {
+  _id: string;
+  name: string;
+  image: string;
+  slug: string;
+  type: string;
+};
+
+export type SocialNetworkDetail = {
+  icon: SocialNetworkIcon;
+  value: string;
+  isPublished: boolean;
+  _id: string;
+};
+
+export type WidgetDetail = {
+  icon: SocialNetworkIcon;
+  name: string;
+  value: string;
+  position: number;
+  isPublished: boolean;
+  _id: string;
+};
+
+export type ConfigDetail = {
+  themeColor: string;
+  widgetColor: string;
+  logoColor: string;
+  logo: string;
+  isLocked: boolean;
+  name: string;
+  _id: string;
+};
+
+export type GlowaveDetailPayload = {
+  _id: string;
+  user: string;
+  team: string;
+  slug: string;
+  avatar: string;
+  name: string;
+  bio: string;
+  socialNetworks: SocialNetworkDetail[];
+  widgets: WidgetDetail[];
+  config: ConfigDetail;
+  totalViews: number;
+  isPublished: boolean;
+  currentUserRole: string;
+};
+
+export type GetDetailGlowaveResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: GlowaveDetailPayload;
+};
