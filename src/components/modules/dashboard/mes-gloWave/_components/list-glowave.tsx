@@ -1,44 +1,38 @@
-import { offlineUsers, onlineUsers } from "@/services/user-data";
+import { Loading } from "@/components/common/loading";
+
+import { Glowave } from "@/services/glowave/types";
 
 import GloWaveItem from "./items-glowave";
 
 interface ListGlowaveProps {
   type: "online" | "offline";
+  listGlowave: Glowave[];
+  isLoading?: boolean;
 }
 
-const ListGlowave = ({ type }: ListGlowaveProps) => {
+const ListGlowave = ({ type, listGlowave, isLoading }: ListGlowaveProps) => {
   return (
     <div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {type === "online" && (
-          <>
-            {onlineUsers.map((user, id) => (
-              <GloWaveItem
-                key={id}
-                {...user}
-                type={type}
-                bio={user.bio}
-                design={user.design}
-                contact={user.contact}
-              />
-            ))}
-          </>
+        {isLoading && <Loading className="col-span-3" />}
+        {listGlowave?.length === 0 && !isLoading && (
+          <p className="col-span-3 text-center text-sm font-medium text-lavenderGray">
+            Aucun glowave en ligne.
+          </p>
         )}
-
-        {type === "offline" && (
-          <>
-            {offlineUsers.map((user, id) => (
-              <GloWaveItem
-                key={id}
-                {...user}
-                type={type}
-                bio={user.bio}
-                design={user.design}
-                contact={user.contact}
-              />
-            ))}
-          </>
-        )}
+        {listGlowave?.map((item) => (
+          <GloWaveItem
+            key={item._id}
+            type={type}
+            avatar={item.avatar}
+            name={item.name}
+            totalViews={item.totalViews}
+            followersCount={item.followersCount}
+            id={item._id}
+            utilisateurs={item.members}
+            isOnline={true}
+          />
+        ))}
       </div>
     </div>
   );

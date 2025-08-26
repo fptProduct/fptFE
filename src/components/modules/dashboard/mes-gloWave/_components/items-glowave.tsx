@@ -14,6 +14,7 @@ import view from "@/assets/view.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { Members } from "@/services/glowave/types";
 
 import InviteUserPopup from "./invite-user-popup";
 
@@ -21,9 +22,8 @@ export interface GloWaveItemProps {
   name: string;
   id: string;
   avatar: string;
-  bio?: string;
-  views: number;
-  subscribers: number;
+  totalViews: number;
+  followersCount: number;
   isOnline?: boolean;
   type: "online" | "offline";
   design?: {
@@ -39,9 +39,10 @@ export interface GloWaveItemProps {
     phone: string;
     email: string;
   };
-  utilisateurs: Array<{ name: string; avatar: string; email?: string }>;
+  utilisateurs: Members[];
 }
 
+const IMAGE_DEFAULT = "/assets/logo.svg#id";
 // Helper function to generate user initials
 const getUserInitials = (name: string): string => {
   return name
@@ -57,8 +58,8 @@ const GloWaveItem = ({
   name,
   id,
   avatar,
-  views,
-  subscribers,
+  totalViews,
+  followersCount,
   isOnline,
   type,
   utilisateurs,
@@ -68,10 +69,10 @@ const GloWaveItem = ({
 
   // Build invite member objects from utilisateurs
   const inviteMembers = utilisateurs.map((u) => ({
-    name: u.name,
-    avatar: u.avatar,
-    email: u.email,
-    id: `${id.replace(/-G$/, "-U")}`,
+    name: u.user.firstName + " " + u.user.lastName,
+    avatar: u.user.avatar,
+    email: u.user.email,
+    id: u.user._id,
   }));
   useLockScroll(openInvite);
 
@@ -95,9 +96,13 @@ const GloWaveItem = ({
           {/* avatar */}
           <div className="w-full md:size-20">
             <img
-              src={avatar}
+              src={avatar || IMAGE_DEFAULT}
               alt={name}
               className="size-full rounded-[14px] border border-solid border-borderImg object-cover md:size-full"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = IMAGE_DEFAULT;
+              }}
             />
           </div>
 
@@ -144,13 +149,18 @@ const GloWaveItem = ({
             <p>Utilisateurs</p>
             <div className="flex items-center gap-3">
               <div className="flex -space-x-1">
-                {utilisateurs.map((user, index) => {
-                  const userInitials = getUserInitials(user.name);
+                {utilisateurs.map((u) => {
+                  const userInitials = getUserInitials(
+                    u.user.firstName + " " + u.user.lastName,
+                  );
                   return (
-                    <Avatar key={index} className="size-6 border border-black">
+                    <Avatar
+                      key={u.user._id}
+                      className="size-6 border border-black"
+                    >
                       <AvatarImage
-                        src={user.avatar}
-                        alt={user.name || "User"}
+                        src={u.user.avatar}
+                        alt={u.user.name || "User"}
                       />
                       <AvatarFallback className="bg-electricPurple text-xs font-medium text-black">
                         {userInitials}
@@ -167,13 +177,13 @@ const GloWaveItem = ({
           <div className="mt-3 flex items-center gap-4">
             <div className="flex items-center gap-1">
               <img src={view} alt="view" />
-              <span className="text-sm">{views} vues</span>
+              <span className="text-sm">{totalViews} vues</span>
             </div>
             <div className="flex items-center gap-1">
               <img src={User} alt="view" className="size-4" />
-              <span className="text-sm">{subscribers}</span>
+              <span className="text-sm">{followersCount}</span>
               <span className="text-sm">
-                {subscribers === 0 ? "abonné" : "abonnés"}
+                {followersCount === 0 ? "abonné" : "abonnés"}
               </span>
             </div>
           </div>

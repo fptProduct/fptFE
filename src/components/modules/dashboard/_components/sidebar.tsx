@@ -214,7 +214,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
           />
           {!isCollapsed && (
             <>
-              <span className="flex-1 text-sm text-white/80">
+              <span className="line-clamp-1 flex-1 break-all text-sm text-white/80">
                 {role === USER_ROLES.SUPER_ADMIN ? "Super Admin" : user.email}
               </span>
               <img

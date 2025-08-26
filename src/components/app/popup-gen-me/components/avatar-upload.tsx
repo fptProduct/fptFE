@@ -11,7 +11,7 @@ import type { CreateProfileFormValues } from "./validate-popup";
 interface AvatarUploadProps {
   control: Control<CreateProfileFormValues>;
   name: string;
-  preview: string;
+  preview?: string;
   setPreview: (preview: string) => void;
 }
 
