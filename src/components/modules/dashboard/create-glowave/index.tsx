@@ -137,7 +137,7 @@ const CreateGlowave = () => {
           if (Array.isArray(glowaveData.socialNetworks)) {
             setSelectedSocialNetworks(
               glowaveData.socialNetworks.map((sn) => ({
-                icon: sn.icon.name || "",
+                icon: sn.icon._id || "",
                 name: sn.icon.name || "",
                 image: sn.icon.image || "",
                 url: sn.value || "",
@@ -149,7 +149,7 @@ const CreateGlowave = () => {
           if (Array.isArray(glowaveData.widgets)) {
             setSavedWidgets(
               glowaveData.widgets.map((w) => ({
-                icon: w.icon.name || "",
+                icon: w.icon._id || "",
                 name: w.name || "",
                 url: w.value || "",
                 image: w.icon.image || "",
@@ -206,8 +206,13 @@ const CreateGlowave = () => {
       isPublished: true,
     };
     try {
-      await GlowaveActions.CreateGlowave(submitData);
-      toast.success("Glowave créé avec succès");
+      if (isEditMode && userId) {
+        await GlowaveActions.UpdateGlowave(userId, submitData);
+        toast.success("Glowave mis à jour avec succès");
+      } else {
+        await GlowaveActions.CreateGlowave(submitData);
+        toast.success("Glowave créé avec succès");
+      }
       navigate(RouteNames.MesGloWave);
       fetchMembership();
     } catch (error: any) {
