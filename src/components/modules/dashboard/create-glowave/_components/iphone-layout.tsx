@@ -38,7 +38,7 @@ const IphoneLayout = ({
   bio = "Votre bio ici...",
   avatar,
   selectedSocialNetworks,
-  backgroundColor = "#ffffff",
+  backgroundColor = "WHITE",
   widgets = [],
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",

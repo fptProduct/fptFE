@@ -49,7 +49,7 @@ const CreateGlowave = () => {
   const [appName, setAppName] = useState<string>("GloWave");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const [selectedBgColor, setSelectedBgColor] = useState<string>("white");
+  const [selectedBgColor, setSelectedBgColor] = useState<string>("WHITE");
 
   const [selectedWidgetBgColor, setSelectedWidgetBgColor] =
     useState<string>("#479d9d");
@@ -101,6 +101,69 @@ const CreateGlowave = () => {
 
   const isEditMode = searchParams.get("edit") === "true";
   const userId = searchParams.get("userId");
+
+  // Fetch glowave details when editing
+  useEffect(() => {
+    const fetchGlowaveDetails = async () => {
+      if (isEditMode && userId) {
+        try {
+          const response = await GlowaveActions.GetDetailGlowave(userId);
+          const glowaveData = response.payload;
+          // profil
+          setFormValues({
+            name: glowaveData.name,
+            bio: glowaveData.bio,
+          });
+
+          // avatar
+          setPreview(glowaveData.avatar || undefined);
+
+          // design/config
+          if (glowaveData.config) {
+            setAppName(glowaveData.config.name || "GloWave");
+            setSelectedBgColor(
+              glowaveData.config.themeColor || selectedBgColor,
+            );
+            setSelectedWidgetBgColor(
+              glowaveData.config.logoColor || selectedWidgetBgColor,
+            );
+            setSelectedIconColor(
+              glowaveData.config.widgetColor || selectedIconColor,
+            );
+            setPreviewPwa(glowaveData.config.logo || null);
+          }
+
+          // social networks
+          if (Array.isArray(glowaveData.socialNetworks)) {
+            setSelectedSocialNetworks(
+              glowaveData.socialNetworks.map((sn) => ({
+                icon: sn.icon.name || "",
+                name: sn.icon.name || "",
+                image: sn.icon.image || "",
+                url: sn.value || "",
+              })),
+            );
+          }
+
+          // widgets
+          if (Array.isArray(glowaveData.widgets)) {
+            setSavedWidgets(
+              glowaveData.widgets.map((w) => ({
+                icon: w.icon.name || "",
+                name: w.name || "",
+                url: w.value || "",
+                image: w.icon.image || "",
+              })),
+            );
+          }
+        } catch (err) {
+          handleError(err);
+        }
+      }
+    };
+    fetchGlowaveDetails();
+    // eslint-disable-next-line
+  }, [isEditMode, userId]);
 
   const onSubmit = async () => {
     const submitData: CreateGlowaveRequest = {
