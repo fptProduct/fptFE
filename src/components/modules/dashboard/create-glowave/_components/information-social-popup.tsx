@@ -15,10 +15,15 @@ import {
 } from "./validate-input";
 
 interface AddSocialProps {
-  selectedSocialMedia?: { icon: string; name: string; value?: string } | null;
+  selectedSocialMedia?: { icon: string; name: string; image: string } | null;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
-  onWidgetAdded?: (widget: { icon: string; name: string; url: string }) => void;
+  onWidgetAdded?: (widget: {
+    icon: string;
+    name: string;
+    image: string;
+    url: string;
+  }) => void;
 }
 
 const InformationSocialPopup = ({
@@ -42,9 +47,17 @@ const InformationSocialPopup = ({
 
   // Get placeholder based on selected social media
   const getPlaceholder = () => {
+    if (selectedSocialMedia?.name === "WhatsApp") {
+      return "+84 912 345 678";
+    }
+    if (selectedSocialMedia?.name === "Téléphone") {
+      return "+84 912 345 678";
+    }
+    if (selectedSocialMedia?.name === "Mail") {
+      return "email@example.com";
+    }
     // Default placeholder for other social media
-    const value = selectedSocialMedia?.value || "linkedin";
-    return `https://${value}.com/username`;
+    return "https://linkedin.com/in/username";
   };
 
   const handleClose = () => {
@@ -59,6 +72,7 @@ const InformationSocialPopup = ({
       const widgetData = {
         icon: selectedSocialMedia.icon,
         name: selectedSocialMedia.name,
+        image: selectedSocialMedia.image || "",
         url: data.url,
       };
       onWidgetAdded(widgetData);

@@ -205,7 +205,7 @@ const MesClients = () => {
         </div>
       </NavBar>
       {/* Main Content */}
-      <div className="mx-auto mt-[72px] max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
+      <div className="mx-auto max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
         {/* Button Navigate */}
         <div className="mx-auto flex h-[42px] w-[295px] items-center rounded-full border-2 border-lightGray p-1">
           {tabs.map((tab) => (

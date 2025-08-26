@@ -3,7 +3,6 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
-import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
@@ -22,46 +21,42 @@ import SocialNetworkPopup from "./socialnetwork-popup";
 
 export const profileSchema = z.object({
   avatar: z.any().optional(),
-  title: z
-    .string()
-    .min(1, "Le titre est requis")
-    .max(25, "Maximum 25 caractères"),
-  name: z.string().min(1, "Le nom est requis"),
+  name: z.string().min(1, "Le nom est requis").max(25, "Maximum 25 caractères"),
   bio: z.string().max(80, "Maximum 80 caractères").optional(),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;
 
 interface ProfilProps {
-  preview: string | null;
+  avatar: string | undefined;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
-  titleValue: string;
+  nameValue: string;
   bioValue?: string;
   profileMode?: "glowave" | "module";
   isEditMode?: boolean;
   selectedSocialNetworks?: {
     icon: string;
     name: string;
-    value: string;
-    url?: string;
+    image: string;
+    url: string;
   }[];
   onSocialNetworkAdd?: (network: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
     url: string;
   }) => void;
 }
 
 const Profil = ({
-  preview,
+  avatar,
   onFileChange,
   onFieldChange,
   profileMode = "glowave",
   isEditMode = false,
   selectedSocialNetworks = [],
-  titleValue,
+  nameValue,
   bioValue,
   onSocialNetworkAdd,
 }: ProfilProps) => {
@@ -71,7 +66,7 @@ const Profil = ({
   const [selectedNetwork, setSelectedNetwork] = useState<{
     icon: string;
     name: string;
-    value: string;
+    image: string;
   } | null>(null);
   const [titleLength, setTitleLength] = useState(0);
   const [bioLength, setBioLength] = useState(0);
@@ -85,7 +80,6 @@ const Profil = ({
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      title: "",
       name: "",
       bio: "",
     },
@@ -94,22 +88,22 @@ const Profil = ({
   const handleSocialNetworkSelect = (network: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
   }) => {
     setSelectedNetwork(network);
-    // Don't close the social network popup when selecting an item
   };
 
   const handleSocialNetworkAdd = (widget: {
     icon: string;
     name: string;
+    image: string;
     url: string;
   }) => {
     if (onSocialNetworkAdd && selectedNetwork) {
       onSocialNetworkAdd({
         icon: selectedNetwork.icon,
         name: selectedNetwork.name,
-        value: selectedNetwork.value,
+        image: selectedNetwork.image,
         url: widget.url,
       });
     }
@@ -125,8 +119,6 @@ const Profil = ({
   };
 
   const isModule = profileMode === "module" && !isEditMode;
-
-  console.log("isOpen", isPopupOpen);
 
   return (
     <div className="">
@@ -153,9 +145,9 @@ const Profil = ({
             onClick={() => fileInputRef.current?.click()}
           >
             {/* avatar */}
-            {preview ? (
+            {avatar ? (
               <img
-                src={preview}
+                src={avatar}
                 alt="avatar"
                 className="size-full rounded-full object-cover"
               />
@@ -209,7 +201,7 @@ const Profil = ({
             />
 
             <Controller
-              name="title"
+              name="name"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <>
@@ -222,12 +214,12 @@ const Profil = ({
                         : "Titre de votre GloWave"
                     }
                     error={error?.message}
-                    value={titleValue}
+                    value={nameValue}
                     isShowClear
                     maxLength={25}
                     onChange={(e) => {
                       field.onChange(e);
-                      onFieldChange("title", e.target.value);
+                      onFieldChange("name", e.target.value);
                       setTitleLength(e.target.value.length);
                     }}
                   />
@@ -300,10 +292,10 @@ const Profil = ({
                 <div className="flex items-center gap-[10px]">
                   <div className="flex gap-3">
                     {selectedSocialNetworks.map((network) => (
-                      <AppIcon
-                        key={network.value}
-                        src={network.icon}
-                        // alt={network.name}
+                      <img
+                        key={network.image}
+                        src={network.image}
+                        alt={network.name}
                         className="size-5"
                       />
                     ))}
@@ -350,7 +342,7 @@ const Profil = ({
           onClose={() => setIsPopupOpen(false)}
           onSelect={handleSocialNetworkSelect}
           selectedNetworks={selectedSocialNetworks.map(
-            (network) => network.value,
+            (network) => network.image,
           )}
         />
 

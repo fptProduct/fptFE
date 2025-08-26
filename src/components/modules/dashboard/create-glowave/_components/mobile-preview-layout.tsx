@@ -13,23 +13,24 @@ import ExchangePopup from "./exchange-popup";
 import QrPopup from "./qr-popup";
 
 interface MobilePreviewLayoutProps {
-  title?: string;
+  name?: string;
   bio?: string;
   preview?: string | null;
   backgroundColor?: string;
-  widgets?: Array<{ icon: string; name: string; url: string }>;
+  widgets?: Array<{ icon: string; name: string; url: string; image: string }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
   onClose?: () => void;
   selectedSocialNetworks?: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
+    url: string;
   }[];
 }
 
 const MobilePreviewLayout = ({
-  title,
+  name,
   bio,
   preview,
   backgroundColor = "#ffffff",
@@ -105,7 +106,7 @@ const MobilePreviewLayout = ({
 
           {/* App Title */}
           <h2 className={cn("mt-4 text-center text-xl font-medium", textMain)}>
-            {title}
+            {name}
           </h2>
           <p className={cn("text-sm", textSecondary)}>{bio}</p>
 
@@ -114,9 +115,10 @@ const MobilePreviewLayout = ({
               className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
             >
               {selectedSocialNetworks.slice(0, 5).map((item) => (
-                <AppIcon
+                <img
+                  alt={item.name}
                   key={item.name}
-                  src={item.icon}
+                  src={item.image}
                   // alt={item.name}
                   className="size-5"
                 />
@@ -152,6 +154,8 @@ const MobilePreviewLayout = ({
           <PwaInstallButton
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
+            avatar={preview}
+            name={name}
           />
           <button
             className={cn(
@@ -208,8 +212,9 @@ const MobilePreviewLayout = ({
                   color: widgetTextColor,
                 }}
               >
-                <AppIcon
-                  src={widget.icon}
+                <img
+                  alt={widget.name}
+                  src={widget.image}
                   width={24}
                   height={24}
                   className="absolute left-4 top-1/2 -translate-y-1/2"

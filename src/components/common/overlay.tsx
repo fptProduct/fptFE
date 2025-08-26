@@ -14,11 +14,12 @@ const Overlay = ({
   className = "",
   children,
 }: OverlayProps) => {
+  if (!isOpen) return null;
+
   return (
     <div
       className={cn(
         "fixed inset-0 z-40 flex h-full w-full cursor-default items-center justify-center bg-black/50",
-        isOpen ? "flex" : "hidden",
         className,
       )}
       onClick={(e) => {

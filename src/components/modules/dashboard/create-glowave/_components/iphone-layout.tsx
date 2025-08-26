@@ -4,7 +4,6 @@ import AppIcon from "@/components/app/app-icon";
 import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import Iphone from "@/assets/iphone.svg";
-// import IconIphone from "@/assets/iphone-icon.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
@@ -14,28 +13,30 @@ import NotificationPopup from "./notification-popup";
 import QrPopup from "./qr-popup";
 
 interface IphoneLayoutProps {
-  title?: string;
+  name?: string;
   bio?: string;
-  preview?: string | null;
+  avatar?: string | null;
   selectedSocialNetworks?: {
     icon: string;
     name: string;
-    value: string;
+    image: string;
+    url: string;
   }[];
   backgroundColor?: string;
   widgets?: Array<{
     icon: string;
     name: string;
     url: string;
+    image: string;
   }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
 }
 
 const IphoneLayout = ({
-  title = "Votre titre de l'application",
+  name = "Votre titre de l'application",
   bio = "Votre bio ici...",
-  preview,
+  avatar,
   selectedSocialNetworks,
   backgroundColor = "#ffffff",
   widgets = [],
@@ -50,8 +51,14 @@ const IphoneLayout = ({
   const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
-    <div className="flex w-[400px] justify-center py-5">
+    <div className="flex w-[300px] justify-center py-5 xl:w-[400px]">
       <div className="relative">
+        {/* <div
+          className="text-center text-xl font-bold"
+          style={{ color: textMain }}
+        >
+          {name}
+        </div> */}
         <img src={Iphone} alt="Iphone" className="relative w-[280px]" />
 
         {/* Dynamic Island */}
@@ -67,7 +74,7 @@ const IphoneLayout = ({
 
         {/* Content Area */}
         <div
-          className="scrollbar-hide absolute inset-x-[15px] inset-y-[10px] z-0 flex w-[90%] flex-col items-end overflow-y-auto rounded-[40px] pt-14"
+          className="absolute inset-x-[15px] inset-y-[10px] z-0 flex w-[90%] flex-col items-end overflow-y-auto rounded-[40px] pt-14 scrollbar-hide"
           style={{ backgroundColor }}
         >
           <div
@@ -106,9 +113,9 @@ const IphoneLayout = ({
                 btnBg,
               )}
             >
-              {preview ? (
+              {avatar ? (
                 <img
-                  src={preview}
+                  src={avatar}
                   alt="appIcon"
                   className="size-full rounded-full object-cover"
                 />
@@ -120,11 +127,11 @@ const IphoneLayout = ({
             {/* App Title */}
             <h2
               className={cn(
-                "mt-4 max-w-[200px] truncate text-center text-lg font-medium",
+                "max-w-[200px] truncate text-center text-lg font-medium",
                 textMain,
               )}
             >
-              {title}
+              {name}
             </h2>
             <p className={cn("max-w-[100px] truncate text-sm", textSecondary)}>
               {bio}
@@ -136,7 +143,12 @@ const IphoneLayout = ({
                 className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <AppIcon key={item.name} src={item.icon} />
+                  <img
+                    className="size-5"
+                    alt={item.name}
+                    key={item.name}
+                    src={item.image}
+                  />
                 ))}
                 {selectedSocialNetworks.length > 5 && (
                   <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
@@ -167,6 +179,8 @@ const IphoneLayout = ({
               <PwaInstallButton
                 isOpen={isPwaPopupOpen}
                 onClose={() => setIsPwaPopupOpen(false)}
+                avatar={avatar}
+                name={name}
               />
 
               <button
@@ -232,11 +246,14 @@ const IphoneLayout = ({
                       color: widgetTextColor,
                     }}
                   >
-                    <AppIcon
-                      src={widget.icon}
+                    <img
+                      alt={widget.name}
+                      src={widget.image}
                       className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
                     />
-                    <span className="flex-1 text-sm">{widget.name}</span>
+                    <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
+                      {widget.name}
+                    </span>
                   </div>
                 ))}
               </div>

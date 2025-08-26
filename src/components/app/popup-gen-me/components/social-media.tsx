@@ -1,77 +1,37 @@
+import { useEffect, useState } from "react";
+
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { IconActions } from "@/services/icon/actions";
+import { Icon } from "@/services/icon/types";
 
 import SocialMediaItem from "./social-media-item";
 
-const SOCIAL_MEDIA = [
-  {
-    icon: "/assets/instagram-icon.svg#id",
-    name: "Instagram",
-  },
-  {
-    icon: "/assets/facebook-icon.svg#id",
-    name: "Facebook",
-  },
-  {
-    icon: "/assets/x-icon.svg#id",
-    name: "X",
-  },
-  {
-    icon: "/assets/tiktok-icon.svg#id",
-    name: "Tiktok",
-  },
-  {
-    icon: "/assets/linkedin-icon.svg#id",
-    name: "Linkedin",
-  },
-  {
-    icon: "/assets/snapchat-icon.svg#id",
-    name: "Snapchat",
-  },
-  {
-    icon: "/assets/youtube-icon.svg#id",
-    name: "YouTube",
-  },
-  {
-    icon: "/assets/thread-icon.svg#id",
-    name: "Thread",
-  },
-  {
-    icon: "/assets/whatsapp-icon.svg#id",
-    name: "WhatsApp",
-  },
-  {
-    icon: "/assets/discord-icon.svg#id",
-    name: "Discord",
-  },
-  {
-    icon: "/assets/pinterest-icon.svg#id",
-    name: "Pinterest",
-  },
-  {
-    icon: "/assets/teams-icon.svg#id",
-    name: "Team",
-  },
-  {
-    icon: "/assets/slack-icon.svg#id",
-    name: "Slack",
-  },
-];
-
-export interface SocialMediaItemType {
-  name: string;
-  icon: string;
-}
-
 interface SocialMediaProps {
-  selected: SocialMediaItemType[];
-  setSelected: (selected: SocialMediaItemType[]) => void;
+  selected: Icon[];
+  setSelected: (selected: Icon[]) => void;
   onNext: () => void;
 }
 const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
-  const handleSelect = (item: SocialMediaItemType) => {
+  const handleError = useHandleError();
+  const [socialMedia, setSocialMedia] = useState<Icon[]>([]);
+
+  useEffect(() => {
+    const fetchSocialMedia = async () => {
+      try {
+        const res = await IconActions.GetListIcon();
+        setSocialMedia(res.payload);
+      } catch (error: any) {
+        handleError(error);
+      }
+    };
+    fetchSocialMedia();
+  }, []);
+
+  const handleSelect = (item: Icon) => {
     const exists = selected.some((s) => s.name === item.name);
     if (exists) {
       setSelected(selected.filter((s) => s.name !== item.name));
@@ -89,10 +49,10 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
         Vous pourrez les modifier à tout moment.
       </p>
       <div className="mt-[30px] flex w-full flex-wrap justify-center gap-[12px]">
-        {SOCIAL_MEDIA.map((item, index) => (
+        {socialMedia.map((item, index) => (
           <div key={index} onClick={() => handleSelect(item)}>
             <SocialMediaItem
-              icon={item.icon}
+              icon={item.image}
               name={item.name}
               className={cn(
                 "cursor-pointer",

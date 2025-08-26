@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
 
@@ -10,10 +10,11 @@ import { updateManifestWithIcon } from "@/utils/updateManifest";
 interface SelectPictureProps {
   open: boolean;
   onClose: () => void;
-  onSelect: (file: File) => void;
+  onSelect: (url: string) => void;
   onClear: () => void;
-  iconList: string[];
+  // iconList: string[];
   onSelectIcon: (icon: string) => void;
+  onFileChange: (file: File) => Promise<string | undefined>;
 }
 
 const ACCEPTED_TYPES = [
@@ -28,20 +29,40 @@ const ACCEPTED_TYPES = [
   "image/heif",
 ];
 
-const SelectPicture: React.FC<SelectPictureProps> = ({
+const SelectPicture = ({
   open,
   onClose,
   onSelect,
   onClear,
-  iconList,
+  // iconList,
   onSelectIcon,
-}) => {
+  onFileChange,
+}: SelectPictureProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tempSelection, setTempSelection] = useState<{
     type: "file" | "icon";
     value: File | string;
   } | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // Load current icon from localStorage when component mounts
+  useEffect(() => {
+    if (open) {
+      const savedIcon = localStorage.getItem("customIcon");
+      if (savedIcon) {
+        // const isInList = iconList.some((icon) => {
+        //   if (icon.startsWith("http://") || icon.startsWith("https://")) {
+        //     return savedIcon === icon;
+        //   } else {
+        //     const fullIconPath = `${window.location.origin}${icon}`;
+        //     return savedIcon === fullIconPath || savedIcon === icon;
+        //   }
+        // });
+        // if (isInList) {
+        //   setTempSelection({ type: "icon", value: savedIcon });
+        // }
+      }
+    }
+  }, [open]);
 
   if (!open) return null;
 
@@ -69,30 +90,37 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
     }
   };
 
-  const handleSelectIcon = (icon: string) => {
-    setTempSelection({ type: "icon", value: icon });
-    setPreviewUrl(null); // Clear file preview when selecting icon
-  };
+  // const handleSelectIcon = (icon: string) => {
+  //   setTempSelection({ type: "icon", value: icon });
+  //   setPreviewUrl(null);
+  // };
 
-  const handleApply = () => {
+  const handleApply = async () => {
     if (tempSelection) {
       const appName = localStorage.getItem("customAppName") || "GloWave";
 
       if (tempSelection.type === "file") {
         const file = tempSelection.value as File;
-        const fileUrl = URL.createObjectURL(file);
-
-        // Update PWA manifest with file
-        updateManifestWithIcon(fileUrl, appName);
-        onSelect(file);
+        const uploadedUrl = await onFileChange(file);
+        if (uploadedUrl) {
+          updateManifestWithIcon(uploadedUrl, appName);
+          localStorage.setItem("customIcon", uploadedUrl);
+          onSelect(uploadedUrl);
+        }
       } else {
-        const iconUrl = tempSelection.value as string;
-
-        // Update PWA manifest with selected icon
+        let iconUrl = tempSelection.value as string;
+        if (
+          !iconUrl.startsWith("data:") &&
+          !iconUrl.startsWith("blob:") &&
+          !iconUrl.startsWith("http://") &&
+          !iconUrl.startsWith("https://")
+        ) {
+          iconUrl = `${window.location.origin}${iconUrl}`;
+        }
         updateManifestWithIcon(iconUrl, appName);
+        localStorage.setItem("customIcon", iconUrl);
         onSelectIcon(iconUrl);
       }
-
       setTempSelection(null);
       setPreviewUrl(null);
       onClose();
@@ -125,29 +153,6 @@ const SelectPicture: React.FC<SelectPictureProps> = ({
         {/* Title */}
         <div className="mb-4 text-lg font-semibold text-white">
           Modifier l'icône
-        </div>
-
-        {/* Icon List */}
-        <div className="mb-4 flex flex-wrap justify-center gap-3">
-          {iconList.map((icon, idx) => (
-            <button
-              key={icon}
-              type="button"
-              className={cn(
-                "size-14 rounded-xl border-2 transition hover:border-lightIndigo",
-                tempSelection?.type === "icon" && tempSelection.value === icon
-                  ? "border-lightIndigo"
-                  : "border-transparent",
-              )}
-              onClick={() => handleSelectIcon(icon)}
-            >
-              <img
-                src={icon}
-                alt={`icon-${idx}`}
-                className="size-full rounded-xl object-cover"
-              />
-            </button>
-          ))}
         </div>
 
         {/* Upload area */}

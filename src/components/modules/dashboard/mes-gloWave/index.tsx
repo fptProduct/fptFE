@@ -12,7 +12,6 @@ import CloseButton from "@/components/common/close-button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 import PackProgress from "@/components/modules/dashboard/_components/pack-progress";
-import ListGlowave from "@/components/modules/dashboard/mes-gloWave/_components/list-glowave";
 import TeamList from "@/components/modules/dashboard/mes-gloWave/_components/team-list";
 import {
   DropdownMenu,
@@ -27,10 +26,12 @@ import Filter from "@/assets/filter-icon.svg";
 import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
+import MesGlowaves from "./_components/mes-glowaves";
 import RestantDropdown from "./_components/restant-dropdown";
 import SelectPopup from "./_components/select-popup";
 
@@ -47,7 +48,7 @@ const MesGloWare = () => {
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("mes");
   const [isShowSubscription, setIsShowSubscription] = useState(false);
-  const [isAnnual, setIsAnnual] = useState(false);
+  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
 
   useLockScroll(isSelectPopupOpen || isShowSubscription);
@@ -134,8 +135,8 @@ const MesGloWare = () => {
               </div>
               <SubscriptionPricing
                 setCheck={() => setIsShowSubscription(false)}
-                isAnnual={isAnnual}
-                setIsAnnual={setIsAnnual}
+                pricingPlan={pricingPlan}
+                setPricingPlan={setPricingPlan}
                 memberCount={memberCount}
                 setMemberCount={setMemberCount}
                 className=""
@@ -243,23 +244,7 @@ const MesGloWare = () => {
         </div>
 
         {activeTab === "mes" ? (
-          <div className="flex w-full flex-col gap-6 lg:mt-9">
-            {/* Online */}
-            <div className="flex flex-col gap-4">
-              <h2 className="text-sm font-medium text-lavenderGray">
-                En ligne
-              </h2>
-              <ListGlowave type="online" />
-            </div>
-
-            {/* Offline*/}
-            <div className="flex flex-col gap-4">
-              <h2 className="text-sm font-medium text-lavenderGray">
-                Hors ligne
-              </h2>
-              <ListGlowave type="offline" />
-            </div>
-          </div>
+          <MesGlowaves />
         ) : (
           <div className="mt-9">
             <TeamList />

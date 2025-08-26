@@ -31,7 +31,7 @@ const ChartKpi = ({
   index,
 }: Props) => {
   return (
-    <Card className="border border-transparent dark:border-default-100">
+    <Card className="card-border-2 card-border-5 rounded-[18px] border border-transparent dark:border-default-100">
       <section className="flex flex-col flex-nowrap">
         {/* Header */}
         <div className="flex flex-col justify-between gap-y-2 px-4 pt-4">

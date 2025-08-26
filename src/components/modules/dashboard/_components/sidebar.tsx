@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import CloseButton from "@/components/common/close-button";
@@ -22,17 +22,20 @@ import Notification from "@/assets/Notfication.svg";
 import Parrainage from "@/assets/Parrainage.svg";
 import Prospects from "@/assets/Prospects.svg";
 import Question from "@/assets/Question.svg";
+import Seller from "@/assets/seller-icon.svg";
 import Statistiques from "@/assets/Statistiques.svg";
+import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole } from "@/utils/get-role";
+import { useUserStores } from "@/services/user/stores";
+import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import PackProgress from "./pack-progress";
 import UserDropdown from "./user-dropdown";
 
 import "@/index.css";
 
-const NAVIGATION_LINKS = [
+const NAVIGATION_LINKS_USER = [
   {
     to: RouteNames.DashBoard,
     icon: Dashboard,
@@ -74,14 +77,84 @@ const NAVIGATION_LINKS = [
     icon: Parrainage,
     label: "Parrainage",
     alt: "Parrainage",
-    role: "user",
+  },
+];
+
+const NAVIGATION_LINKS_SALE = [
+  {
+    to: RouteNames.DashBoard,
+    icon: Dashboard,
+    label: "Dashboard",
+    alt: "Dashboard",
+  },
+  {
+    to: RouteNames.MesGloWave,
+    icon: Mes,
+    label: "Mes GloWave",
+    alt: "Mes GloWave",
+  },
+  {
+    to: RouteNames.Notifications,
+    icon: Notification,
+    label: "Notifications",
+    alt: "Notifications",
+  },
+  {
+    to: RouteNames.Prospects,
+    icon: Prospects,
+    label: "Prospects",
+    alt: "Prospects",
+  },
+  {
+    to: RouteNames.Statistiques,
+    icon: Statistiques,
+    label: "Statistiques",
+    alt: "Statistiques",
+  },
+  {
+    to: RouteNames.Membres,
+    icon: Members,
+    label: "Membres",
+    alt: "Membres",
   },
   {
     to: RouteNames.MesClients,
     icon: Parrainage,
     label: "Mes Clients",
     alt: "Mes Clients",
-    role: "sell",
+  },
+];
+
+const NAVIGATION_LINKS_SUPER_ADMIN = [
+  {
+    to: RouteNames.DashBoard,
+    icon: Dashboard,
+    label: "Dashboard",
+    alt: "Dashboard",
+  },
+  {
+    to: "#",
+    icon: User,
+    label: "Comptes clients",
+    alt: "Comptes clients",
+  },
+  {
+    to: "#",
+    icon: Seller,
+    label: "Revendeurs",
+    alt: "Revendeurs",
+  },
+  {
+    to: RouteNames.Statistiques,
+    icon: Statistiques,
+    label: "Statistiques",
+    alt: "Statistiques",
+  },
+  {
+    to: RouteNames.Notifications,
+    icon: Notification,
+    label: "Notifications",
+    alt: "Notifications",
   },
 ];
 
@@ -98,23 +171,34 @@ interface SideBarProps {
 // Navigation links based on user role
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
+  const user = useUserStores((state) => state.user!);
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  // "user" | "sell"
+  // "user" | "sale | "superAdmin"
   const role = getValidatedUserRole();
 
-  const currentNavigationLinks = NAVIGATION_LINKS.filter(
-    (link) => !link.role || link.role === role,
-  );
+  const currentNavigationLinks = useMemo(() => {
+    switch (role) {
+      case USER_ROLES.USER:
+        return NAVIGATION_LINKS_USER;
+      case USER_ROLES.SALE:
+        return NAVIGATION_LINKS_SALE;
+      case USER_ROLES.SUPER_ADMIN:
+        return NAVIGATION_LINKS_SUPER_ADMIN;
+      default:
+        return NAVIGATION_LINKS_USER;
+    }
+  }, [role]);
 
   const [open, setOpen] = useState(false);
 
   return (
     <div
       className={cn(
-        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 pt-3 transition-all duration-300",
+        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
         isCollapsed
           ? "w-[var-(--sidebar-collapsed-width)]"
-          : "w-[var-(--sidebar-full-width)]",
+          : "w-[var(--sidebar-full-width)]",
       )}
     >
       {/* Header */}
@@ -130,7 +214,9 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
           />
           {!isCollapsed && (
             <>
-              <span className="text-sm text-white/80">exemple@domain...</span>
+              <span className="line-clamp-1 flex-1 break-all text-sm text-white/80">
+                {role === USER_ROLES.SUPER_ADMIN ? "Super Admin" : user.email}
+              </span>
               <img
                 src={Left}
                 alt="left"
@@ -174,13 +260,13 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       </nav>
 
       {/* footer nav*/}
-      {!isCollapsed && (
-        <>
-          <div className="mb-[60px] mt-auto">
+      {role !== USER_ROLES.SUPER_ADMIN ? (
+        <div className={cn("mt-auto", isCollapsed && "hidden")}>
+          <div className="mb-[60px]">
             <PackProgress current={8} total={30} />
           </div>
 
-          <div className="mb-[78px] flex items-end justify-between">
+          <div className="flex items-end justify-between">
             <img
               src={LogoGloware}
               alt="logo Gloware"
@@ -249,7 +335,16 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
               </DropdownMenu>
             </div>
           </div>
-        </>
+        </div>
+      ) : (
+        <img
+          src={LogoGloware}
+          alt="logo Gloware"
+          className={cn(
+            "mx-auto mb-3 mt-auto h-[25px] w-[100px]",
+            isCollapsed && "hidden",
+          )}
+        />
       )}
     </div>
   );

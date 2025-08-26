@@ -4,5 +4,54 @@ export type IUserResponse = ISuccessApi<IUser>;
 
 export type IUser = {
   _id: string;
+  email: string;
   name: string;
+  avatar: string;
+  referralCode: string;
+  isUpdatedProfile: false;
+  additionalAddress: string;
+  address: string;
+  city: string;
+  companyName: string;
+  country: string;
+  firstName: string;
+  lastName: string;
+  postalCode: string;
+  isMembership: false;
+  isVerified: false;
+};
+
+export type IUserUpdate = {
+  firstName: string;
+  lastName: string;
+  companyName?: string;
+  address: string;
+  additionalAddress?: string;
+  country: string;
+  city: string;
+  postalCode: string;
+};
+
+export type BuyMemberShipRequest = {
+  totalGlowaves: string;
+  days: string;
+};
+
+export type BuyMemberShip = {
+  team: string;
+  user: string;
+  totalGlowave: number;
+  usedGlowave: number;
+  expiredAt: string;
+  isCancelSubscription: boolean;
+  isTrial: boolean;
+  voucher: string | null;
+  amount: number;
+  _id: string;
+};
+
+export type BuyMemberShipResponse = {
+  status: boolean;
+  message: string;
+  data: BuyMemberShip;
 };

@@ -25,3 +25,8 @@ export const PAGE_TITLES: Record<string, string> = {
   [RouteNames.MesGloWave]: "Ma GloWave",
   // Add more routes and their corresponding titles here
 };
+
+export const SUBSCRIPTION_PLAN = {
+  MONTH: 30,
+  YEAR: 365,
+};

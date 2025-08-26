@@ -6,9 +6,15 @@ interface SavedWidgetCardProps {
     icon: string;
     name: string;
     url: string;
+    image: string;
   };
   onDelete?: () => void;
-  onEdit?: (widget: { icon: string; name: string; url: string }) => void;
+  onEdit?: (widget: {
+    icon: string;
+    name: string;
+    url: string;
+    image: string;
+  }) => void;
 }
 
 const SavedWidgetCard = ({
@@ -30,9 +36,7 @@ const SavedWidgetCard = ({
             />
 
             {/* icon */}
-            <div className="text-lavenderGray">
-              <AppIcon src={widget.icon} width={44} height={44} />
-            </div>
+            <img alt={widget.name} src={widget.image} width={44} height={44} />
 
             {/* Text content */}
             <div className="flex flex-col gap-1">

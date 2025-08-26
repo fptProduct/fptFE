@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { closestCenter, DndContext } from "@dnd-kit/core";
@@ -17,6 +17,9 @@ import LockIcon from "@/assets/lock-red.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { IconActions } from "@/services/icon/actions";
+import { type Icon } from "@/services/icon/types";
+import { handleError } from "@/utils";
 import { searchItems } from "@/utils/filter-search";
 
 import AddSocial from "./add-social";
@@ -26,44 +29,7 @@ import PopupAddUtilitiesWidget from "./popup-add-utilities-widget";
 import SortableWidgetCard from "./sortable-widget-card";
 import UpdatePersonalWidget from "./update-personal-widget";
 
-const SOCIAL_MEDIA = [
-  { icon: "/assets/pdf-icon.svg#id", name: "PDF" },
-  { icon: "/assets/instagram-icon.svg#id", name: "Instagram" },
-  { icon: "/assets/facebook-icon.svg#id", name: "Facebook" },
-  { icon: "/assets/calendly-icon.svg#id", name: "Calendly" },
-  { icon: "/assets/uber-eats-icon.svg#id", name: "Uber Eats" },
-  { icon: "/assets/youtube-icon.svg#id", name: "Youtube" },
-  { icon: "/assets/x-icon.svg#id", name: "X" },
-  { icon: "/assets/snapchat-icon.svg#id", name: "Snapchat" },
-  { icon: "/assets/linkedin-icon.svg#id", name: "Linkedin" },
-  { icon: "/assets/discord-icon.svg#id", name: "Discord" },
-  { icon: "/assets/thread-icon.svg#id", name: "Threads" },
-  { icon: "/assets/planity-icon.svg#id", name: "Planity" },
-  { icon: "/assets/tiktok-icon.svg#id", name: "TikTok" },
-  { icon: "/assets/aibnb-icon.svg#id", name: "Airbnb" },
-  { icon: "/assets/avis-google-icon.svg#id", name: "Avis Google" },
-  { icon: "/assets/whatsapp-icon.svg#id", name: "WhatsApp" },
-  { icon: "/assets/pinterest-icon.svg#id", name: "Pinterest" },
-  { icon: "/assets/teams-icon.svg#id", name: "Teams" },
-  { icon: "/assets/slack-icon.svg#id", name: "Slack" },
-  { icon: "/assets/doctolib-icon.svg#id", name: "Doctolib" },
-  { icon: "/assets/simplybook-icon.svg#id", name: "SimplyBook" },
-  { icon: "/assets/google-agenda-icon.svg#id", name: "Google Agenda" },
-  { icon: "/assets/bien-ici-icon.svg#id", name: "Bien ici" },
-  { icon: "/assets/se-loger-icon.svg#id", name: "Se Loger" },
-  { icon: "/assets/booking-icon.svg#id", name: "Booking" },
-  { icon: "/assets/deliveroo-icon.svg#id", name: "Deliveroo" },
-  { icon: "/assets/just-eat-icon.svg#id", name: "Just Eat" },
-  { icon: "/assets/the-fork-icon.svg#id", name: "The Fork" },
-  { icon: "/assets/trustpilot-icon.svg#id", name: "Trustpilot" },
-  { icon: "/assets/telephone-icon.svg#id", name: "Téléphone" },
-  { icon: "/assets/mail-icon.svg#id", name: "Mail" },
-  { icon: "/assets/google-maps-icon.svg#id", name: "Google Maps" },
-  { icon: "/assets/app-store-icon.svg#id", name: "App Store" },
-  { icon: "/assets/google-play-icon.svg#id", name: "Google Play" },
-  { icon: "/assets/dropbox-icon.svg#id", name: "Dropbox" },
-  { icon: "/assets/google-drive-icon.svg#id", name: "Google drive" },
-];
+// Replaced static SOCIAL_MEDIA with API-driven list
 
 interface WidgetProps {
   profileMode?: "glowave" | "module";
@@ -72,9 +38,12 @@ interface WidgetProps {
     icon: string;
     name: string;
     url: string;
+    image: string;
   }>;
   setSavedWidgets: React.Dispatch<
-    React.SetStateAction<Array<{ icon: string; name: string; url: string }>>
+    React.SetStateAction<
+      Array<{ icon: string; name: string; url: string; image: string }>
+    >
   >;
 }
 const WidgetPage = ({
@@ -93,7 +62,9 @@ const WidgetPage = ({
   const [selectedSocialMedia, setSelectedSocialMedia] = useState<{
     icon: string;
     name: string;
+    image: string;
   } | null>(null);
+  const [icons, setIcons] = useState<Icon[]>([]);
   // Use widgets and setWidgets from props, not local state
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showPopup, setShowPopup] = useState(false);
@@ -106,17 +77,35 @@ const WidgetPage = ({
     icon: string;
     name: string;
     url: string;
+    image: string;
   } | null>(null);
   const [search, setSearch] = useState("");
 
   useLockScroll(showPopup || showEditPopup);
 
+  // Fetch icons from API
+  useEffect(() => {
+    const fetchIcons = async () => {
+      try {
+        const res = await IconActions.GetListIcon();
+        setIcons(res.payload);
+      } catch (err) {
+        handleError(err);
+      }
+    };
+    fetchIcons();
+  }, []);
+
   //user click social media item
   const handleSelect = (itemName: string) => {
     setSelected(itemName); //save name social media choice
-    const selectedItem = SOCIAL_MEDIA.find((item) => item.name === itemName);
+    const selectedItem = icons.find((item) => item.name === itemName);
     if (selectedItem) {
-      setSelectedSocialMedia(selectedItem);
+      setSelectedSocialMedia({
+        icon: selectedItem._id,
+        name: selectedItem.name,
+        image: selectedItem.image,
+      });
       setIsPdfWidget(selectedItem.name === "PDF");
       if (selectedItem.name === "PDF") {
         setShowPersonalWidget(true);
@@ -158,8 +147,13 @@ const WidgetPage = ({
   const handleSocialMediaSelectFromPopup = (social: {
     icon: string;
     name: string;
+    image: string;
   }) => {
-    setSelectedSocialMedia(social);
+    setSelectedSocialMedia({
+      icon: social.icon,
+      name: social.name,
+      image: social.image,
+    });
     if (social.name === "PDF") {
       setIsPdfWidget(true);
       setShowPersonalWidget(true);
@@ -173,6 +167,7 @@ const WidgetPage = ({
     icon: string;
     name: string;
     url: string;
+    image: string;
   }) => {
     setSavedWidgets((prev) => [...prev, widget]);
   };
@@ -185,6 +180,7 @@ const WidgetPage = ({
     icon: string;
     name: string;
     url: string;
+    image: string;
   }) => {
     setEditingWidget(widget);
     setShowEditPopup(true);
@@ -194,6 +190,7 @@ const WidgetPage = ({
     icon: string;
     name: string;
     url: string;
+    image: string;
   }) => {
     setSavedWidgets((prev) =>
       prev.map((widget) =>
@@ -261,7 +258,10 @@ const WidgetPage = ({
     );
   }
 
-  const filteredItems = searchItems(SOCIAL_MEDIA, search);
+  const filteredItems = searchItems(
+    icons.map((i) => ({ icon: i.image, name: i.name })),
+    search,
+  );
 
   return (
     <>
@@ -319,7 +319,10 @@ const WidgetPage = ({
                   render={({ field }) => (
                     <BaseInput
                       {...field}
-                      onChange={(e) => setSearch(e.target.value)}
+                      onChange={(e) => {
+                        field.onChange(e);
+                        setSearch(e.target.value);
+                      }}
                       className="h-[38px]"
                       placeholder="Rechercher"
                       icon={
@@ -426,6 +429,7 @@ const WidgetPage = ({
           <div className="relative z-10 w-[90%] max-w-[800px]">
             <PopupAddUtilitiesWidget
               onClose={() => setShowPopup(false)}
+              icons={icons}
               onSocialMediaSelect={handleSocialMediaSelectFromPopup}
             />
           </div>
@@ -447,7 +451,12 @@ const WidgetPage = ({
                 <SortableWidgetCard
                   key={index}
                   id={index}
-                  widget={widget}
+                  widget={{
+                    icon: widget.icon,
+                    name: widget.name,
+                    url: widget.url,
+                    image: widget.image,
+                  }}
                   onDelete={() => handleWidgetDeleted(index)}
                   onEdit={handleWidgetEdit}
                 />

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const useLockScroll = (isOpen: boolean) => {
+const useLockScroll = (isOpen?: boolean) => {
   useEffect(() => {
     const body = document.body;
     const html = document.documentElement;

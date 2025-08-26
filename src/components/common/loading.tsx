@@ -42,4 +42,12 @@ const Spinner = ({
   return <LoaderCircle className={cn("animate-spin", className)} size={size} />;
 };
 
-export { LoadingPage, LoadingComponent, Spinner };
+const Loading = ({ className }: { className?: string }) => {
+  return (
+    <div className={cn("flex w-full items-center justify-center", className)}>
+      <span className="inline-block size-10 animate-spin rounded-full border-[5px] border-white border-b-blueViolet"></span>
+    </div>
+  );
+};
+
+export { LoadingPage, LoadingComponent, Spinner, Loading };

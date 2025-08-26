@@ -1,5 +1,6 @@
 export function getColorScheme(backgroundColor: string) {
-  const isDarkBg = backgroundColor === "#0f0915";
+  const isDarkBg = backgroundColor === "black";
+
   return {
     isDarkBg,
     textMain: isDarkBg ? "text-white" : "text-black",

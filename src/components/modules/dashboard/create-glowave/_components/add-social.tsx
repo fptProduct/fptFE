@@ -15,9 +15,14 @@ import {
 } from "./validate-input";
 
 interface AddSocialProps {
-  selectedSocialMedia?: { icon: string; name: string } | null;
+  selectedSocialMedia?: { icon: string; name: string; image: string } | null;
   onBackToRoot?: () => void;
-  onWidgetAdded?: (widget: { icon: string; name: string; url: string }) => void;
+  onWidgetAdded?: (widget: {
+    icon: string;
+    name: string;
+    image: string;
+    url: string;
+  }) => void;
 }
 
 const AddSocial = ({
@@ -60,7 +65,8 @@ const AddSocial = ({
     if (selectedSocialMedia && onWidgetAdded) {
       onWidgetAdded({
         icon: selectedSocialMedia.icon,
-        name: data.name,
+        name: selectedSocialMedia.name,
+        image: selectedSocialMedia.image || "",
         url: data.url,
       });
       onBackToRoot?.();
@@ -88,8 +94,9 @@ const AddSocial = ({
 
       <div className="my-[25px] flex gap-[15px]">
         <div className="card-social shrink-0 cursor-pointer rounded-xl p-[18px] flex-center">
-          <AppIcon
-            src={selectedSocialMedia?.icon || ""}
+          <img
+            alt={selectedSocialMedia?.name || ""}
+            src={selectedSocialMedia?.image || ""}
             width={44}
             height={44}
           />

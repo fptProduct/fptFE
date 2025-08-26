@@ -1,19 +1,40 @@
 import axios from "@/lib/axios";
 
+import { AppActions } from "../app/actions";
+
 import { UserEndPoints } from "./constants";
 import { useUserStores } from "./stores";
-import { IUserResponse } from "./types";
+import {
+  BuyMemberShipRequest,
+  BuyMemberShipResponse,
+  IUserResponse,
+  IUserUpdate,
+} from "./types";
 
 export const UserActions = {
   setState: useUserStores.setState,
   getState: useUserStores.getState,
 
   GetMe: async () => {
-    const r = await axios.get<IUserResponse>(UserEndPoints.GetMe);
-    return r.data;
+    const res = await axios.get<IUserResponse>(UserEndPoints.GetMe);
+    return res.data;
+  },
+
+  UpdateMe: async (data: IUserUpdate) => {
+    const res = await axios.put<IUserResponse>(UserEndPoints.UpdateMe, data);
+    return res.data;
+  },
+
+  BuyMemberShip: async (data: BuyMemberShipRequest) => {
+    const res = await axios.post<BuyMemberShipResponse>(
+      UserEndPoints.BuyMemberShip,
+      data,
+    );
+    return res.data;
   },
 
   Logout: () => {
     UserActions.setState({ user: null });
+    AppActions.logout();
   },
 };

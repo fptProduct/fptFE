@@ -1,5 +1,3 @@
-import AppIcon from "@/components/app/app-icon";
-
 import { cn } from "@/lib/utils";
 
 interface SocialMediaItemProps {
@@ -23,7 +21,7 @@ const SocialMediaItem = ({
         className,
       )}
     >
-      <AppIcon src={icon} width={widthIcon} height={heightIcon} />
+      <img src={icon} width={widthIcon} height={heightIcon} alt={name} />
       {name && <p className="text-sm font-medium">{name}</p>}
     </div>
   );

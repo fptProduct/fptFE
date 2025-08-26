@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import CloseButton from "@/components/common/close-button";
 import Overlay from "@/components/common/overlay";
@@ -9,14 +8,15 @@ import Overlay from "@/components/common/overlay";
 import Chaveron from "@/assets/chevron-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { IconActions } from "@/services/icon/actions";
+import { Icon } from "@/services/icon/types";
+import { handleError } from "@/utils";
 import { searchItems } from "@/utils/filter-search";
-
-import { SOCIAL_NETWORKS } from "./social-networks-data";
 
 interface SocialNetworkPopupProps {
   isOpen?: boolean;
   onClose?: () => void;
-  onSelect?: (network: { icon: string; name: string; value: string }) => void;
+  onSelect?: (network: { icon: string; name: string; image: string }) => void;
   selectedNetworks?: string[];
 }
 
@@ -28,13 +28,30 @@ const SocialNetworkPopup = ({
 }: SocialNetworkPopupProps) => {
   const { control } = useForm();
   const [search, setSearch] = useState("");
+  const [icons, setIcons] = useState<Icon[]>([]);
 
   // Handle body scroll lock
   useLockScroll(!!isOpen);
 
+  // Fetch icons from API
+  useEffect(() => {
+    const fetchIcons = async () => {
+      try {
+        const res = await IconActions.GetListIcon();
+        setIcons(res.payload);
+      } catch (err) {
+        handleError(err);
+      }
+    };
+
+    if (isOpen) {
+      fetchIcons();
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  const filteredItems = searchItems(SOCIAL_NETWORKS, search);
+  const filteredItems = searchItems(icons, search);
 
   return (
     <>
@@ -70,13 +87,17 @@ const SocialNetworkPopup = ({
 
           {/* Social Networks List */}
           <div className="flex h-[260px] flex-col gap-2 overflow-auto scrollbar-hide">
-            {filteredItems.map((network) => {
-              const isSelected = selectedNetworks.includes(network.value);
+            {filteredItems.map((icon) => {
+              const isSelected = selectedNetworks.includes(icon._id);
               return (
                 <button
-                  key={network.value}
+                  key={icon._id}
                   onClick={() => {
-                    onSelect?.(network);
+                    onSelect?.({
+                      icon: icon._id,
+                      name: icon.name,
+                      image: icon.image,
+                    });
                   }}
                   className={cn(
                     "flex items-center gap-3 rounded-lg p-3 text-left transition-colors",
@@ -84,13 +105,9 @@ const SocialNetworkPopup = ({
                   )}
                 >
                   <div className="text-lavenderGray">
-                    <AppIcon
-                      src={network.icon}
-                      // alt={network.name}
-                      className="size-6"
-                    />
+                    <img src={icon.image} className="size-6" />
                   </div>
-                  <span className="text-white">{network.name}</span>
+                  <span className="text-white">{icon.name}</span>
                   <span className="ml-auto">
                     <img src={Chaveron} alt="Chaveron" />
                   </span>

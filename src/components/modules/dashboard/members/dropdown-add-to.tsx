@@ -36,7 +36,7 @@ const DropdownAddTo = ({
       <div className="input-border border-b px-[18px] pb-3 text-sm font-medium text-mutedPurpleGray">
         Rechercher
       </div>
-      <div className="flex h-[130px] flex-col overflow-auto px-[10px] pt-1 custom-scrollbar">
+      <div className="flex h-max max-h-[130px] flex-col overflow-auto px-[10px] pt-1 custom-scrollbar">
         {options.map((option) => (
           <span
             key={option.value}

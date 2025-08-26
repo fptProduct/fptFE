@@ -7,53 +7,74 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
+import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
+
+import useHandleFormError from "@/hooks/use-handle-form-error";
+import { POSTAL_CODE_REGEX } from "@/services/app/regex";
+import { UserActions } from "@/services/user/actions";
+import { IUserUpdate } from "@/services/user/types";
 
 interface PopupProfileProps {
   isOpen: boolean;
   onClose: () => void;
   onComplete: () => void;
+  basicProfile: BasicProfileFormValues;
 }
 
 export const profileSchema = z.object({
-  name: z.string().min(1, "Champs requis."),
-  additionalAddress: z.string().min(1, "Champs requis."),
-  postalCode: z.string().min(1, "Champs requis."),
-  city: z.string().min(1, "Champs requis."),
+  address: z.string().min(1, "Champs requis."),
+  additionalAddress: z.string(),
   country: z.string().min(1, "Champs requis."),
+  city: z.string().min(1, "Champs requis."),
+  postalCode: z
+    .string()
+    .min(1, "Champs requis.")
+    .regex(POSTAL_CODE_REGEX, "Code postal invalide."),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
 
-const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
-  // const navigate = useNavigate();
+const PopupProfile = ({
+  isOpen,
+  onClose,
+  onComplete,
+  basicProfile,
+}: PopupProfileProps) => {
+  const handleError = useHandleFormError();
 
   const {
     handleSubmit,
     control,
     formState: { isSubmitting: isLoading },
+    ...form
   } = useForm<Profile>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: "",
+      address: "",
       additionalAddress: "",
-      postalCode: "",
-      city: "",
       country: "",
+      city: "",
+      postalCode: "",
     },
   });
 
-  const onSubmit = async (data: any) => {
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+  const onSubmit = async (data: Profile) => {
+    const dataRequest: IUserUpdate = {
+      ...basicProfile,
+      address: data.address.trim(),
+      additionalAddress: data.additionalAddress.trim(),
+      country: data.country.trim(),
+      city: data.city.trim(),
+      postalCode: data.postalCode.trim(),
+    };
 
-      // Store user data in localStorage
-      console.log(data);
-      toast.success("Votre adresse a été enregistrée avec succès");
+    try {
+      await UserActions.UpdateMe(dataRequest);
+      toast.success("Profil mis à jour avec succès");
       onClose();
       onComplete();
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      handleError(form as any, error);
     }
   };
 
@@ -78,7 +99,7 @@ const PopupProfile = ({ isOpen, onClose, onComplete }: PopupProfileProps) => {
         <div className="mt-3 space-y-2">
           <BaseLabel title="Adresse" />
           <Controller
-            name="name"
+            name="address"
             control={control}
             render={({ field, fieldState: { error } }) => (
               <BaseInput
