@@ -16,7 +16,7 @@ import TeamList from "@/components/modules/dashboard/mes-gloWave/_components/tea
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuLabel,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -89,13 +89,13 @@ const MesGloWare = () => {
                 </CommonButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="rounded-xl border-none bg-glassWhite p-0 backdrop-blur-[60px] backdrop-filter">
-                <DropdownMenuLabel className="p-0">
+                <DropdownMenuItem className="p-0">
                   <RestantDropdown
                     current={remaining}
                     total={totalGlowaves}
                     onManage={() => setIsShowSubscription(true)}
                   />
-                </DropdownMenuLabel>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
