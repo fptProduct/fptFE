@@ -14,7 +14,7 @@ interface ButtonNavbarMobileProps {
   bio?: string;
   preview?: string | null;
   backgroundColor?: string;
-  widgets?: Array<{ icon: string; name: string; url: string }>;
+  widgets?: Array<{ icon: string; name: string; url: string; image: string }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
   selectedSocialNetworks?: {

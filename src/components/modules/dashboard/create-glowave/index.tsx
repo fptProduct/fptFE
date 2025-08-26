@@ -59,11 +59,12 @@ const CreateGlowave = () => {
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabType>("profil");
   const [previewPwa, setPreviewPwa] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | undefined>(undefined);
   const [formValues, setFormValues] = useState({
     name: "",
     bio: "",
   });
+
   const [showExchangePopup, setShowExchangePopup] = useState(false);
   const [selectedSocialNetworks, setSelectedSocialNetworks] = useState<
     {
@@ -103,7 +104,7 @@ const CreateGlowave = () => {
       // profil
       name: formValues.name.trim(),
       bio: formValues.bio,
-      avatar: preview || "",
+      avatar: preview,
       // design
       config: {
         name: appName,
@@ -141,6 +142,7 @@ const CreateGlowave = () => {
     try {
       await GlowaveActions.CreateGlowave(submitData);
       toast.success("Glowave créé avec succès");
+      navigate(RouteNames.MesGloWave);
     } catch (error: any) {
       handleError(error);
     } finally {
@@ -158,7 +160,7 @@ const CreateGlowave = () => {
           name: userData.name || "",
           bio: userData.bio || "",
         });
-        setPreview(userData.avatar || null);
+        setPreview(userData.avatar || undefined);
         setSelectedSocialNetworks([]); // Default empty for now
         setSavedWidgets([]); // Default empty for now
         setSelectedBgColor(userData.design?.backgroundColor || "#ffffff");
