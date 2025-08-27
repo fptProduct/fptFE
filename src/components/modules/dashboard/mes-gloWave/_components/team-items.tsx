@@ -22,14 +22,6 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-medium text-white">{name}</h3>
           </div>
-
-          {/* <div className="absolute right-2 top-2 md:right-4 md:top-4">
-            <InputCheckbox
-              checked={isChecked}
-              onChange={setIsChecked}
-              size="md"
-            />
-          </div> */}
         </div>
 
         <div className="flex items-center gap-3">
@@ -42,7 +34,9 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
               toast.success("ID copié");
             }}
           >
-            <p className="text-xs text-lavenderGray">{id}</p>
+            <p className="line-clamp-1 w-max break-all text-xs text-lavenderGray lg:w-[150px]">
+              {id}
+            </p>
             <img src={Save} alt="save" className="size-[14px]" />
           </div>
         </div>

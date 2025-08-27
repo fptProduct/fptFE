@@ -127,33 +127,33 @@ const DesignPage = ({
     <>
       <div className="mt-[30px] md:px-0">
         {/* SelectColor Section - Hidden in edit mode */}
-        {!isEditMode && (
-          <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-            {/* icon lock */}
-            {isModule && (
-              <div className="flex w-full justify-end">
-                <button onClick={() => onLockToggle?.("color")}>
-                  <img
-                    src={lockStates.color ? LockIcon : UnlockIcon}
-                    alt={lockStates.color ? "lock" : "unlock"}
-                    className={cn(
-                      "size-6 rounded-sm p-[5px] transition-colors",
-                      lockStates.color ? "bg-LockRed" : "card-social",
-                    )}
-                  />
-                </button>
-              </div>
-            )}
-            <SelectColor
-              selectedBgColor={selectedBgColor}
-              onBgColorChange={onBgColorChange}
-              onWidgetBgColorChange={onWidgetBgColorChange}
-              onIconColorChange={onIconColorChange}
-              themeColorValue={selectedWidgetBgColor}
-              iconColorValue={selectedIconColor}
-            />
-          </div>
-        )}
+
+        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+          {/* icon lock */}
+          {isModule && (
+            <div className="flex w-full justify-end">
+              <button onClick={() => onLockToggle?.("color")}>
+                <img
+                  src={lockStates.color ? LockIcon : UnlockIcon}
+                  alt={lockStates.color ? "lock" : "unlock"}
+                  className={cn(
+                    "size-6 rounded-sm p-[5px] transition-colors",
+                    lockStates.color ? "bg-LockRed" : "card-social",
+                  )}
+                />
+              </button>
+            </div>
+          )}
+          <SelectColor
+            selectedBgColor={selectedBgColor}
+            onBgColorChange={onBgColorChange}
+            onWidgetBgColorChange={onWidgetBgColorChange}
+            onIconColorChange={onIconColorChange}
+            themeColorValue={selectedWidgetBgColor}
+            iconColorValue={selectedIconColor}
+          />
+        </div>
+
         {/* input */}
         <div
           className={cn(

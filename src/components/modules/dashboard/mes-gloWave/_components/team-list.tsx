@@ -1,3 +1,11 @@
+import { useEffect, useState } from "react";
+
+import { Loading } from "@/components/common/loading";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { GetGlowaveRequest, GlowaveTemplate } from "@/services/glowave/types";
+
 import TeamCard from "./team-items";
 
 export interface Team {
@@ -5,39 +13,52 @@ export interface Team {
   count: number;
   id: string;
 }
-
-export const useTeams = () => {
-  const teams: Team[] = [
-    {
-      name: "Team Vente",
-      count: 3,
-      id: "GW-846964268-M1",
-    },
-    {
-      name: "Team Support",
-      count: 2,
-      id: "GW-846964268-M2",
-    },
-    {
-      name: "Team Formation",
-      count: 1,
-      id: "GW-846964268-M3",
-    },
-  ];
-  return { teams };
-};
+const LIMIT = 20;
+const IS_PUBLISHED = true;
 
 export const TeamList = () => {
-  const { teams } = useTeams();
+  const handleError = useHandleError();
+  const [glowaveTemplates, setGlowaveTemplates] = useState<GlowaveTemplate[]>(
+    [],
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const page = 1;
+
+  useEffect(() => {
+    const fetchGlowaveTemplates = async () => {
+      const dataRequest: GetGlowaveRequest = {
+        limit: LIMIT,
+        page: page,
+        isPublished: IS_PUBLISHED,
+      };
+      try {
+        setIsLoading(true);
+        const res = await GlowaveActions.GetGlowaveTemplates(dataRequest);
+        setGlowaveTemplates(res.payload.data);
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchGlowaveTemplates();
+  }, []);
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {teams.map((team) => (
+      {isLoading && <Loading className="col-span-3" />}
+      {glowaveTemplates?.length === 0 && !isLoading && (
+        <p className="col-span-3 text-center text-sm font-medium text-lavenderGray">
+          Aucun glowave template.
+        </p>
+      )}
+      {glowaveTemplates.map((team) => (
         <TeamCard
-          key={team.id}
-          name={team.name}
-          count={team.count}
-          id={team.id}
+          key={team._id}
+          name={team.templateName}
+          count={team.glowavesCount}
+          id={team._id}
         />
       ))}
     </div>

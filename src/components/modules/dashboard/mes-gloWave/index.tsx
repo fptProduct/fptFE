@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import * as z from "zod";
@@ -27,6 +28,7 @@ import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
+import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
 
 import ButtonAction from "../_components/button-action";
@@ -41,18 +43,30 @@ const searchSchema = z.object({
 });
 
 type FormValues = z.infer<typeof searchSchema>;
-type TabType = "mes" | "modeles";
+type TabType = "glowave" | "model";
+
+const tabs = [
+  { id: "glowave" as TabType, label: "Mes GloWave" },
+  { id: "model" as TabType, label: "Mes modèles" },
+];
 
 const MesGloWare = () => {
   const { usedGlowaves, totalGlowaves } = useMembershipStore();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
 
   const [showSelectionBar, setShowSelectionBar] = useState(false);
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabType>("mes");
+
+  const initialTab = (queryParams.get("tab") as TabType) || tabs[0].id;
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
+
+  const navigate = useNavigate();
 
   const remaining = totalGlowaves - usedGlowaves;
 
@@ -66,13 +80,13 @@ const MesGloWare = () => {
   });
 
   const handleTabChange = (tab: TabType) => {
+    const queryParams = new URLSearchParams(location.search);
+    queryParams.set("tab", tab);
+    navigate(`${RouteNames.MesGloWave}?${queryParams.toString()}`, {
+      replace: true,
+    });
     setActiveTab(tab);
   };
-
-  const tabs = [
-    { id: "mes" as TabType, label: "Mes GloWave" },
-    { id: "modeles" as TabType, label: "Mes modèles" },
-  ];
 
   return (
     <div className="min-h-screen">
@@ -248,7 +262,7 @@ const MesGloWare = () => {
           </div>
         </div>
 
-        {activeTab === "mes" ? (
+        {activeTab === "glowave" ? (
           <MesGlowaves />
         ) : (
           <div className="mt-9">

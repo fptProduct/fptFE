@@ -86,8 +86,6 @@ const Profil = ({
     name: string;
     image: string;
   } | null>(null);
-  // const [titleLength, setTitleLength] = useState(0);
-  // const [bioLength, setBioLength] = useState(0);
 
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -292,61 +290,60 @@ const Profil = ({
         </div>
 
         {/* Social Networks Section - Hidden in edit mode */}
-        {!isEditMode && (
-          <div className="mb-[30px] flex items-center gap-2 text-sm text-gray-400">
-            <div
-              className={cn(
-                "flex w-full justify-between",
-                isModule && "rounded-xl bg-lightGray p-3",
-              )}
-            >
-              {selectedSocialNetworks.length > 0 ? (
-                <div className="flex items-center gap-[10px]">
-                  <div className="flex gap-3">
-                    {selectedSocialNetworks.map((network) => (
-                      <img
-                        key={network.image}
-                        src={network.image}
-                        alt={network.name}
-                        className="size-5"
-                      />
-                    ))}
-                  </div>
-                  <button
-                    onClick={() => setIsPopupOpen(true)}
-                    className={cn(isModule && "opacity-50")}
-                  >
-                    <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-[10px]">
-                  Ajoutez vos réseaux sociaux
-                  <button
-                    onClick={() => setIsPopupOpen(true)}
-                    className={cn(isModule && "opacity-50")}
-                  >
-                    <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
-                  </button>
-                </div>
-              )}
-              {isModule && (
-                <div className="">
-                  <button onClick={() => onLockToggle?.("social")}>
+
+        <div className="mb-[30px] flex items-center gap-2 text-sm text-gray-400">
+          <div
+            className={cn(
+              "flex w-full justify-between",
+              isModule && "rounded-xl bg-lightGray p-3",
+            )}
+          >
+            {selectedSocialNetworks.length > 0 ? (
+              <div className="flex items-center gap-[10px]">
+                <div className="flex gap-3">
+                  {selectedSocialNetworks.map((network) => (
                     <img
-                      src={lockStates.social ? LockIcon : UnlockIcon}
-                      alt={lockStates.social ? "lock" : "unlock"}
-                      className={cn(
-                        "size-6 rounded-sm p-[5px] transition-colors",
-                        lockStates.social ? "bg-LockRed" : "card-social",
-                      )}
+                      key={network.image}
+                      src={network.image}
+                      alt={network.name}
+                      className="size-5"
                     />
-                  </button>
+                  ))}
                 </div>
-              )}
-            </div>
+                <button
+                  onClick={() => setIsPopupOpen(true)}
+                  className={cn(isModule && "opacity-50")}
+                >
+                  <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-[10px]">
+                Ajoutez vos réseaux sociaux
+                <button
+                  onClick={() => setIsPopupOpen(true)}
+                  className={cn(isModule && "opacity-50")}
+                >
+                  <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
+                </button>
+              </div>
+            )}
+            {isModule && (
+              <div className="">
+                <button onClick={() => onLockToggle?.("social")}>
+                  <img
+                    src={lockStates.social ? LockIcon : UnlockIcon}
+                    alt={lockStates.social ? "lock" : "unlock"}
+                    className={cn(
+                      "size-6 rounded-sm p-[5px] transition-colors",
+                      lockStates.social ? "bg-LockRed" : "card-social",
+                    )}
+                  />
+                </button>
+              </div>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Social Network Popup */}
         <SocialNetworkPopup
