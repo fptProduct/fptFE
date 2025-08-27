@@ -6,8 +6,11 @@ import {
   CreateGlowaveResponse,
   CreateGlowaveTemplateRequest,
   CreateGlowaveTemplateResponse,
+  GetDetailGlowaveResponse,
   GetGlowaveRequest,
   GetGlowaveResponse,
+  UpdateGlowaveRequest,
+  UpdateGlowaveResponse,
 } from "./types";
 
 export const GlowaveActions = {
@@ -35,6 +38,21 @@ export const GlowaveActions = {
   CreateGlowaveTemplates: async (data: CreateGlowaveTemplateRequest) => {
     const res = await axios.post<CreateGlowaveTemplateResponse>(
       GlowaveEndPoints.CreateGlowaveTemplates,
+      data,
+    );
+    return res.data;
+  },
+
+  GetDetailGlowave: async (id: string) => {
+    const res = await axios.get<GetDetailGlowaveResponse>(
+      GlowaveEndPoints.GetDetailGlowave.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  UpdateGlowave: async (id: string, data: UpdateGlowaveRequest) => {
+    const res = await axios.put<UpdateGlowaveResponse>(
+      GlowaveEndPoints.UpdateGlowave.replace(":id", id),
       data,
     );
     return res.data;

@@ -89,6 +89,32 @@ export type GetGlowaveResponse = {
   payload: PayloadGetGlowave;
 };
 
+// Types detail glowave
+export type SocialNetworkIcon = {
+  _id: string;
+  name: string;
+  image: string;
+  slug: string;
+  type: string;
+};
+
+export type SocialNetworkDetail = {
+  icon: SocialNetworkIcon;
+  value: string;
+  isPublished: boolean;
+  _id: string;
+};
+
+export type WidgetDetail = {
+  icon: SocialNetworkIcon;
+  name: string;
+  value: string;
+  position: number;
+  isPublished: boolean;
+  _id: string;
+};
+
+// type create glowave template
 export type Value = {
   value: string;
   isLocked: boolean;
@@ -107,7 +133,6 @@ export type WidgetsValue = {
   position: number;
   isPublished: boolean;
 };
-
 export type ContactValue = {
   firstName: string;
   lastName: string;
@@ -181,3 +206,40 @@ export type CreateGlowaveTemplateResponse = {
   message: string;
   payload: PayloadCreateGlowaveTemplate;
 };
+
+export type ConfigDetail = {
+  themeColor: string;
+  widgetColor: string;
+  logoColor: string;
+  logo: string;
+  isLocked: boolean;
+  name: string;
+  _id: string;
+};
+
+export type GlowaveDetailPayload = {
+  _id: string;
+  user: string;
+  team: string;
+  slug: string;
+  avatar: string;
+  name: string;
+  bio: string;
+  socialNetworks: SocialNetworkDetail[];
+  widgets: WidgetDetail[];
+  config: ConfigDetail;
+  totalViews: number;
+  isPublished: boolean;
+  currentUserRole: string;
+};
+
+export type GetDetailGlowaveResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: GlowaveDetailPayload;
+};
+
+// Update glowave types
+export type UpdateGlowaveRequest = CreateGlowaveRequest;
+export type UpdateGlowaveResponse = GetDetailGlowaveResponse;

@@ -8,11 +8,11 @@ import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
 
 import ButtonAdd from "@/assets/button_add.svg";
-import Cheveron from "@/assets/chevron-icon.svg";
+// import Cheveron from "@/assets/chevron-icon.svg";
 import LockIcon from "@/assets/lock-red.svg";
 import pen from "@/assets/pen-icon.svg";
 import picture from "@/assets/picture-icon.svg";
-import Right from "@/assets/right.svg";
+// import Right from "@/assets/right.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ interface ProfilProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
   nameValue: string;
-  bioValue?: string;
+  bioValue: string;
   profileMode?: "glowave" | "module";
   isEditMode?: boolean;
   selectedSocialNetworks?: {
@@ -83,8 +83,8 @@ const Profil = ({
     name: string;
     image: string;
   } | null>(null);
-  const [titleLength, setTitleLength] = useState(0);
-  const [bioLength, setBioLength] = useState(0);
+  // const [titleLength, setTitleLength] = useState(0);
+  // const [bioLength, setBioLength] = useState(0);
 
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -222,11 +222,11 @@ const Profil = ({
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("name", e.target.value);
-                      setTitleLength(e.target.value.length);
+                      // setTitleLength(e.target.value.length);
                     }}
                   />
                   <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                    {titleLength}/25
+                    {nameValue.length}/25
                   </p>
                 </>
               )}
@@ -269,11 +269,11 @@ const Profil = ({
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("bio", e.target.value);
-                      setBioLength(e.target.value.length);
+                      // setBioLength(e.target.value.length);
                     }}
                   />
                   <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                    {bioLength}/80
+                    {bioValue.length}/80
                   </p>
                 </>
               )}
@@ -365,14 +365,14 @@ const Profil = ({
       </div>
 
       {/* Left right chevron */}
-      <div className="mx-auto mb-16 flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1 sm:mb-0">
+      {/* <div className="mx-auto mb-16 flex w-fit items-center gap-2 rounded-full bg-darkGrape/50 p-1 sm:mb-0">
         <button className="flex size-7 items-center justify-center rounded-full">
           <img src={Right} alt="Right" className="size-3" />
         </button>
         <button className="flex size-7 items-center justify-center rounded-full">
           <img src={Cheveron} alt="cheveron" className="size-3" />
         </button>
-      </div>
+      </div> */}
     </div>
   );
 };

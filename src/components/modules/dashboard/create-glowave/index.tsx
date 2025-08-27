@@ -71,7 +71,7 @@ const CreateGlowave = () => {
     contact: false,
   });
 
-  const [selectedBgColor, setSelectedBgColor] = useState<string>("white");
+  const [selectedBgColor, setSelectedBgColor] = useState<string>("WHITE");
 
   const [selectedWidgetBgColor, setSelectedWidgetBgColor] =
     useState<string>("#479d9d");
@@ -123,49 +123,182 @@ const CreateGlowave = () => {
   const isEditMode = searchParams.get("edit") === "true";
   const userId = searchParams.get("userId");
 
+  // Fetch glowave details when editing
+  useEffect(() => {
+    const fetchGlowaveDetails = async () => {
+      if (isEditMode && userId) {
+        try {
+          const response = await GlowaveActions.GetDetailGlowave(userId);
+          const glowaveData = response.payload;
+          // profil
+          setFormValues({
+            name: glowaveData.name,
+            bio: glowaveData.bio,
+          });
+
+          // avatar
+          setPreview(glowaveData.avatar || undefined);
+
+          // design/config
+          if (glowaveData.config) {
+            setAppName(glowaveData.config.name || "GloWave");
+            setSelectedBgColor(
+              glowaveData.config.themeColor || selectedBgColor,
+            );
+            setSelectedWidgetBgColor(
+              glowaveData.config.logoColor || selectedWidgetBgColor,
+            );
+            setSelectedIconColor(
+              glowaveData.config.widgetColor || selectedIconColor,
+            );
+            setPreviewPwa(glowaveData.config.logo || null);
+          }
+
+          // social networks
+          if (Array.isArray(glowaveData.socialNetworks)) {
+            setSelectedSocialNetworks(
+              glowaveData.socialNetworks.map((sn) => ({
+                icon: sn.icon._id || "",
+                name: sn.icon.name || "",
+                image: sn.icon.image || "",
+                url: sn.value || "",
+              })),
+            );
+          }
+
+          // widgets
+          if (Array.isArray(glowaveData.widgets)) {
+            setSavedWidgets(
+              glowaveData.widgets.map((w) => ({
+                icon: w.icon._id || "",
+                name: w.name || "",
+                url: w.value || "",
+                image: w.icon.image || "",
+              })),
+            );
+          }
+        } catch (err) {
+          handleError(err);
+        }
+      }
+    };
+    fetchGlowaveDetails();
+    // eslint-disable-next-line
+  }, [isEditMode, userId]);
+
   const onSubmit = async () => {
-    if (profileMode === "glowave") {
-      const submitData: CreateGlowaveRequest = {
-        // profil
-        name: formValues.name.trim(),
-        bio: formValues.bio.trim(),
-        avatar: preview,
-        // design
-        config: {
-          name: appName,
-          themeColor: selectedBgColor.toUpperCase(),
-          widgetColor: selectedIconColor,
-          logoColor: selectedWidgetBgColor,
-          logo: previewPwa || "",
+    const submitDataGlowave: CreateGlowaveRequest = {
+      // profil
+      name: formValues.name.trim(),
+      bio: formValues.bio.trim(),
+      avatar: preview,
+      // design
+      config: {
+        name: appName,
+        themeColor: selectedBgColor.toUpperCase(),
+        widgetColor: selectedIconColor,
+        logoColor: selectedWidgetBgColor,
+        logo: previewPwa || "",
+      },
+      // contact
+      ...(contactEnabled && {
+        contact: {
+          firstName: contact?.firstName,
+          lastName: contact?.lastName,
+          phoneNumber: contact?.phone,
+          email: contact?.email,
+          isPublished: contactEnabled,
         },
-        // contact
-        ...(contactEnabled && {
-          contact: {
-            firstName: contact?.firstName,
-            lastName: contact?.lastName,
-            phoneNumber: contact?.phone,
-            email: contact?.email,
-            isPublished: contactEnabled,
-          },
-        }),
-        // social networks
-        socialNetworks: selectedSocialNetworks.map((sn) => ({
+      }),
+      // social networks
+      socialNetworks: selectedSocialNetworks.map((sn) => ({
+        icon: sn.icon,
+        value: sn.url || "",
+        isPublished: true,
+      })),
+      // widgets
+      widgets: widgets.map((w, idx) => ({
+        icon: w.icon,
+        name: w.name,
+        value: w.url,
+        position: idx,
+        isPublished: true,
+      })),
+      isPublished: true,
+    };
+    const submitDataTemplate: CreateGlowaveTemplateRequest = {
+      templateName: modelName,
+      avatar: {
+        value: preview,
+        isLocked: lockStates.avatar,
+      },
+      name: {
+        value: formValues.name.trim(),
+        isLocked: lockStates.name,
+      },
+      bio: {
+        value: formValues.bio.trim(),
+        isLocked: lockStates.bio,
+      },
+      socialNetworks: {
+        value: selectedSocialNetworks.map((sn) => ({
           icon: sn.icon,
           value: sn.url || "",
           isPublished: true,
         })),
-        // widgets
-        widgets: widgets.map((w, idx) => ({
+        isLocked: lockStates.socialNetworks,
+      },
+      widgets: {
+        value: widgets.map((w, idx) => ({
           icon: w.icon,
           name: w.name,
           value: w.url,
           position: idx,
           isPublished: true,
         })),
-        isPublished: true,
-      };
+        isLocked: lockStates.widgets,
+      },
+      config: {
+        value: {
+          name: {
+            value: appName,
+            isLocked: lockStates.designTitle,
+          },
+          themeColor: {
+            value: selectedBgColor.toUpperCase(),
+            isLocked: lockStates.designColor,
+          },
+          widgetColor: {
+            value: selectedIconColor,
+            isLocked: lockStates.designColor,
+          },
+          logoColor: {
+            value: selectedWidgetBgColor,
+            isLocked: lockStates.designColor,
+          },
+          logo: {
+            value: previewPwa || "",
+            isLocked: lockStates.designPreview,
+          },
+        },
+      },
+      ...(contactEnabled && {
+        contact: {
+          value: {
+            firstName: contact?.firstName,
+            lastName: contact?.lastName,
+            phoneNumber: contact?.phone,
+            email: contact?.email,
+            isPublished: contactEnabled,
+          },
+          isLocked: lockStates.contact,
+        },
+      }),
+      isPublished: true,
+    };
+    if (profileMode === "glowave") {
       try {
-        await GlowaveActions.CreateGlowave(submitData);
+        await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
         navigate(RouteNames.MesGloWave);
         fetchMembership();
@@ -174,79 +307,11 @@ const CreateGlowave = () => {
       } finally {
         setIsSubmitting(false);
       }
-    } else {
-      const submitData: CreateGlowaveTemplateRequest = {
-        templateName: modelName,
-        avatar: {
-          value: preview,
-          isLocked: lockStates.avatar,
-        },
-        name: {
-          value: formValues.name.trim(),
-          isLocked: lockStates.name,
-        },
-        bio: {
-          value: formValues.bio.trim(),
-          isLocked: lockStates.bio,
-        },
-        socialNetworks: {
-          value: selectedSocialNetworks.map((sn) => ({
-            icon: sn.icon,
-            value: sn.url || "",
-            isPublished: true,
-          })),
-          isLocked: lockStates.socialNetworks,
-        },
-        widgets: {
-          value: widgets.map((w, idx) => ({
-            icon: w.icon,
-            name: w.name,
-            value: w.url,
-            position: idx,
-            isPublished: true,
-          })),
-          isLocked: lockStates.widgets,
-        },
-        config: {
-          value: {
-            name: {
-              value: appName,
-              isLocked: lockStates.designTitle,
-            },
-            themeColor: {
-              value: selectedBgColor.toUpperCase(),
-              isLocked: lockStates.designColor,
-            },
-            widgetColor: {
-              value: selectedIconColor,
-              isLocked: lockStates.designColor,
-            },
-            logoColor: {
-              value: selectedWidgetBgColor,
-              isLocked: lockStates.designColor,
-            },
-            logo: {
-              value: previewPwa || "",
-              isLocked: lockStates.designPreview,
-            },
-          },
-        },
-        ...(contactEnabled && {
-          contact: {
-            value: {
-              firstName: contact?.firstName,
-              lastName: contact?.lastName,
-              phoneNumber: contact?.phone,
-              email: contact?.email,
-              isPublished: contactEnabled,
-            },
-            isLocked: lockStates.contact,
-          },
-        }),
-        isPublished: true,
-      };
+      return;
+    }
+    if (profileMode === "module") {
       try {
-        await GlowaveActions.CreateGlowaveTemplates(submitData);
+        await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
         toast.success("Glowave template créé avec succès");
         navigate(RouteNames.MesGloWave);
         fetchMembership();
@@ -255,6 +320,19 @@ const CreateGlowave = () => {
       } finally {
         setIsSubmitting(false);
       }
+      return;
+    }
+    if (profileMode === "glowave" && isEditMode && userId) {
+      try {
+        await GlowaveActions.UpdateGlowave(userId, submitDataGlowave);
+        toast.success("Glowave mis à jour avec succès");
+        navigate(RouteNames.MesGloWave);
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
     }
   };
 
