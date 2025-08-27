@@ -32,6 +32,7 @@ interface DesignProps {
   selectedIconColor: string;
   onAppNameChange?: (name: string) => void;
   onFileChange: (file: File) => Promise<string | undefined>;
+  isUploadingPWA: boolean;
   // Lock state props
   lockStates?: {
     color: boolean;
@@ -53,6 +54,7 @@ const DesignPage = ({
   onAppNameChange,
   onFileChange,
   avatarPwa,
+  isUploadingPWA = false,
   lockStates = {
     color: false,
     title: false,
@@ -238,6 +240,7 @@ const DesignPage = ({
               onClear={handleClear}
               onFileChange={onFileChange}
               onSelectIcon={handleSelectIcon}
+              isUploadingPWA={isUploadingPWA}
             />
             {/* iphone */}
             <div className="background-iphone mt-4 min-h-[calc(100vh-300px)] rounded-xl pb-6 md:mt-3 md:min-h-0 md:pb-[30px]">

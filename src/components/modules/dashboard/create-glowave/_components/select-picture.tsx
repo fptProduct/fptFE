@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
+import { Spinner } from "@/components/common/loading";
 
 import Close from "@/assets/Close.svg";
 import Profile from "@/assets/sheet.svg";
@@ -15,6 +16,7 @@ interface SelectPictureProps {
   // iconList: string[];
   onSelectIcon: (icon: string) => void;
   onFileChange: (file: File) => Promise<string | undefined>;
+  isUploadingPWA: boolean;
 }
 
 const ACCEPTED_TYPES = [
@@ -37,6 +39,7 @@ const SelectPicture = ({
   // iconList,
   onSelectIcon,
   onFileChange,
+  isUploadingPWA = false,
 }: SelectPictureProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tempSelection, setTempSelection] = useState<{
@@ -218,7 +221,14 @@ const SelectPicture = ({
             type="button"
             disabled={!tempSelection}
           >
-            Télécharger
+            {isUploadingPWA ? (
+              <div className="flex items-center gap-2">
+                <Spinner size={16} className="text-white" />
+                <span>Téléchargement...</span>
+              </div>
+            ) : (
+              "Télécharger"
+            )}
           </CommonButton>
         </div>
       </div>

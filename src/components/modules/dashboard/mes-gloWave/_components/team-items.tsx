@@ -1,3 +1,5 @@
+import toast from "react-hot-toast";
+
 import CommonButton from "@/components/common/button";
 import CardNotification from "@/components/common/card-notification";
 
@@ -37,6 +39,7 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
             onClick={(e) => {
               e.stopPropagation();
               navigator.clipboard.writeText(id);
+              toast.success("ID copié");
             }}
           >
             <p className="text-xs text-lavenderGray">{id}</p>

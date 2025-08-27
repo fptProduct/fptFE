@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
@@ -129,7 +130,10 @@ const GloWaveItem = ({
               {/* id */}
               <div
                 className="flex cursor-pointer gap-1"
-                onClick={() => navigator.clipboard.writeText(id)}
+                onClick={() => {
+                  navigator.clipboard.writeText(id);
+                  toast.success("ID copié");
+                }}
               >
                 <p className="text-xs text-lavenderGray">{id}</p>
                 <img src={save} alt="save" className="size-[14px]" />
