@@ -36,7 +36,7 @@ const SelectColor = ({
   const [themeColor, setThemeColor] = useState(themeColorValue);
   const [iconColor, setIconColor] = useState(iconColorValue);
 
-  const backgroundColors = ["black", "white"];
+  const backgroundColors = ["BLACK", "WHITE"];
 
   const { control } = useForm<DesignFormValues>({
     resolver: zodResolver(designSchema),
