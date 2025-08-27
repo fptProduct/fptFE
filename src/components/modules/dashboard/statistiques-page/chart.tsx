@@ -78,10 +78,10 @@ export default function ChartDashboard({ title, stats }: Props) {
   return (
     <Card
       as="dl"
-      className="min-h-[544px] border border-transparent dark:border-default-100"
+      className="card-border-2 card-border-5 min-h-[544px] rounded-[18px] border border-transparent dark:border-default-100"
     >
       <section className="flex flex-col flex-nowrap">
-        <div className="flex flex-col justify-between gap-y-2 p-6">
+        <div className="flex min-h-[250px] flex-col justify-between gap-y-2 p-6">
           <div className="flex flex-col gap-y-2">
             <dt className="font-medium text-foreground text-medium">{title}</dt>
             <Spacer y={2} />

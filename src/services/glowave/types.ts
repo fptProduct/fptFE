@@ -231,6 +231,7 @@ export type GlowaveDetailPayload = {
   socialNetworks: SocialNetworkDetail[];
   widgets: WidgetDetail[];
   config: ConfigDetail;
+  contact: Contact;
   totalViews: number;
   isPublished: boolean;
   currentUserRole: string;

@@ -21,7 +21,6 @@ import {
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { UploadActions } from "@/services/upload-image/actions";
-import { getUserById } from "@/services/user-data";
 
 import ButtonAction from "../_components/button-action";
 import ButtonReturn from "../_components/button-return";
@@ -52,6 +51,8 @@ const CreateGlowave = () => {
   const [contactEnabled, setContactEnabled] = useState<boolean>(false);
   const [appName, setAppName] = useState<string>("GloWave");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
+  const [isUploadingPWA, setIsUploadingPWA] = useState<boolean>(false);
   const [isEditingModelName, setIsEditingModelName] = useState<boolean>(false);
   const [modelName, setModelName] = useState<string>(
     location.state?.modelName || "",
@@ -177,6 +178,17 @@ const CreateGlowave = () => {
               })),
             );
           }
+
+          // contact
+          if (glowaveData.contact) {
+            setContact({
+              firstName: glowaveData.contact.firstName || "",
+              lastName: glowaveData.contact.lastName || "",
+              phone: glowaveData.contact.phoneNumber || "",
+              email: glowaveData.contact.email || "",
+            });
+            setContactEnabled(glowaveData.contact.isPublished || false);
+          }
         } catch (err) {
           handleError(err);
         }
@@ -201,15 +213,15 @@ const CreateGlowave = () => {
         logo: previewPwa || "",
       },
       // contact
-      ...(contactEnabled && {
-        contact: {
-          firstName: contact?.firstName,
-          lastName: contact?.lastName,
-          phoneNumber: contact?.phone,
-          email: contact?.email,
-          isPublished: contactEnabled,
-        },
-      }),
+
+      contact: {
+        firstName: contact?.firstName,
+        lastName: contact?.lastName,
+        phoneNumber: contact?.phone,
+        email: contact?.email,
+        isPublished: contactEnabled,
+      },
+
       // social networks
       socialNetworks: selectedSocialNetworks.map((sn) => ({
         icon: sn.icon,
@@ -282,21 +294,21 @@ const CreateGlowave = () => {
           },
         },
       },
-      ...(contactEnabled && {
-        contact: {
-          value: {
-            firstName: contact?.firstName,
-            lastName: contact?.lastName,
-            phoneNumber: contact?.phone,
-            email: contact?.email,
-            isPublished: contactEnabled,
-          },
-          isLocked: lockStates.contact,
+
+      contact: {
+        value: {
+          firstName: contact?.firstName,
+          lastName: contact?.lastName,
+          phoneNumber: contact?.phone,
+          email: contact?.email,
+          isPublished: contactEnabled,
         },
-      }),
+        isLocked: lockStates.contact,
+      },
+
       isPublished: true,
     };
-    if (profileMode === "glowave") {
+    if (profileMode === "glowave" && !isEditMode && !userId) {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
@@ -309,7 +321,7 @@ const CreateGlowave = () => {
       }
       return;
     }
-    if (profileMode === "module") {
+    if (profileMode === "module" && !isEditMode && !userId) {
       try {
         await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
         toast.success("Glowave template créé avec succès");
@@ -335,34 +347,6 @@ const CreateGlowave = () => {
     }
   };
 
-  useEffect(() => {
-    if (isEditMode && userId) {
-      // Find user by ID
-      const userData = getUserById(userId);
-
-      if (userData) {
-        setFormValues({
-          name: userData.name || "",
-          bio: userData.bio || "",
-        });
-        setPreview(userData.avatar || undefined);
-        setSelectedSocialNetworks([]); // Default empty for now
-        setSavedWidgets([]); // Default empty for now
-        setSelectedBgColor(userData.design?.backgroundColor || "#ffffff");
-        setSelectedWidgetBgColor(
-          userData.design?.widgetBackgroundColor || "#479d9d",
-        );
-        setSelectedIconColor(userData.design?.iconColor || "#ffffff");
-        setContact({
-          firstName: userData.contact?.firstName || "",
-          lastName: userData.contact?.lastName || "",
-          phone: userData.contact?.phone || "",
-          email: userData.contact?.email || "",
-        });
-      }
-    }
-  }, [isEditMode, userId]);
-
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
   };
@@ -375,6 +359,7 @@ const CreateGlowave = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setIsUploadingAvatar(true);
     try {
       const res = await UploadActions.UploadFile(file);
       const uploadedUrl = res.payload[0];
@@ -384,10 +369,13 @@ const CreateGlowave = () => {
       }
     } catch (err: any) {
       handleError(err);
+    } finally {
+      setIsUploadingAvatar(false);
     }
   };
 
   const onFileChangePWA = async (file: File): Promise<string | undefined> => {
+    setIsUploadingPWA(true);
     try {
       const res = await UploadActions.UploadFile(file);
       const uploadedUrl = res.payload[0];
@@ -396,6 +384,8 @@ const CreateGlowave = () => {
       return uploadedUrl;
     } catch (err: any) {
       handleError(err);
+    } finally {
+      setIsUploadingPWA(false);
     }
   };
 
@@ -424,7 +414,6 @@ const CreateGlowave = () => {
   };
 
   const handleOptionSelect = (optionId: string) => {
-    // console.log("Selected option:", optionId);
     // Handle different options here
     switch (optionId) {
       case "view-app":
@@ -492,6 +481,7 @@ const CreateGlowave = () => {
             nameValue={formValues.name}
             bioValue={formValues.bio}
             selectedSocialNetworks={selectedSocialNetworks}
+            isUploadingAvatar={isUploadingAvatar}
             // Lock states for module mode
             lockStates={{
               avatar: lockStates.avatar,
@@ -526,6 +516,7 @@ const CreateGlowave = () => {
             onIconColorChange={setSelectedIconColor}
             onAppNameChange={setAppName}
             onFileChange={onFileChangePWA}
+            isUploadingPWA={isUploadingPWA}
             // Lock states for module mode
             lockStates={{
               color: lockStates.designColor,

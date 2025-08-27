@@ -6,6 +6,7 @@ import * as z from "zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
+import { Spinner } from "@/components/common/loading";
 
 import ButtonAdd from "@/assets/button_add.svg";
 // import Cheveron from "@/assets/chevron-icon.svg";
@@ -47,6 +48,7 @@ interface ProfilProps {
     image: string;
     url: string;
   }) => void;
+  isUploadingAvatar?: boolean;
   // Lock state props
   lockStates?: {
     avatar: boolean;
@@ -67,6 +69,7 @@ const Profil = ({
   nameValue,
   bioValue,
   onSocialNetworkAdd,
+  isUploadingAvatar = false,
   lockStates = {
     avatar: false,
     title: false,
@@ -142,7 +145,7 @@ const Profil = ({
           {/* select picture */}
           <div
             className="card-social relative flex size-20 cursor-pointer items-center justify-center rounded-full"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => !isUploadingAvatar && fileInputRef.current?.click()}
           >
             {/* avatar */}
             {avatar ? (
@@ -158,6 +161,13 @@ const Profil = ({
             <div className="absolute bottom-0 right-0 flex size-6 cursor-pointer items-center justify-center rounded-full bg-electricPurple">
               <img src={pen} alt="pen icon" className="size-3" />
             </div>
+
+            {/* Loading overlay */}
+            {isUploadingAvatar && (
+              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50">
+                <Spinner size={24} className="text-white" />
+              </div>
+            )}
           </div>
 
           {/* icon lock */}
