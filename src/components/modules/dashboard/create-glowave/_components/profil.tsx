@@ -47,6 +47,14 @@ interface ProfilProps {
     image: string;
     url: string;
   }) => void;
+  // Lock state props
+  lockStates?: {
+    avatar: boolean;
+    title: boolean;
+    bio: boolean;
+    social: boolean;
+  };
+  onLockToggle?: (field: string) => void;
 }
 
 const Profil = ({
@@ -59,6 +67,13 @@ const Profil = ({
   nameValue,
   bioValue,
   onSocialNetworkAdd,
+  lockStates = {
+    avatar: false,
+    title: false,
+    bio: false,
+    social: false,
+  },
+  onLockToggle,
 }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -70,12 +85,6 @@ const Profil = ({
   } | null>(null);
   const [titleLength, setTitleLength] = useState(0);
   const [bioLength, setBioLength] = useState(0);
-  const [lockStates, setLockStates] = useState({
-    avatar: false,
-    title: false,
-    bio: false,
-    social: false,
-  });
 
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -109,13 +118,6 @@ const Profil = ({
     }
     setSelectedNetwork(null);
     setIsPopupOpen(false);
-  };
-
-  const handleLockToggle = (section: string) => {
-    setLockStates((prev) => ({
-      ...prev,
-      [section]: !prev[section as keyof typeof prev],
-    }));
   };
 
   const isModule = profileMode === "module" && !isEditMode;
@@ -163,7 +165,7 @@ const Profil = ({
           {/* icon lock */}
           {isModule && (
             <div className="">
-              <button onClick={() => handleLockToggle("avatar")}>
+              <button onClick={() => onLockToggle?.("avatar")}>
                 <img
                   src={lockStates.avatar ? LockIcon : UnlockIcon}
                   alt={lockStates.avatar ? "lock" : "unlock"}
@@ -181,7 +183,7 @@ const Profil = ({
         <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
           {isModule && (
             <div className="flex w-full justify-end">
-              <button onClick={() => handleLockToggle("title")}>
+              <button onClick={() => onLockToggle?.("title")}>
                 <img
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
@@ -236,7 +238,7 @@ const Profil = ({
         <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
           {isModule && (
             <div className="flex w-full justify-end">
-              <button onClick={() => handleLockToggle("bio")}>
+              <button onClick={() => onLockToggle?.("bio")}>
                 <img
                   src={lockStates.bio ? LockIcon : UnlockIcon}
                   alt={lockStates.bio ? "lock" : "unlock"}
@@ -320,7 +322,7 @@ const Profil = ({
               )}
               {isModule && (
                 <div className="">
-                  <button onClick={() => handleLockToggle("social")}>
+                  <button onClick={() => onLockToggle?.("social")}>
                     <img
                       src={lockStates.social ? LockIcon : UnlockIcon}
                       alt={lockStates.social ? "lock" : "unlock"}

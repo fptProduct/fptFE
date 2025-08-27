@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Controller, ControllerRenderProps, useForm } from "react-hook-form";
 
 import BaseInput from "@/components/common/base-input";
@@ -15,6 +14,11 @@ interface ContactProps {
   isEditMode?: boolean;
   contact?: ContactType;
   setContact: React.Dispatch<React.SetStateAction<ContactType>>;
+  // Lock state props
+  lockStates?: {
+    color: boolean;
+  };
+  onLockToggle?: () => void;
 }
 
 interface ContactPageProps extends ContactProps {
@@ -29,11 +33,10 @@ const ContactPage = ({
   setContact,
   isEnabled,
   onToggleEnabled,
+  lockStates = { color: false },
+  onLockToggle,
 }: ContactPageProps) => {
   const isModule = profileMode === "module" && !isEditMode;
-  const [lockStates, setLockStates] = useState({
-    color: false,
-  });
 
   // toggleSwitch is now handled by parent
   const toggleSwitch = () => {
@@ -48,12 +51,7 @@ const ContactPage = ({
       email: contact?.email || "",
     },
   });
-  const handleLockToggle = (section: string) => {
-    setLockStates((prev) => ({
-      ...prev,
-      [section]: !prev[section as keyof typeof prev],
-    }));
-  };
+
   const onSubmit = (data: ContactType) => {
     console.log(data);
     // setContact(data);
@@ -72,7 +70,7 @@ const ContactPage = ({
     <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
       {isModule && (
         <div className="flex w-full justify-end">
-          <button onClick={() => handleLockToggle("color")}>
+          <button onClick={() => onLockToggle?.()}>
             <img
               src={lockStates.color ? LockIcon : UnlockIcon}
               alt={lockStates.color ? "lock" : "unlock"}

@@ -88,3 +88,96 @@ export type GetGlowaveResponse = {
   message: string;
   payload: PayloadGetGlowave;
 };
+
+export type Value = {
+  value: string;
+  isLocked: boolean;
+};
+
+export type SocialNetworksValue = {
+  icon: string;
+  value: string;
+  isPublished: boolean;
+};
+
+export type WidgetsValue = {
+  icon: string;
+  name: string;
+  value: string;
+  position: number;
+  isPublished: boolean;
+};
+
+export type ContactValue = {
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  email: string;
+  isPublished: boolean;
+};
+
+export type ConfigValue = {
+  themeColor: Value;
+  widgetColor: Value;
+  logoColor: Value;
+  logo: Value;
+  name: Value;
+};
+export type CreateGlowaveTemplateRequest = {
+  templateName: string;
+  avatar: {
+    value?: string;
+    isLocked: boolean;
+  };
+  name: Value;
+  bio: Value;
+  socialNetworks: {
+    value: SocialNetworksValue[];
+    isLocked: boolean;
+  };
+  widgets: {
+    value: WidgetsValue[];
+    isLocked: boolean;
+  };
+  contact?: {
+    value: ContactValue;
+    isLocked: boolean;
+  };
+  config: {
+    value: ConfigValue;
+  };
+  isPublished: boolean;
+};
+
+export type PayloadCreateGlowaveTemplate = {
+  _id: string;
+  team: string;
+  user: string;
+  templateName: string;
+  slug: string;
+  avatar: Value;
+  name: Value;
+  bio: Value;
+  socialNetworks: {
+    value: SocialNetworksValue[];
+    isLocked: boolean;
+  };
+  widgets: {
+    value: WidgetsValue[];
+    isLocked: boolean;
+  };
+  contact: {
+    value: ContactValue;
+    isLocked: boolean;
+  };
+  config: {
+    value: ConfigValue;
+    isLocked: boolean;
+  };
+  isPublished: boolean;
+};
+export type CreateGlowaveTemplateResponse = {
+  status: boolean;
+  message: string;
+  payload: PayloadCreateGlowaveTemplate;
+};

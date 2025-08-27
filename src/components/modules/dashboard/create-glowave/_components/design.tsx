@@ -32,6 +32,13 @@ interface DesignProps {
   selectedIconColor: string;
   onAppNameChange?: (name: string) => void;
   onFileChange: (file: File) => Promise<string | undefined>;
+  // Lock state props
+  lockStates?: {
+    color: boolean;
+    title: boolean;
+    preview: boolean;
+  };
+  onLockToggle?: (field: string) => void;
 }
 
 const DesignPage = ({
@@ -46,13 +53,14 @@ const DesignPage = ({
   onAppNameChange,
   onFileChange,
   avatarPwa,
-}: DesignProps) => {
-  const [showSelectPicture, setShowSelectPicture] = useState(false);
-  const [lockStates, setLockStates] = useState({
+  lockStates = {
     color: false,
     title: false,
     preview: false,
-  });
+  },
+  onLockToggle,
+}: DesignProps) => {
+  const [showSelectPicture, setShowSelectPicture] = useState(false);
 
   // Load saved manifest khi component mount
   useEffect(() => {
@@ -79,12 +87,6 @@ const DesignPage = ({
     },
     [avatarPwa],
   );
-  const handleLockToggle = (section: string) => {
-    setLockStates((prev) => ({
-      ...prev,
-      [section]: !prev[section as keyof typeof prev],
-    }));
-  };
 
   useLockScroll(showSelectPicture);
 
@@ -128,7 +130,7 @@ const DesignPage = ({
             {/* icon lock */}
             {isModule && (
               <div className="flex w-full justify-end">
-                <button onClick={() => handleLockToggle("color")}>
+                <button onClick={() => onLockToggle?.("color")}>
                   <img
                     src={lockStates.color ? LockIcon : UnlockIcon}
                     alt={lockStates.color ? "lock" : "unlock"}
@@ -159,7 +161,7 @@ const DesignPage = ({
         >
           {isModule && (
             <div className="flex w-full justify-end">
-              <button onClick={() => handleLockToggle("title")}>
+              <button onClick={() => onLockToggle?.("title")}>
                 <img
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
@@ -207,7 +209,7 @@ const DesignPage = ({
         >
           {isModule && (
             <div className="flex w-full justify-end">
-              <button onClick={() => handleLockToggle("preview")}>
+              <button onClick={() => onLockToggle?.("preview")}>
                 <img
                   src={lockStates.preview ? LockIcon : UnlockIcon}
                   alt={lockStates.preview ? "lock" : "unlock"}

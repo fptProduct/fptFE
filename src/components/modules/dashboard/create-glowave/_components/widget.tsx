@@ -45,12 +45,19 @@ interface WidgetProps {
       Array<{ icon: string; name: string; url: string; image: string }>
     >
   >;
+  // Lock state props
+  lockStates?: {
+    widgets: boolean;
+  };
+  onLockToggle?: () => void;
 }
 const WidgetPage = ({
   profileMode,
   isEditMode = false,
   widgets,
   setSavedWidgets,
+  lockStates = { widgets: false },
+  onLockToggle,
 }: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
@@ -70,9 +77,6 @@ const WidgetPage = ({
   const [showPopup, setShowPopup] = useState(false);
   const [isPdfWidget, setIsPdfWidget] = useState(false);
   const [showEditPopup, setShowEditPopup] = useState(false);
-  const [lockStates, setLockStates] = useState({
-    ajutor: false,
-  });
   const [editingWidget, setEditingWidget] = useState<{
     icon: string;
     name: string;
@@ -213,13 +217,6 @@ const WidgetPage = ({
     }
   };
 
-  const handleLockToggle = (section: string) => {
-    setLockStates((prev) => ({
-      ...prev,
-      [section]: !prev[section as keyof typeof prev],
-    }));
-  };
-
   if (showPersonalWidget) {
     return isPdfWidget ? (
       <SelectPicture
@@ -270,13 +267,13 @@ const WidgetPage = ({
         <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
           {isModule && (
             <div className="flex w-full justify-end">
-              <button onClick={() => handleLockToggle("ajutor")}>
+              <button onClick={() => onLockToggle?.()}>
                 <img
-                  src={lockStates.ajutor ? LockIcon : UnlockIcon}
-                  alt={lockStates.ajutor ? "lock" : "unlock"}
+                  src={lockStates.widgets ? LockIcon : UnlockIcon}
+                  alt={lockStates.widgets ? "lock" : "unlock"}
                   className={cn(
                     "rounded-sm p-[5px] transition-colors",
-                    lockStates.ajutor ? "bg-LockRed" : "card-social",
+                    lockStates.widgets ? "bg-LockRed" : "card-social",
                   )}
                 />
               </button>
