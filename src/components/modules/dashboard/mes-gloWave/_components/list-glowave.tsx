@@ -17,7 +17,9 @@ const ListGlowave = ({ type, listGlowave, isLoading }: ListGlowaveProps) => {
         {isLoading && <Loading className="col-span-3" />}
         {listGlowave?.length === 0 && !isLoading && (
           <p className="col-span-3 text-center text-sm font-medium text-lavenderGray">
-            Aucun glowave en ligne.
+            {type === "online"
+              ? "Aucun glowave en ligne."
+              : "Aucun glowave hors ligne."}
           </p>
         )}
         {listGlowave?.map((item) => (

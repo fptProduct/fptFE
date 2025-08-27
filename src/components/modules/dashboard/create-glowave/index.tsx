@@ -46,7 +46,7 @@ export type ContactType = {
 };
 const CreateGlowave = () => {
   const handleError = useHandleError();
-  const { fetchMembership } = useMembershipStore();
+  const { setGlowaves } = useMembershipStore();
   const location = useLocation();
 
   const [contactEnabled, setContactEnabled] = useState<boolean>(false);
@@ -298,10 +298,10 @@ const CreateGlowave = () => {
     };
     if (profileMode === "glowave") {
       try {
-        await GlowaveActions.CreateGlowave(submitDataGlowave);
+        const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
         navigate(RouteNames.MesGloWave);
-        fetchMembership();
+        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -314,7 +314,6 @@ const CreateGlowave = () => {
         await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
         toast.success("Glowave template créé avec succès");
         navigate(RouteNames.MesGloWave);
-        fetchMembership();
       } catch (error: any) {
         handleError(error);
       } finally {

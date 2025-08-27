@@ -52,6 +52,8 @@ export type PayLoad = {
   totalViews: number;
   isPublished: boolean;
   _id: string;
+  totalGlowaves: number;
+  usedGlowaves: number;
 };
 
 export type CreateGlowaveResponse = {
@@ -76,6 +78,7 @@ export type Glowave = {
 };
 export type PayloadGetGlowave = {
   data: Glowave[];
+  total: number;
 };
 
 export type GetGlowaveRequest = {
@@ -243,3 +246,18 @@ export type GetDetailGlowaveResponse = {
 // Update glowave types
 export type UpdateGlowaveRequest = CreateGlowaveRequest;
 export type UpdateGlowaveResponse = GetDetailGlowaveResponse;
+
+export type GlowaveTemplate = {
+  _id: string;
+  templateName: string;
+  glowavesCount: number;
+};
+export type PayloadGetGlowaveTemplate = {
+  data: GlowaveTemplate[];
+  total: number;
+};
+export type GetGlowaveTemplateResponse = {
+  status: boolean;
+  message: string;
+  payload: PayloadGetGlowaveTemplate;
+};
