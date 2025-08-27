@@ -4,6 +4,8 @@ import { GlowaveEndPoints } from "./constants";
 import {
   CreateGlowaveRequest,
   CreateGlowaveResponse,
+  CreateGlowaveTemplateRequest,
+  CreateGlowaveTemplateResponse,
   GetDetailGlowaveResponse,
   GetGlowaveRequest,
   GetGlowaveResponse,
@@ -30,6 +32,13 @@ export const GlowaveActions = {
           isPublished: data.isPublished,
         },
       },
+    );
+    return res.data;
+  },
+  CreateGlowaveTemplates: async (data: CreateGlowaveTemplateRequest) => {
+    const res = await axios.post<CreateGlowaveTemplateResponse>(
+      GlowaveEndPoints.CreateGlowaveTemplates,
+      data,
     );
     return res.data;
   },

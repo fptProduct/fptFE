@@ -74,7 +74,6 @@ const SelectPicture = ({
       // Create preview URL for the selected file
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
-      console.log(url);
     }
   };
 

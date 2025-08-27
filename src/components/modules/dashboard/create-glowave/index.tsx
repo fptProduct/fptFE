@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
@@ -15,7 +15,10 @@ import Widget from "@/assets/widget.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
-import { CreateGlowaveRequest } from "@/services/glowave/types";
+import {
+  CreateGlowaveRequest,
+  CreateGlowaveTemplateRequest,
+} from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { UploadActions } from "@/services/upload-image/actions";
 import { getUserById } from "@/services/user-data";
@@ -44,10 +47,29 @@ export type ContactType = {
 const CreateGlowave = () => {
   const handleError = useHandleError();
   const { fetchMembership } = useMembershipStore();
+  const location = useLocation();
 
   const [contactEnabled, setContactEnabled] = useState<boolean>(false);
   const [appName, setAppName] = useState<string>("GloWave");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isEditingModelName, setIsEditingModelName] = useState<boolean>(false);
+  const [modelName, setModelName] = useState<string>(
+    location.state?.modelName || "",
+  );
+
+  // Lock states for module mode
+  const [lockStates, setLockStates] = useState({
+    avatar: false,
+    name: false,
+    bio: false,
+    socialNetworks: false,
+    // Design fields - separate lock states
+    designColor: false,
+    designTitle: false,
+    designPreview: false,
+    widgets: false,
+    contact: false,
+  });
 
   const [selectedBgColor, setSelectedBgColor] = useState<string>("WHITE");
 
@@ -94,7 +116,6 @@ const CreateGlowave = () => {
       image: string;
     }[]
   >([]);
-  console.log("widgets", widgets);
 
   const profileMode =
     (searchParams.get("mode") as "glowave" | "module") || "glowave";
@@ -166,10 +187,10 @@ const CreateGlowave = () => {
   }, [isEditMode, userId]);
 
   const onSubmit = async () => {
-    const submitData: CreateGlowaveRequest = {
+    const submitDataGlowave: CreateGlowaveRequest = {
       // profil
       name: formValues.name.trim(),
-      bio: formValues.bio,
+      bio: formValues.bio.trim(),
       avatar: preview,
       // design
       config: {
@@ -205,20 +226,113 @@ const CreateGlowave = () => {
       })),
       isPublished: true,
     };
-    try {
-      if (isEditMode && userId) {
-        await GlowaveActions.UpdateGlowave(userId, submitData);
-        toast.success("Glowave mis à jour avec succès");
-      } else {
-        await GlowaveActions.CreateGlowave(submitData);
+    const submitDataTemplate: CreateGlowaveTemplateRequest = {
+      templateName: modelName,
+      avatar: {
+        value: preview,
+        isLocked: lockStates.avatar,
+      },
+      name: {
+        value: formValues.name.trim(),
+        isLocked: lockStates.name,
+      },
+      bio: {
+        value: formValues.bio.trim(),
+        isLocked: lockStates.bio,
+      },
+      socialNetworks: {
+        value: selectedSocialNetworks.map((sn) => ({
+          icon: sn.icon,
+          value: sn.url || "",
+          isPublished: true,
+        })),
+        isLocked: lockStates.socialNetworks,
+      },
+      widgets: {
+        value: widgets.map((w, idx) => ({
+          icon: w.icon,
+          name: w.name,
+          value: w.url,
+          position: idx,
+          isPublished: true,
+        })),
+        isLocked: lockStates.widgets,
+      },
+      config: {
+        value: {
+          name: {
+            value: appName,
+            isLocked: lockStates.designTitle,
+          },
+          themeColor: {
+            value: selectedBgColor.toUpperCase(),
+            isLocked: lockStates.designColor,
+          },
+          widgetColor: {
+            value: selectedIconColor,
+            isLocked: lockStates.designColor,
+          },
+          logoColor: {
+            value: selectedWidgetBgColor,
+            isLocked: lockStates.designColor,
+          },
+          logo: {
+            value: previewPwa || "",
+            isLocked: lockStates.designPreview,
+          },
+        },
+      },
+      ...(contactEnabled && {
+        contact: {
+          value: {
+            firstName: contact?.firstName,
+            lastName: contact?.lastName,
+            phoneNumber: contact?.phone,
+            email: contact?.email,
+            isPublished: contactEnabled,
+          },
+          isLocked: lockStates.contact,
+        },
+      }),
+      isPublished: true,
+    };
+    if (profileMode === "glowave") {
+      try {
+        await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
+        navigate(RouteNames.MesGloWave);
+        fetchMembership();
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsSubmitting(false);
       }
-      navigate(RouteNames.MesGloWave);
-      fetchMembership();
-    } catch (error: any) {
-      handleError(error);
-    } finally {
-      setIsSubmitting(false);
+      return;
+    }
+    if (profileMode === "module") {
+      try {
+        await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
+        toast.success("Glowave template créé avec succès");
+        navigate(RouteNames.MesGloWave);
+        fetchMembership();
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+    if (profileMode === "glowave" && isEditMode && userId) {
+      try {
+        await GlowaveActions.UpdateGlowave(userId, submitDataGlowave);
+        toast.success("Glowave mis à jour avec succès");
+        navigate(RouteNames.MesGloWave);
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
     }
   };
 
@@ -330,6 +444,33 @@ const CreateGlowave = () => {
     }
   };
 
+  const handleModelNameClick = () => {
+    setIsEditingModelName(true);
+  };
+
+  const handleModelNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setModelName(e.target.value);
+  };
+
+  const handleModelNameBlur = () => {
+    setIsEditingModelName(false);
+  };
+
+  const handleModelNameKeyPress = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (e.key === "Enter") {
+      setIsEditingModelName(false);
+    }
+  };
+
+  const handleLockToggle = (field: keyof typeof lockStates) => {
+    setLockStates((prev) => ({
+      ...prev,
+      [field]: !prev[field],
+    }));
+  };
+
   const tabs = [
     { id: "profil" as TabType, label: "Profil", icon: Sheet },
     { id: "design" as TabType, label: "Design", icon: Design },
@@ -352,6 +493,24 @@ const CreateGlowave = () => {
             nameValue={formValues.name}
             bioValue={formValues.bio}
             selectedSocialNetworks={selectedSocialNetworks}
+            // Lock states for module mode
+            lockStates={{
+              avatar: lockStates.avatar,
+              title: lockStates.name,
+              bio: lockStates.bio,
+              social: lockStates.socialNetworks,
+            }}
+            onLockToggle={(field: string) => {
+              if (field === "avatar") {
+                handleLockToggle("avatar");
+              } else if (field === "title") {
+                handleLockToggle("name");
+              } else if (field === "bio") {
+                handleLockToggle("bio");
+              } else if (field === "social") {
+                handleLockToggle("socialNetworks");
+              }
+            }}
           />
         );
       case "design":
@@ -360,15 +519,29 @@ const CreateGlowave = () => {
             avatarPwa={previewPwa || ""}
             profileMode={profileMode}
             isEditMode={isEditMode}
+            selectedBgColor={selectedBgColor}
+            selectedWidgetBgColor={selectedWidgetBgColor}
+            selectedIconColor={selectedIconColor}
             onBgColorChange={setSelectedBgColor}
             onWidgetBgColorChange={setSelectedWidgetBgColor}
             onIconColorChange={setSelectedIconColor}
             onAppNameChange={setAppName}
             onFileChange={onFileChangePWA}
-            // save state colors
-            selectedBgColor={selectedBgColor}
-            selectedWidgetBgColor={selectedWidgetBgColor}
-            selectedIconColor={selectedIconColor}
+            // Lock states for module mode
+            lockStates={{
+              color: lockStates.designColor,
+              title: lockStates.designTitle,
+              preview: lockStates.designPreview,
+            }}
+            onLockToggle={(field: string) => {
+              if (field === "color") {
+                handleLockToggle("designColor");
+              } else if (field === "title") {
+                handleLockToggle("designTitle");
+              } else if (field === "preview") {
+                handleLockToggle("designPreview");
+              }
+            }}
           />
         );
       case "widgets":
@@ -378,6 +551,13 @@ const CreateGlowave = () => {
             isEditMode={isEditMode}
             widgets={widgets}
             setSavedWidgets={setSavedWidgets}
+            // Lock states for module mode
+            lockStates={{
+              widgets: lockStates.widgets,
+            }}
+            onLockToggle={() => {
+              handleLockToggle("widgets");
+            }}
           />
         );
       case "contact":
@@ -389,6 +569,13 @@ const CreateGlowave = () => {
             setContact={setContact}
             isEnabled={contactEnabled}
             onToggleEnabled={() => setContactEnabled((prev) => !prev)}
+            // Lock states for module mode
+            lockStates={{
+              color: lockStates.contact,
+            }}
+            onLockToggle={() => {
+              handleLockToggle("contact");
+            }}
           />
         );
       default:
@@ -487,10 +674,28 @@ const CreateGlowave = () => {
           <div className="mx-auto max-w-[600px]">
             <div className="mb-3 font-medium text-textMeglowave">
               {profileMode === "module" && !isEditMode ? (
-                <button className="flex w-full items-center justify-center gap-2">
-                  <p>Team exemple</p>
-                  <img src={Pen} alt="Pen" />
-                </button>
+                isEditingModelName ? (
+                  <div className="flex w-full items-center justify-center gap-2">
+                    <input
+                      type="text"
+                      value={modelName}
+                      onChange={handleModelNameChange}
+                      onBlur={handleModelNameBlur}
+                      onKeyPress={handleModelNameKeyPress}
+                      className="border-b border-gray-300 bg-transparent text-center outline-none focus:border-blue-500"
+                      autoFocus
+                    />
+                    <img src={Pen} alt="Pen" />
+                  </div>
+                ) : (
+                  <button
+                    className="flex w-full items-center justify-center gap-2 transition-opacity hover:opacity-80"
+                    onClick={handleModelNameClick}
+                  >
+                    <p>{modelName || location.state?.modelName}</p>
+                    <img src={Pen} alt="Pen" />
+                  </button>
+                )
               ) : (
                 <div className="text-center">
                   {isEditMode ? (
