@@ -32,8 +32,7 @@ import UpdatePersonalWidget from "./update-personal-widget";
 // Replaced static SOCIAL_MEDIA with API-driven list
 
 interface WidgetProps {
-  profileMode?: "glowave" | "module";
-  isEditMode?: boolean;
+  profileMode?: "glowave" | "model";
   widgets: Array<{
     icon: string;
     name: string;
@@ -53,7 +52,6 @@ interface WidgetProps {
 }
 const WidgetPage = ({
   profileMode,
-  isEditMode = false,
   widgets,
   setSavedWidgets,
   lockStates = { widgets: false },
@@ -65,7 +63,7 @@ const WidgetPage = ({
   const [showPersonalWidget, setShowPersonalWidget] = useState(false);
   const [showAddSocial, setShowAddSocial] = useState(false);
   const [showCustomWidget, setShowCustomWidget] = useState(false);
-  const isModule = profileMode === "module" && !isEditMode;
+  const isModel = profileMode === "model";
   const [selectedSocialMedia, setSelectedSocialMedia] = useState<{
     icon: string;
     name: string;
@@ -264,8 +262,8 @@ const WidgetPage = ({
     <>
       <div className="relative transition-all duration-500">
         {/* Form */}
-        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-          {isModule && (
+        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+          {isModel && (
             <div className="flex w-full justify-end">
               <button onClick={() => onLockToggle?.()}>
                 <img

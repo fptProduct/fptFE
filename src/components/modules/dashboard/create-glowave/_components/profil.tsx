@@ -33,9 +33,8 @@ interface ProfilProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onFieldChange: (field: string, value: string) => void;
   nameValue: string;
-  bioValue: string;
-  profileMode?: "glowave" | "module";
-  isEditMode?: boolean;
+  bioValue?: string;
+  profileMode?: "glowave" | "model";
   selectedSocialNetworks?: {
     icon: string;
     name: string;
@@ -64,7 +63,6 @@ const Profil = ({
   onFileChange,
   onFieldChange,
   profileMode = "glowave",
-  isEditMode = false,
   selectedSocialNetworks = [],
   nameValue,
   bioValue,
@@ -121,7 +119,7 @@ const Profil = ({
     setIsPopupOpen(false);
   };
 
-  const isModule = profileMode === "module" && !isEditMode;
+  const isModel = profileMode === "model";
 
   return (
     <div className="">
@@ -131,7 +129,7 @@ const Profil = ({
         <div
           className={cn(
             "flex w-full items-center justify-between",
-            isModule && "rounded-xl bg-lightGray p-3",
+            isModel && "rounded-xl bg-lightGray p-3",
           )}
         >
           <input
@@ -171,7 +169,7 @@ const Profil = ({
           </div>
 
           {/* icon lock */}
-          {isModule && (
+          {isModel && (
             <div className="">
               <button onClick={() => onLockToggle?.("avatar")}>
                 <img
@@ -188,8 +186,8 @@ const Profil = ({
         </div>
 
         {/* Application Title */}
-        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-          {isModule && (
+        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+          {isModel && (
             <div className="flex w-full justify-end">
               <button onClick={() => onLockToggle?.("title")}>
                 <img
@@ -205,9 +203,7 @@ const Profil = ({
           )}
           <div className="flex flex-col gap-1">
             <BaseLabel
-              title={
-                isModule ? "Titre de l'application" : "Titre de la GloWave"
-              }
+              title={isModel ? "Titre de l'application" : "Titre de la GloWave"}
             />
 
             <Controller
@@ -219,7 +215,7 @@ const Profil = ({
                     {...field}
                     type="text"
                     placeholder={
-                      isModule
+                      isModel
                         ? "Votre titre de l'application"
                         : "Titre de votre GloWave"
                     }
@@ -243,8 +239,8 @@ const Profil = ({
         </div>
 
         {/* Bio Section */}
-        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-          {isModule && (
+        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+          {isModel && (
             <div className="flex w-full justify-end">
               <button onClick={() => onLockToggle?.("bio")}>
                 <img
@@ -268,7 +264,7 @@ const Profil = ({
                   <BaseTextarea
                     {...field}
                     placeholder={
-                      isModule ? "Votre bio ici..." : "Votre bio ici..."
+                      isModel ? "Votre bio ici..." : "Votre bio ici..."
                     }
                     error={error?.message}
                     className="h-32"
@@ -281,7 +277,7 @@ const Profil = ({
                     }}
                   />
                   <p className="mt-1 text-right text-[10px] text-boderSidebar">
-                    {bioValue.length}/80
+                    {bioValue?.length || 0}/80
                   </p>
                 </>
               )}
@@ -295,7 +291,7 @@ const Profil = ({
           <div
             className={cn(
               "flex w-full justify-between",
-              isModule && "rounded-xl bg-lightGray p-3",
+              isModel && "rounded-xl bg-lightGray p-3",
             )}
           >
             {selectedSocialNetworks.length > 0 ? (
@@ -312,7 +308,7 @@ const Profil = ({
                 </div>
                 <button
                   onClick={() => setIsPopupOpen(true)}
-                  className={cn(isModule && "opacity-50")}
+                  className={cn(isModel && "opacity-50")}
                 >
                   <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
                 </button>
@@ -322,13 +318,13 @@ const Profil = ({
                 Ajoutez vos réseaux sociaux
                 <button
                   onClick={() => setIsPopupOpen(true)}
-                  className={cn(isModule && "opacity-50")}
+                  className={cn(isModel && "opacity-50")}
                 >
                   <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
                 </button>
               </div>
             )}
-            {isModule && (
+            {isModel && (
               <div className="">
                 <button onClick={() => onLockToggle?.("social")}>
                   <img

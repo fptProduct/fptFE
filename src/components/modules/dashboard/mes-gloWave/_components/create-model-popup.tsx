@@ -58,7 +58,7 @@ const CreateModelPopup = ({
 
   const onSubmit = (data: FormValues) => {
     navigate(
-      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=module`,
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=model`,
       {
         state: {
           modelName: data.modelName,
