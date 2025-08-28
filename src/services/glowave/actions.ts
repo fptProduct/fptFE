@@ -4,15 +4,19 @@ import { GlowaveEndPoints } from "./constants";
 import {
   CreateGlowaveRequest,
   CreateGlowaveResponse,
-  CreateGlowaveTemplateRequest,
-  CreateGlowaveTemplateResponse,
+  CreateGlowaveTemplatesRequest,
+  CreateGlowaveTemplatesResponse,
   DeleteGlowaveRequest,
+  DeleteGlowaveTemplatesRequest,
   GetDetailGlowaveResponse,
   GetGlowaveRequest,
   GetGlowaveResponse,
-  GetGlowaveTemplateResponse,
+  GetGlowaveTemplatesDetail,
+  GetGlowaveTemplatesResponse,
   UpdateGlowaveRequest,
   UpdateGlowaveResponse,
+  UpdateGlowaveTemplatesRequest,
+  UpdateGlowaveTemplatesResponse,
 } from "./types";
 
 export const GlowaveActions = {
@@ -37,8 +41,8 @@ export const GlowaveActions = {
     );
     return res.data;
   },
-  CreateGlowaveTemplates: async (data: CreateGlowaveTemplateRequest) => {
-    const res = await axios.post<CreateGlowaveTemplateResponse>(
+  CreateGlowaveTemplates: async (data: CreateGlowaveTemplatesRequest) => {
+    const res = await axios.post<CreateGlowaveTemplatesResponse>(
       GlowaveEndPoints.CreateGlowaveTemplates,
       data,
     );
@@ -61,7 +65,7 @@ export const GlowaveActions = {
   },
 
   GetGlowaveTemplates: async (data: GetGlowaveRequest) => {
-    const res = await axios.get<GetGlowaveTemplateResponse>(
+    const res = await axios.get<GetGlowaveTemplatesResponse>(
       GlowaveEndPoints.GetGlowaveTemplates,
       {
         params: {
@@ -78,6 +82,31 @@ export const GlowaveActions = {
     const res = await axios.delete(GlowaveEndPoints.DeleteGlowave, {
       data,
     });
+    return res.data;
+  },
+
+  DeleteGlowaveTemplates: async (data: DeleteGlowaveTemplatesRequest) => {
+    const res = await axios.delete(GlowaveEndPoints.DeleteGlowaveTemplates, {
+      data,
+    });
+    return res.data;
+  },
+
+  GetGlowaveTemplatesDetail: async (id: string) => {
+    const res = await axios.get<GetGlowaveTemplatesDetail>(
+      GlowaveEndPoints.GetGlowaveTemplatesDetail.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  UpdateGlowaveTemplates: async (
+    id: string,
+    data: UpdateGlowaveTemplatesRequest,
+  ) => {
+    const res = await axios.put<UpdateGlowaveTemplatesResponse>(
+      GlowaveEndPoints.UpdateGlowaveTemplates.replace(":id", id),
+      data,
+    );
     return res.data;
   },
 };

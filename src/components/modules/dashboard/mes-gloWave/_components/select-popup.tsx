@@ -11,7 +11,7 @@ import CreateModelPopup from "./create-model-popup";
 interface SelectPopupProps {
   isOpen?: boolean;
   onClose?: () => void;
-  onSelectOption?: (mode: "glowave" | "module") => void;
+  onSelectOption?: (mode: "glowave" | "model") => void;
 }
 
 const OPTIONS = [
@@ -25,7 +25,7 @@ const OPTIONS = [
     icon: "/assets/widget.svg#id",
     title: "Créer un modèle",
     desc: "Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs.",
-    to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=module`,
+    to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=model`,
   },
 ];
 
@@ -72,7 +72,7 @@ const SelectPopup = ({
               desc={option.desc}
               onClick={() => {
                 if (onSelectOption) {
-                  onSelectOption(idx === 0 ? "glowave" : "module");
+                  onSelectOption(idx === 0 ? "glowave" : "model");
                 }
                 if (idx === 1) {
                   setShowCreateModelPopup(true);

@@ -10,8 +10,7 @@ import { cn } from "@/lib/utils";
 import { ContactType } from "..";
 
 interface ContactProps {
-  profileMode?: "glowave" | "module";
-  isEditMode?: boolean;
+  profileMode?: "glowave" | "model";
   contact?: ContactType;
   setContact: React.Dispatch<React.SetStateAction<ContactType>>;
   // Lock state props
@@ -28,7 +27,6 @@ interface ContactPageProps extends ContactProps {
 
 const ContactPage = ({
   profileMode = "glowave",
-  isEditMode = false,
   contact,
   setContact,
   isEnabled,
@@ -36,19 +34,19 @@ const ContactPage = ({
   lockStates = { color: false },
   onLockToggle,
 }: ContactPageProps) => {
-  const isModule = profileMode === "module" && !isEditMode;
+  const isModel = profileMode === "model";
 
   // toggleSwitch is now handled by parent
   const toggleSwitch = () => {
     onToggleEnabled();
   };
 
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit } = useForm<ContactType>({
     defaultValues: {
-      firstName: contact?.firstName || "",
-      lastName: contact?.lastName || "",
-      phone: contact?.phone || "",
-      email: contact?.email || "",
+      firstName: contact?.firstName,
+      lastName: contact?.lastName,
+      phone: contact?.phone,
+      email: contact?.email,
     },
   });
 
@@ -67,8 +65,8 @@ const ContactPage = ({
   };
 
   return (
-    <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-      {isModule && (
+    <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+      {isModel && (
         <div className="flex w-full justify-end">
           <button onClick={() => onLockToggle?.()}>
             <img

@@ -19,7 +19,7 @@ import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
   CreateGlowaveRequest,
-  CreateGlowaveTemplateRequest,
+  CreateGlowaveTemplatesRequest,
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { UploadActions } from "@/services/upload-image/actions";
@@ -31,6 +31,7 @@ import NavBar from "../_components/navbar";
 import ButtonNavbarMobile from "./_components/button-navbar-mobile";
 import ContactPage from "./_components/contact";
 import DesignPage from "./_components/design";
+import GlowaveType from "./_components/glowave-type";
 import IphoneLayout from "./_components/iphone-layout";
 import OptionsPopup from "./_components/options-popup";
 import Profil from "./_components/profil";
@@ -40,10 +41,10 @@ import WidgetPage from "./_components/widget";
 type TabType = "profil" | "design" | "widgets" | "contact";
 
 export type ContactType = {
-  firstName: string;
-  lastName: string;
-  phone: string;
-  email: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  email?: string;
 };
 const CreateGlowave = () => {
   const handleError = useHandleError();
@@ -60,8 +61,9 @@ const CreateGlowave = () => {
   const [modelName, setModelName] = useState<string>(
     location.state?.modelName || "",
   );
+  const id = location.state?.glowaveId || "";
 
-  // Lock states for module mode
+  // Lock states for model
   const [lockStates, setLockStates] = useState({
     avatar: false,
     name: false,
@@ -89,9 +91,9 @@ const CreateGlowave = () => {
   const [activeTab, setActiveTab] = useState<TabType>("profil");
   const [previewPwa, setPreviewPwa] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | undefined>(undefined);
-  const [formValues, setFormValues] = useState({
+  const [formValues, setFormValues] = useState<{ name: string; bio?: string }>({
     name: "",
-    bio: "",
+    bio: undefined,
   });
 
   const [showExchangePopup, setShowExchangePopup] = useState(false);
@@ -105,10 +107,10 @@ const CreateGlowave = () => {
   >([]);
 
   const [contact, setContact] = useState<ContactType>({
-    firstName: "",
-    lastName: "",
-    phone: "",
-    email: "",
+    firstName: undefined,
+    lastName: undefined,
+    phone: undefined,
+    email: undefined,
   });
 
   const navigate = useNavigate();
@@ -122,18 +124,18 @@ const CreateGlowave = () => {
   >([]);
 
   const profileMode =
-    (searchParams.get("mode") as "glowave" | "module") || "glowave";
+    (searchParams.get("mode") as "glowave" | "model") || "glowave";
 
   const isEditMode = searchParams.get("edit") === "true";
-  const userId = searchParams.get("userId");
+  // const userId = searchParams.get("userId");
 
   // Fetch glowave details when editing
   useEffect(() => {
-    const fetchGlowaveDetails = async () => {
-      if (isEditMode && userId) {
+    if (profileMode === "glowave" && isEditMode && id) {
+      const fetchGlowaveDetails = async () => {
         try {
-          const response = await GlowaveActions.GetDetailGlowave(userId);
-          const glowaveData = response.payload;
+          const res = await GlowaveActions.GetDetailGlowave(id);
+          const glowaveData = res.payload;
           // profil
           setFormValues({
             name: glowaveData.name,
@@ -185,28 +187,121 @@ const CreateGlowave = () => {
           // contact
           if (glowaveData.contact) {
             setContact({
-              firstName: glowaveData.contact.firstName || "",
-              lastName: glowaveData.contact.lastName || "",
-              phone: glowaveData.contact.phoneNumber || "",
-              email: glowaveData.contact.email || "",
+              firstName: glowaveData.contact.firstName,
+              lastName: glowaveData.contact.lastName,
+              phone: glowaveData.contact.phoneNumber,
+              email: glowaveData.contact.email,
             });
             setContactEnabled(glowaveData.contact.isPublished || false);
           }
         } catch (err) {
           handleError(err);
         }
-      }
-    };
-    fetchGlowaveDetails();
+      };
+      fetchGlowaveDetails();
+      return;
+    }
+
+    if (profileMode === "model" && isEditMode && id) {
+      const fetchGlowaveTemplatesDetail = async () => {
+        try {
+          const res = await GlowaveActions.GetGlowaveTemplatesDetail(id);
+          const glowaveTemplatesData = res.payload;
+
+          setModelName(glowaveTemplatesData.templateName);
+          // profil
+          setFormValues({
+            name: glowaveTemplatesData.name.value,
+            bio: glowaveTemplatesData.bio.value,
+          });
+
+          // avatar
+          setPreview(glowaveTemplatesData.avatar.value || undefined);
+
+          // design/config
+          if (glowaveTemplatesData.config) {
+            setAppName(
+              glowaveTemplatesData.config.value.name.value || "GloWave",
+            );
+            setSelectedBgColor(
+              glowaveTemplatesData.config.value.themeColor.value ||
+                selectedBgColor,
+            );
+            setSelectedWidgetBgColor(
+              glowaveTemplatesData.config.value.logoColor.value ||
+                selectedWidgetBgColor,
+            );
+            setSelectedIconColor(
+              glowaveTemplatesData.config.value.widgetColor.value ||
+                selectedIconColor,
+            );
+            setPreviewPwa(glowaveTemplatesData.config.value.logo.value || null);
+          }
+
+          // social networks
+          if (Array.isArray(glowaveTemplatesData.socialNetworks.value)) {
+            setSelectedSocialNetworks(
+              glowaveTemplatesData.socialNetworks.value.map((sn) => ({
+                icon: sn.icon._id || "",
+                name: sn.icon.name || "",
+                image: sn.icon.image || "",
+                url: sn.value || "",
+              })),
+            );
+          }
+
+          // widgets
+          if (Array.isArray(glowaveTemplatesData.widgets.value)) {
+            setSavedWidgets(
+              glowaveTemplatesData.widgets.value.map((w) => ({
+                icon: w.icon._id || "",
+                name: w.name || "",
+                url: w.value || "",
+                image: w.icon.image || "",
+              })),
+            );
+          }
+
+          // contact
+          if (glowaveTemplatesData.contact) {
+            setContact({
+              firstName: glowaveTemplatesData.contact.value.firstName,
+              lastName: glowaveTemplatesData.contact.value.lastName,
+              phone: glowaveTemplatesData.contact.value.phoneNumber,
+              email: glowaveTemplatesData.contact.value.email,
+            });
+            setContactEnabled(
+              glowaveTemplatesData.contact.value.isPublished || false,
+            );
+          }
+          setLockStates({
+            avatar: glowaveTemplatesData.avatar.isLocked,
+            name: glowaveTemplatesData.name.isLocked,
+            bio: glowaveTemplatesData.bio?.isLocked ?? false,
+            socialNetworks:
+              glowaveTemplatesData.socialNetworks?.isLocked ?? false,
+            widgets: glowaveTemplatesData.widgets?.isLocked ?? false,
+            contact: glowaveTemplatesData.contact?.isLocked ?? false,
+            designColor: glowaveTemplatesData.config.value.themeColor.isLocked,
+            designTitle: glowaveTemplatesData.config.value.name.isLocked,
+            designPreview: glowaveTemplatesData.config.value.logo.isLocked,
+          });
+        } catch (err) {
+          handleError(err);
+        }
+      };
+      fetchGlowaveTemplatesDetail();
+      return;
+    }
     // eslint-disable-next-line
-  }, [isEditMode, userId]);
+  }, [isEditMode, id]);
 
   const onSubmit = async () => {
     setIsSubmitting(true);
     const submitDataGlowave: CreateGlowaveRequest = {
       // profil
       name: formValues.name.trim(),
-      bio: formValues.bio.trim(),
+      bio: formValues.bio?.trim(),
       avatar: preview,
       // design
       config: {
@@ -219,17 +314,17 @@ const CreateGlowave = () => {
       // contact
 
       contact: {
-        firstName: contact?.firstName,
-        lastName: contact?.lastName,
-        phoneNumber: contact?.phone,
-        email: contact?.email,
+        firstName: contact.firstName,
+        lastName: contact.lastName,
+        phoneNumber: contact.phone,
+        email: contact.email,
         isPublished: contactEnabled,
       },
 
       // social networks
       socialNetworks: selectedSocialNetworks.map((sn) => ({
         icon: sn.icon,
-        value: sn.url || "",
+        value: sn.url,
         isPublished: true,
       })),
       // widgets
@@ -242,7 +337,7 @@ const CreateGlowave = () => {
       })),
       isPublished: true,
     };
-    const submitDataTemplate: CreateGlowaveTemplateRequest = {
+    const submitDataTemplate: CreateGlowaveTemplatesRequest = {
       templateName: modelName,
       avatar: {
         value: preview,
@@ -253,13 +348,13 @@ const CreateGlowave = () => {
         isLocked: lockStates.name,
       },
       bio: {
-        value: formValues.bio.trim(),
+        value: formValues.bio?.trim(),
         isLocked: lockStates.bio,
       },
       socialNetworks: {
         value: selectedSocialNetworks.map((sn) => ({
           icon: sn.icon,
-          value: sn.url || "",
+          value: sn.url,
           isPublished: true,
         })),
         isLocked: lockStates.socialNetworks,
@@ -301,10 +396,10 @@ const CreateGlowave = () => {
 
       contact: {
         value: {
-          firstName: contact?.firstName,
-          lastName: contact?.lastName,
-          phoneNumber: contact?.phone,
-          email: contact?.email,
+          firstName: contact.firstName,
+          lastName: contact.lastName,
+          phoneNumber: contact.phone,
+          email: contact.email,
           isPublished: contactEnabled,
         },
         isLocked: lockStates.contact,
@@ -312,10 +407,11 @@ const CreateGlowave = () => {
 
       isPublished: true,
     };
-    if (profileMode === "glowave" && !isEditMode && !userId) {
+    if (profileMode === "glowave" && !isEditMode && !id) {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
+        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
         setShowConfirmPopup(true);
       } catch (error: any) {
@@ -325,11 +421,11 @@ const CreateGlowave = () => {
       }
       return;
     }
-    if (profileMode === "module" && !isEditMode && !userId) {
+    if (profileMode === "model" && !isEditMode && !id) {
       try {
         await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
         toast.success("Glowave template créé avec succès");
-        navigate(RouteNames.MesGloWave);
+        navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -337,11 +433,23 @@ const CreateGlowave = () => {
       }
       return;
     }
-    if (profileMode === "glowave" && isEditMode && userId) {
+    if (profileMode === "glowave" && isEditMode && id) {
       try {
-        await GlowaveActions.UpdateGlowave(userId, submitDataGlowave);
+        await GlowaveActions.UpdateGlowave(id, submitDataGlowave);
         toast.success("Glowave mis à jour avec succès");
-        navigate(RouteNames.MesGloWave);
+        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+    if (profileMode === "model" && isEditMode && id) {
+      try {
+        await GlowaveActions.UpdateGlowaveTemplates(id, submitDataTemplate);
+        toast.success("Glowave template mis à jour avec succès");
+        navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -356,7 +464,7 @@ const CreateGlowave = () => {
   };
 
   const handleRedirect = () => {
-    navigate(RouteNames.MesGloWave);
+    navigate(`${RouteNames.MesGloWave}?tab=${profileMode}`);
   };
   // Upload image
   const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -479,14 +587,13 @@ const CreateGlowave = () => {
             onFileChange={onFileChange}
             onFieldChange={handleFieldChange}
             profileMode={profileMode}
-            isEditMode={isEditMode}
             onSocialNetworkAdd={handleSocialNetworkAdd}
             //save state
             nameValue={formValues.name}
             bioValue={formValues.bio}
             selectedSocialNetworks={selectedSocialNetworks}
             isUploadingAvatar={isUploadingAvatar}
-            // Lock states for module mode
+            // Lock states for model
             lockStates={{
               avatar: lockStates.avatar,
               title: lockStates.name,
@@ -511,7 +618,6 @@ const CreateGlowave = () => {
           <DesignPage
             avatarPwa={previewPwa || ""}
             profileMode={profileMode}
-            isEditMode={isEditMode}
             selectedBgColor={selectedBgColor}
             selectedWidgetBgColor={selectedWidgetBgColor}
             selectedIconColor={selectedIconColor}
@@ -519,9 +625,10 @@ const CreateGlowave = () => {
             onWidgetBgColorChange={setSelectedWidgetBgColor}
             onIconColorChange={setSelectedIconColor}
             onAppNameChange={setAppName}
+            appName={appName}
             onFileChange={onFileChangePWA}
             isUploadingPWA={isUploadingPWA}
-            // Lock states for module mode
+            // Lock states for model
             lockStates={{
               color: lockStates.designColor,
               title: lockStates.designTitle,
@@ -542,10 +649,9 @@ const CreateGlowave = () => {
         return (
           <WidgetPage
             profileMode={profileMode}
-            isEditMode={isEditMode}
             widgets={widgets}
             setSavedWidgets={setSavedWidgets}
-            // Lock states for module mode
+            // Lock states for model
             lockStates={{
               widgets: lockStates.widgets,
             }}
@@ -558,12 +664,11 @@ const CreateGlowave = () => {
         return (
           <ContactPage
             profileMode={profileMode}
-            isEditMode={isEditMode}
             contact={contact}
             setContact={setContact}
             isEnabled={contactEnabled}
             onToggleEnabled={() => setContactEnabled((prev) => !prev)}
-            // Lock states for module mode
+            // Lock states for model
             lockStates={{
               color: lockStates.contact,
             }}
@@ -663,7 +768,7 @@ const CreateGlowave = () => {
         <div className="flex-1 overflow-y-auto p-4 pt-[100px] md:pt-8">
           <div className="mx-auto max-w-[600px]">
             <div className="mb-3 font-medium text-textMeglowave">
-              {profileMode === "module" && !isEditMode ? (
+              {profileMode === "model" ? (
                 isEditingModelName ? (
                   <div className="flex w-full items-center justify-center gap-2">
                     <input
@@ -672,7 +777,7 @@ const CreateGlowave = () => {
                       onChange={handleModelNameChange}
                       onBlur={handleModelNameBlur}
                       onKeyPress={handleModelNameKeyPress}
-                      className="border-b border-gray-300 bg-transparent text-center outline-none focus:border-blue-500"
+                      className="border-b border-gray-300 bg-transparent text-center outline-none focus:border-white"
                       autoFocus
                     />
                     <img src={Pen} alt="Pen" />
@@ -689,15 +794,15 @@ const CreateGlowave = () => {
               ) : (
                 <div className="text-center">
                   {isEditMode ? (
-                    <div className="flex justify-center">
-                      <p className="text-base">Team vente</p>
-                      <p className="mt-[1px] text-xs font-medium">?</p>
-                    </div>
+                    <GlowaveType
+                      title="GloWave sans modèle"
+                      content="Votre application est autonomne et ne dépends d’aucun modèle."
+                    />
                   ) : (
-                    <div className="flex justify-center">
-                      <p className="text-base">GloWave sans modèle</p>
-                      <p className="mt-[1px] text-xs font-medium">?</p>
-                    </div>
+                    <GlowaveType
+                      title="GloWave sans modèle"
+                      content="Votre application est autonomne et ne dépends d’aucun modèle."
+                    />
                   )}
                 </div>
               )}

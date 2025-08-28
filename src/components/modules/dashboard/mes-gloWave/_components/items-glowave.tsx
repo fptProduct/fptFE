@@ -27,24 +27,12 @@ export interface GloWaveItemProps {
   followersCount: number;
   isOnline?: boolean;
   type: "online" | "offline";
-  design?: {
-    backgroundColor: string;
-    widgetBackgroundColor: string;
-    iconColor: string;
-    appIcon: string;
-  };
-  contact?: {
-    enabled: boolean;
-    lastName: string;
-    firstName: string;
-    phone: string;
-    email: string;
-  };
   utilisateurs: Members[];
   // Selection props (controlled by parent)
   isSelected?: boolean;
   selectionMode?: boolean;
   onToggleSelect?: (id: string) => void;
+  slug: string;
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg#id";
@@ -70,6 +58,7 @@ const GloWaveItem = ({
   utilisateurs,
   isSelected,
   onToggleSelect,
+  slug,
 }: GloWaveItemProps) => {
   const [openInvite, setOpenInvite] = useState(false);
   const navigate = useNavigate();
@@ -87,11 +76,16 @@ const GloWaveItem = ({
     const queryParams = new URLSearchParams({
       mode: "glowave",
       edit: "true",
-      userId: id,
+      glowave_id: slug,
     });
 
     navigate(
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+      {
+        state: {
+          glowaveId: id,
+        },
+      },
     );
   };
 

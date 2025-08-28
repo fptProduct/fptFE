@@ -42,10 +42,11 @@ const ListGlowave = ({
             followersCount={item.followersCount}
             id={item._id}
             utilisateurs={item.members}
-            isOnline={true}
             isSelected={selectedIds.includes(item._id)}
             selectionMode={selectionMode}
             onToggleSelect={onToggleSelect}
+            isOnline={item.isPublished}
+            slug={item.slug}
           />
         ))}
       </div>

@@ -24,7 +24,7 @@ const Choice = ({
       )}
       onClick={onClick}
     >
-      <div className="flex size-[60px] items-center justify-center rounded-[9px] bg-charcoalPurple">
+      <div className="flex size-[60px] items-center justify-center rounded-[9px] bg-charcoalPurple text-lavenderGray">
         <AppIcon src={icon} width={32} height={32} />
       </div>
       <div className="flex flex-1 flex-col justify-center">
