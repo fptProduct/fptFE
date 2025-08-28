@@ -1,10 +1,12 @@
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router";
 
 import CommonButton from "@/components/common/button";
 import CardNotification from "@/components/common/card-notification";
 
 import Pen from "@/assets/pen-icon.svg";
 import Save from "@/assets/save.svg";
+import { RouteNames } from "@/services/app/route-names";
 
 import Tag from "../../notifications-page/tag";
 
@@ -12,9 +14,28 @@ export interface TeamCardProps {
   name: string;
   count: number;
   id: string;
+  slug: string;
 }
 
-const TeamCard = ({ name, count, id }: TeamCardProps) => {
+const TeamCard = ({ name, count, id, slug }: TeamCardProps) => {
+  const navigate = useNavigate();
+  const onEdit = () => {
+    const queryParams = new URLSearchParams({
+      mode: "model",
+      edit: "true",
+      team_id: slug,
+    });
+
+    navigate(
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+      {
+        state: {
+          glowaveId: id,
+        },
+      },
+    );
+  };
+
   return (
     <CardNotification shadow>
       <div className="flex flex-col gap-1">
@@ -34,7 +55,7 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
               toast.success("ID copié");
             }}
           >
-            <p className="line-clamp-1 w-max break-all text-xs text-lavenderGray lg:w-[150px]">
+            <p className="xl line-clamp-1 w-max break-all text-xs text-lavenderGray xl:w-[140px]">
               {id}
             </p>
             <img src={Save} alt="save" className="size-[14px]" />
@@ -42,7 +63,11 @@ const TeamCard = ({ name, count, id }: TeamCardProps) => {
         </div>
 
         <div className="relative">
-          <CommonButton variant="secondary" className="mt-3 w-full">
+          <CommonButton
+            variant="secondary"
+            className="mt-3 w-full"
+            onClick={onEdit}
+          >
             <img src={Pen} alt="pen" />
             <p className="text-base">Modifier</p>
           </CommonButton>

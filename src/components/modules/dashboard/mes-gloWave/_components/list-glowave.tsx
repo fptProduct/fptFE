@@ -32,7 +32,8 @@ const ListGlowave = ({ type, listGlowave, isLoading }: ListGlowaveProps) => {
             followersCount={item.followersCount}
             id={item._id}
             utilisateurs={item.members}
-            isOnline={true}
+            isOnline={item.isPublished}
+            slug={item.slug}
           />
         ))}
       </div>

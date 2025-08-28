@@ -22,8 +22,7 @@ import SelectPicture from "./select-picture";
 
 interface DesignProps {
   avatarPwa: string;
-  profileMode?: "glowave" | "module";
-  isEditMode?: boolean;
+  profileMode?: "glowave" | "model";
   selectedBgColor: string;
   onBgColorChange: (color: string) => void;
   onWidgetBgColorChange?: (color: string) => void;
@@ -40,11 +39,11 @@ interface DesignProps {
     preview: boolean;
   };
   onLockToggle?: (field: string) => void;
+  appName: string;
 }
 
 const DesignPage = ({
   profileMode = "glowave",
-  isEditMode = false,
   selectedBgColor,
   onBgColorChange,
   onWidgetBgColorChange,
@@ -61,6 +60,7 @@ const DesignPage = ({
     preview: false,
   },
   onLockToggle,
+  appName,
 }: DesignProps) => {
   const [showSelectPicture, setShowSelectPicture] = useState(false);
 
@@ -72,8 +72,8 @@ const DesignPage = ({
 
       const savedIcon = localStorage.getItem("customIcon");
       if (savedIcon) {
-        const savedAppName = localStorage.getItem("customAppName") || "GloWave";
-        updateManifestWithIcon(savedIcon, savedAppName);
+        // const savedAppName = localStorage.getItem("customAppName") || "GloWave";
+        updateManifestWithIcon(savedIcon, appName);
       }
     };
 
@@ -93,7 +93,8 @@ const DesignPage = ({
   useLockScroll(showSelectPicture);
 
   const handleFileChange = (url: string) => {
-    updateManifestWithIcon(url, appTitle);
+    // updateManifestWithIcon(url, appTitle);
+    updateManifestWithIcon(url, appName);
     localStorage.setItem("customIcon", url);
   };
   // select Effacer
@@ -102,35 +103,36 @@ const DesignPage = ({
   };
 
   const handleSelectIcon = (icon: string) => {
-    updateManifestWithIcon(icon, appTitle);
+    // updateManifestWithIcon(icon, appTitle);
+    updateManifestWithIcon(icon, appName);
   };
-  const { control, watch, setValue } = useForm();
-  const appTitle = watch("title") || "GloWave";
+  const { control } = useForm();
+  // const appTitle = watch("title") || "GloWave";
 
   useEffect(() => {
-    const savedAppName = localStorage.getItem("customAppName");
-    if (savedAppName) {
-      setAppTitle(savedAppName);
-      setValue("title", savedAppName);
-      updateManifestWithIcon(avatarPwa, savedAppName);
+    // const savedAppName = localStorage.getItem("customAppName");
+    if (appName) {
+      setAppTitle(appName);
+      // setValue("title", savedAppName);
+      updateManifestWithIcon(avatarPwa, appName);
     }
-  }, [setAppTitle, setValue, avatarPwa]);
+  }, [setAppTitle, appName, avatarPwa]);
 
   // Placeholder
   const placeholderApps = Array(3).fill(null);
 
   // Bottom
   const bottomApps = Array(4).fill(null);
-  const isModule = profileMode === "module" && !isEditMode;
+  const isModel = profileMode === "model";
 
   return (
     <>
       <div className="mt-[30px] md:px-0">
         {/* SelectColor Section - Hidden in edit mode */}
 
-        <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
+        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
           {/* icon lock */}
-          {isModule && (
+          {isModel && (
             <div className="flex w-full justify-end">
               <button onClick={() => onLockToggle?.("color")}>
                 <img
@@ -157,11 +159,11 @@ const DesignPage = ({
         {/* input */}
         <div
           className={cn(
-            isModule && "rounded-xl bg-lightGray p-3",
+            isModel && "rounded-xl bg-lightGray p-3",
             "mt-6 flex flex-col gap-1 md:mt-[30px]",
           )}
         >
-          {isModule && (
+          {isModel && (
             <div className="flex w-full justify-end">
               <button onClick={() => onLockToggle?.("title")}>
                 <img
@@ -188,10 +190,11 @@ const DesignPage = ({
                     placeholder="Titre de votre GloWave"
                     error={error?.message}
                     isShowClear
+                    value={appName}
                     onChange={(e) => {
                       field.onChange(e);
-                      setAppTitle(e.target.value);
-                      localStorage.setItem("customAppName", e.target.value);
+                      // setAppTitle(e.target.value);
+                      // localStorage.setItem("customAppName", e.target.value);
                       updateManifestWithIcon(avatarPwa, e.target.value);
                       onAppNameChange?.(e.target.value);
                     }}
@@ -206,10 +209,10 @@ const DesignPage = ({
         <div
           className={cn(
             "mb-16 mt-6 flex flex-col gap-1 sm:mb-0 md:mt-[30px]",
-            isModule && "h-full rounded-xl bg-lightGray p-3",
+            isModel && "h-full rounded-xl bg-lightGray p-3",
           )}
         >
-          {isModule && (
+          {isModel && (
             <div className="flex w-full justify-end">
               <button onClick={() => onLockToggle?.("preview")}>
                 <img
@@ -291,9 +294,12 @@ const DesignPage = ({
                             />
                           </div>
                           <p className="mt-1 text-xs font-medium">
-                            {appTitle.length > 8
+                            {/* {appTitle.length > 8
                               ? appTitle.slice(0, 7) + "..."
-                              : appTitle}
+                              : appTitle} */}
+                            {appName.length > 8
+                              ? appName.slice(0, 7) + "..."
+                              : appName}
                           </p>
                         </div>
                       </div>
