@@ -3,6 +3,8 @@ import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
+import { Loading } from "@/components/common/loading";
+import PopupActionConfirm from "@/components/common/popup-action-confirm";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
@@ -48,6 +50,7 @@ const CreateGlowave = () => {
   const { setGlowaves } = useMembershipStore();
   const location = useLocation();
 
+  const [showConfirmPopup, setShowConfirmPopup] = useState(false);
   const [contactEnabled, setContactEnabled] = useState<boolean>(false);
   const [appName, setAppName] = useState<string>("GloWave");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -199,6 +202,7 @@ const CreateGlowave = () => {
   }, [isEditMode, userId]);
 
   const onSubmit = async () => {
+    setIsSubmitting(true);
     const submitDataGlowave: CreateGlowaveRequest = {
       // profil
       name: formValues.name.trim(),
@@ -312,8 +316,8 @@ const CreateGlowave = () => {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
-        navigate(RouteNames.MesGloWave);
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        setShowConfirmPopup(true);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -626,9 +630,7 @@ const CreateGlowave = () => {
               }}
               disabled={isSubmitting}
             >
-              <p className="text-base font-normal">
-                {isSubmitting ? "Création en cours..." : "Publier"}
-              </p>
+              <p className="text-base font-normal">Publier</p>
             </CommonButton>
           </div>
 
@@ -640,9 +642,7 @@ const CreateGlowave = () => {
             }}
             disabled={isSubmitting}
           >
-            <p className="text-base font-normal">
-              {isSubmitting ? "Création en cours..." : "Publier"}
-            </p>
+            <p className="text-base font-normal">Publier</p>
           </CommonButton>
         </div>
         <ButtonNavbarMobile
@@ -743,6 +743,35 @@ const CreateGlowave = () => {
           </div>
         </div>
       </div>
+
+      {/* Loading Overlay */}
+      {isSubmitting && (
+        <div className="fixed inset-0 z-[100] bg-black/40">
+          <div className="flex h-full w-full flex-col items-center justify-center">
+            <Loading />
+            <p className="mt-3 text-base font-medium text-lavenderGray">
+              Votre GloWave est en cours de publication
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Popup */}
+      <PopupActionConfirm
+        isOpen={showConfirmPopup}
+        title="Votre GloWave est en ligne !"
+        description="Souhaitez vous rajouter une carte PVC ?"
+        cancelText="Non merci !"
+        confirmText="Commander ma carte"
+        onCancel={() => {
+          setShowConfirmPopup(false);
+          navigate(RouteNames.MesGloWave);
+        }}
+        onConfirm={() => {
+          setShowConfirmPopup(false);
+          navigate(RouteNames.Dumb);
+        }}
+      />
     </>
   );
 };

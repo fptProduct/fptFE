@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,6 +11,7 @@ import SubscriptionPricing from "@/components/app/popup-subcription/components/s
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
+import DeleteCard from "@/components/common/delete-card";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 import PackProgress from "@/components/modules/dashboard/_components/pack-progress";
@@ -29,7 +31,9 @@ import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
+import { GlowaveActions } from "@/services/glowave/actions";
 import { useMembershipStore } from "@/services/membership/stores";
+import { handleError } from "@/utils";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -65,6 +69,42 @@ const MesGloWare = () => {
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [allItemIds, setAllItemIds] = useState<string[]>([]);
+  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
+  const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
+
+  const onDeleteSelected = async () => {
+    if (selectedItems.length === 0) return;
+
+    if (activeTab === "glowave") {
+      try {
+        await GlowaveActions.DeleteGlowave({ glowaveIds: selectedItems });
+        toast.success("Suppression réussie");
+        setSelectedItems([]);
+      } catch (error) {
+        handleError(error);
+      }
+    }
+    // else {
+    //   try {
+    //     await GlowaveActions.DeleteGlowave({ id: selectedItems });
+    //     toast.success("Suppression réussie");
+    //     setSelectedItems([]);
+    //   } catch (error) {
+    //     handleError(error);
+    //   }
+    // }
+  };
+  const handleIdsLoaded = useCallback((id: string[]) => {
+    setAllItemIds((prev) => {
+      if (prev.length === id.length && prev.every((v, i) => v === id[i])) {
+        return prev;
+      }
+      return id;
+    });
+  }, []);
 
   const navigate = useNavigate();
 
@@ -86,6 +126,7 @@ const MesGloWare = () => {
       replace: true,
     });
     setActiveTab(tab);
+    setSelectedItems([]);
   };
 
   return (
@@ -241,11 +282,18 @@ const MesGloWare = () => {
                   >
                     Annuler
                   </button>
-                  <button className="input-gradient input-border flex size-9 w-24 items-center justify-center rounded-xl border text-sm text-lavenderGray">
+                  <button
+                    className="input-gradient input-border flex size-9 w-24 items-center justify-center rounded-xl border text-sm text-lavenderGray"
+                    onClick={() =>
+                      setSelectedItems((prev) =>
+                        prev.length === allItemIds.length ? [] : allItemIds,
+                      )
+                    }
+                  >
                     Tout sélect
                   </button>
                   <p className="text-sm text-lavenderGray">
-                    1 items sélectionné
+                    {selectedItems.length} items sélectionné
                   </p>
                 </motion.div>
               )}
@@ -258,17 +306,49 @@ const MesGloWare = () => {
             <ButtonAction
               icon={<img src={Delete} width={14} height={14} />}
               className="size-9"
+              disabled={selectedItems.length === 0}
+              onClick={handleOpenDeleteCard}
             />
           </div>
         </div>
 
         {activeTab === "glowave" ? (
-          <MesGlowaves />
+          <MesGlowaves
+            selectionMode={showSelectionBar}
+            selectedIds={selectedItems}
+            onToggleSelect={(id: string) => {
+              // Auto-enable selection mode on first click
+              if (!showSelectionBar) setShowSelectionBar(true);
+              setSelectedItems((prev) =>
+                prev.includes(id)
+                  ? prev.filter((x) => x !== id)
+                  : [...prev, id],
+              );
+            }}
+            onIdsLoaded={handleIdsLoaded}
+          />
         ) : (
           <div className="mt-9">
             <TeamList />
           </div>
         )}
+        {/* Delete selected overlay */}
+        <div
+          className={
+            isOpenDeleteCard
+              ? "fixed inset-0 z-50 block"
+              : "pointer-events-none fixed inset-0 z-50 hidden"
+          }
+          onClick={handleCloseDeleteCard}
+        >
+          <div className="fixed inset-0 bg-black/50" />
+          <DeleteCard
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            title="Supprimer les éléments sélectionnés"
+            onClose={handleCloseDeleteCard}
+            handleDelete={onDeleteSelected}
+          />
+        </div>
       </div>
     </div>
   );

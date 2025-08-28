@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -10,7 +10,19 @@ const LIMIT = 20;
 const IS_ONLINE = true;
 const IS_OFFLINE = false;
 
-const MesGlowaves = () => {
+interface MesGlowavesProps {
+  selectionMode?: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  onIdsLoaded?: (ids: string[]) => void;
+}
+
+const MesGlowaves = ({
+  selectionMode,
+  selectedIds = [],
+  onToggleSelect,
+  onIdsLoaded,
+}: MesGlowavesProps) => {
   const handleError = useHandleError();
   const [glowaveOnline, setGlowaveOnline] = useState<Glowave[] | null>(null);
   const [glowaveOffline, setGlowaveOffline] = useState<Glowave[] | null>(null);
@@ -54,7 +66,26 @@ const MesGlowaves = () => {
 
     fetchGlowaveOnline();
     fetchGlowaveOffline();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Notify parent of all IDs when data changes
+  const lastIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    const onlineIds = (glowaveOnline || []).map((g) => g._id);
+    const offlineIds = (glowaveOffline || []).map((g) => g._id);
+    const nextIds = [...onlineIds, ...offlineIds];
+
+    // Only notify if changed (length or any element differs)
+    const prev = lastIdsRef.current;
+    const changed =
+      prev.length !== nextIds.length || prev.some((id, i) => id !== nextIds[i]);
+
+    if (changed) {
+      lastIdsRef.current = nextIds;
+      onIdsLoaded?.(nextIds);
+    }
+  }, [glowaveOnline, glowaveOffline, onIdsLoaded]);
 
   return (
     <div className="flex w-full flex-col gap-6 lg:mt-9">
@@ -65,6 +96,9 @@ const MesGlowaves = () => {
           type="online"
           listGlowave={glowaveOnline || []}
           isLoading={isLoadingOnline}
+          selectionMode={selectionMode}
+          selectedIds={selectedIds}
+          onToggleSelect={onToggleSelect}
         />
       </div>
 
@@ -75,6 +109,9 @@ const MesGlowaves = () => {
           type="offline"
           listGlowave={glowaveOffline || []}
           isLoading={isLoadingOffline}
+          selectionMode={selectionMode}
+          selectedIds={selectedIds}
+          onToggleSelect={onToggleSelect}
         />
       </div>
     </div>

@@ -8,9 +8,19 @@ interface ListGlowaveProps {
   type: "online" | "offline";
   listGlowave: Glowave[];
   isLoading?: boolean;
+  selectionMode?: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
 }
 
-const ListGlowave = ({ type, listGlowave, isLoading }: ListGlowaveProps) => {
+const ListGlowave = ({
+  type,
+  listGlowave,
+  isLoading,
+  selectionMode,
+  selectedIds = [],
+  onToggleSelect,
+}: ListGlowaveProps) => {
   return (
     <div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -33,6 +43,9 @@ const ListGlowave = ({ type, listGlowave, isLoading }: ListGlowaveProps) => {
             id={item._id}
             utilisateurs={item.members}
             isOnline={true}
+            isSelected={selectedIds.includes(item._id)}
+            selectionMode={selectionMode}
+            onToggleSelect={onToggleSelect}
           />
         ))}
       </div>
