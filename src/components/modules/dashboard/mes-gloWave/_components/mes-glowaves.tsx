@@ -1,10 +1,36 @@
-import { useFetchListGlowave } from "@/services/glowave/hooks";
+import { useEffect } from "react";
+
+import type { Glowave } from "@/services/glowave/types";
 
 import ListGlowave from "./list-glowave";
 
-const MesGlowaves = () => {
-  const { glowaveOnline, glowaveOffline, isLoadingOnline, isLoadingOffline } =
-    useFetchListGlowave();
+interface MesGlowavesProps {
+  selectionMode?: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  glowaveOnline: Glowave[] | null;
+  glowaveOffline: Glowave[] | null;
+  isLoadingOnline: boolean;
+  isLoadingOffline: boolean;
+  fetchGlowaveOffline: () => void;
+  fetchGlowaveOnline: () => void;
+}
+
+const MesGlowaves = ({
+  selectionMode,
+  selectedIds = [],
+  onToggleSelect,
+  glowaveOnline,
+  glowaveOffline,
+  isLoadingOnline,
+  isLoadingOffline,
+  fetchGlowaveOnline,
+  fetchGlowaveOffline,
+}: MesGlowavesProps) => {
+  useEffect(() => {
+    fetchGlowaveOffline();
+    fetchGlowaveOnline();
+  }, []);
 
   return (
     <div className="flex w-full flex-col gap-6 lg:mt-9">
@@ -15,6 +41,9 @@ const MesGlowaves = () => {
           type="online"
           listGlowave={glowaveOnline || []}
           isLoading={isLoadingOnline}
+          selectionMode={selectionMode}
+          selectedIds={selectedIds}
+          onToggleSelect={onToggleSelect}
         />
       </div>
 
@@ -25,6 +54,9 @@ const MesGlowaves = () => {
           type="offline"
           listGlowave={glowaveOffline || []}
           isLoading={isLoadingOffline}
+          selectionMode={selectionMode}
+          selectedIds={selectedIds}
+          onToggleSelect={onToggleSelect}
         />
       </div>
     </div>

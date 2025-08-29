@@ -6,6 +6,8 @@ import {
   CreateGlowaveResponse,
   CreateGlowaveTemplatesRequest,
   CreateGlowaveTemplatesResponse,
+  DeleteGlowaveRequest,
+  DeleteGlowaveTemplatesRequest,
   GetDetailGlowaveResponse,
   GetGlowaveRequest,
   GetGlowaveResponse,
@@ -61,6 +63,7 @@ export const GlowaveActions = {
     );
     return res.data;
   },
+
   GetGlowaveTemplates: async (data: GetGlowaveRequest) => {
     const res = await axios.get<GetGlowaveTemplatesResponse>(
       GlowaveEndPoints.GetGlowaveTemplates,
@@ -74,6 +77,21 @@ export const GlowaveActions = {
     );
     return res.data;
   },
+
+  DeleteGlowave: async (data: DeleteGlowaveRequest) => {
+    const res = await axios.delete(GlowaveEndPoints.DeleteGlowave, {
+      data,
+    });
+    return res.data;
+  },
+
+  DeleteGlowaveTemplates: async (data: DeleteGlowaveTemplatesRequest) => {
+    const res = await axios.delete(GlowaveEndPoints.DeleteGlowaveTemplates, {
+      data,
+    });
+    return res.data;
+  },
+
   GetGlowaveTemplatesDetail: async (id: string) => {
     const res = await axios.get<GetGlowaveTemplatesDetail>(
       GlowaveEndPoints.GetGlowaveTemplatesDetail.replace(":id", id),

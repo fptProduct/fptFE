@@ -262,6 +262,27 @@ export type GetGlowaveTemplatesResponse = {
   payload: PayloadGetGlowaveTemplates;
 };
 
+// Delete glowave
+export type DeleteGlowaveRequest = {
+  glowaveIds: string[];
+};
+
+export type DeleteGlowaveTemplatesRequest = {
+  glowaveTemplateIds: string[];
+};
+
+export type PayLoadDeleteGlowave = {
+  deleted: string[];
+  totalGlowaves: number;
+  usedGlowaves: number;
+};
+
+export type DeleteGlowaveResponse = {
+  status: number;
+  message: string;
+  payload: PayLoadDeleteGlowave;
+};
+
 // get glowave template detail
 export type PayloadGlowaveTemplatesDetail = {
   _id: string;

@@ -416,6 +416,10 @@ button:focus-visible {
   border: 1px solid rgba(52, 211, 153, 1);
 }
 
+.card-border-7 {
+  border: 1px solid rgba(255, 255, 255, 0.06)
+}
+
 .pagination-gradient {
   background: linear-gradient(180deg,
       #7700ff 0%,

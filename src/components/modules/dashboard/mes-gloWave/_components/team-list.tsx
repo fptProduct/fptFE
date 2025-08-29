@@ -1,22 +1,36 @@
+import { useEffect } from "react";
+
 import { Loading } from "@/components/common/loading";
 
-import { useFetchListGlowaveTemplates } from "@/services/glowave/hooks";
+import { GlowaveTemplates } from "@/services/glowave/types";
 
 import TeamCard from "./team-items";
 
-export interface Team {
-  name: string;
-  count: number;
-  id: string;
+export interface TeamListProps {
+  glowaveTemplates: GlowaveTemplates[];
+  selectionMode?: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  fetchGlowaveTemplates: () => void;
+  isLoadingTemplates: boolean;
 }
 
-export const TeamList = () => {
-  const { isLoading, glowaveTemplates } = useFetchListGlowaveTemplates();
+export const TeamList = ({
+  selectionMode,
+  selectedIds = [],
+  onToggleSelect,
+  glowaveTemplates,
+  fetchGlowaveTemplates,
+  isLoadingTemplates,
+}: TeamListProps) => {
+  useEffect(() => {
+    fetchGlowaveTemplates();
+  }, []);
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {isLoading && <Loading className="col-span-3" />}
-      {glowaveTemplates?.length === 0 && !isLoading && (
+      {isLoadingTemplates && <Loading className="col-span-3" />}
+      {glowaveTemplates?.length === 0 && !isLoadingTemplates && (
         <p className="col-span-3 text-center text-sm font-medium text-lavenderGray">
           Aucun glowave template.
         </p>
@@ -28,6 +42,9 @@ export const TeamList = () => {
           count={team.glowavesCount}
           id={team._id}
           slug={team.slug}
+          selectionMode={selectionMode}
+          isSelected={selectedIds.includes(team._id)}
+          onToggleSelect={onToggleSelect}
         />
       ))}
     </div>

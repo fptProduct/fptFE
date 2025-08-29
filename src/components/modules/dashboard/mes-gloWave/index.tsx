@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
@@ -10,6 +11,7 @@ import SubscriptionPricing from "@/components/app/popup-subcription/components/s
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
+import DeleteCard from "@/components/common/delete-card";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 import PackProgress from "@/components/modules/dashboard/_components/pack-progress";
@@ -29,7 +31,14 @@ import Plus from "@/assets/plus-icon.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
+import { GlowaveActions } from "@/services/glowave/actions";
+import {
+  GetGlowaveRequest,
+  Glowave,
+  GlowaveTemplates,
+} from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
+import { handleError } from "@/utils";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -50,7 +59,26 @@ const tabs = [
   { id: "model" as TabType, label: "Mes modèles" },
 ];
 
+const LIMIT = 40;
+const IS_ONLINE = true;
+const IS_OFFLINE = false;
+const IS_PUBLISHED = true;
+
 const MesGloWare = () => {
+  const navigate = useNavigate();
+
+  const { setGlowaves } = useMembershipStore();
+  const [glowaveOnline, setGlowaveOnline] = useState<Glowave[] | null>(null);
+  const [glowaveOffline, setGlowaveOffline] = useState<Glowave[] | null>(null);
+  const [isLoadingOnline, setIsLoadingOnline] = useState(false);
+  const [isLoadingOffline, setIsLoadingOffline] = useState(false);
+  const page = 1;
+
+  const [glowaveTemplates, setGlowaveTemplates] = useState<GlowaveTemplates[]>(
+    [],
+  );
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
+
   const { usedGlowaves, totalGlowaves } = useMembershipStore();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const location = useLocation();
@@ -65,12 +93,94 @@ const MesGloWare = () => {
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
+  const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
 
-  const navigate = useNavigate();
+  const fetchGlowaveOnline = async () => {
+    const dataRequest: GetGlowaveRequest = {
+      limit: LIMIT,
+      page: page,
+      isPublished: IS_ONLINE,
+    };
+    try {
+      setIsLoadingOnline(true);
+      const res = await GlowaveActions.GetGlowave(dataRequest);
+      setGlowaveOnline(res.payload.data);
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsLoadingOnline(false);
+    }
+  };
+
+  const fetchGlowaveOffline = async () => {
+    const dataRequest: GetGlowaveRequest = {
+      limit: LIMIT,
+      page: page,
+      isPublished: IS_OFFLINE,
+    };
+    try {
+      setIsLoadingOffline(true);
+      const res = await GlowaveActions.GetGlowave(dataRequest);
+      setGlowaveOffline(res.payload.data);
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsLoadingOffline(false);
+    }
+  };
+
+  const fetchGlowaveTemplates = async () => {
+    const dataRequest: GetGlowaveRequest = {
+      limit: LIMIT,
+      page: page,
+      isPublished: IS_PUBLISHED,
+    };
+    try {
+      setIsLoadingTemplates(true);
+      const res = await GlowaveActions.GetGlowaveTemplates(dataRequest);
+      setGlowaveTemplates(res.payload.data);
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsLoadingTemplates(false);
+    }
+  };
+
+  //  Delete Glowave
+  const onDeleteSelected = async () => {
+    if (selectedItems.length === 0) return;
+
+    if (activeTab === "glowave") {
+      try {
+        const res = await GlowaveActions.DeleteGlowave({
+          glowaveIds: selectedItems,
+        });
+        toast.success("Suppression réussie");
+        setSelectedItems([]);
+        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        fetchGlowaveOnline();
+        fetchGlowaveOffline();
+      } catch (error) {
+        handleError(error);
+      }
+    } else {
+      try {
+        await GlowaveActions.DeleteGlowaveTemplates({
+          glowaveTemplateIds: selectedItems,
+        });
+        toast.success("Suppression réussie");
+        setSelectedItems([]);
+        fetchGlowaveTemplates();
+      } catch (error) {
+        handleError(error);
+      }
+    }
+  };
 
   const remaining = totalGlowaves - usedGlowaves;
-
-  useLockScroll(isSelectPopupOpen || isShowSubscription);
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
@@ -86,7 +196,30 @@ const MesGloWare = () => {
       replace: true,
     });
     setActiveTab(tab);
+    setSelectedItems([]);
   };
+
+  const handleSelectAll = () => {
+    if (activeTab === "glowave") {
+      const allIds = [
+        ...(glowaveOnline || []).map((g) => g._id),
+        ...(glowaveOffline || []).map((g) => g._id),
+      ];
+      setSelectedItems((prev) => (prev.length === allIds.length ? [] : allIds));
+    } else {
+      const allIds = (glowaveTemplates || []).map((t) => t._id);
+      setSelectedItems((prev) => (prev.length === allIds.length ? [] : allIds));
+    }
+  };
+
+  const toggleSelect = (id: string) => {
+    if (!showSelectionBar) setShowSelectionBar(true);
+    setSelectedItems((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  useLockScroll(isSelectPopupOpen || isShowSubscription);
 
   return (
     <div className="min-h-screen">
@@ -241,11 +374,14 @@ const MesGloWare = () => {
                   >
                     Annuler
                   </button>
-                  <button className="input-gradient input-border flex size-9 w-24 items-center justify-center rounded-xl border text-sm text-lavenderGray">
+                  <button
+                    className="input-gradient input-border flex size-9 w-24 items-center justify-center rounded-xl border text-sm text-lavenderGray"
+                    onClick={handleSelectAll}
+                  >
                     Tout sélect
                   </button>
                   <p className="text-sm text-lavenderGray">
-                    1 items sélectionné
+                    {selectedItems.length} items sélectionné
                   </p>
                 </motion.div>
               )}
@@ -258,17 +394,53 @@ const MesGloWare = () => {
             <ButtonAction
               icon={<img src={Delete} width={14} height={14} />}
               className="size-9"
+              disabled={selectedItems.length === 0}
+              onClick={handleOpenDeleteCard}
             />
           </div>
         </div>
 
         {activeTab === "glowave" ? (
-          <MesGlowaves />
+          <MesGlowaves
+            selectionMode={showSelectionBar}
+            selectedIds={selectedItems}
+            onToggleSelect={(id: string) => toggleSelect(id)}
+            glowaveOnline={glowaveOnline}
+            glowaveOffline={glowaveOffline}
+            isLoadingOnline={isLoadingOnline}
+            isLoadingOffline={isLoadingOffline}
+            fetchGlowaveOffline={fetchGlowaveOffline}
+            fetchGlowaveOnline={fetchGlowaveOnline}
+          />
         ) : (
           <div className="mt-9">
-            <TeamList />
+            <TeamList
+              glowaveTemplates={glowaveTemplates}
+              fetchGlowaveTemplates={fetchGlowaveTemplates}
+              isLoadingTemplates={isLoadingTemplates}
+              selectionMode={showSelectionBar}
+              selectedIds={selectedItems}
+              onToggleSelect={(id: string) => toggleSelect(id)}
+            />
           </div>
         )}
+        {/* Delete selected overlay */}
+        <div
+          className={
+            isOpenDeleteCard
+              ? "fixed inset-0 z-50 block"
+              : "pointer-events-none fixed inset-0 z-50 hidden"
+          }
+          onClick={handleCloseDeleteCard}
+        >
+          <div className="fixed inset-0 bg-black/50" />
+          <DeleteCard
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            title="Supprimer les éléments sélectionnés"
+            onClose={handleCloseDeleteCard}
+            handleDelete={onDeleteSelected}
+          />
+        </div>
       </div>
     </div>
   );
