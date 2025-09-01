@@ -1,3 +1,3 @@
 export const MembershipEndPoints = {
-  GetMembership: "/memberships/overview",
+  GetMembership: "/client/memberships/overview",
 };

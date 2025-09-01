@@ -319,6 +319,8 @@ export type GetGlowaveTemplatesDetail = {
 };
 
 // update glowave template
-
 export type UpdateGlowaveTemplatesRequest = CreateGlowaveTemplatesRequest;
 export type UpdateGlowaveTemplatesResponse = CreateGlowaveTemplatesResponse;
+
+// public glowave
+export type PublicGlowaveResponse = GetDetailGlowaveResponse;

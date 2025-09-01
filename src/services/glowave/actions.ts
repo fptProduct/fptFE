@@ -13,6 +13,7 @@ import {
   GetGlowaveResponse,
   GetGlowaveTemplatesDetail,
   GetGlowaveTemplatesResponse,
+  PublicGlowaveResponse,
   UpdateGlowaveRequest,
   UpdateGlowaveResponse,
   UpdateGlowaveTemplatesRequest,
@@ -106,6 +107,13 @@ export const GlowaveActions = {
     const res = await axios.put<UpdateGlowaveTemplatesResponse>(
       GlowaveEndPoints.UpdateGlowaveTemplates.replace(":id", id),
       data,
+    );
+    return res.data;
+  },
+
+  PublicGlowave: async (id: string) => {
+    const res = await axios.get<PublicGlowaveResponse>(
+      GlowaveEndPoints.PublicGlowave.replace(":id", id),
     );
     return res.data;
   },
