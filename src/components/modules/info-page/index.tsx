@@ -5,6 +5,7 @@ import AppIcon from "@/components/app/app-icon";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -26,6 +27,7 @@ export type BasicInfo = {
 };
 
 const InfoPage = () => {
+  const handleError = useHandleError();
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const navigate = useNavigate();
@@ -67,7 +69,11 @@ const InfoPage = () => {
         setSelectedIconColor(res.payload.config.logoColor);
         setPreview(res.payload.avatar);
       } catch (error: any) {
-        setStatus(error.response?.status);
+        if (error.response?.status === 404) {
+          setStatus(404);
+        } else {
+          handleError(error);
+        }
       }
     };
 
@@ -119,7 +125,7 @@ const InfoPage = () => {
     );
   };
 
-  if (status === 400 || status === 404) {
+  if (status === 404) {
     return <NotFoundPage />;
   }
 

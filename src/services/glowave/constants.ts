@@ -8,4 +8,6 @@ export const GlowaveEndPoints = {
   GetGlowaveTemplatesDetail: "/client/glowave-templates/:id",
   UpdateGlowaveTemplates: "/client/glowave-templates/:id",
   PublicGlowave: "glowaves/:id",
+  DeleteGlowave: "/client/glowaves",
+  DeleteGlowaveTemplates: "/client/glowave-templates",
 };
