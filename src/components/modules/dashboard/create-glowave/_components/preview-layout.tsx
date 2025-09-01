@@ -12,7 +12,7 @@ import { getColorScheme } from "@/utils/colorScheme";
 import ExchangePopup from "./exchange-popup";
 import QrPopup from "./qr-popup";
 
-interface MobilePreviewLayoutProps {
+interface PreviewLayoutProps {
   name?: string;
   bio?: string;
   preview?: string | null;
@@ -29,7 +29,7 @@ interface MobilePreviewLayoutProps {
   }[];
 }
 
-const MobilePreviewLayout = ({
+const PreviewLayout = ({
   name,
   bio,
   preview,
@@ -39,7 +39,7 @@ const MobilePreviewLayout = ({
   selectedSocialNetworks,
   widgetTextColor = "#ffffff",
   onClose,
-}: MobilePreviewLayoutProps) => {
+}: PreviewLayoutProps) => {
   const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
 
@@ -49,7 +49,7 @@ const MobilePreviewLayout = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col md:hidden"
+      className="fixed inset-0 z-50 flex flex-col"
       style={{ backgroundColor }}
     >
       {/* Header */}
@@ -65,7 +65,7 @@ const MobilePreviewLayout = ({
       </div>
 
       {/* Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-6 pb-24 scrollbar-hide">
+      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto px-3 py-6 pb-24 scrollbar-hide">
         <div
           className={cn(
             "flex w-full items-center justify-between px-4",
@@ -120,7 +120,7 @@ const MobilePreviewLayout = ({
                   key={item.name}
                   src={item.image}
                   // alt={item.name}
-                  className="size-5"
+                  className="size-5 cursor-not-allowed"
                 />
               ))}
               {selectedSocialNetworks.length > 5 && (
@@ -136,7 +136,7 @@ const MobilePreviewLayout = ({
         <div className="mt-8 flex w-full flex-col space-y-3">
           <button
             className={cn(
-              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+              "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
             )}
@@ -159,7 +159,7 @@ const MobilePreviewLayout = ({
           />
           <button
             className={cn(
-              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+              "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
             )}
@@ -175,7 +175,7 @@ const MobilePreviewLayout = ({
         <div className="mt-6 flex gap-3">
           <button
             className={cn(
-              "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+              "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
             )}
@@ -206,7 +206,7 @@ const MobilePreviewLayout = ({
             {widgets.map((widget, idx) => (
               <div
                 key={idx}
-                className="relative rounded-xl px-4 py-3 text-center"
+                className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center"
                 style={{
                   backgroundColor: widgetBackgroundColor,
                   color: widgetTextColor,
@@ -234,4 +234,4 @@ const MobilePreviewLayout = ({
   );
 };
 
-export default MobilePreviewLayout;
+export default PreviewLayout;

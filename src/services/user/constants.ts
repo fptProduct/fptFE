@@ -1,5 +1,5 @@
 export const UserEndPoints = {
-  GetMe: "/me",
-  UpdateMe: "/me",
-  BuyMemberShip: "/me/buy-membership",
+  GetMe: "/client/me",
+  UpdateMe: "/client/me",
+  BuyMemberShip: "/client/me/buy-membership",
 };

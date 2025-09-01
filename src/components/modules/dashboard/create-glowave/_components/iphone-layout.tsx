@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
-import PwaInstallButton from "@/components/common/pwa-install-button";
 
+// import PwaInstallButton from "@/components/common/pwa-install-button";
 import Iphone from "@/assets/iphone.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ const IphoneLayout = ({
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
-  const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
+  // const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
     <div className="flex w-[300px] justify-center py-5 xl:w-[400px]">
@@ -144,7 +144,7 @@ const IphoneLayout = ({
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
                   <img
-                    className="size-5"
+                    className="size-5 cursor-not-allowed"
                     alt={item.name}
                     key={item.name}
                     src={item.image}
@@ -162,12 +162,12 @@ const IphoneLayout = ({
             <div className="mt-6 flex w-full flex-col space-y-3 px-4">
               <button
                 className={cn(
-                  "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                   "px-4 py-2",
                 )}
-                onClick={() => setIsPwaPopupOpen(true)}
+                // onClick={() => setIsPwaPopupOpen(true)}
               >
                 <AppIcon
                   src="/assets/download-icon.svg#id"
@@ -176,16 +176,16 @@ const IphoneLayout = ({
                 />
                 <p className="text-sm">Installer l'application</p>
               </button>
-              <PwaInstallButton
+              {/* <PwaInstallButton
                 isOpen={isPwaPopupOpen}
                 onClose={() => setIsPwaPopupOpen(false)}
                 avatar={avatar}
                 name={name}
-              />
+              /> */}
 
               <button
                 className={cn(
-                  "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                 )}
@@ -202,7 +202,7 @@ const IphoneLayout = ({
               <div className="mt-4 flex gap-3">
                 <button
                   className={cn(
-                    "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+                    "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
                     btnLightBg,
                     textMain,
                   )}
@@ -240,7 +240,7 @@ const IphoneLayout = ({
                 {widgets.map((widget, id) => (
                   <div
                     key={id}
-                    className="relative rounded-xl px-4 py-3 text-center text-white"
+                    className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center text-white"
                     style={{
                       backgroundColor: widgetBackgroundColor,
                       color: widgetTextColor,

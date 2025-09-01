@@ -18,12 +18,14 @@ interface OptionsPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onOptionSelect?: (option: string) => void;
+  id: string;
 }
 
 const OptionsPopup = ({
   isOpen,
   onClose,
   onOptionSelect,
+  id,
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -117,7 +119,7 @@ const OptionsPopup = ({
   // Choose menu settings
   const menuItems = isEditMode ? editModeMenuItems : defaultMenuItems;
 
-  const gwcId = "ID GWC-846964268-G1";
+  const gwcId = id;
 
   if (!isOpen) return null;
 
@@ -137,9 +139,9 @@ const OptionsPopup = ({
           <div className="relative flex flex-col gap-1 p-2">
             {/* Header */}
             <div className="mb-2 flex w-full justify-between px-2">
-              <h2 className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-white">
                 Voir les options
-              </h2>
+              </p>
               <CloseButton onClose={onClose} />
             </div>
 
@@ -163,13 +165,15 @@ const OptionsPopup = ({
             ))}
 
             {/* Footer with ID */}
-            <button
-              className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
-              onClick={() => navigator.clipboard.writeText(gwcId)}
-            >
-              <img src={Save} alt="" className="size-4" />
-              <span className="text-sm text-white">{gwcId}</span>
-            </button>
+            {id && (
+              <button
+                className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
+                onClick={() => navigator.clipboard.writeText(gwcId)}
+              >
+                <img src={Save} alt="" className="size-4" />
+                <span className="text-sm text-white">{gwcId}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -15,6 +15,7 @@ import Share from "@/assets/share.svg";
 import Sheet from "@/assets/sheet.svg";
 import Widget from "@/assets/widget.svg";
 import useHandleError from "@/hooks/use-handle-error";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
@@ -34,6 +35,7 @@ import DesignPage from "./_components/design";
 import GlowaveType from "./_components/glowave-type";
 import IphoneLayout from "./_components/iphone-layout";
 import OptionsPopup from "./_components/options-popup";
+import PreviewLayout from "./_components/preview-layout";
 import Profil from "./_components/profil";
 import QrPopup from "./_components/qr-popup";
 import WidgetPage from "./_components/widget";
@@ -62,6 +64,8 @@ const CreateGlowave = () => {
     location.state?.modelName || "",
   );
   const id = location.state?.glowaveId || "";
+  const [showPreview, setShowPreview] = useState(false);
+  useLockScroll(showPreview);
 
   // Lock states for model
   const [lockStates, setLockStates] = useState({
@@ -152,10 +156,10 @@ const CreateGlowave = () => {
               glowaveData.config.themeColor || selectedBgColor,
             );
             setSelectedWidgetBgColor(
-              glowaveData.config.logoColor || selectedWidgetBgColor,
+              glowaveData.config.widgetColor || selectedWidgetBgColor,
             );
             setSelectedIconColor(
-              glowaveData.config.widgetColor || selectedIconColor,
+              glowaveData.config.logoColor || selectedIconColor,
             );
             setPreviewPwa(glowaveData.config.logo || null);
           }
@@ -228,11 +232,11 @@ const CreateGlowave = () => {
                 selectedBgColor,
             );
             setSelectedWidgetBgColor(
-              glowaveTemplatesData.config.value.logoColor.value ||
+              glowaveTemplatesData.config.value.widgetColor.value ||
                 selectedWidgetBgColor,
             );
             setSelectedIconColor(
-              glowaveTemplatesData.config.value.widgetColor.value ||
+              glowaveTemplatesData.config.value.logoColor.value ||
                 selectedIconColor,
             );
             setPreviewPwa(glowaveTemplatesData.config.value.logo.value || null);
@@ -307,8 +311,8 @@ const CreateGlowave = () => {
       config: {
         name: appName,
         themeColor: selectedBgColor.toUpperCase(),
-        widgetColor: selectedIconColor,
-        logoColor: selectedWidgetBgColor,
+        widgetColor: selectedWidgetBgColor,
+        logoColor: selectedIconColor,
         logo: previewPwa || "",
       },
       // contact
@@ -380,11 +384,11 @@ const CreateGlowave = () => {
             isLocked: lockStates.designColor,
           },
           widgetColor: {
-            value: selectedIconColor,
+            value: selectedWidgetBgColor,
             isLocked: lockStates.designColor,
           },
           logoColor: {
-            value: selectedWidgetBgColor,
+            value: selectedIconColor,
             isLocked: lockStates.designColor,
           },
           logo: {
@@ -530,7 +534,7 @@ const CreateGlowave = () => {
     switch (optionId) {
       case "view-app":
         // Navigate to the info page with a default user ID for preview
-        navigate(`/info/user-3`);
+        setShowPreview(true);
         break;
       case "user-management":
         // Handle user management
@@ -708,6 +712,7 @@ const CreateGlowave = () => {
                 isOpen={showOptionsPopup}
                 onClose={() => setShowOptionsPopup(false)}
                 onOptionSelect={handleOptionSelect}
+                id={id}
               />
             </div>
             <CommonButton
@@ -750,16 +755,7 @@ const CreateGlowave = () => {
             <p className="text-base font-normal">Publier</p>
           </CommonButton>
         </div>
-        <ButtonNavbarMobile
-          name={formValues.name}
-          bio={formValues.bio}
-          preview={preview}
-          backgroundColor={selectedBgColor}
-          widgets={widgets}
-          widgetBackgroundColor={selectedWidgetBgColor}
-          widgetTextColor={selectedIconColor}
-          selectedSocialNetworks={selectedSocialNetworks}
-        />
+        <ButtonNavbarMobile setShowPreview={setShowPreview} />
       </NavBar>
 
       {/* Split Layout Content */}
@@ -877,6 +873,19 @@ const CreateGlowave = () => {
           navigate(RouteNames.Dumb);
         }}
       />
+      {showPreview && (
+        <PreviewLayout
+          name={formValues.name}
+          bio={formValues.bio}
+          preview={preview}
+          backgroundColor={selectedBgColor}
+          widgets={widgets}
+          widgetBackgroundColor={selectedWidgetBgColor}
+          widgetTextColor={selectedIconColor}
+          onClose={() => setShowPreview(false)}
+          selectedSocialNetworks={selectedSocialNetworks}
+        />
+      )}
     </>
   );
 };

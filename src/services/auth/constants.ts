@@ -1,4 +1,4 @@
 export const AuthEndPoints = {
-  SendCode: "/auth/send-code",
-  VerifyCode: "/auth/verify-code",
+  SendCode: "/client/auth/send-code",
+  VerifyCode: "/client/auth/verify-code",
 };

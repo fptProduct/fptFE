@@ -1,3 +1,3 @@
 export const UploadImageEndPoints = {
-  UploadFiles: "/medias/upload-files",
+  UploadFiles: "/client/medias/upload-files",
 };
