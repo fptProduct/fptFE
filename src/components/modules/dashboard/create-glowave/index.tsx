@@ -415,7 +415,7 @@ const CreateGlowave = () => {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
-        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+        // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
         setShowConfirmPopup(true);
       } catch (error: any) {
@@ -529,6 +529,29 @@ const CreateGlowave = () => {
     ]);
   };
 
+  const handleSocialNetworkUpdate = (
+    index: number,
+    network: {
+      icon: string;
+      name: string;
+      image: string;
+      url: string;
+    },
+  ) => {
+    setSelectedSocialNetworks((prev) =>
+      prev.map((item, i) =>
+        i === index
+          ? {
+              icon: network.icon,
+              name: network.name,
+              image: network.image,
+              url: network.url,
+            }
+          : item,
+      ),
+    );
+  };
+
   const handleOptionSelect = (optionId: string) => {
     // Handle different options here
     switch (optionId) {
@@ -592,6 +615,7 @@ const CreateGlowave = () => {
             onFieldChange={handleFieldChange}
             profileMode={profileMode}
             onSocialNetworkAdd={handleSocialNetworkAdd}
+            onSocialNetworkUpdate={handleSocialNetworkUpdate}
             //save state
             nameValue={formValues.name}
             bioValue={formValues.bio}
@@ -866,7 +890,8 @@ const CreateGlowave = () => {
         confirmText="Commander ma carte"
         onCancel={() => {
           setShowConfirmPopup(false);
-          navigate(RouteNames.MesGloWave);
+          navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+          // navigate(RouteNames.MesGloWave);
         }}
         onConfirm={() => {
           setShowConfirmPopup(false);

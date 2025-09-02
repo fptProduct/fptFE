@@ -16,6 +16,7 @@ import {
 
 interface AddSocialProps {
   selectedSocialMedia?: { icon: string; name: string; image: string } | null;
+  initialUrl?: string;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: {
@@ -28,6 +29,7 @@ interface AddSocialProps {
 
 const InformationSocialPopup = ({
   selectedSocialMedia,
+  initialUrl,
   onBackToCard,
   onBackToRoot,
   onWidgetAdded,
@@ -39,7 +41,7 @@ const InformationSocialPopup = ({
   } = useForm<AddSocialFormValues>({
     resolver: zodResolver(createAddSocialSchema(selectedSocialMedia?.name)),
     defaultValues: {
-      url: "",
+      url: initialUrl || "",
       name: selectedSocialMedia?.name || "",
     },
   });
