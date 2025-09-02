@@ -7,7 +7,7 @@ import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
 import {
-  createUpdateWidgetSchema,
+  createAddSocialSchema,
   type UpdateWidgetFormValues,
 } from "./validate-input";
 
@@ -33,7 +33,7 @@ const UpdatePersonalWidget = ({
   onUpdate,
 }: UpdatePersonalWidgetProps) => {
   const { control, handleSubmit } = useForm<UpdateWidgetFormValues>({
-    resolver: zodResolver(createUpdateWidgetSchema(widget.name)),
+    resolver: zodResolver(createAddSocialSchema(widget.name)),
     defaultValues: {
       name: widget.name,
       url: widget.url,
