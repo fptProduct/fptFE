@@ -3,6 +3,7 @@ import { useState } from "react";
 import AppIcon from "@/components/app/app-icon";
 
 // import PwaInstallButton from "@/components/common/pwa-install-button";
+// import PwaInstallButton from "@/components/common/pwa-install-button";
 import Iphone from "@/assets/iphone.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
@@ -173,7 +174,7 @@ const IphoneLayout = ({
             <div className="mt-6 flex w-full flex-col space-y-3 px-4">
               <button
                 className={cn(
-                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
+                  "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                   "px-4 py-2",
