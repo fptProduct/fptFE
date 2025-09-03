@@ -19,43 +19,50 @@ const SvgIcon = ({
   width = "24",
   height = "24",
 }: SvgIconProps) => {
-  const [svgContent, setSvgContent] = useState<string>("");
-
+  const [rawSvg, setRawSvg] = useState<string>("");
+  const [processedSvg, setProcessedSvg] = useState<string>("");
+  // Fetch SVG when url changes
   useEffect(() => {
-    const fetchAndProcessSvg = async () => {
+    const fetchSvg = async () => {
       try {
         const res = await fetch(url);
         const text = await res.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(text, "image/svg+xml");
-        const svgEl = doc.querySelector("svg");
-
-        if (svgEl) {
-          // Change fill for each path
-          svgEl.querySelectorAll("path").forEach((p) => {
-            if (color) {
-              p.setAttribute("fill", color);
-            } else {
-              p.setAttribute("fill", "currentColor");
-            }
-          });
-
-          // set width/height
-          svgEl.setAttribute("width", width);
-          svgEl.setAttribute("height", height);
-
-          setSvgContent(svgEl.outerHTML);
-        } else {
-          setSvgContent("");
-        }
-      } catch (err) {
-        console.error("Error fetching SVG:", err);
-        setSvgContent("");
+        setRawSvg(text);
+      } catch {
+        setRawSvg("");
       }
     };
 
-    fetchAndProcessSvg();
-  }, [url, color, width, height]);
+    if (url) fetchSvg();
+  }, [url]);
+
+  // handle color, width, height, when rawSvg or props changes
+  useEffect(() => {
+    if (!rawSvg) {
+      setProcessedSvg("");
+      return;
+    }
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(rawSvg, "image/svg+xml");
+    const svgEl = doc.querySelector("svg");
+
+    if (svgEl) {
+      svgEl.querySelectorAll("path").forEach((p) => {
+        if (color) {
+          p.setAttribute("fill", color);
+        } else {
+          p.setAttribute("fill", "currentColor");
+        }
+      });
+
+      // set width/height
+      svgEl.setAttribute("width", width);
+      svgEl.setAttribute("height", height);
+
+      setProcessedSvg(svgEl.outerHTML);
+    }
+  }, [rawSvg, color, width, height]);
 
   return (
     <div
@@ -63,8 +70,8 @@ const SvgIcon = ({
       style={{ width, height }}
       aria-label={alt}
     >
-      {svgContent ? (
-        <div dangerouslySetInnerHTML={{ __html: svgContent }} />
+      {processedSvg ? (
+        <div dangerouslySetInnerHTML={{ __html: processedSvg }} />
       ) : (
         <span className="text-xs text-gray-400">{alt}</span>
       )}

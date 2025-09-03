@@ -14,21 +14,23 @@ const DashboardPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const navigate = useNavigate();
 
-  const handleCreateGlowave = () => {
+  const onCreateGlowave = () => {
     navigate(
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=glowave`,
     );
   };
 
-  const handleCreateNotification = () => {
-    navigate(`${RouteNames.Notifications}`);
+  const onCreateNotification = () => {
+    navigate(
+      `${RouteNames.Notifications}/${RouteNames.NotificationPush}?tab=notification`,
+    );
   };
 
-  const handleOrderCard = () => {
+  const onOrderCard = () => {
     console.log("Commander une carte PVC");
   };
 
-  const handleSponsorship = () => {
+  const onSponsorship = () => {
     navigate(RouteNames.Sponsorship);
   };
 
@@ -50,22 +52,22 @@ const DashboardPage = () => {
           <Button
             key="create-glowave"
             title="Créer une GloWave ou modèle"
-            onClick={handleCreateGlowave}
+            onClick={onCreateGlowave}
           />
           <Button
             key="create-notification"
             title="Créer une notification"
-            onClick={handleCreateNotification}
+            onClick={onCreateNotification}
           />
           <Button
             key="order-card"
             title="Commander une carte PVC"
-            onClick={handleOrderCard}
+            onClick={onOrderCard}
           />
           <Button
             key="sponsorship"
             title="Parrainage"
-            onClick={handleSponsorship}
+            onClick={onSponsorship}
           />
         </div>
       </div>

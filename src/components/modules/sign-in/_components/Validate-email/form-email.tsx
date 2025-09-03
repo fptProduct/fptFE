@@ -107,6 +107,12 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
                     error={error?.message}
                     disabled={isVerification}
                     isShowClear={!isVerification}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSubmitEmail(e as any);
+                      }
+                    }}
                   />
                 </>
               )}
