@@ -6,6 +6,7 @@ import AppIcon from "@/components/app/app-icon";
 import Iphone from "@/assets/iphone.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
+import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
@@ -151,11 +152,13 @@ const IphoneLayout = ({
                 className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <img
-                    className="size-5 cursor-not-allowed"
-                    alt={item.name}
+                  <SvgIcon
                     key={item.name}
-                    src={item.image}
+                    url={item.image}
+                    alt={item.name}
+                    width="20"
+                    height="20"
+                    className="cursor-not-allowed"
                   />
                 ))}
                 {selectedSocialNetworks.length > 5 && (
@@ -254,10 +257,13 @@ const IphoneLayout = ({
                       color: widgetTextColor,
                     }}
                   >
-                    <img
+                    <SvgIcon
+                      key={widget.name}
+                      url={widget.image}
                       alt={widget.name}
-                      src={widget.image}
-                      className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
+                      width="24"
+                      height="24"
+                      className="absolute left-4 top-1/2 size-5 -translate-y-1/2 cursor-not-allowed"
                     />
                     <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
                       {widget.name}
