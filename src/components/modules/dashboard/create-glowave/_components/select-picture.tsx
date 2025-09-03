@@ -172,11 +172,11 @@ const SelectPicture = ({
           {previewUrl ? (
             // Show preview image
             <div className="flex flex-col items-center">
-              <div className="mb-4 size-20 overflow-hidden rounded-xl">
+              <div className="mb-4 size-20">
                 <img
                   src={previewUrl}
                   alt="Preview"
-                  className="size-full object-cover"
+                  className="size-full object-contain"
                 />
               </div>
             </div>

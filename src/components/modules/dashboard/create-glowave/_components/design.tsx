@@ -283,14 +283,14 @@ const DesignPage = ({
 
                         {/* Active App Icon */}
                         <div className="flex flex-col items-center">
-                          <div className="size-14 rounded-[18px] bg-white">
+                          <div className="size-14 rounded-[18px] bg-white px-2">
                             <img
                               src={
                                 avatarPwa ||
                                 "https://cdn-icons-png.freepik.com/512/9709/9709605.png"
                               }
                               alt="AppIcon"
-                              className="size-full rounded-[18px] object-cover"
+                              className="size-full object-contain"
                             />
                           </div>
                           <p className="mt-1 text-xs font-medium">
