@@ -6,7 +6,7 @@ import BaseInput from "@/components/common/base-input";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
-import { PHONE_NUMBER_REGEX } from "@/services/app/regex";
+import { PHONE_NUMBER_REGEX, URL_REGEX } from "@/services/app/regex";
 import { SocialNetworks } from "@/services/glowave/types";
 import { Icon } from "@/services/icon/types";
 
@@ -56,7 +56,13 @@ const buildSchema = (listSocials: Icon[]) => {
           item.name,
           z.object({
             icon: z.string(),
-            value: z.string().min(1, "Champs requis.").url("URL invalide"),
+            value: z
+              .string()
+              .min(1, "Champs requis.")
+              .regex(
+                URL_REGEX,
+                "Veuillez saisir une URL valide (ex. https://example.com)",
+              ),
           }),
         ];
       }),

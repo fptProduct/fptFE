@@ -47,6 +47,15 @@ interface ProfilProps {
     image: string;
     url: string;
   }) => void;
+  onSocialNetworkUpdate?: (
+    index: number,
+    network: {
+      icon: string;
+      name: string;
+      image: string;
+      url: string;
+    },
+  ) => void;
   isUploadingAvatar?: boolean;
   // Lock state props
   lockStates?: {
@@ -67,6 +76,7 @@ const Profil = ({
   nameValue,
   bioValue,
   onSocialNetworkAdd,
+  onSocialNetworkUpdate,
   isUploadingAvatar = false,
   lockStates = {
     avatar: false,
@@ -83,6 +93,14 @@ const Profil = ({
     icon: string;
     name: string;
     image: string;
+  } | null>(null);
+
+  const [editingNetwork, setEditingNetwork] = useState<{
+    icon: string;
+    name: string;
+    image: string;
+    url: string;
+    index: number;
   } | null>(null);
 
   const { control } = useForm<ProfileFormValues>({
@@ -117,6 +135,34 @@ const Profil = ({
     }
     setSelectedNetwork(null);
     setIsPopupOpen(false);
+  };
+
+  const handleEditSocialNetwork = (index: number) => {
+    const network = selectedSocialNetworks[index];
+    setEditingNetwork({
+      icon: network.icon,
+      name: network.name,
+      image: network.image,
+      url: network.url,
+      index: index,
+    });
+  };
+
+  const handleSocialNetworkUpdate = (widget: {
+    icon: string;
+    name: string;
+    image: string;
+    url: string;
+  }) => {
+    if (onSocialNetworkUpdate && editingNetwork) {
+      onSocialNetworkUpdate(editingNetwork.index, {
+        icon: editingNetwork.icon,
+        name: editingNetwork.name,
+        image: editingNetwork.image,
+        url: widget.url,
+      });
+    }
+    setEditingNetwork(null);
   };
 
   const isModel = profileMode === "model";
@@ -297,12 +343,13 @@ const Profil = ({
             {selectedSocialNetworks.length > 0 ? (
               <div className="flex items-center gap-[10px]">
                 <div className="flex gap-3">
-                  {selectedSocialNetworks.map((network) => (
+                  {selectedSocialNetworks.map((network, index) => (
                     <img
-                      key={network.image}
+                      key={`${network.image}-${index}`}
                       src={network.image}
                       alt={network.name}
-                      className="size-5"
+                      className="size-5 cursor-pointer transition-opacity hover:opacity-70"
+                      onClick={() => handleEditSocialNetwork(index)}
                     />
                   ))}
                 </div>
@@ -351,7 +398,7 @@ const Profil = ({
           )}
         />
 
-        {/* Information Social Popup */}
+        {/* Information Social Popup - Add Mode */}
         {selectedNetwork && (
           <InformationSocialPopup
             selectedSocialMedia={selectedNetwork}
@@ -363,6 +410,25 @@ const Profil = ({
               setIsPopupOpen(false);
             }}
             onWidgetAdded={handleSocialNetworkAdd}
+          />
+        )}
+
+        {/* Information Social Popup - Edit Mode */}
+        {editingNetwork && (
+          <InformationSocialPopup
+            selectedSocialMedia={{
+              icon: editingNetwork.icon,
+              name: editingNetwork.name,
+              image: editingNetwork.image,
+            }}
+            initialUrl={editingNetwork.url}
+            onBackToCard={() => {
+              setEditingNetwork(null);
+            }}
+            onBackToRoot={() => {
+              setEditingNetwork(null);
+            }}
+            onWidgetAdded={handleSocialNetworkUpdate}
           />
         )}
       </div>
