@@ -52,6 +52,8 @@ const InfoPage = () => {
   const [preview, setPreview] = useState<string | null>(null);
   const [status, setStatus] = useState<number | null>(null);
   const [showPwaPopup, setShowPwaPopup] = useState(false);
+  const [logo, setLogo] = useState("");
+  const [appName, setAppName] = useState("");
 
   useEffect(() => {
     const fetchPublicGlowave = async () => {
@@ -70,6 +72,8 @@ const InfoPage = () => {
         setSelectedWidgetBgColor(res.payload.config.widgetColor);
         setSelectedIconColor(res.payload.config.logoColor);
         setPreview(res.payload.avatar);
+        setLogo(res.payload.config.logo);
+        setAppName(res.payload.config.name);
       } catch (error: any) {
         if (error.response?.status === 404) {
           setStatus(404);
@@ -240,6 +244,8 @@ const InfoPage = () => {
             onClose={() => setShowPwaPopup(false)}
             avatar={basicInfo.avatar}
             name={basicInfo.name}
+            avatarPwa={logo}
+            appName={appName}
           />
           <button
             className={cn(

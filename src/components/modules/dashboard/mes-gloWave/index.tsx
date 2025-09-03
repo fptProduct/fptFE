@@ -1,9 +1,10 @@
-import { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
+import debounce from "lodash/debounce";
 import * as z from "zod";
 
 import AppIcon from "@/components/app/app-icon";
@@ -66,13 +67,12 @@ const IS_PUBLISHED = true;
 
 const MesGloWare = () => {
   const navigate = useNavigate();
-
   const { setGlowaves } = useMembershipStore();
+
   const [glowaveOnline, setGlowaveOnline] = useState<Glowave[] | null>(null);
   const [glowaveOffline, setGlowaveOffline] = useState<Glowave[] | null>(null);
   const [isLoadingOnline, setIsLoadingOnline] = useState(false);
   const [isLoadingOffline, setIsLoadingOffline] = useState(false);
-  const page = 1;
 
   const [glowaveTemplates, setGlowaveTemplates] = useState<GlowaveTemplates[]>(
     [],
@@ -81,6 +81,7 @@ const MesGloWare = () => {
 
   const { usedGlowaves, totalGlowaves } = useMembershipStore();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
 
@@ -98,11 +99,22 @@ const MesGloWare = () => {
   const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
   const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
 
-  const fetchGlowaveOnline = async () => {
+  const { control } = useForm<FormValues>({
+    resolver: zodResolver(searchSchema),
+    defaultValues: {
+      search: "",
+    },
+  });
+
+  const page = 1;
+
+  // Fetch glowaves (online/offline/templates)
+  const fetchGlowaveOnline = async (q: string) => {
     const dataRequest: GetGlowaveRequest = {
       limit: LIMIT,
-      page: page,
+      page,
       isPublished: IS_ONLINE,
+      q,
     };
     try {
       setIsLoadingOnline(true);
@@ -115,11 +127,12 @@ const MesGloWare = () => {
     }
   };
 
-  const fetchGlowaveOffline = async () => {
+  const fetchGlowaveOffline = async (q: string) => {
     const dataRequest: GetGlowaveRequest = {
       limit: LIMIT,
-      page: page,
+      page,
       isPublished: IS_OFFLINE,
+      q,
     };
     try {
       setIsLoadingOffline(true);
@@ -132,11 +145,12 @@ const MesGloWare = () => {
     }
   };
 
-  const fetchGlowaveTemplates = async () => {
+  const fetchGlowaveTemplates = async (q: string) => {
     const dataRequest: GetGlowaveRequest = {
       limit: LIMIT,
-      page: page,
+      page,
       isPublished: IS_PUBLISHED,
+      q,
     };
     try {
       setIsLoadingTemplates(true);
@@ -149,7 +163,31 @@ const MesGloWare = () => {
     }
   };
 
-  //  Delete Glowave
+  // Debounced search
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value: string) => {
+        if (activeTab === "glowave") {
+          fetchGlowaveOnline(value);
+          fetchGlowaveOffline(value);
+        } else {
+          fetchGlowaveTemplates(value);
+        }
+      }, 400),
+    [activeTab],
+  );
+
+  // Initial fetch on mount
+  React.useEffect(() => {
+    if (activeTab === "glowave") {
+      fetchGlowaveOnline("");
+      fetchGlowaveOffline("");
+    } else {
+      fetchGlowaveTemplates("");
+    }
+  }, [activeTab]);
+
+  // Delete Glowave
   const onDeleteSelected = async () => {
     if (selectedItems.length === 0) return;
 
@@ -161,8 +199,8 @@ const MesGloWare = () => {
         toast.success("Suppression réussie");
         setSelectedItems([]);
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        fetchGlowaveOnline();
-        fetchGlowaveOffline();
+        fetchGlowaveOnline("");
+        fetchGlowaveOffline("");
       } catch (error) {
         handleError(error);
       }
@@ -173,7 +211,7 @@ const MesGloWare = () => {
         });
         toast.success("Suppression réussie");
         setSelectedItems([]);
-        fetchGlowaveTemplates();
+        fetchGlowaveTemplates("");
       } catch (error) {
         handleError(error);
       }
@@ -181,13 +219,6 @@ const MesGloWare = () => {
   };
 
   const remaining = totalGlowaves - usedGlowaves;
-
-  const { control } = useForm<FormValues>({
-    resolver: zodResolver(searchSchema),
-    defaultValues: {
-      search: "",
-    },
-  });
 
   const handleTabChange = (tab: TabType) => {
     const queryParams = new URLSearchParams(location.search);
@@ -315,7 +346,7 @@ const MesGloWare = () => {
           </div>
         </div>
 
-        {/* Search and short */}
+        {/* Search and sort */}
         <div className="mx-2 mb-4 flex flex-col gap-3 rounded-[18px] bg-lightGray p-3 md:mx-6 md:flex-row md:items-center md:justify-between md:p-3 lg:gap-0 xl:mx-[90px]">
           {/* Search + filter */}
           <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
@@ -328,6 +359,10 @@ const MesGloWare = () => {
                     {...field}
                     className="h-[35px] w-full min-w-[150px] md:w-[250px]"
                     placeholder="Rechercher"
+                    onChange={(e) => {
+                      field.onChange(e.target.value);
+                      debouncedSearch(e.target.value);
+                    }}
                     icon={
                       <AppIcon
                         src="/assets/search-icon.svg#id"
@@ -404,26 +439,25 @@ const MesGloWare = () => {
           <MesGlowaves
             selectionMode={showSelectionBar}
             selectedIds={selectedItems}
-            onToggleSelect={(id: string) => toggleSelect(id)}
+            onToggleSelect={toggleSelect}
             glowaveOnline={glowaveOnline}
             glowaveOffline={glowaveOffline}
             isLoadingOnline={isLoadingOnline}
             isLoadingOffline={isLoadingOffline}
-            fetchGlowaveOffline={fetchGlowaveOffline}
-            fetchGlowaveOnline={fetchGlowaveOnline}
           />
         ) : (
           <div className="mt-9">
             <TeamList
               glowaveTemplates={glowaveTemplates}
-              fetchGlowaveTemplates={fetchGlowaveTemplates}
+              fetchGlowaveTemplates={() => fetchGlowaveTemplates("")}
               isLoadingTemplates={isLoadingTemplates}
               selectionMode={showSelectionBar}
               selectedIds={selectedItems}
-              onToggleSelect={(id: string) => toggleSelect(id)}
+              onToggleSelect={toggleSelect}
             />
           </div>
         )}
+
         {/* Delete selected overlay */}
         <div
           className={

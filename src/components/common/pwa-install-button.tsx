@@ -12,6 +12,8 @@ interface PwaInstallButtonProps {
   onClose: () => void;
   avatar?: string | null;
   name?: string;
+  avatarPwa: string;
+  appName: string;
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg";
@@ -30,6 +32,8 @@ const PwaInstallButton = ({
   onClose,
   avatar,
   name,
+  avatarPwa,
+  appName,
 }: PwaInstallButtonProps) => {
   if (!isOpen) return null;
 
@@ -46,7 +50,11 @@ const PwaInstallButton = ({
                 <CloseButton onClose={onClose} />
               </button>
             </div>
-            <AndroidPwaInstallButton onClose={onClose} />
+            <AndroidPwaInstallButton
+              avatarPwa={avatarPwa}
+              appName={appName}
+              onClose={onClose}
+            />
           </div>
         </div>
       </Overlay>,

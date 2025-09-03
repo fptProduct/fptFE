@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
-import PwaInstallButton from "@/components/common/pwa-install-button";
 
+// import PwaInstallButton from "@/components/common/pwa-install-button";
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
@@ -48,7 +48,7 @@ const PreviewLayout = ({
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
-  const [showPwaPopup, setShowPwaPopup] = useState(false);
+  // const [showPwaPopup, setShowPwaPopup] = useState(false);
 
   return (
     <div
@@ -164,7 +164,7 @@ const PreviewLayout = ({
               btnBg,
               textMain,
             )}
-            onClick={() => setShowPwaPopup(true)}
+            // onClick={() => setShowPwaPopup(true)}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
@@ -175,12 +175,12 @@ const PreviewLayout = ({
               Installer l'application
             </p>
           </button>
-          <PwaInstallButton
+          {/* <PwaInstallButton
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
             avatar={preview}
             name={name}
-          />
+          /> */}
           <button
             className={cn(
               "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",

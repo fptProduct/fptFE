@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-
 import type { Glowave } from "@/services/glowave/types";
 
 import ListGlowave from "./list-glowave";
@@ -12,8 +10,6 @@ interface MesGlowavesProps {
   glowaveOffline: Glowave[] | null;
   isLoadingOnline: boolean;
   isLoadingOffline: boolean;
-  fetchGlowaveOffline: () => void;
-  fetchGlowaveOnline: () => void;
 }
 
 const MesGlowaves = ({
@@ -24,14 +20,7 @@ const MesGlowaves = ({
   glowaveOffline,
   isLoadingOnline,
   isLoadingOffline,
-  fetchGlowaveOnline,
-  fetchGlowaveOffline,
 }: MesGlowavesProps) => {
-  useEffect(() => {
-    fetchGlowaveOffline();
-    fetchGlowaveOnline();
-  }, []);
-
   return (
     <div className="flex w-full flex-col gap-6 lg:mt-9">
       {/* Online */}
