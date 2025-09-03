@@ -36,7 +36,6 @@ export interface GloWaveItemProps {
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg#id";
-// Helper function to generate user initials
 const getUserInitials = (name: string): string => {
   return name
     ? name

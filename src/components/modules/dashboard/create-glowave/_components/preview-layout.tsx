@@ -12,7 +12,6 @@ import { getColorScheme } from "@/utils/colorScheme";
 import ExchangePopup from "./exchange-popup";
 import NotificationPopup from "./notification-popup";
 import QrPopup from "./qr-popup";
-
 interface PreviewLayoutProps {
   name?: string;
   bio?: string;
@@ -28,6 +27,7 @@ interface PreviewLayoutProps {
     image: string;
     url: string;
   }[];
+  id: string;
 }
 
 const PreviewLayout = ({
@@ -39,6 +39,7 @@ const PreviewLayout = ({
   widgetBackgroundColor,
   selectedSocialNetworks,
   widgetTextColor = "#ffffff",
+  id,
   onClose,
 }: PreviewLayoutProps) => {
   const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
@@ -102,6 +103,7 @@ const PreviewLayout = ({
                 <QrPopup
                   onClose={() => setIsQrPopup(false)}
                   className="h-full w-full !bg-transparent"
+                  id={id}
                 />
               </div>
             )}

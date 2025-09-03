@@ -30,3 +30,5 @@ export const SUBSCRIPTION_PLAN = {
   MONTH: 30,
   YEAR: 365,
 };
+
+export const URL_QR = "https://glowave-fe-dev.vercel.app/info/:id";
