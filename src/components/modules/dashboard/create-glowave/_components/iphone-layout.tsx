@@ -1,11 +1,12 @@
 import { useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
-import PwaInstallButton from "@/components/common/pwa-install-button";
 
+// import PwaInstallButton from "@/components/common/pwa-install-button";
 import Iphone from "@/assets/iphone.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
+import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
@@ -31,6 +32,7 @@ interface IphoneLayoutProps {
   }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
+  id: string;
 }
 
 const IphoneLayout = ({
@@ -38,17 +40,18 @@ const IphoneLayout = ({
   bio = "Votre bio ici...",
   avatar,
   selectedSocialNetworks,
-  backgroundColor = "#ffffff",
+  backgroundColor = "WHITE",
   widgets = [],
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",
+  id,
 }: IphoneLayoutProps) => {
   const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
-  const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
+  // const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
     <div className="flex w-[300px] justify-center py-5 xl:w-[400px]">
@@ -84,7 +87,12 @@ const IphoneLayout = ({
             )}
           >
             <button
-              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              className={cn(
+                "rounded-full border p-2",
+                isNotificationPopup && "pointer-events-none cursor-default",
+                btnBg,
+                borderDark,
+              )}
               onClick={() => {
                 setIsNotificationPopup(true);
               }}
@@ -92,17 +100,18 @@ const IphoneLayout = ({
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
             </button>
             <button
-              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              className={cn(
+                "rounded-full border p-2",
+                isQrPopup && "pointer-events-none cursor-default",
+                btnBg,
+                borderDark,
+              )}
               onClick={() => {
                 setIsQrPopup(true);
               }}
             >
               <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
             </button>
-
-            {isQrPopup && (
-              <QrPopup isOpen={isQrPopup} onClose={() => setIsQrPopup(false)} />
-            )}
           </div>
           {/* All Content - Scrollable */}
           <div className="flex w-full flex-col items-center pb-6">
@@ -143,11 +152,13 @@ const IphoneLayout = ({
                 className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <img
-                    className="size-5"
-                    alt={item.name}
+                  <SvgIcon
                     key={item.name}
-                    src={item.image}
+                    url={item.image}
+                    alt={item.name}
+                    width="20"
+                    height="20"
+                    className="cursor-not-allowed"
                   />
                 ))}
                 {selectedSocialNetworks.length > 5 && (
@@ -162,12 +173,12 @@ const IphoneLayout = ({
             <div className="mt-6 flex w-full flex-col space-y-3 px-4">
               <button
                 className={cn(
-                  "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                   "px-4 py-2",
                 )}
-                onClick={() => setIsPwaPopupOpen(true)}
+                // onClick={() => setIsPwaPopupOpen(true)}
               >
                 <AppIcon
                   src="/assets/download-icon.svg#id"
@@ -176,16 +187,16 @@ const IphoneLayout = ({
                 />
                 <p className="text-sm">Installer l'application</p>
               </button>
-              <PwaInstallButton
+              {/* <PwaInstallButton
                 isOpen={isPwaPopupOpen}
                 onClose={() => setIsPwaPopupOpen(false)}
                 avatar={avatar}
                 name={name}
-              />
+              /> */}
 
               <button
                 className={cn(
-                  "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                 )}
@@ -202,7 +213,7 @@ const IphoneLayout = ({
               <div className="mt-4 flex gap-3">
                 <button
                   className={cn(
-                    "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+                    "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
                     btnLightBg,
                     textMain,
                   )}
@@ -240,16 +251,19 @@ const IphoneLayout = ({
                 {widgets.map((widget, id) => (
                   <div
                     key={id}
-                    className="relative rounded-xl px-4 py-3 text-center text-white"
+                    className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center text-white"
                     style={{
                       backgroundColor: widgetBackgroundColor,
                       color: widgetTextColor,
                     }}
                   >
-                    <img
+                    <SvgIcon
+                      key={widget.name}
+                      url={widget.image}
                       alt={widget.name}
-                      src={widget.image}
-                      className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
+                      width="24"
+                      height="24"
+                      className="absolute left-4 top-1/2 size-5 -translate-y-1/2 cursor-not-allowed"
                     />
                     <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
                       {widget.name}
@@ -263,15 +277,26 @@ const IphoneLayout = ({
 
         {/* Exchange Popup - Positioned over the entire iPhone frame */}
         {isExchangePopupOpen && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center">
+          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
             <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
           </div>
         )}
 
         {/* Notification Popup - Positioned over the entire iPhone frame */}
         {isNotificationPopup && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center">
+          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
             <NotificationPopup onClose={() => setIsNotificationPopup(false)} />
+          </div>
+        )}
+
+        {/* QR Popup - Positioned over the entire iPhone frame */}
+        {isQrPopup && (
+          <div className="background-calendar filter-blur absolute inset-0 top-[100px] z-50 mx-auto flex h-full w-[256px] rounded-2xl">
+            <QrPopup
+              onClose={() => setIsQrPopup(false)}
+              className="h-full w-full !bg-transparent"
+              id={id}
+            />
           </div>
         )}
       </div>

@@ -1,59 +1,35 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import useHandleError from "@/hooks/use-handle-error";
-import { GlowaveActions } from "@/services/glowave/actions";
-import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
+import type { Glowave } from "@/services/glowave/types";
 
 import ListGlowave from "./list-glowave";
 
-const LIMIT = 20;
-const IS_ONLINE = true;
-const IS_OFFLINE = false;
+interface MesGlowavesProps {
+  selectionMode?: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  glowaveOnline: Glowave[] | null;
+  glowaveOffline: Glowave[] | null;
+  isLoadingOnline: boolean;
+  isLoadingOffline: boolean;
+  fetchGlowaveOffline: () => void;
+  fetchGlowaveOnline: () => void;
+}
 
-const MesGlowaves = () => {
-  const handleError = useHandleError();
-  const [glowaveOnline, setGlowaveOnline] = useState<Glowave[] | null>(null);
-  const [glowaveOffline, setGlowaveOffline] = useState<Glowave[] | null>(null);
-  const [isLoadingOnline, setIsLoadingOnline] = useState(false);
-  const [isLoadingOffline, setIsLoadingOffline] = useState(false);
-  const page = 1;
-
+const MesGlowaves = ({
+  selectionMode,
+  selectedIds = [],
+  onToggleSelect,
+  glowaveOnline,
+  glowaveOffline,
+  isLoadingOnline,
+  isLoadingOffline,
+  fetchGlowaveOnline,
+  fetchGlowaveOffline,
+}: MesGlowavesProps) => {
   useEffect(() => {
-    const fetchGlowaveOnline = async () => {
-      const dataRequest: GetGlowaveRequest = {
-        limit: LIMIT,
-        page: page,
-        isPublished: IS_ONLINE,
-      };
-      try {
-        setIsLoadingOnline(true);
-        const res = await GlowaveActions.GetGlowave(dataRequest);
-        setGlowaveOnline(res.payload.data);
-      } catch (error) {
-        handleError(error);
-      } finally {
-        setIsLoadingOnline(false);
-      }
-    };
-    const fetchGlowaveOffline = async () => {
-      const dataRequest: GetGlowaveRequest = {
-        limit: LIMIT,
-        page: page,
-        isPublished: IS_OFFLINE,
-      };
-      try {
-        setIsLoadingOffline(true);
-        const res = await GlowaveActions.GetGlowave(dataRequest);
-        setGlowaveOffline(res.payload.data);
-      } catch (error) {
-        handleError(error);
-      } finally {
-        setIsLoadingOffline(false);
-      }
-    };
-
-    fetchGlowaveOnline();
     fetchGlowaveOffline();
+    fetchGlowaveOnline();
   }, []);
 
   return (
@@ -65,6 +41,9 @@ const MesGlowaves = () => {
           type="online"
           listGlowave={glowaveOnline || []}
           isLoading={isLoadingOnline}
+          selectionMode={selectionMode}
+          selectedIds={selectedIds}
+          onToggleSelect={onToggleSelect}
         />
       </div>
 
@@ -75,6 +54,9 @@ const MesGlowaves = () => {
           type="offline"
           listGlowave={glowaveOffline || []}
           isLoading={isLoadingOffline}
+          selectionMode={selectionMode}
+          selectedIds={selectedIds}
+          onToggleSelect={onToggleSelect}
         />
       </div>
     </div>

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Controller, ControllerRenderProps, useForm } from "react-hook-form";
 
 import BaseInput from "@/components/common/base-input";
@@ -11,10 +10,14 @@ import { cn } from "@/lib/utils";
 import { ContactType } from "..";
 
 interface ContactProps {
-  profileMode?: "glowave" | "module";
-  isEditMode?: boolean;
+  profileMode?: "glowave" | "model";
   contact?: ContactType;
   setContact: React.Dispatch<React.SetStateAction<ContactType>>;
+  // Lock state props
+  lockStates?: {
+    color: boolean;
+  };
+  onLockToggle?: () => void;
 }
 
 interface ContactPageProps extends ContactProps {
@@ -24,36 +27,29 @@ interface ContactPageProps extends ContactProps {
 
 const ContactPage = ({
   profileMode = "glowave",
-  isEditMode = false,
   contact,
   setContact,
   isEnabled,
   onToggleEnabled,
+  lockStates = { color: false },
+  onLockToggle,
 }: ContactPageProps) => {
-  const isModule = profileMode === "module" && !isEditMode;
-  const [lockStates, setLockStates] = useState({
-    color: false,
-  });
+  const isModel = profileMode === "model";
 
   // toggleSwitch is now handled by parent
   const toggleSwitch = () => {
     onToggleEnabled();
   };
 
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit } = useForm<ContactType>({
     defaultValues: {
-      firstName: contact?.firstName || "",
-      lastName: contact?.lastName || "",
-      phone: contact?.phone || "",
-      email: contact?.email || "",
+      firstName: contact?.firstName,
+      lastName: contact?.lastName,
+      phone: contact?.phone,
+      email: contact?.email,
     },
   });
-  const handleLockToggle = (section: string) => {
-    setLockStates((prev) => ({
-      ...prev,
-      [section]: !prev[section as keyof typeof prev],
-    }));
-  };
+
   const onSubmit = (data: ContactType) => {
     console.log(data);
     // setContact(data);
@@ -69,10 +65,10 @@ const ContactPage = ({
   };
 
   return (
-    <div className={cn(isModule && "rounded-xl bg-lightGray p-3")}>
-      {isModule && (
+    <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+      {isModel && (
         <div className="flex w-full justify-end">
-          <button onClick={() => handleLockToggle("color")}>
+          <button onClick={() => onLockToggle?.()}>
             <img
               src={lockStates.color ? LockIcon : UnlockIcon}
               alt={lockStates.color ? "lock" : "unlock"}

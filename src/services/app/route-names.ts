@@ -20,4 +20,5 @@ export const RouteNames = {
   Profile: "/manage-profile",
   Billing: "/manage-billing",
   ManageNotifications: "/manage-notifications",
+  NotFound: "*",
 };

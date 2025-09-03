@@ -1,4 +1,5 @@
 import React from "react";
+import toast from "react-hot-toast";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -39,6 +40,7 @@ const MemberInvite: React.FC<MemberInviteProps> = ({
     if (!id) return;
     await navigator.clipboard.writeText(id);
     onCopyId?.(id);
+    toast.success("ID copié");
   };
 
   return (

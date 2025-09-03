@@ -7,9 +7,15 @@ interface PackProgressProps {
   current: number;
   total: number;
   className?: string;
+  onManage?: () => void;
 }
 
-const PackProgress = ({ current, total, className }: PackProgressProps) => {
+const PackProgress = ({
+  current,
+  total,
+  className,
+  onManage,
+}: PackProgressProps) => {
   const percentage = (current / total) * 100;
 
   return (
@@ -38,7 +44,10 @@ const PackProgress = ({ current, total, className }: PackProgressProps) => {
         className="mb:mb-[10px] h-[3px] w-full rounded-full bg-[#FFFFFF26] lg:mb-3"
       />
 
-      <button className="button-sidebar hidden w-full rounded-xl border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-105 hover:bg-lavenderGray/10 hover:shadow-md lg:block">
+      <button
+        className="button-sidebar hidden w-full rounded-xl border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-105 hover:bg-lavenderGray/10 hover:shadow-md lg:block"
+        onClick={onManage}
+      >
         Modifier votre pack
       </button>
     </div>

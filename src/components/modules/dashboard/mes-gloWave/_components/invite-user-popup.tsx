@@ -63,7 +63,10 @@ const InviteUser = ({
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
-      onClick={onClose}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
     >
       <div
         className="background-calendar filter-blur w-full max-w-[600px] rounded-2xl p-5 text-white shadow-2xl"

@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
+import NotificationPopup from "./notification-popup";
 import QrPopup from "./qr-popup";
-
-interface MobilePreviewLayoutProps {
+interface PreviewLayoutProps {
   name?: string;
   bio?: string;
   preview?: string | null;
@@ -27,9 +27,10 @@ interface MobilePreviewLayoutProps {
     image: string;
     url: string;
   }[];
+  id: string;
 }
 
-const MobilePreviewLayout = ({
+const PreviewLayout = ({
   name,
   bio,
   preview,
@@ -38,18 +39,20 @@ const MobilePreviewLayout = ({
   widgetBackgroundColor,
   selectedSocialNetworks,
   widgetTextColor = "#ffffff",
+  id,
   onClose,
-}: MobilePreviewLayoutProps) => {
+}: PreviewLayoutProps) => {
   const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
 
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
+  const [isNotificationPopup, setIsNotificationPopup] = useState(false);
   const [showPwaPopup, setShowPwaPopup] = useState(false);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col md:hidden"
+      className="fixed inset-0 z-50 flex flex-col"
       style={{ backgroundColor }}
     >
       {/* Header */}
@@ -65,25 +68,46 @@ const MobilePreviewLayout = ({
       </div>
 
       {/* Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-6 pb-24 scrollbar-hide">
+      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto px-3 py-6 pb-24 scrollbar-hide">
         <div
           className={cn(
             "flex w-full items-center justify-between px-4",
             textMain,
           )}
         >
-          <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
-            <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
-          </button>
-          <button
-            className={cn("rounded-full border p-2", btnBg, borderDark)}
-            onClick={() => setIsQrPopup(true)}
-          >
-            <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
-          </button>
-          {isQrPopup && (
-            <QrPopup isOpen={isQrPopup} onClose={() => setIsQrPopup(false)} />
-          )}
+          <div className="relative">
+            <button
+              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              onClick={() => setIsNotificationPopup(true)}
+            >
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+            </button>
+
+            {isNotificationPopup && (
+              <div className="absolute inset-0 top-[30px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
+                <NotificationPopup
+                  onClose={() => setIsNotificationPopup(false)}
+                />
+              </div>
+            )}
+          </div>
+          <div className="relative">
+            <button
+              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              onClick={() => setIsQrPopup(true)}
+            >
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+            </button>
+            {isQrPopup && (
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-[550px] w-[276px] rounded-2xl">
+                <QrPopup
+                  onClose={() => setIsQrPopup(false)}
+                  className="h-full w-full !bg-transparent"
+                  id={id}
+                />
+              </div>
+            )}
+          </div>
         </div>
         {/* App Icon */}
         <div className="flex flex-col items-center">
@@ -120,7 +144,7 @@ const MobilePreviewLayout = ({
                   key={item.name}
                   src={item.image}
                   // alt={item.name}
-                  className="size-5"
+                  className="size-5 cursor-not-allowed"
                 />
               ))}
               {selectedSocialNetworks.length > 5 && (
@@ -136,7 +160,7 @@ const MobilePreviewLayout = ({
         <div className="mt-8 flex w-full flex-col space-y-3">
           <button
             className={cn(
-              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+              "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
             )}
@@ -159,7 +183,7 @@ const MobilePreviewLayout = ({
           />
           <button
             className={cn(
-              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+              "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
             )}
@@ -175,7 +199,7 @@ const MobilePreviewLayout = ({
         <div className="mt-6 flex gap-3">
           <button
             className={cn(
-              "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+              "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
             )}
@@ -206,7 +230,7 @@ const MobilePreviewLayout = ({
             {widgets.map((widget, idx) => (
               <div
                 key={idx}
-                className="relative rounded-xl px-4 py-3 text-center"
+                className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center"
                 style={{
                   backgroundColor: widgetBackgroundColor,
                   color: widgetTextColor,
@@ -226,7 +250,7 @@ const MobilePreviewLayout = ({
         )}
       </div>
       {isExchangePopupOpen && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center">
+        <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
           <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
         </div>
       )}
@@ -234,4 +258,4 @@ const MobilePreviewLayout = ({
   );
 };
 
-export default MobilePreviewLayout;
+export default PreviewLayout;

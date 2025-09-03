@@ -1,43 +1,50 @@
+import { useEffect } from "react";
+
+import { Loading } from "@/components/common/loading";
+
+import { GlowaveTemplates } from "@/services/glowave/types";
+
 import TeamCard from "./team-items";
 
-export interface Team {
-  name: string;
-  count: number;
-  id: string;
+export interface TeamListProps {
+  glowaveTemplates: GlowaveTemplates[];
+  selectionMode?: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  fetchGlowaveTemplates: () => void;
+  isLoadingTemplates: boolean;
 }
 
-export const useTeams = () => {
-  const teams: Team[] = [
-    {
-      name: "Team Vente",
-      count: 3,
-      id: "GW-846964268-M1",
-    },
-    {
-      name: "Team Support",
-      count: 2,
-      id: "GW-846964268-M2",
-    },
-    {
-      name: "Team Formation",
-      count: 1,
-      id: "GW-846964268-M3",
-    },
-  ];
-  return { teams };
-};
-
-export const TeamList = () => {
-  const { teams } = useTeams();
+export const TeamList = ({
+  selectionMode,
+  selectedIds = [],
+  onToggleSelect,
+  glowaveTemplates,
+  fetchGlowaveTemplates,
+  isLoadingTemplates,
+}: TeamListProps) => {
+  useEffect(() => {
+    fetchGlowaveTemplates();
+  }, []);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {teams.map((team) => (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {isLoadingTemplates && <Loading className="col-span-3" />}
+      {glowaveTemplates?.length === 0 && !isLoadingTemplates && (
+        <p className="col-span-3 text-center text-sm font-medium text-lavenderGray">
+          Aucun glowave template.
+        </p>
+      )}
+      {glowaveTemplates.map((team) => (
         <TeamCard
-          key={team.id}
-          name={team.name}
-          count={team.count}
-          id={team.id}
+          key={team._id}
+          name={team.templateName}
+          count={team.glowavesCount}
+          id={team._id}
+          slug={team.slug}
+          selectionMode={selectionMode}
+          isSelected={selectedIds.includes(team._id)}
+          onToggleSelect={onToggleSelect}
         />
       ))}
     </div>

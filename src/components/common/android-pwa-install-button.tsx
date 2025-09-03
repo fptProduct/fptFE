@@ -5,6 +5,8 @@ import {
   showPWAInstallPrompt,
 } from "@/utils/pwaDetection";
 
+import CommonButton from "./button";
+
 interface AndroidPwaInstallButtonProps {
   onClose: () => void;
 }
@@ -84,13 +86,12 @@ const AndroidPwaInstallButton = ({ onClose }: AndroidPwaInstallButtonProps) => {
       <p className="mb-4 text-sm text-lavenderGray">
         Add this app to your Android home screen for quick access.
       </p>
-      <button
-        className="w-full rounded-lg bg-blue-600 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+      <CommonButton
         onClick={handleInstallClick}
         // disabled={!isInstallReady}
       >
         Add to Home Screen
-      </button>
+      </CommonButton>
       {!isInstallReady && (
         <p className="mt-2 text-xs text-lavenderGray">
           Waiting for browser to allow installation…

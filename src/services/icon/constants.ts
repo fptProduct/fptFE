@@ -1,3 +1,3 @@
 export const IconEndPoints = {
-  GetListIcons: "/icons",
+  GetListIcons: "/client/icons",
 };

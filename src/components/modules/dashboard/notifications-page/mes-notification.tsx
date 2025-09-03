@@ -63,11 +63,11 @@ const sentCards: Card[] = [
   },
 ];
 
-interface MessNotificationProps {
+interface MesNotificationProps {
   activeTab?: string;
 }
 
-const MessNotification = ({ activeTab }: MessNotificationProps) => {
+const MesNotification = ({ activeTab }: MesNotificationProps) => {
   return (
     <div>
       <SectionCard title="Programmée" className="mt-[30px]">
@@ -91,4 +91,4 @@ const MessNotification = ({ activeTab }: MessNotificationProps) => {
   );
 };
 
-export default MessNotification;
+export default MesNotification;

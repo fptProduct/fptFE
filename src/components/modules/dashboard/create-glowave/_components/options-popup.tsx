@@ -1,29 +1,24 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
+import AppIcon from "@/components/app/app-icon";
 import CloseButton from "@/components/common/close-button";
 
-import Delete from "@/assets/Delete.svg";
-import Dulicate from "@/assets/Dulicate.svg";
-import Member from "@/assets/Members.svg";
-import Notfication from "@/assets/Notfication.svg";
 import Save from "@/assets/save.svg";
-import View from "@/assets/view.svg";
 import { cn } from "@/lib/utils";
-
-import Close from "/public/assets/close-2.svg";
-import Carte from "/public/assets/commander-icon.svg";
 
 interface OptionsPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onOptionSelect?: (option: string) => void;
+  id: string;
 }
 
 const OptionsPopup = ({
   isOpen,
   onClose,
   onOptionSelect,
+  id,
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -55,61 +50,61 @@ const OptionsPopup = ({
   const defaultMenuItems = [
     {
       id: "view-app",
-      icon: View,
+      icon: "/assets/view-icon.svg#id",
       label: "Voir l'application",
     },
     {
       id: "user-management",
-      icon: Member,
+      icon: "/assets/member-icon.svg#id",
       label: "Gestion utilisateur",
     },
     {
       id: "duplicate-glowave",
-      icon: Dulicate,
+      icon: "/assets/dulicate-icon.svg#id",
       label: "Dupliquer la GloWave",
     },
-    {
-      id: "delete-glowave",
-      icon: Delete,
-      label: "Supprimer la GloWave",
-    },
+    // {
+    //   id: "delete-glowave",
+    //   icon: Delete,
+    //   label: "Supprimer la GloWave",
+    // },
   ];
 
   //setting edit glowave
   const editModeMenuItems = [
     {
       id: "view-app",
-      icon: View,
+      icon: "/assets/view-icon.svg#id",
       label: "Voir l'application",
     },
     {
       id: "user-management",
-      icon: Member,
+      icon: "/assets/member-icon.svg#id",
       label: "Gestion utilisateur",
     },
     {
       id: "order-pvc",
-      icon: Carte,
+      icon: "/assets/commander-icon.svg#id",
       label: "Commander une carte PVC",
     },
     {
       id: "send-notification",
-      icon: Notfication,
+      icon: "/assets/notification-icon.svg#id",
       label: "Envoyer une notification",
     },
     {
       id: "duplicate-glowave",
-      icon: Dulicate,
+      icon: "/assets/dulicate-icon.svg#id",
       label: "Dupliquer la GloWave",
     },
     {
       id: "delete-glowave",
-      icon: Delete,
+      icon: "/assets/delete-icon.svg#id",
       label: "Supprimer la GloWave",
     },
     {
       id: "set-offline",
-      icon: Close,
+      icon: "/assets/close-2.svg#id",
       label: "Mettre en hors ligne",
     },
   ];
@@ -117,7 +112,7 @@ const OptionsPopup = ({
   // Choose menu settings
   const menuItems = isEditMode ? editModeMenuItems : defaultMenuItems;
 
-  const gwcId = "ID GWC-846964268-G1";
+  const gwcId = id;
 
   if (!isOpen) return null;
 
@@ -132,15 +127,15 @@ const OptionsPopup = ({
           "min-w-[280px] overflow-hidden rounded-xl border border-white/10",
         )}
       >
-        <div className="">
+        <div className="py-3">
           <div className="absolute inset-0 bg-GunmetalGray/60 backdrop-blur-md" />
           <div className="relative flex flex-col gap-1 p-2">
             {/* Header */}
             <div className="mb-2 flex w-full justify-between px-2">
-              <h2 className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-white">
                 Voir les options
-              </h2>
-              <CloseButton onClose={onClose} />
+              </p>
+              <CloseButton onClose={onClose} className="bg-[#FFFFFF1F]" />
             </div>
 
             {/* Menu Items */}
@@ -157,19 +152,23 @@ const OptionsPopup = ({
                 )}
               >
                 {/* <span className="text-sm">{item.icon}</span> */}
-                <img src={item.icon} alt="" className="size-[18px]" />
+                <div className="text-lavenderGray">
+                  <AppIcon src={item.icon} width={18} height={18} />
+                </div>
                 <span className="text-sm">{item.label}</span>
               </button>
             ))}
 
             {/* Footer with ID */}
-            <button
-              className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
-              onClick={() => navigator.clipboard.writeText(gwcId)}
-            >
-              <img src={Save} alt="" className="size-4" />
-              <span className="text-sm text-white">{gwcId}</span>
-            </button>
+            {id && (
+              <button
+                className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
+                onClick={() => navigator.clipboard.writeText(gwcId)}
+              >
+                <img src={Save} alt="" className="size-4" />
+                <span className="text-sm text-white">{gwcId}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

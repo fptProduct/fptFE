@@ -19,13 +19,13 @@ const Statistics = () => {
       <div className="px-3 pb-16 lg:pb-0">
         <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
           {chartsData.map((block) => (
-            <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
-              <ChartDashboard
-                key={block.title}
-                title={block.title}
-                stats={block.stats}
-              />
-            </div>
+            <ChartDashboard
+              key={block.title}
+              title={block.title}
+              stats={block.stats}
+            />
+            // <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
+            // </div>
           ))}
         </div>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
+import { Spinner } from "@/components/common/loading";
 
 import Close from "@/assets/Close.svg";
 import Profile from "@/assets/sheet.svg";
@@ -15,6 +16,7 @@ interface SelectPictureProps {
   // iconList: string[];
   onSelectIcon: (icon: string) => void;
   onFileChange: (file: File) => Promise<string | undefined>;
+  isUploadingPWA: boolean;
 }
 
 const ACCEPTED_TYPES = [
@@ -37,6 +39,7 @@ const SelectPicture = ({
   // iconList,
   onSelectIcon,
   onFileChange,
+  isUploadingPWA = false,
 }: SelectPictureProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tempSelection, setTempSelection] = useState<{
@@ -74,7 +77,6 @@ const SelectPicture = ({
       // Create preview URL for the selected file
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
-      console.log(url);
     }
   };
 
@@ -170,11 +172,11 @@ const SelectPicture = ({
           {previewUrl ? (
             // Show preview image
             <div className="flex flex-col items-center">
-              <div className="mb-4 size-20 overflow-hidden rounded-xl">
+              <div className="mb-4 size-20">
                 <img
                   src={previewUrl}
                   alt="Preview"
-                  className="size-full object-cover"
+                  className="size-full object-contain"
                 />
               </div>
             </div>
@@ -219,7 +221,14 @@ const SelectPicture = ({
             type="button"
             disabled={!tempSelection}
           >
-            Télécharger
+            {isUploadingPWA ? (
+              <div className="flex items-center gap-2">
+                <Spinner size={16} className="text-white" />
+                <span>Téléchargement...</span>
+              </div>
+            ) : (
+              "Télécharger"
+            )}
           </CommonButton>
         </div>
       </div>

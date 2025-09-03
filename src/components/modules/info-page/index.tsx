@@ -1,160 +1,116 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
+import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
-import Picture from "@/assets/picture-icon.svg";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { SocialNetworkDetail, WidgetDetail } from "@/services/glowave/types";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
+import NotFoundPage from "../not-found-page";
 
-// Mock user data - in a real app, this would come from an API
-const mockUsers = {
-  "user-1": {
-    id: "user-1",
-    title: "John Doe's GloWave",
-    bio: "Welcome to John's personal GloWave page",
-    preview: "https://randomuser.me/api/portraits/women/1.jpg",
-    backgroundColor: "#ffffff",
-    widgets: [
-      {
-        icon: "/assets/contact-icon.svg#id",
-        name: "Contact",
-        url: "#",
-      },
-      {
-        icon: "/assets/exchange-icon.svg#id",
-        name: "Exchange",
-        url: "#",
-      },
-    ],
-    widgetBackgroundColor: "#479d9d",
-    widgetTextColor: "#ffffff",
-    selectedSocialNetworks: [
-      {
-        icon: "/assets/facebook-icon.svg#id",
-        name: "Facebook",
-        value: "facebook",
-      },
-      {
-        icon: "/assets/x-icon.svg#id",
-        name: "x",
-        value: "x",
-      },
-    ],
-  },
-  "user-2": {
-    id: "user-2",
-    title: "Jane Smith's GloWave",
-    bio: "Jane's professional GloWave page",
-    preview: "https://randomuser.me/api/portraits/men/4.jpg",
-    backgroundColor: "#ffffff",
-    widgets: [
-      {
-        icon: "/assets/contact-icon.svg#id",
-        name: "Get in Touch",
-        url: "#",
-      },
-    ],
-    widgetBackgroundColor: "#4a90e2",
-    widgetTextColor: "#ffffff",
-    selectedSocialNetworks: [
-      {
-        icon: "/assets/linkedin-icon.svg#id",
-        name: "LinkedIn",
-        value: "linkedin",
-      },
-      {
-        icon: "/assets/instagram-icon.svg#id",
-        name: "Instagram",
-        value: "instagram",
-      },
-    ],
-  },
-  "user-3": {
-    id: "user-3",
-    title: "Mike Johnson's GloWave",
-    bio: "Mike's creative portfolio",
-    preview: "https://randomuser.me/api/portraits/men/1.jpg",
-    backgroundColor: "#0f0915",
-    widgets: [
-      {
-        icon: "/assets/youtube-icon.svg#id",
-        name: "Portfolio",
-        url: "#",
-      },
-      {
-        icon: "/assets/contact-icon.svg#id",
-        name: "Contact",
-        url: "#",
-      },
-    ],
-    widgetBackgroundColor: "#479D9D",
-    widgetTextColor: "#ffffff",
-    selectedSocialNetworks: [
-      {
-        icon: "/assets/x-icon.svg#id",
-        name: "Behance",
-        value: "behance",
-      },
-      {
-        icon: "/assets/youtube-icon.svg#id",
-        name: "Dribbble",
-        value: "dribbble",
-      },
-    ],
-  },
+const IMAGE_DEFAULT = "/assets/picture-icon.svg#id";
+
+export type BasicInfo = {
+  _id: string;
+  slug: string;
+  avatar: string;
+  name: string;
+  bio: string;
 };
 
 const InfoPage = () => {
+  const handleError = useHandleError();
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
-  // Get user data based on ID
-  const userData = id ? mockUsers[id as keyof typeof mockUsers] : null;
+  const [basicInfo, setBasicInfo] = useState<BasicInfo>({
+    _id: "",
+    slug: "",
+    avatar: "",
+    name: "",
+    bio: "",
+  });
+  const [socialNetworks, setSocialNetworks] = useState<SocialNetworkDetail[]>(
+    [],
+  );
+  const [widgets, setWidgets] = useState<WidgetDetail[]>([]);
+  const [selectedBgColor, setSelectedBgColor] = useState<string>("WHITE");
+  const [selectedWidgetBgColor, setSelectedWidgetBgColor] =
+    useState<string>("#479d9d");
+  const [selectedIconColor, setSelectedIconColor] = useState<string>("#ffffff");
+  const [preview, setPreview] = useState<string | null>(null);
+  const [status, setStatus] = useState<number | null>(null);
+  const [showPwaPopup, setShowPwaPopup] = useState(false);
 
-  // If no user data found, show error or redirect
-  if (!userData) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center">
-        <h1 className="text-2xl font-bold text-red-500">User not found</h1>
-        <button
-          onClick={() => navigate(-1)}
-          className="mt-4 rounded bg-blue-500 px-4 py-2 text-white"
-        >
-          Go Back
-        </button>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const fetchPublicGlowave = async () => {
+      try {
+        const res = await GlowaveActions.PublicGlowave(id as string);
+        setBasicInfo({
+          _id: res.payload._id,
+          slug: res.payload.slug,
+          avatar: res.payload.avatar,
+          name: res.payload.name,
+          bio: res.payload.bio,
+        });
+        setSocialNetworks(res.payload.socialNetworks);
+        setWidgets(res.payload.widgets);
+        setSelectedBgColor(res.payload.config.themeColor);
+        setSelectedWidgetBgColor(res.payload.config.widgetColor);
+        setSelectedIconColor(res.payload.config.logoColor);
+        setPreview(res.payload.avatar);
+      } catch (error: any) {
+        if (error.response?.status === 404) {
+          setStatus(404);
+        } else {
+          handleError(error);
+        }
+      }
+    };
 
-  const {
-    title,
-    bio,
-    preview,
-    backgroundColor,
-    widgets,
-    widgetBackgroundColor,
-    widgetTextColor,
-    selectedSocialNetworks,
-  } = userData;
+    fetchPublicGlowave();
+  }, []);
 
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
-    getColorScheme(backgroundColor);
+    getColorScheme(selectedBgColor);
 
-  const handleBack = () => {
-    navigate(RouteNames.MesGloWave + "/" + RouteNames.CreateMesGlowave);
+  const onEdit = () => {
+    const queryParams = new URLSearchParams({
+      mode: "glowave",
+      edit: "true",
+      glowave_id: basicInfo.slug,
+    });
+
+    navigate(
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+      {
+        state: {
+          glowaveId: basicInfo._id,
+        },
+      },
+    );
   };
 
+  if (status === 404) {
+    return <NotFoundPage />;
+  }
+
   return (
-    <div className="flex min-h-screen flex-col" style={{ backgroundColor }}>
+    <div
+      className="flex min-h-screen flex-col"
+      style={{ backgroundColor: selectedBgColor }}
+    >
       {/* Header */}
       <div
         className={cn(
@@ -166,7 +122,7 @@ const InfoPage = () => {
           <img src={Logo} alt="logo" className="size-[18px]" />
           Voici votre GloWave.
         </p>
-        <button onClick={handleBack} className="flex items-center gap-2">
+        <button onClick={onEdit} className="flex items-center gap-2">
           <img src={ArrowLeft} alt="back" className="size-[14px] rotate-180" />
           <p className="text-sm font-medium text-lavenderGray">Modifier</p>
         </button>
@@ -183,12 +139,29 @@ const InfoPage = () => {
           <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
             <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
           </button>
-          <button
-            className={cn("rounded-full border p-2", btnBg, borderDark)}
-            onClick={() => setIsPopupOpen(true)}
-          >
-            <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
-          </button>
+          <div className="relative">
+            <button
+              className={cn(
+                "rounded-full border p-2",
+                btnBg,
+                borderDark,
+                isPopupOpen && "pointer-events-none",
+              )}
+              onClick={() => setIsPopupOpen(true)}
+            >
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+            </button>
+
+            {isPopupOpen && (
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-[550px] w-[276px] rounded-2xl">
+                <QrPopup
+                  onClose={() => setIsPopupOpen(false)}
+                  className="h-full w-full !bg-transparent"
+                  id={basicInfo._id}
+                />
+              </div>
+            )}
+          </div>
         </div>
         {/* App Icon */}
         <div className="flex flex-col items-center">
@@ -198,34 +171,43 @@ const InfoPage = () => {
               btnBg,
             )}
           >
-            {preview ? (
+            <div className="flex size-full items-center justify-center overflow-hidden rounded-full">
               <img
-                src={preview}
+                src={preview || IMAGE_DEFAULT}
                 alt="appIcon"
-                className="size-full rounded-full object-cover"
+                className={cn(preview ? "size-full object-cover" : "size-8")}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = IMAGE_DEFAULT;
+                }}
               />
-            ) : (
-              <img src={Picture} alt="appIcon" className="size-8" />
-            )}
+            </div>
           </div>
 
           {/* App Title */}
           <h2 className={cn("mt-4 text-center text-xl font-medium", textMain)}>
-            {title}
+            {basicInfo.name}
           </h2>
-          <p className={cn("text-sm", textSecondary)}>{bio}</p>
+          <p className={cn("text-sm", textSecondary)}>{basicInfo.bio}</p>
 
-          {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
+          {socialNetworks && socialNetworks.length > 0 && (
             <div
               className={cn(
                 "mt-2 flex items-center justify-center gap-2 text-sm",
                 textMain,
               )}
             >
-              {selectedSocialNetworks.slice(0, 5).map((item) => (
-                <AppIcon key={item.name} src={item.icon} className="size-5" />
+              {socialNetworks.slice(0, 5).map((item) => (
+                <a href={item.value} target="_blank">
+                  <img
+                    key={item.icon.name}
+                    src={item.icon.image}
+                    alt={item.icon.name}
+                    className="size-5"
+                  />
+                </a>
               ))}
-              {selectedSocialNetworks.length > 5 && (
+              {socialNetworks.length > 5 && (
                 <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
                   ...
                 </span>
@@ -242,6 +224,7 @@ const InfoPage = () => {
               btnBg,
               textMain,
             )}
+            onClick={() => setShowPwaPopup(true)}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
@@ -252,6 +235,12 @@ const InfoPage = () => {
               Installer l'application
             </p>
           </button>
+          <PwaInstallButton
+            isOpen={showPwaPopup}
+            onClose={() => setShowPwaPopup(false)}
+            avatar={basicInfo.avatar}
+            name={basicInfo.name}
+          />
           <button
             className={cn(
               "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
@@ -297,7 +286,7 @@ const InfoPage = () => {
           </button>
 
           {isExchangePopupOpen && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center">
+            <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
               <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
           )}
@@ -307,28 +296,26 @@ const InfoPage = () => {
         {widgets && widgets.length > 0 && (
           <div className="mt-4 flex w-full flex-col gap-2">
             {widgets.map((widget, idx) => (
-              <div
+              <a
+                href={widget.value}
+                target="_blank"
                 key={idx}
                 className="relative rounded-xl px-4 py-3 text-center text-white"
                 style={{
-                  backgroundColor: widgetBackgroundColor,
-                  color: widgetTextColor,
+                  backgroundColor: selectedWidgetBgColor,
+                  color: selectedIconColor,
                 }}
               >
-                <AppIcon
-                  src={widget.icon}
+                <img
+                  src={widget.icon.image}
                   className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
                 />
-                <span className="flex-1 text-sm">{widget.name}</span>
-              </div>
+                <span className="flex-1 text-sm">{widget.icon.name}</span>
+              </a>
             ))}
           </div>
         )}
       </div>
-
-      {isPopupOpen && (
-        <QrPopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} />
-      )}
     </div>
   );
 };

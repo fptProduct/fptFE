@@ -14,10 +14,10 @@ export type Widgets = {
 };
 
 export type Contact = {
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  email: string;
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
+  email?: string;
   isPublished: boolean;
 };
 
@@ -31,7 +31,7 @@ export type Config = {
 
 export type CreateGlowaveRequest = {
   name: string;
-  bio: string;
+  bio?: string;
   avatar?: string;
   socialNetworks: SocialNetworks[];
   widgets?: Widgets[];
@@ -52,6 +52,8 @@ export type PayLoad = {
   totalViews: number;
   isPublished: boolean;
   _id: string;
+  totalGlowaves: number;
+  usedGlowaves: number;
 };
 
 export type CreateGlowaveResponse = {
@@ -67,6 +69,7 @@ export type Members = {
 export type Glowave = {
   _id: string;
   team: string;
+  slug: string;
   avatar: string;
   name: string;
   totalViews: number;
@@ -76,6 +79,7 @@ export type Glowave = {
 };
 export type PayloadGetGlowave = {
   data: Glowave[];
+  total: number;
 };
 
 export type GetGlowaveRequest = {
@@ -88,3 +92,235 @@ export type GetGlowaveResponse = {
   message: string;
   payload: PayloadGetGlowave;
 };
+
+// type create glowave template
+export type Value = {
+  value: string;
+  isLocked: boolean;
+};
+
+export type SocialNetworksValue = {
+  icon: string;
+  value: string;
+  isPublished: boolean;
+};
+
+export type WidgetsValue = {
+  icon: string;
+  name: string;
+  value: string;
+  position: number;
+  isPublished: boolean;
+};
+
+export type ConfigValue = {
+  themeColor: Value;
+  widgetColor: Value;
+  logoColor: Value;
+  logo: Value;
+  name: Value;
+};
+export type CreateGlowaveTemplatesRequest = {
+  templateName: string;
+  avatar: {
+    value?: string;
+    isLocked: boolean;
+  };
+  name: Value;
+  bio: {
+    value?: string;
+    isLocked: boolean;
+  };
+  socialNetworks: {
+    value: SocialNetworksValue[];
+    isLocked: boolean;
+  };
+  widgets: {
+    value: WidgetsValue[];
+    isLocked: boolean;
+  };
+  contact?: {
+    value: Contact;
+    isLocked: boolean;
+  };
+  config: {
+    value: ConfigValue;
+  };
+  isPublished: boolean;
+};
+
+export type PayloadCreateGlowaveTemplates = {
+  _id: string;
+  team: string;
+  user: string;
+  templateName: string;
+  slug: string;
+  avatar: Value;
+  name: Value;
+  bio: Value;
+  socialNetworks: {
+    value: SocialNetworksValue[];
+    isLocked: boolean;
+  };
+  widgets: {
+    value: WidgetsValue[];
+    isLocked: boolean;
+  };
+  contact: {
+    value: Contact;
+    isLocked: boolean;
+  };
+  config: {
+    value: ConfigValue;
+    isLocked: boolean;
+  };
+  isPublished: boolean;
+};
+export type CreateGlowaveTemplatesResponse = {
+  status: boolean;
+  message: string;
+  payload: PayloadCreateGlowaveTemplates;
+};
+
+// Types detail glowave
+export type SocialNetworkIcon = {
+  _id: string;
+  name: string;
+  image: string;
+  slug: string;
+  type: string;
+};
+
+export type SocialNetworkDetail = {
+  icon: SocialNetworkIcon;
+  value: string;
+  isPublished: boolean;
+  _id: string;
+};
+
+export type WidgetDetail = {
+  icon: SocialNetworkIcon;
+  name: string;
+  value: string;
+  position: number;
+  isPublished: boolean;
+  _id: string;
+};
+
+export type ConfigDetail = {
+  themeColor: string;
+  widgetColor: string;
+  logoColor: string;
+  logo: string;
+  isLocked: boolean;
+  name: string;
+  _id: string;
+};
+
+export type GlowaveDetailPayload = {
+  _id: string;
+  user: string;
+  team: string;
+  slug: string;
+  avatar: string;
+  name: string;
+  bio: string;
+  socialNetworks: SocialNetworkDetail[];
+  widgets: WidgetDetail[];
+  config: ConfigDetail;
+  contact: Contact;
+  totalViews: number;
+  isPublished: boolean;
+  currentUserRole: string;
+};
+
+export type GetDetailGlowaveResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: GlowaveDetailPayload;
+};
+
+// Update glowave types
+export type UpdateGlowaveRequest = CreateGlowaveRequest;
+export type UpdateGlowaveResponse = GetDetailGlowaveResponse;
+
+// get glowave template
+export type GlowaveTemplates = {
+  _id: string;
+  templateName: string;
+  slug: string;
+  glowavesCount: number;
+};
+export type PayloadGetGlowaveTemplates = {
+  data: GlowaveTemplates[];
+  total: number;
+};
+export type GetGlowaveTemplatesResponse = {
+  status: boolean;
+  message: string;
+  payload: PayloadGetGlowaveTemplates;
+};
+
+// Delete glowave
+export type DeleteGlowaveRequest = {
+  glowaveIds: string[];
+};
+
+export type DeleteGlowaveTemplatesRequest = {
+  glowaveTemplateIds: string[];
+};
+
+export type PayLoadDeleteGlowave = {
+  deleted: string[];
+  totalGlowaves: number;
+  usedGlowaves: number;
+};
+
+export type DeleteGlowaveResponse = {
+  status: number;
+  message: string;
+  payload: PayLoadDeleteGlowave;
+};
+
+// get glowave template detail
+export type PayloadGlowaveTemplatesDetail = {
+  _id: string;
+  team: string;
+  user: string;
+  templateName: string;
+  slug: string;
+  avatar: Value;
+  name: Value;
+  bio: Value;
+  socialNetworks: {
+    value: SocialNetworkDetail[];
+    isLocked: boolean;
+  };
+  widgets: {
+    value: WidgetDetail[];
+    isLocked: boolean;
+  };
+  contact: {
+    value: Contact;
+    isLocked: boolean;
+  };
+  config: {
+    value: ConfigValue;
+    isLocked: boolean;
+  };
+  isPublished: boolean;
+};
+
+export type GetGlowaveTemplatesDetail = {
+  status: boolean;
+  message: string;
+  payload: PayloadGlowaveTemplatesDetail;
+};
+
+// update glowave template
+export type UpdateGlowaveTemplatesRequest = CreateGlowaveTemplatesRequest;
+export type UpdateGlowaveTemplatesResponse = CreateGlowaveTemplatesResponse;
+
+// public glowave
+export type PublicGlowaveResponse = GetDetailGlowaveResponse;

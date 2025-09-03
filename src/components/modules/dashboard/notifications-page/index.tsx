@@ -15,7 +15,7 @@ import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
 import MarketingNotification from "./marketing-notification";
-import MessNotification from "./mess-notification";
+import MesNotification from "./mes-notification";
 import ModelNotification from "./model-notification";
 import NewsNotification from "./news-notification";
 
@@ -153,7 +153,7 @@ const NotificationsPage = () => {
         ) : (
           <div className="mt-[30px] w-full">
             {activeTab === "notification" ? (
-              <MessNotification activeTab={activeTab} />
+              <MesNotification activeTab={activeTab} />
             ) : (
               <ModelNotification activeTab={activeTab} />
             )}
