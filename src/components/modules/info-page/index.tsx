@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
+import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
@@ -50,6 +51,7 @@ const InfoPage = () => {
   const [selectedIconColor, setSelectedIconColor] = useState<string>("#ffffff");
   const [preview, setPreview] = useState<string | null>(null);
   const [status, setStatus] = useState<number | null>(null);
+  const [showPwaPopup, setShowPwaPopup] = useState(false);
 
   useEffect(() => {
     const fetchPublicGlowave = async () => {
@@ -79,31 +81,6 @@ const InfoPage = () => {
 
     fetchPublicGlowave();
   }, []);
-
-  // if (!id) {
-  //   return (
-  //     <div className="flex min-h-screen flex-col items-center justify-center">
-  //       <h1 className="text-2xl font-bold text-red-500">User not found</h1>
-  //       <button
-  //         onClick={() => navigate(-1)}
-  //         className="mt-4 rounded bg-blue-500 px-4 py-2 text-white"
-  //       >
-  //         Go Back
-  //       </button>
-  //     </div>
-  //   );
-  // }
-
-  // const {
-  //   title,
-  //   bio,
-  //   preview,
-  //   backgroundColor,
-  //   widgets,
-  //   widgetBackgroundColor,
-  //   widgetTextColor,
-  //   selectedSocialNetworks,
-  // } = userData;
 
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
     getColorScheme(selectedBgColor);
@@ -162,12 +139,29 @@ const InfoPage = () => {
           <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
             <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
           </button>
-          <button
-            className={cn("rounded-full border p-2", btnBg, borderDark)}
-            onClick={() => setIsPopupOpen(true)}
-          >
-            <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
-          </button>
+          <div className="relative">
+            <button
+              className={cn(
+                "rounded-full border p-2",
+                btnBg,
+                borderDark,
+                isPopupOpen && "pointer-events-none",
+              )}
+              onClick={() => setIsPopupOpen(true)}
+            >
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+            </button>
+
+            {isPopupOpen && (
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-[550px] w-[276px] rounded-2xl">
+                <QrPopup
+                  onClose={() => setIsPopupOpen(false)}
+                  className="h-full w-full !bg-transparent"
+                  id={basicInfo._id}
+                />
+              </div>
+            )}
+          </div>
         </div>
         {/* App Icon */}
         <div className="flex flex-col items-center">
@@ -230,6 +224,7 @@ const InfoPage = () => {
               btnBg,
               textMain,
             )}
+            onClick={() => setShowPwaPopup(true)}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
@@ -240,6 +235,12 @@ const InfoPage = () => {
               Installer l'application
             </p>
           </button>
+          <PwaInstallButton
+            isOpen={showPwaPopup}
+            onClose={() => setShowPwaPopup(false)}
+            avatar={basicInfo.avatar}
+            name={basicInfo.name}
+          />
           <button
             className={cn(
               "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
@@ -285,7 +286,7 @@ const InfoPage = () => {
           </button>
 
           {isExchangePopupOpen && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center">
+            <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
               <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
           )}
@@ -315,10 +316,6 @@ const InfoPage = () => {
           </div>
         )}
       </div>
-
-      {isPopupOpen && (
-        <QrPopup isOpen={isPopupOpen} onClose={() => setIsPopupOpen(false)} />
-      )}
     </div>
   );
 };

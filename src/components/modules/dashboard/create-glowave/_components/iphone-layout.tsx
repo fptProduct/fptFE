@@ -32,6 +32,7 @@ interface IphoneLayoutProps {
   }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
+  id: string;
 }
 
 const IphoneLayout = ({
@@ -43,6 +44,7 @@ const IphoneLayout = ({
   widgets = [],
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",
+  id,
 }: IphoneLayoutProps) => {
   const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
@@ -293,6 +295,7 @@ const IphoneLayout = ({
             <QrPopup
               onClose={() => setIsQrPopup(false)}
               className="h-full w-full !bg-transparent"
+              id={id}
             />
           </div>
         )}

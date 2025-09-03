@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
+import Overlay from "@/components/common/overlay";
 import PopupActionConfirm from "@/components/common/popup-action-confirm";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
@@ -749,12 +750,6 @@ const CreateGlowave = () => {
 
               <p className="text-base font-normal">Partager</p>
             </CommonButton>
-            {showExchangePopup && (
-              <QrPopup
-                isOpen={showExchangePopup}
-                onClose={() => setShowExchangePopup(false)}
-              />
-            )}
 
             <CommonButton
               variant="primary"
@@ -863,6 +858,7 @@ const CreateGlowave = () => {
                 widgets={widgets}
                 widgetBackgroundColor={selectedWidgetBgColor}
                 widgetTextColor={selectedIconColor}
+                id={id}
               />
             </div>
           </div>
@@ -909,7 +905,25 @@ const CreateGlowave = () => {
           widgetTextColor={selectedIconColor}
           onClose={() => setShowPreview(false)}
           selectedSocialNetworks={selectedSocialNetworks}
+          id={id}
         />
+      )}
+
+      {showExchangePopup && (
+        <>
+          <Overlay
+            isOpen={showExchangePopup}
+            onClose={() => setShowExchangePopup(false)}
+          />
+          <div className="fixed left-1/2 top-1/2 z-50 w-[360px] -translate-x-1/2 -translate-y-1/2">
+            <QrPopup
+              onClose={() => setShowExchangePopup(false)}
+              className="p-5"
+              classNameClose="rounded"
+              id={id}
+            />
+          </div>
+        </>
       )}
     </>
   );
