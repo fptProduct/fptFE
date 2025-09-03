@@ -1,12 +1,21 @@
+import toast from "react-hot-toast";
 import { useTranslations } from "use-intl";
 
-import { setGeneralErrorsOrHandleError } from "@/utils";
+import { getFormErrors } from "@/utils";
 
 const useHandleError = () => {
   const t = useTranslations();
 
   const handleError = (error: any) => {
-    setGeneralErrorsOrHandleError(error, t);
+    const errors = getFormErrors(error);
+    if (errors.length) {
+      errors.map((e) => {
+        toast.error(t(e.key));
+        // console.log(e);
+      });
+    } else {
+      handleError(error);
+    }
   };
 
   return handleError;
