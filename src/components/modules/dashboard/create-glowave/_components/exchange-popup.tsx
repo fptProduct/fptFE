@@ -7,6 +7,7 @@ import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 
+import useClickOutside from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
 
 interface ExchangePopupProps {
@@ -21,6 +22,7 @@ interface ExchangePopupProps {
 }
 
 const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
+  const exchangeRef = useRef<HTMLDivElement>(null);
   const [isEnabled, setIsEnabled] = useState(contactData?.enabled || false);
   const { control, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -32,6 +34,8 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
       meetingPlace: "",
     },
   });
+
+  useClickOutside(exchangeRef, onClose);
   const toggleSwitch = () => {
     setIsEnabled((prev) => !prev);
   };
@@ -53,11 +57,9 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
     }
   }, [contactData, reset]);
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
-    if (!scrollRef.current) return;
-    const node = scrollRef.current;
+    if (!exchangeRef.current) return;
+    const node = exchangeRef.current;
     animate(node.scrollTop, isEnabled ? node.scrollHeight : 0, {
       duration: 0.7,
       ease: "easeInOut",
@@ -69,14 +71,18 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
 
   return (
     <div
-      ref={scrollRef}
-      className="popup-iphone mx-auto h-[80vh] w-full max-w-sm overflow-y-auto rounded-2xl p-5 shadow-xl backdrop-blur-[60px] scrollbar-hide sm:max-w-md"
+      ref={exchangeRef}
+      className="background-calendar filter-blur mx-auto h-full w-full max-w-sm overflow-y-auto rounded-2xl p-3 scrollbar-hide sm:max-w-md"
     >
       <div className={cn("flex items-center justify-between")}>
-        <p className="text-lg font-semibold text-white">
+        <p className="text-base font-medium text-white">
           Échangez vos coordonnées
         </p>
-        <CloseButton onClose={onClose} />
+        <CloseButton
+          onClose={onClose}
+          className="rounded-full bg-[#FFFFFF1F]"
+          classNameContent="text-white"
+        />
       </div>
       <motion.div
         initial={false}
@@ -171,7 +177,7 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
             </button>
           </div>
           {isEnabled && (
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-4">
               <div>
                 <BaseLabel title="Adresse" className="text-white/40" />
                 <Controller

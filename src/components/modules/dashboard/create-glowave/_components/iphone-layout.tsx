@@ -84,7 +84,12 @@ const IphoneLayout = ({
             )}
           >
             <button
-              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              className={cn(
+                "rounded-full border p-2",
+                isNotificationPopup && "pointer-events-none cursor-default",
+                btnBg,
+                borderDark,
+              )}
               onClick={() => {
                 setIsNotificationPopup(true);
               }}
@@ -92,17 +97,18 @@ const IphoneLayout = ({
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
             </button>
             <button
-              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              className={cn(
+                "rounded-full border p-2",
+                isQrPopup && "pointer-events-none cursor-default",
+                btnBg,
+                borderDark,
+              )}
               onClick={() => {
                 setIsQrPopup(true);
               }}
             >
               <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
             </button>
-
-            {isQrPopup && (
-              <QrPopup isOpen={isQrPopup} onClose={() => setIsQrPopup(false)} />
-            )}
           </div>
           {/* All Content - Scrollable */}
           <div className="flex w-full flex-col items-center pb-6">
@@ -263,15 +269,25 @@ const IphoneLayout = ({
 
         {/* Exchange Popup - Positioned over the entire iPhone frame */}
         {isExchangePopupOpen && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center">
+          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
             <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
           </div>
         )}
 
         {/* Notification Popup - Positioned over the entire iPhone frame */}
         {isNotificationPopup && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center">
+          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
             <NotificationPopup onClose={() => setIsNotificationPopup(false)} />
+          </div>
+        )}
+
+        {/* QR Popup - Positioned over the entire iPhone frame */}
+        {isQrPopup && (
+          <div className="background-calendar filter-blur absolute inset-0 top-[100px] z-50 mx-auto flex h-full w-[256px] rounded-2xl">
+            <QrPopup
+              onClose={() => setIsQrPopup(false)}
+              className="h-full w-full !bg-transparent"
+            />
           </div>
         )}
       </div>

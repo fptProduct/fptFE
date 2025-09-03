@@ -5,8 +5,13 @@ import AppIcon from "../app/app-icon";
 interface CloseButtonProps {
   onClose?: () => void;
   className?: string;
+  classNameContent?: string;
 }
-const CloseButton = ({ onClose, className = "" }: CloseButtonProps) => {
+const CloseButton = ({
+  onClose,
+  className = "",
+  classNameContent = "",
+}: CloseButtonProps) => {
   return (
     <div
       className={cn(
@@ -15,7 +20,9 @@ const CloseButton = ({ onClose, className = "" }: CloseButtonProps) => {
       )}
       onClick={onClose}
     >
-      <AppIcon src="/assets/close-2.svg#id" width={14} height={14} />
+      <div className={cn("text-lavenderGray", classNameContent)}>
+        <AppIcon src="/assets/close-2.svg#id" width={14} height={14} />
+      </div>
     </div>
   );
 };
