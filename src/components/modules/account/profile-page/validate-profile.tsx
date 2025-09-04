@@ -1,8 +1,28 @@
 import z from "zod";
 
+import { NAME_REGEX } from "@/services/app/regex";
+
 export const profileSchema = z.object({
-  firstName: z.string().min(1, "Champs requis."),
-  lastName: z.string().min(1, "Champs requis."),
+  firstName: z
+    .string()
+    .min(1, "Champ requis.")
+    .min(2, "Le prénom doit comporter au moins 2 caractères")
+    .max(50, "Le prénom doit comporter moins de 50 caractères")
+
+    // handle first name cannot contain numbers or special characters
+    .regex(
+      NAME_REGEX,
+      "Le prénom ne peut pas contenir de chiffres ni de caractères spéciaux",
+    ),
+  lastName: z
+    .string()
+    .min(1, "Champ requis.")
+    .min(2, "Le nom doit comporter au moins 2 caractères")
+    .max(50, "Le nom doit comporter moins de 50 caractères")
+    .regex(
+      NAME_REGEX,
+      "Le prénom ne peut pas contenir de chiffres ni de caractères spéciaux",
+    ),
 });
 
 export const passwordSchema = z
