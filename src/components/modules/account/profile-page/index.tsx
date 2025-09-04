@@ -5,6 +5,7 @@ import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
 import { cn } from "@/lib/utils";
+import { useUserStores } from "@/services/user/stores";
 
 import ProfileCard from "./profile-card";
 import UpdateEmail from "./update-email";
@@ -12,6 +13,7 @@ import UpdatePassword from "./update-password";
 import UpdateProfile from "./update-profile";
 
 const ProfilePage = () => {
+  const user = useUserStores((state) => state.user!);
   const [isOpenProfile, setIsOpenProfile] = useState(false);
   const [isOpenPassword, setIsOpenPassword] = useState(false);
   const [isOpenUpdateEmail, setIsOpenUpdateEmail] = useState(false);
@@ -47,7 +49,7 @@ const ProfilePage = () => {
 
       <div className="mt-[30px] space-y-3">
         <ProfileCard
-          title="Stéphane Miralles"
+          title={user.firstName + " " + user.lastName}
           desc="Changez votre nom de profil"
           onClick={() => {
             setIsOpenProfile(true);
@@ -83,6 +85,7 @@ const ProfilePage = () => {
           className="fixed left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2"
           isOpen={isOpenProfile}
           onClose={() => setIsOpenProfile(false)}
+          user={user}
         />
       </>
 
