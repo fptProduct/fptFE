@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -7,7 +7,10 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
+import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { IconActions } from "@/services/icon/actions";
+import { Icon } from "@/services/icon/types";
 
 import CreateIcon from "./create-icon";
 import {
@@ -34,9 +37,12 @@ const PersonalWidget = ({
   onWidgetAdded,
 }: PersonalWidgetProps) => {
   const [showCreateIcon, setShowCreateIcon] = useState(false);
-  const [selectedIcon, setSelectedIcon] = useState(
-    selectedSocialMedia?.icon || "/assets/youtube-icon.svg#id",
+  const [customIcons, setCustomIcons] = useState<Icon[]>([]);
+  const [selectedIconId, setSelectedIconId] = useState<string>("");
+  const [selectedIconImage, setSelectedIconImage] = useState<string>(
+    selectedSocialMedia?.icon || "",
   );
+  const handleError = useHandleError();
 
   const {
     control,
@@ -52,10 +58,10 @@ const PersonalWidget = ({
 
   const onSubmit = (data: PersonalWidgetFormValues) => {
     const widgetData = {
-      icon: selectedIcon,
+      icon: selectedIconId,
       name: data.title,
       url: data.url,
-      image: selectedIcon,
+      image: selectedIconImage,
     };
 
     // Call onWidgetAdded with the widget data
@@ -73,10 +79,31 @@ const PersonalWidget = ({
     setShowCreateIcon(false);
   };
 
-  const handleIconSelect = (icon: string) => {
-    setSelectedIcon(icon);
+  const handleIconSelect = (payload: { id: string; image: string }) => {
+    setSelectedIconId(payload.id);
+    setSelectedIconImage(payload.image);
     setShowCreateIcon(false);
   };
+
+  // Fetch custom icons on mount
+  useEffect(() => {
+    const fetchCustomIcons = async () => {
+      try {
+        const res = await IconActions.GetListIcon(false);
+        setCustomIcons(res.payload);
+
+        // Set first icon as default if no selected icon provided
+        if (!selectedSocialMedia?.icon && res.payload.length > 0) {
+          setSelectedIconId(res.payload[0]._id);
+          setSelectedIconImage(res.payload[0].image);
+        }
+      } catch (error: any) {
+        handleError(error);
+      }
+    };
+
+    fetchCustomIcons();
+  }, [selectedSocialMedia?.icon]);
 
   useLockScroll(showCreateIcon);
 
@@ -103,7 +130,12 @@ const PersonalWidget = ({
         <div className="my-[25px] flex gap-[15px]">
           {/* icon displayed in widget */}
           <div className="card-social shrink-0 cursor-pointer rounded-xl p-[18px] flex-center">
-            <AppIcon src={selectedIcon} width={44} height={44} />
+            <img
+              alt={selectedSocialMedia?.name}
+              src={selectedIconImage}
+              width={44}
+              height={44}
+            />
           </div>
           <div className="flex items-end">
             <CommonButton variant="secondary" onClick={handleCreateIcon}>
@@ -164,11 +196,12 @@ const PersonalWidget = ({
       {/* Create Icon Popup */}
       {showCreateIcon && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="relative z-10 max-w-[512px]">
+          <div className="relative z-10">
             <div className="background-card card-border-3 rounded-xl p-5 backdrop-blur-[60px] backdrop-filter">
               <CreateIcon
                 onClose={handleCloseCreateIcon}
                 onIconSelect={handleIconSelect}
+                customIcons={customIcons}
               />
             </div>
           </div>
