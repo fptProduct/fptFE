@@ -37,6 +37,7 @@ export const GlowaveActions = {
           limit: data.limit,
           page: data.page,
           isPublished: data.isPublished,
+          q: data.q,
         },
       },
     );
@@ -73,6 +74,7 @@ export const GlowaveActions = {
           limit: data.limit,
           page: data.page,
           isPublished: data.isPublished,
+          q: data.q,
         },
       },
     );

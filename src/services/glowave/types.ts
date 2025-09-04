@@ -86,6 +86,7 @@ export type GetGlowaveRequest = {
   limit: number;
   page: number;
   isPublished: boolean;
+  q: string;
 };
 export type GetGlowaveResponse = {
   status: boolean;
