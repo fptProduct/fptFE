@@ -2,13 +2,13 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
+import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import cheveron from "@/assets/chevron-icon.svg";
 import User from "@/assets/Members.svg";
-import Pen from "@/assets/pen-icon.svg";
 import save from "@/assets/save.svg";
 import share from "@/assets/share.svg";
 import view from "@/assets/view.svg";
@@ -224,8 +224,8 @@ const GloWaveItem = ({
                 handleEditClick();
               }}
             >
-              <img src={Pen} alt="pen" />
-              <p className="text-base">Modifier</p>
+              <AppIcon src="/assets/edit-icon.svg#id" width={20} height={20} />
+              <span className="text-base">Modifier</span>
             </CommonButton>
           </div>
           <InviteUserPopup

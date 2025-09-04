@@ -1,10 +1,10 @@
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
+import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardNotification from "@/components/common/card-notification";
 
-import Pen from "@/assets/pen-icon.svg";
 import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
@@ -75,17 +75,15 @@ const TeamCard = ({
                 toast.success("ID copié");
               }}
             >
-              <p className="xl line-clamp-1 w-max break-all text-xs text-lavenderGray xl:w-[140px]">
-                {id}
-              </p>
+              <p className="text-xs text-lavenderGray">{id}</p>
               <img src={Save} alt="save" className="size-[14px]" />
             </div>
           </div>
 
-          <div className="relative">
+          <div className="mt-3 flex gap-3">
             <CommonButton
               variant="secondary"
-              className="mt-3 w-full"
+              className="flex-1"
               onMouseDown={(e) => {
                 e.stopPropagation();
               }}
@@ -94,8 +92,27 @@ const TeamCard = ({
                 onEdit();
               }}
             >
-              <img src={Pen} alt="pen" />
-              <p className="text-base">Modifier</p>
+              <AppIcon src="/assets/edit-icon.svg#id" width={16} height={16} />
+              <span className="text-sm">Modifier</span>
+            </CommonButton>
+
+            <CommonButton
+              variant="secondary"
+              className="flex-1"
+              onMouseDown={(e) => {
+                e.stopPropagation();
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              <AppIcon
+                src="/assets/arrow-right-2-icon.svg#id"
+                width={16}
+                height={16}
+                className="mt-[1px]"
+              />
+              <span className="text-sm">Utiliser ce modèle</span>
             </CommonButton>
           </div>
         </div>
