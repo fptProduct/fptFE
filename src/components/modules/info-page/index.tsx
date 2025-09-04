@@ -292,7 +292,7 @@ const InfoPage = () => {
           </button>
 
           {isExchangePopupOpen && (
-            <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
+            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center sm:top-[100px]">
               <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
           )}
@@ -320,6 +320,21 @@ const InfoPage = () => {
               </a>
             ))}
           </div>
+        )}
+      </div>
+      <div className="mb-3 flex max-w-[470px] justify-center md:hidden">
+        {textMain === "text-black" ? (
+          <img
+            src="/assets/logo-glowave-black.svg"
+            alt="logo-glowave-black"
+            className="w-16"
+          />
+        ) : (
+          <img
+            src="/assets/logo-glowave.svg"
+            alt="logo-glowave"
+            className="w-16"
+          />
         )}
       </div>
     </div>
