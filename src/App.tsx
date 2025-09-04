@@ -84,7 +84,7 @@ const router = createBrowserRouter([
                         : "border-gray-500",
                   )}
                 >
-                  <div className="[&>div]:m-0">{message}</div>
+                  <div className="flex-1 [&>div]:m-0">{message}</div>
                   {t.type !== "loading" && (
                     <CloseButton
                       onClose={() => {
