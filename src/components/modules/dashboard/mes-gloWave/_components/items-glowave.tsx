@@ -130,7 +130,7 @@ const GloWaveItem = ({
                   </p>
                 </div>
                 {/* name */}
-                <h3 className="text-lg font-medium text-white md:text-lg">
+                <h3 className="line-clamp-1 text-lg font-medium text-white md:text-lg">
                   {name}
                 </h3>
                 {/* id */}

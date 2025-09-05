@@ -218,6 +218,38 @@ const MesGloWare = () => {
     }
   };
 
+  // Duplicate Glowaves
+  const onDuplicateSelected = async () => {
+    if (selectedItems.length === 0) return;
+
+    if (activeTab === "glowave") {
+      try {
+        const res = await GlowaveActions.DuplicateGlowave({
+          glowaveIds: selectedItems,
+        });
+        toast.success("Duplication réussie");
+        setSelectedItems([]);
+        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        fetchGlowaveOnline("");
+        fetchGlowaveOffline("");
+      } catch (error) {
+        handleError(error);
+      }
+    } else {
+      // Duplicate templates
+      try {
+        await GlowaveActions.DuplicateGlowaveTemplates({
+          glowaveTemplateIds: selectedItems,
+        });
+        toast.success("Modèle dupliqué avec succès");
+        setSelectedItems([]);
+        fetchGlowaveTemplates("");
+      } catch (error) {
+        handleError(error);
+      }
+    }
+  };
+
   const remaining = totalGlowaves - usedGlowaves;
 
   const handleTabChange = (tab: TabType) => {
@@ -425,6 +457,8 @@ const MesGloWare = () => {
             <ButtonAction
               icon={<img src={Dilicate} width={14} height={14} />}
               className="size-9"
+              disabled={selectedItems.length === 0}
+              onClick={onDuplicateSelected}
             />
             <ButtonAction
               icon={<img src={Delete} width={14} height={14} />}

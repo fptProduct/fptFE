@@ -325,3 +325,20 @@ export type UpdateGlowaveTemplatesResponse = CreateGlowaveTemplatesResponse;
 
 // public glowave
 export type PublicGlowaveResponse = GetDetailGlowaveResponse;
+
+// duplicate glowave
+export type DuplicateGlowaveRequest = DeleteGlowaveRequest;
+
+export type DuplicateGlowaveTemplatesRequest = DeleteGlowaveTemplatesRequest;
+
+export type PayLoadDuplicateGlowave = {
+  duplicated: string[];
+  totalGlowaves: number;
+  usedGlowaves: number;
+};
+
+export type DuplicateGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: PayLoadDuplicateGlowave;
+};
