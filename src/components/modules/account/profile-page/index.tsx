@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
 import { cn } from "@/lib/utils";
-import { useUserStores } from "@/services/user/stores";
+import { UserActions } from "@/services/user/actions";
+import { IUser } from "@/services/user/types";
 
 import ProfileCard from "./profile-card";
 import UpdateEmail from "./update-email";
@@ -13,12 +14,12 @@ import UpdatePassword from "./update-password";
 import UpdateProfile from "./update-profile";
 
 const ProfilePage = () => {
-  const user = useUserStores((state) => state.user!);
   const [isOpenProfile, setIsOpenProfile] = useState(false);
   const [isOpenPassword, setIsOpenPassword] = useState(false);
   const [isOpenUpdateEmail, setIsOpenUpdateEmail] = useState(false);
   const [isOpenDelete, setIsOpenDelete] = useState(false);
   const [isCheckPassword, setIsCheckPassword] = useState(false);
+  const [user, setUser] = useState<IUser | null>(null);
 
   const handleDelete = async () => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -31,6 +32,15 @@ const ProfilePage = () => {
       setIsCheckPassword(false);
     }, 500);
   };
+
+  const fetchGetUser = async () => {
+    const res = await UserActions.GetMe();
+    setUser(res.payload);
+  };
+
+  useEffect(() => {
+    fetchGetUser();
+  }, []);
 
   return (
     <div className="mx-auto mt-8 max-w-[560px]">
@@ -49,7 +59,7 @@ const ProfilePage = () => {
 
       <div className="mt-[30px] space-y-3">
         <ProfileCard
-          title={user.firstName + " " + user.lastName}
+          title={`${user?.firstName} ${user?.lastName}`}
           desc="Changez votre nom de profil"
           onClick={() => {
             setIsOpenProfile(true);
@@ -86,6 +96,7 @@ const ProfilePage = () => {
           isOpen={isOpenProfile}
           onClose={() => setIsOpenProfile(false)}
           user={user}
+          fetchGetUser={fetchGetUser}
         />
       </>
 

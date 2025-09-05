@@ -71,6 +71,9 @@ const PopupProfile = ({
     try {
       await UserActions.UpdateMe(dataRequest);
       toast.success("Profil mis à jour avec succès");
+
+      const res = await UserActions.GetMe();
+      UserActions.setState({ user: res.payload });
       onClose();
       onComplete();
     } catch (error: any) {
