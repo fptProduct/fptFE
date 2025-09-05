@@ -55,3 +55,8 @@ export type BuyMemberShipResponse = {
   message: string;
   data: BuyMemberShip;
 };
+
+export type DeleteUserResponse = {
+  status: boolean;
+  message: string;
+};

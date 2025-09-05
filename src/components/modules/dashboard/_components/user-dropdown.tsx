@@ -61,7 +61,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
 
       <div
         className={cn(
-          "absolute left-[10px] top-[50px] z-50",
+          "fixed left-[10px] top-[50px] z-50",
           "min-w-[var(--sidebar-full-width)] overflow-hidden rounded-xl border border-white/10",
         )}
       >
