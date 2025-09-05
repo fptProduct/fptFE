@@ -18,13 +18,15 @@ interface UpdateProfileProps {
   isOpen?: boolean;
   onClose?: () => void;
   className?: string;
-  user: IUser;
+  user: IUser | null;
+  fetchGetUser: () => Promise<void>;
 }
 const UpdateProfile = ({
   isOpen,
   onClose,
   className,
   user,
+  fetchGetUser,
 }: UpdateProfileProps) => {
   const {
     handleSubmit,
@@ -45,8 +47,8 @@ const UpdateProfile = ({
   useEffect(() => {
     if (isOpen) {
       reset({
-        firstName: user.firstName,
-        lastName: user.lastName,
+        firstName: user?.firstName,
+        lastName: user?.lastName,
       });
     }
   }, [isOpen, reset]);
@@ -55,16 +57,15 @@ const UpdateProfile = ({
     const dataRequest: IUserUpdate = {
       firstName: data.firstName.trim(),
       lastName: data.lastName.trim(),
-      address: user.address,
-      country: user.country,
-      city: user.city,
-      postalCode: user.postalCode,
+      address: user?.address || "",
+      country: user?.country || "",
+      city: user?.city || "",
+      postalCode: user?.postalCode || "",
     };
     try {
       await UserActions.UpdateMe(dataRequest);
       toast.success("Profil mis à jour avec succès");
-      const user = await UserActions.GetMe();
-      UserActions.setState({ user: user.payload });
+      fetchGetUser();
       onClose?.();
     } catch (error: any) {
       handleError(form as any, error);
@@ -73,8 +74,8 @@ const UpdateProfile = ({
 
   const handleCancel = () => {
     reset({
-      firstName: user.firstName,
-      lastName: user.lastName,
+      firstName: user?.firstName,
+      lastName: user?.lastName,
     });
     onClose?.();
   };
