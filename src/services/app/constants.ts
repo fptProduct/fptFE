@@ -32,3 +32,5 @@ export const SUBSCRIPTION_PLAN = {
 };
 
 export const URL_QR = "https://glowave-fe-dev.vercel.app/info/:id";
+
+export const CURRENT_PATH = "currentPath";

@@ -12,6 +12,7 @@ import logo from "@/assets/Logo.svg";
 import useHandleFormError from "@/hooks/use-handle-form-error";
 import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
+import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { AuthActions } from "@/services/auth/actions";
 import { UserActions } from "@/services/user/actions";
@@ -73,7 +74,15 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       const user = await UserActions.GetMe();
       AppActions.setAccessToken(res.payload.accessToken);
       UserActions.setState({ user: user.payload });
-      navigate(RouteNames.DashBoard);
+
+      const savedPath = localStorage.getItem(CURRENT_PATH);
+
+      if (savedPath && savedPath !== RouteNames.SignIn) {
+        localStorage.removeItem(CURRENT_PATH);
+        navigate(savedPath, { replace: true });
+      } else {
+        navigate(RouteNames.DashBoard, { replace: true });
+      }
     } catch (error: any) {
       handleError(form as any, error);
     }

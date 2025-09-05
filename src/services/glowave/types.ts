@@ -233,6 +233,7 @@ export type GlowaveDetailPayload = {
   totalViews: number;
   isPublished: boolean;
   currentUserRole: string;
+  isFollowing: boolean;
 };
 
 export type GetDetailGlowaveResponse = {
@@ -341,4 +342,14 @@ export type DuplicateGlowaveResponse = {
   status: boolean;
   message: string;
   payload: PayLoadDuplicateGlowave;
+};
+
+export type FollowGlowave = {
+  glowaveId: string;
+  isFollowing: boolean;
+};
+export type FollowGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: FollowGlowave;
 };

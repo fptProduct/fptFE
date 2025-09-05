@@ -11,6 +11,7 @@ import {
   DuplicateGlowaveRequest,
   DuplicateGlowaveResponse,
   DuplicateGlowaveTemplatesRequest,
+  FollowGlowaveResponse,
   GetDetailGlowaveResponse,
   GetGlowaveRequest,
   GetGlowaveResponse,
@@ -135,6 +136,13 @@ export const GlowaveActions = {
     const res = await axios.post<DuplicateGlowaveResponse>(
       GlowaveEndPoints.DuplicateGlowaveTemplates,
       data,
+    );
+    return res.data;
+  },
+
+  FollowGlowave: async (id: string) => {
+    const res = await axios.post<FollowGlowaveResponse>(
+      GlowaveEndPoints.FollowGlowave.replace(":id", id),
     );
     return res.data;
   },
