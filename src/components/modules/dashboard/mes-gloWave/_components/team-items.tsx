@@ -61,7 +61,9 @@ const TeamCard = ({
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h3 className="text-lg font-medium text-white">{name}</h3>
+              <h3 className="line-clamp-1 text-lg font-medium text-white">
+                {name}
+              </h3>
             </div>
           </div>
 

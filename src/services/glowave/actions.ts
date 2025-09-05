@@ -8,6 +8,9 @@ import {
   CreateGlowaveTemplatesResponse,
   DeleteGlowaveRequest,
   DeleteGlowaveTemplatesRequest,
+  DuplicateGlowaveRequest,
+  DuplicateGlowaveResponse,
+  DuplicateGlowaveTemplatesRequest,
   GetDetailGlowaveResponse,
   GetGlowaveRequest,
   GetGlowaveResponse,
@@ -116,6 +119,22 @@ export const GlowaveActions = {
   PublicGlowave: async (id: string) => {
     const res = await axios.get<PublicGlowaveResponse>(
       GlowaveEndPoints.PublicGlowave.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  DuplicateGlowave: async (data: DuplicateGlowaveRequest) => {
+    const res = await axios.post<DuplicateGlowaveResponse>(
+      GlowaveEndPoints.DuplicateGlowave,
+      data,
+    );
+    return res.data;
+  },
+
+  DuplicateGlowaveTemplates: async (data: DuplicateGlowaveTemplatesRequest) => {
+    const res = await axios.post<DuplicateGlowaveResponse>(
+      GlowaveEndPoints.DuplicateGlowaveTemplates,
+      data,
     );
     return res.data;
   },
