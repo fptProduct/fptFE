@@ -249,7 +249,7 @@ const PreviewLayout = ({
           </div>
         )}
       </div>
-      <div className="mb-3 flex max-w-[470px] justify-center md:hidden">
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 md:hidden">
         {textMain === "text-black" ? (
           <img
             src="/assets/logo-glowave-black.svg"
