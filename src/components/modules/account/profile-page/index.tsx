@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router";
 
 import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
 import { IUser } from "@/services/user/types";
+import { handleError } from "@/utils";
 
 import ProfileCard from "./profile-card";
 import UpdateEmail from "./update-email";
@@ -14,6 +18,7 @@ import UpdatePassword from "./update-password";
 import UpdateProfile from "./update-profile";
 
 const ProfilePage = () => {
+  const navigate = useNavigate();
   const [isOpenProfile, setIsOpenProfile] = useState(false);
   const [isOpenPassword, setIsOpenPassword] = useState(false);
   const [isOpenUpdateEmail, setIsOpenUpdateEmail] = useState(false);
@@ -21,9 +26,18 @@ const ProfilePage = () => {
   const [isCheckPassword, setIsCheckPassword] = useState(false);
   const [user, setUser] = useState<IUser | null>(null);
 
+  // Delete account
   const handleDelete = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    setIsOpenDelete(false);
+    try {
+      await UserActions.DeleteMe();
+      toast.success("Compte supprimé avec succès");
+
+      UserActions.Logout();
+      navigate(RouteNames.SignIn);
+    } catch (error) {
+      handleError(error);
+      throw error;
+    }
   };
 
   const handleCloseUpdateEmail = () => {
@@ -49,9 +63,18 @@ const ProfilePage = () => {
         <p className="text-sm font-medium text-lavenderGray">
           Gérez votre profil
         </p>
-        <div className="flex gap-[1px]">
+        <div
+          className="flex cursor-pointer gap-[2px]"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(user?._id || "");
+            // navigator.clipboard.writeText(user?.userId || "");
+            toast.success("ID copié");
+          }}
+        >
           <span className="text-xs font-medium text-lavenderGray">
-            GWC-846964268
+            {user?._id}
+            {/* {user?.userId} */}
           </span>
           <img src="/assets/list-icon.svg" alt="" width={12} height={12} />
         </div>
@@ -66,7 +89,7 @@ const ProfilePage = () => {
           }}
         />
         <ProfileCard
-          title="s.miralles@anfci.fr"
+          title={user?.email}
           desc="Changez votre adresse email"
           onClick={() => setIsOpenUpdateEmail(true)}
         />

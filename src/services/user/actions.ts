@@ -7,6 +7,7 @@ import { useUserStores } from "./stores";
 import {
   BuyMemberShipRequest,
   BuyMemberShipResponse,
+  DeleteUserResponse,
   IUserResponse,
   IUserUpdate,
 } from "./types";
@@ -30,6 +31,11 @@ export const UserActions = {
       UserEndPoints.BuyMemberShip,
       data,
     );
+    return res.data;
+  },
+
+  DeleteMe: async () => {
+    const res = await axios.delete<DeleteUserResponse>(UserEndPoints.DeleteMe);
     return res.data;
   },
 
