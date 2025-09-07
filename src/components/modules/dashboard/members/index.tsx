@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import AppIcon from "@/components/app/app-icon";
@@ -7,14 +7,16 @@ import CommonButton from "@/components/common/button";
 import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { TeamActions } from "@/services/team/actions";
 
 import NavBar from "../_components/navbar";
 
 import InviteUser from "./invite-user";
 import MemberCard from "./member-card";
 
-interface MemberCard {
+interface MemberItem {
   avatar: string;
   name: string;
   email: string;
@@ -30,57 +32,35 @@ const options = [
   { value: "Utilisateur", label: "Utilisateur - Accès limité" },
 ];
 
-const members: MemberCard[] = [
-  {
-    avatar: "/assets/avatar.png",
-    name: "Stéphane Miralles",
-    email: "s.miralles@anfci.fr",
-    code: "GW-846964268",
-  },
-  {
-    avatar: "/assets/avatar.png",
-    name: "Alexandre Moinereau",
-    email: "a.moinereau@anfci.fr",
-    code: "GW-846964268-U1",
-  },
-  {
-    avatar: "/assets/avatar.png",
-    name: "Alexis Boutonnet",
-    email: "a;boutonnet@anfci.fr",
-    code: "GW-846964268-U2",
-  },
-  {
-    avatar: "/assets/avatar.png",
-    name: "Aurélien Lafont",
-    email: "a.lafont@anfci.fr",
-    code: "GW-846964268-U3",
-  },
-  {
-    avatar: "/assets/avatar.png",
-    name: "Laura Combe",
-    email: "l.combe@anfci.fr",
-    code: "GW-846964268-U4",
-  },
-  {
-    avatar: "/assets/avatar.png",
-    name: "Laura Combe",
-    email: "l.combe@anfci.fr",
-    code: "GW-846964268-U4",
-  },
-  {
-    avatar: "/assets/avatar.png",
-    name: "Laura Combe",
-    email: "l.combe@anfci.fr",
-    code: "GW-846964268-U4",
-  },
-];
+// data is fetched from API
 
 const Members = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const [isOpenInvite, setIsOpenInvite] = useState(false);
+  const [members, setMembers] = useState<MemberItem[]>([]);
+  const handleError = useHandleError();
 
   useLockScroll(isOpenInvite);
+
+  useEffect(() => {
+    const fetchMembers = async () => {
+      try {
+        const res = await TeamActions.GetTeamMembers();
+        const mapped: MemberItem[] = (res?.payload || []).map((m) => ({
+          avatar: "/assets/avatar.png",
+          name: `${m.user.firstName} ${m.user.lastName}`.trim(),
+          email: m.user.email,
+          code: m.user.userId,
+        }));
+        setMembers(mapped);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+    fetchMembers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="">
@@ -145,8 +125,8 @@ const Members = () => {
         </div>
 
         <div className="mt-[30px] space-y-3 pb-16 lg:pb-0">
-          {members.map((member, index) => (
-            <MemberCard key={index} {...member} options={options} />
+          {members.map((member) => (
+            <MemberCard key={member.code} {...member} options={options} />
           ))}
         </div>
       </div>

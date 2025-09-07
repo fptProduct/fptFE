@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -8,7 +8,9 @@ import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 import Overlay from "@/components/common/overlay";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { TeamActions } from "@/services/team/actions";
 
 import DropdownAddTo from "./dropdown-add-to";
 import DropdownOption from "./dropdown-option";
@@ -33,20 +35,20 @@ const options = [
   { value: "Utilisateur - Accès limité", label: "Utilisateur - Accès limité" },
 ];
 
-const listAddTo = [
-  { value: "Aucun", label: "Aucun" },
-  {
-    value: "Alexandre Moinereau",
-    label: "Alexandre Moinereau",
-  },
-  { value: "Alexis Boutonnet", label: "Alexis Boutonnet" },
-  { value: "Aurélien Lafont", label: "Aurélien Lafont" },
-];
+// This will be populated from API
 const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
   const [isOpenMenuRole, setIsOpenMenuRole] = useState(false);
   const [isOpenMenuAddTo, setIsOpenMenuAddTo] = useState(false);
   const [selectedValueRole, setSelectedValueRole] = useState("Administrateur");
-  const [selectedValueAddTo, setSelectedValueAddTo] = useState("Aucun");
+  const [selectedGlowaves, setSelectedGlowaves] = useState<string[]>([]);
+  const [selectedGlowaveNames, setSelectedGlowaveNames] = useState<string[]>(
+    [],
+  );
+  const [listAddTo, setListAddTo] = useState([
+    { value: "Aucun", label: "Aucun" },
+  ]);
+
+  const handleError = useHandleError();
   const {
     handleSubmit,
     control,
@@ -58,6 +60,30 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
       email: "",
     },
   });
+
+  // get team glowaves (select)
+  useEffect(() => {
+    const fetchTeamGlowaves = async () => {
+      try {
+        const res = await TeamActions.GetTeamGlowaves();
+        const glowaveOptions = [
+          { value: "Aucun", label: "Aucun" },
+          ...(res?.payload || []).map((glowave) => ({
+            value: glowave._id,
+            label: glowave.name,
+          })),
+        ];
+        setListAddTo(glowaveOptions);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    if (isOpen) {
+      fetchTeamGlowaves();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   const handleOpenMenuAddTo = () => {
     setIsOpenMenuAddTo(true);
@@ -71,16 +97,36 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
   const handleSelectAddTo = (
     e: React.MouseEvent<HTMLSpanElement>,
     value: string,
+    label: string,
   ) => {
     e.stopPropagation();
-    setSelectedValueAddTo(value);
-    setIsOpenMenuAddTo(false);
+
+    if (value === "Aucun") {
+      setSelectedGlowaves([]);
+      setSelectedGlowaveNames([]);
+    } else {
+      setSelectedGlowaves((prev) => {
+        if (prev.includes(value)) {
+          return prev.filter((id) => id !== value);
+        } else {
+          return [...prev, value];
+        }
+      });
+      setSelectedGlowaveNames((prev) => {
+        if (prev.includes(label)) {
+          return prev.filter((name) => name !== label);
+        } else {
+          return [...prev, label];
+        }
+      });
+    }
   };
 
   const resetForm = () => {
     reset();
     setSelectedValueRole("Administrateur");
-    setSelectedValueAddTo("Aucun");
+    setSelectedGlowaves([]);
+    setSelectedGlowaveNames([]);
   };
 
   const handleCancel = () => {
@@ -92,7 +138,8 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
     console.log("data", {
       ...data,
       role: selectedValueRole,
-      addTo: selectedValueAddTo,
+      glowaves: selectedGlowaves,
+      glowaveNames: selectedGlowaveNames,
     });
     resetForm();
     onClose();
@@ -159,7 +206,13 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
 
             <div className="relative">
               <SelectMenu
-                selectedValue={selectedValueAddTo}
+                selectedValue={
+                  selectedGlowaveNames.length === 0
+                    ? "Aucun"
+                    : selectedGlowaveNames.length === 1
+                      ? selectedGlowaveNames[0]
+                      : `${selectedGlowaveNames.length} GloWaves sélectionnées`
+                }
                 onOpen={handleOpenMenuAddTo}
                 className={cn(
                   "input-gradient input-border w-full border",
@@ -171,6 +224,7 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
                 isOpen={isOpenMenuAddTo}
                 onClose={() => setIsOpenMenuAddTo(false)}
                 options={listAddTo || []}
+                selectedValues={selectedGlowaves}
                 handleSelect={handleSelectAddTo}
                 className="w-full !bg-midnightPlum"
               />

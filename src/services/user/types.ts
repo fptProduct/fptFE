@@ -19,6 +19,7 @@ export type IUser = {
   postalCode: string;
   isMembership: false;
   isVerified: false;
+  team: string;
 };
 
 export type IUserUpdate = {
