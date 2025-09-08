@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
+import Overlay from "@/components/common/overlay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import cheveron from "@/assets/chevron-icon.svg";
@@ -16,6 +17,8 @@ import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { Members } from "@/services/glowave/types";
+
+import QrPopup from "../../create-glowave/_components/qr-popup";
 
 import InviteUserPopup from "./invite-user-popup";
 
@@ -61,8 +64,9 @@ const GloWaveItem = ({
   slug,
   glowaveId,
 }: GloWaveItemProps) => {
-  const [openInvite, setOpenInvite] = useState(false);
   const navigate = useNavigate();
+  const [openInvite, setOpenInvite] = useState(false);
+  const [openQr, setOpenQr] = useState(false);
 
   // Build invite member objects from utilisateurs
   const inviteMembers = utilisateurs.map((u) => ({
@@ -152,7 +156,18 @@ const GloWaveItem = ({
                   <img src={save} alt="save" className="size-[14px]" />
                 </div>
               </div>
-              <img src={share} alt="share" />
+
+              <img
+                src={share}
+                alt="share"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenQr(true);
+                }}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                }}
+              />
             </div>
           </div>
 
@@ -238,6 +253,20 @@ const GloWaveItem = ({
           />
         </div>
       </CardGradient>
+
+      {openQr && (
+        <>
+          <Overlay isOpen={openQr} onClose={() => setOpenQr(false)} />
+          <div className="fixed left-1/2 top-1/2 z-50 w-[360px] -translate-x-1/2 -translate-y-1/2">
+            <QrPopup
+              onClose={() => setOpenQr(false)}
+              className="p-5"
+              classNameClose="rounded"
+              id={id}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };

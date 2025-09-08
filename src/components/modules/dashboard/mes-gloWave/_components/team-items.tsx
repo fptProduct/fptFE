@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
-import CardNotification from "@/components/common/card-notification";
+import CardGradient from "@/components/common/card-gradient";
 
 import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ const TeamCard = ({
         isSelected ? "border-blueViolet" : "border-transparent",
       )}
     >
-      <CardNotification shadow>
+      <CardGradient className="p-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -121,7 +121,7 @@ const TeamCard = ({
             </CommonButton>
           </div>
         </div>
-      </CardNotification>
+      </CardGradient>
     </div>
   );
 };
