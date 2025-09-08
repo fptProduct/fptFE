@@ -64,8 +64,10 @@ const CreateGlowave = () => {
   const [modelName, setModelName] = useState<string>(
     location.state?.modelName || "",
   );
-  const id = location.state?.glowaveId || "";
+  const id = location.state?.id || "";
+  const glowaveId = location.state?.glowaveId || "";
   const [showPreview, setShowPreview] = useState(false);
+
   useLockScroll(showPreview);
 
   // Lock states for model
@@ -737,7 +739,7 @@ const CreateGlowave = () => {
                 isOpen={showOptionsPopup}
                 onClose={() => setShowOptionsPopup(false)}
                 onOptionSelect={handleOptionSelect}
-                id={id}
+                glowaveId={glowaveId}
               />
             </div>
             <CommonButton
