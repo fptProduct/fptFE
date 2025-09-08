@@ -11,14 +11,14 @@ interface OptionsPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onOptionSelect?: (option: string) => void;
-  id: string;
+  glowaveId: string;
 }
 
 const OptionsPopup = ({
   isOpen,
   onClose,
   onOptionSelect,
-  id,
+  glowaveId,
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -112,8 +112,6 @@ const OptionsPopup = ({
   // Choose menu settings
   const menuItems = isEditMode ? editModeMenuItems : defaultMenuItems;
 
-  const gwcId = id;
-
   if (!isOpen) return null;
 
   return (
@@ -160,13 +158,13 @@ const OptionsPopup = ({
             ))}
 
             {/* Footer with ID */}
-            {id && (
+            {glowaveId && (
               <button
                 className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
-                onClick={() => navigator.clipboard.writeText(gwcId)}
+                onClick={() => navigator.clipboard.writeText(glowaveId)}
               >
                 <img src={Save} alt="" className="size-4" />
-                <span className="text-sm text-white">{gwcId}</span>
+                <span className="text-sm text-white">{glowaveId}</span>
               </button>
             )}
           </div>

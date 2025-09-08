@@ -41,6 +41,7 @@ export const TeamList = ({
           name={team.templateName}
           count={team.glowavesCount}
           id={team._id}
+          glowaveTemplateId={team.glowaveTemplateId}
           slug={team.slug}
           selectionMode={selectionMode}
           isSelected={selectedIds.includes(team._id)}

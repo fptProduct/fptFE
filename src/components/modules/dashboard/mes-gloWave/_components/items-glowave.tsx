@@ -33,6 +33,7 @@ export interface GloWaveItemProps {
   selectionMode?: boolean;
   onToggleSelect?: (id: string) => void;
   slug: string;
+  glowaveId: string;
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg#id";
@@ -58,6 +59,7 @@ const GloWaveItem = ({
   isSelected,
   onToggleSelect,
   slug,
+  glowaveId,
 }: GloWaveItemProps) => {
   const [openInvite, setOpenInvite] = useState(false);
   const navigate = useNavigate();
@@ -82,7 +84,8 @@ const GloWaveItem = ({
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
       {
         state: {
-          glowaveId: id,
+          id: id,
+          glowaveId: glowaveId,
         },
       },
     );
@@ -145,7 +148,7 @@ const GloWaveItem = ({
                     toast.success("ID copié");
                   }}
                 >
-                  <p className="text-xs text-lavenderGray">{id}</p>
+                  <p className="text-xs text-lavenderGray">{glowaveId}</p>
                   <img src={save} alt="save" className="size-[14px]" />
                 </div>
               </div>

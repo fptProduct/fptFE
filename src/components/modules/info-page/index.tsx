@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import { SocialNetworkDetail, WidgetDetail } from "@/services/glowave/types";
-import { useUserStores } from "@/services/user/stores";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
@@ -30,7 +29,6 @@ export type BasicInfo = {
 
 const InfoPage = () => {
   const handleError = useHandleError();
-  const user = useUserStores((state) => state.user!);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const navigate = useNavigate();
@@ -56,36 +54,9 @@ const InfoPage = () => {
   const [showPwaPopup, setShowPwaPopup] = useState(false);
   const [logo, setLogo] = useState("");
   const [appName, setAppName] = useState("");
-  const [isFollowing, setIsFollowing] = useState(false);
+  const [isFollowing, setIsFollowing] = useState<boolean | undefined>(false);
 
   useEffect(() => {
-    const fetchPublicGlowave = async () => {
-      try {
-        const res = await GlowaveActions.PublicGlowave(id as string);
-        setBasicInfo({
-          _id: res.payload._id,
-          slug: res.payload.slug,
-          avatar: res.payload.avatar,
-          name: res.payload.name,
-          bio: res.payload.bio,
-        });
-        setSocialNetworks(res.payload.socialNetworks);
-        setWidgets(res.payload.widgets);
-        setSelectedBgColor(res.payload.config.themeColor);
-        setSelectedWidgetBgColor(res.payload.config.widgetColor);
-        setSelectedIconColor(res.payload.config.logoColor);
-        setPreview(res.payload.avatar);
-        setLogo(res.payload.config.logo);
-        setAppName(res.payload.config.name);
-      } catch (error: any) {
-        if (error.response?.status === 404) {
-          setStatus(404);
-        } else {
-          handleError(error);
-        }
-      }
-    };
-
     const fetchGlowaveDetail = async () => {
       try {
         const res = await GlowaveActions.GetDetailGlowave(id as string);
@@ -106,20 +77,16 @@ const InfoPage = () => {
         setAppName(res.payload.config.name);
         setIsFollowing(res.payload.isFollowing);
       } catch (error: any) {
-        if (error.response?.status === 404) {
-          setStatus(404);
+        if (error.response?.status === 404 || error.response?.status === 400) {
+          setStatus(error.response?.status);
         } else {
           handleError(error);
         }
       }
     };
 
-    if (user) {
-      fetchGlowaveDetail();
-    } else {
-      fetchPublicGlowave();
-    }
-  }, [user]);
+    fetchGlowaveDetail();
+  }, []);
 
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
     getColorScheme(selectedBgColor);
@@ -150,7 +117,7 @@ const InfoPage = () => {
     }
   };
 
-  if (status === 404) {
+  if (status === 404 || status === 400) {
     return <NotFoundPage />;
   }
 

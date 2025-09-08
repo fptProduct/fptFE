@@ -76,6 +76,7 @@ export type Glowave = {
   isPublished: boolean;
   followersCount: number;
   members: Members[];
+  glowaveId: string;
 };
 export type PayloadGetGlowave = {
   data: Glowave[];
@@ -233,7 +234,7 @@ export type GlowaveDetailPayload = {
   totalViews: number;
   isPublished: boolean;
   currentUserRole: string;
-  isFollowing: boolean;
+  isFollowing?: boolean;
 };
 
 export type GetDetailGlowaveResponse = {
@@ -253,6 +254,7 @@ export type GlowaveTemplates = {
   templateName: string;
   slug: string;
   glowavesCount: number;
+  glowaveTemplateId: string;
 };
 export type PayloadGetGlowaveTemplates = {
   data: GlowaveTemplates[];
