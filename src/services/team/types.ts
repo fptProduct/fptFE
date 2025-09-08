@@ -35,3 +35,26 @@ export type TeamGlowavesResponse = {
   message: string;
   payload: Glowaves[];
 };
+
+// invite members types
+export type InviteMembersRequest = {
+  email: string;
+  role: string;
+  glowaves: string[];
+};
+
+export type InviteMembersPayload = {
+  team: string;
+  user: string;
+  glowaves: string[];
+  role: string;
+  isAccepted: boolean;
+  _id: string;
+};
+
+export type InviteMembersResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: InviteMembersPayload;
+};

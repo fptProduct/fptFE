@@ -21,18 +21,22 @@ interface MemberItem {
   name: string;
   email: string;
   code: string;
+  role: string;
 }
 
 const options = [
-  { value: "Administrateur", label: "Administrateur - Accès complet" },
+  //{ value: "Administrateur", label: "Administrateur - Accès complet" },
+  { value: "ADMIN", label: "Administrateur - Accès complet" },
   {
-    value: "Modérateur",
-    label: "Modérateur - Gestion d’un groupe d’utilisteurs",
+    //value: "Modérateur",
+    //label: "Modérateur - Gestion d’un groupe d’utilisteurs",
+    value: "MODERATOR",
+    label: "Modérateur - Gestion d'un groupe d'utilisteurs",
   },
-  { value: "Utilisateur", label: "Utilisateur - Accès limité" },
+  //{ value: "Utilisateur", label: "Utilisateur - Accès limité" },
+  { value: "USER", label: "Utilisateur - Accès limité" },
+  { value: "OWNER", label: " Propriétaire - Propriétaire" },
 ];
-
-// data is fetched from API
 
 const Members = () => {
   const { control } = useForm();
@@ -43,21 +47,24 @@ const Members = () => {
 
   useLockScroll(isOpenInvite);
 
+  // fetch members
+  const fetchMembers = async () => {
+    try {
+      const res = await TeamActions.GetTeamMembers();
+      const mapped: MemberItem[] = (res?.payload || []).map((m) => ({
+        avatar: "/assets/avatar.png",
+        name: `${m.user.firstName} ${m.user.lastName}`.trim(),
+        email: m.user.email,
+        code: m.user.userId,
+        role: m.role,
+      }));
+      setMembers(mapped);
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
   useEffect(() => {
-    const fetchMembers = async () => {
-      try {
-        const res = await TeamActions.GetTeamMembers();
-        const mapped: MemberItem[] = (res?.payload || []).map((m) => ({
-          avatar: "/assets/avatar.png",
-          name: `${m.user.firstName} ${m.user.lastName}`.trim(),
-          email: m.user.email,
-          code: m.user.userId,
-        }));
-        setMembers(mapped);
-      } catch (error) {
-        handleError(error);
-      }
-    };
     fetchMembers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -139,6 +146,7 @@ const Members = () => {
         className="fixed left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out"
         isOpen={isOpenInvite}
         onClose={() => setIsOpenInvite(false)}
+        onSuccess={fetchMembers}
       />
     </div>
   );

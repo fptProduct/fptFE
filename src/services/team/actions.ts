@@ -3,7 +3,12 @@ import axios from "@/lib/axios";
 import { useUserStores } from "../user/stores";
 
 import { TeamEndPoints } from "./constants";
-import { TeamGlowavesResponse, TeamMembersResponse } from "./types";
+import {
+  InviteMembersRequest,
+  InviteMembersResponse,
+  TeamGlowavesResponse,
+  TeamMembersResponse,
+} from "./types";
 
 export const TeamActions = {
   GetTeamMembers: async () => {
@@ -20,6 +25,16 @@ export const TeamActions = {
 
     const res = await axios.get<TeamGlowavesResponse>(
       TeamEndPoints.GetTeamGlowaves.replace(":id", user!.team),
+    );
+    return res.data;
+  },
+
+  InviteMember: async (data: InviteMembersRequest) => {
+    const { user } = useUserStores.getState();
+
+    const res = await axios.post<InviteMembersResponse>(
+      TeamEndPoints.InviteMember.replace(":id", user!.team),
+      data,
     );
     return res.data;
   },

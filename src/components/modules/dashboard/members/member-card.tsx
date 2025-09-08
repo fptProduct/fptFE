@@ -18,6 +18,7 @@ interface MemberCardProps {
   name: string;
   email: string;
   code: string;
+  role: string;
   options?: { value: string; label: string }[];
 }
 const MemberCard = ({
@@ -25,11 +26,24 @@ const MemberCard = ({
   name,
   email,
   code,
+  role,
   options,
 }: MemberCardProps) => {
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
-  const [selectedValue, setSelectedValue] = useState("Administrateur");
+  const [selectedValue, setSelectedValue] = useState(role);
   const [openOption, setOpenOption] = useState(false);
+  type Role = "ADMIN" | "MODERATOR" | "USER" | "OWNER";
+
+  // Map role value to display label
+  const getRoleLabel = (roleValue: Role) => {
+    const roleMap: Record<Role, string> = {
+      ADMIN: "Administrateur",
+      MODERATOR: "Modérateur",
+      USER: "Utilisateur",
+      OWNER: "Propriétaire",
+    };
+    return roleMap[roleValue] || roleValue;
+  };
 
   const initials = name
     ? name
@@ -66,7 +80,14 @@ const MemberCard = ({
         <div className="flex flex-col gap-[2px]">
           <p className="text-sm font-medium">{name}</p>
           <span className="text-xs font-medium text-lavenderGray">{email}</span>
-          <div className="flex gap-[2px]">
+          <div
+            className="flex cursor-pointer gap-[2px]"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigator.clipboard.writeText(code);
+              toast.success("ID copié");
+            }}
+          >
             <span className="text-xs font-medium text-lavenderGray">
               {code}
             </span>
@@ -80,7 +101,7 @@ const MemberCard = ({
             isOpen={openOption}
             setIsOpen={setOpenOption}
             options={options || []}
-            selectedValue={selectedValue}
+            selectedValue={getRoleLabel(selectedValue as Role)}
             handleSelect={handleSelect}
             className="w-full md:w-[145px]"
             classNameContent="w-[var(--radix-popover-trigger-width)] md:w-[232px]"
