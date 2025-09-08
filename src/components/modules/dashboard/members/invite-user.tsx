@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
@@ -8,7 +9,11 @@ import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 import Overlay from "@/components/common/overlay";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { TeamActions } from "@/services/team/actions";
+import { InviteMembersRequest } from "@/services/team/types";
+import { addOrRemoveStringArray } from "@/utils/add-or-remove-string-array";
 
 import DropdownAddTo from "./dropdown-add-to";
 import DropdownOption from "./dropdown-option";
@@ -18,35 +23,51 @@ import { InviteUserFormValues, inviteUserSchema } from "./validate-members";
 interface InviteUserProps {
   isOpen?: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
   className?: string;
 }
 
 const options = [
   {
-    value: "Administrateur - Accès complet",
+    //value: "Administrateur - Accès complet",
+    value: "ADMIN",
     label: "Administrateur - Accès complet",
   },
   {
-    value: "Modérateur - Gestion d’un groupe d’utilisteurs",
-    label: "Modérateur - Gestion d’un groupe d’utilisteurs",
+    //value: "Modérateur - Gestion d'un groupe d'utilisteurs",
+    value: "MODERATOR",
+    label: "Modérateur - Gestion d'un groupe d'utilisteurs",
   },
-  { value: "Utilisateur - Accès limité", label: "Utilisateur - Accès limité" },
+  {
+    //value: "Utilisateur - Accès limité"
+    value: "USER",
+    label: "Utilisateur - Accès limité",
+  },
+  {
+    value: "OWNER",
+    label: "Propriétaire - Propriétaire",
+  },
 ];
 
-const listAddTo = [
-  { value: "Aucun", label: "Aucun" },
-  {
-    value: "Alexandre Moinereau",
-    label: "Alexandre Moinereau",
-  },
-  { value: "Alexis Boutonnet", label: "Alexis Boutonnet" },
-  { value: "Aurélien Lafont", label: "Aurélien Lafont" },
-];
-const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
+const InviteUser = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  className,
+}: InviteUserProps) => {
   const [isOpenMenuRole, setIsOpenMenuRole] = useState(false);
   const [isOpenMenuAddTo, setIsOpenMenuAddTo] = useState(false);
-  const [selectedValueRole, setSelectedValueRole] = useState("Administrateur");
-  const [selectedValueAddTo, setSelectedValueAddTo] = useState("Aucun");
+  //const [selectedValueRole, setSelectedValueRole] = useState("Administrateur");
+  const [selectedValueRole, setSelectedValueRole] = useState("ADMIN");
+  const [selectedGlowaves, setSelectedGlowaves] = useState<string[]>([]);
+  const [selectedGlowaveNames, setSelectedGlowaveNames] = useState<string[]>(
+    [],
+  );
+  const [listAddTo, setListAddTo] = useState([
+    { value: "None", label: "Aucun" },
+  ]);
+
+  const handleError = useHandleError();
   const {
     handleSubmit,
     control,
@@ -58,6 +79,41 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
       email: "",
     },
   });
+
+  // Map role value to display label
+  const getRoleLabel = (roleValue: string) => {
+    const roleMap: Record<string, string> = {
+      ADMIN: "Administrateur",
+      MODERATOR: "Modérateur",
+      USER: "Utilisateur",
+      OWNER: "Propriétaire",
+    };
+    return roleMap[roleValue] || roleValue;
+  };
+
+  // get team glowaves (select)
+  useEffect(() => {
+    const fetchTeamGlowaves = async () => {
+      try {
+        const res = await TeamActions.GetTeamGlowaves();
+        const glowaveOptions = [
+          { value: "None", label: "Aucun" },
+          ...(res?.payload || []).map((glowave) => ({
+            value: glowave._id,
+            label: glowave.name,
+          })),
+        ];
+        setListAddTo(glowaveOptions);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    if (isOpen) {
+      fetchTeamGlowaves();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   const handleOpenMenuAddTo = () => {
     setIsOpenMenuAddTo(true);
@@ -71,32 +127,51 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
   const handleSelectAddTo = (
     e: React.MouseEvent<HTMLSpanElement>,
     value: string,
+    label: string,
   ) => {
     e.stopPropagation();
-    setSelectedValueAddTo(value);
-    setIsOpenMenuAddTo(false);
+
+    if (value === "None") {
+      setSelectedGlowaves([]);
+      setSelectedGlowaveNames([]);
+    } else {
+      setSelectedGlowaves((prev) => addOrRemoveStringArray(prev, value));
+      setSelectedGlowaveNames((prev) => addOrRemoveStringArray(prev, label));
+    }
   };
 
   const resetForm = () => {
     reset();
-    setSelectedValueRole("Administrateur");
-    setSelectedValueAddTo("Aucun");
+    setSelectedValueRole("ADMIN");
+    setSelectedGlowaves([]);
+    setSelectedGlowaveNames([]);
   };
 
   const handleCancel = () => {
     resetForm();
     onClose();
   };
+
   const onSubmit = async (data: InviteUserFormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    console.log("data", {
-      ...data,
-      role: selectedValueRole,
-      addTo: selectedValueAddTo,
-    });
-    resetForm();
-    onClose();
+    try {
+      const inviteData: InviteMembersRequest = {
+        email: data.email,
+        role: selectedValueRole,
+        glowaves: selectedGlowaves,
+      };
+
+      await TeamActions.InviteMember(inviteData);
+
+      toast.success("L'utilisateur a été invité avec succès !");
+
+      resetForm();
+      onSuccess?.();
+      onClose();
+    } catch (error) {
+      handleError(error);
+    }
   };
+
   return (
     <>
       <Overlay
@@ -147,7 +222,7 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
               isOpen={isOpenMenuRole}
               setIsOpen={setIsOpenMenuRole}
               options={options || []}
-              selectedValue={selectedValueRole}
+              selectedValue={getRoleLabel(selectedValueRole)}
               handleSelect={handleSelectRole}
               className="w-full bg-midnightPlum"
               classNameContent="w-[var(--radix-popover-trigger-width)]"
@@ -159,7 +234,13 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
 
             <div className="relative">
               <SelectMenu
-                selectedValue={selectedValueAddTo}
+                selectedValue={
+                  selectedGlowaveNames.length === 0
+                    ? "Aucun"
+                    : selectedGlowaveNames.length === 1
+                      ? selectedGlowaveNames[0]
+                      : `${selectedGlowaveNames.length} GloWaves sélectionnées`
+                }
                 onOpen={handleOpenMenuAddTo}
                 className={cn(
                   "input-gradient input-border w-full border",
@@ -171,6 +252,7 @@ const InviteUser = ({ isOpen, onClose, className }: InviteUserProps) => {
                 isOpen={isOpenMenuAddTo}
                 onClose={() => setIsOpenMenuAddTo(false)}
                 options={listAddTo || []}
+                selectedValues={selectedGlowaves}
                 handleSelect={handleSelectAddTo}
                 className="w-full !bg-midnightPlum"
               />
