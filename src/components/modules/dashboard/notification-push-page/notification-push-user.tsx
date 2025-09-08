@@ -144,7 +144,9 @@ const NotificationPushUser = () => {
             attached={attached}
             className={cn(
               "absolute top-6 z-50 transition-all duration-300 ease-in-out",
-              openSelect ? "opacity-100" : "pointer-events-none opacity-0",
+              openSelect
+                ? "pointer-events-auto opacity-100"
+                : "pointer-events-none opacity-0",
             )}
             onClose={() => setOpenSelect(false)}
           />

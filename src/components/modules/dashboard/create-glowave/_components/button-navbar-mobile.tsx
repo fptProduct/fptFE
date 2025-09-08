@@ -5,23 +5,31 @@ import Share from "@/assets/share.svg";
 import View from "@/assets/view.svg";
 interface ButtonNavbarMobileProps {
   setShowPreview: (value: boolean) => void;
+  setShowOptionsPopup: (value: boolean) => void;
+  setShowQrPopup: (value: boolean) => void;
 }
 
-const ButtonNavbarMobile = ({ setShowPreview }: ButtonNavbarMobileProps) => {
+const ButtonNavbarMobile = ({
+  setShowPreview,
+  setShowOptionsPopup,
+  setShowQrPopup,
+}: ButtonNavbarMobileProps) => {
   const navButtons = [
     {
       id: "options",
       icon: Optione,
       label: "Options",
       alt: "Options",
-      // onClick: () => { },
+      onClick: () => {
+        setShowOptionsPopup(true);
+      },
     },
     {
       id: "share",
       icon: Share,
       label: "Partager",
       alt: "Share",
-      // onClick: () => { },
+      onClick: () => setShowQrPopup(true),
     },
     {
       id: "view",
