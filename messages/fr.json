@@ -111,5 +111,6 @@
   "PASSWORD_TOO_SHORT": "Le mot de passe doit comporter au moins 6 caractères",
   "VERIFICATION_CODE_REQUIRED": "Le code de vérification est requis",
   "VERIFICATION_CODE_INVALID": "Le code de vérification est invalide !",
-  "AUTHORIZATION_REQUIRED": "Veuillez vous connecter pour continuer"
+  "AUTHORIZATION_REQUIRED": "Veuillez vous connecter pour continuer",
+  "USER_ALREADY_JOIN_TEAM": "L'utilisateur a déjà rejoint l'équipe"
 }

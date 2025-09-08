@@ -7,9 +7,11 @@ interface DropdownAddToProps {
   isOpen: boolean;
   onClose: () => void;
   options: { value: string; label: string }[];
+  selectedValues?: string[];
   handleSelect: (
     event: React.MouseEvent<HTMLSpanElement, MouseEvent>,
     value: string,
+    label: string,
   ) => void;
   className?: string;
 }
@@ -17,6 +19,7 @@ const DropdownAddTo = ({
   isOpen,
   options,
   onClose,
+  selectedValues = [],
   handleSelect,
   className = "",
 }: DropdownAddToProps) => {
@@ -37,15 +40,21 @@ const DropdownAddTo = ({
         Rechercher
       </div>
       <div className="flex h-max max-h-[130px] flex-col overflow-auto px-[10px] pt-1 custom-scrollbar">
-        {options.map((option) => (
-          <span
-            key={option.value}
-            className="cursor-pointer rounded-[6px] p-[6px] text-sm font-medium transition-all duration-200 hover:bg-lavenderGray/10"
-            onClick={(e) => handleSelect(e, option.value)}
-          >
-            {option.label}
-          </span>
-        ))}
+        {options.map((option) => {
+          const isSelected = selectedValues.includes(option.value);
+          return (
+            <span
+              key={option.value}
+              className={cn(
+                "cursor-pointer rounded-[6px] p-[6px] text-sm font-medium transition-all duration-200 hover:bg-lavenderGray/10",
+                isSelected && "bg-lavenderGray/20",
+              )}
+              onClick={(e) => handleSelect(e, option.value, option.label)}
+            >
+              {option.label}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
