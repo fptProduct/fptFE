@@ -4,6 +4,7 @@ import { useUserStores } from "../user/stores";
 
 import { TeamEndPoints } from "./constants";
 import {
+  DeleteTeamMembersResponse,
   InviteMembersRequest,
   InviteMembersResponse,
   TeamGlowavesResponse,
@@ -35,6 +36,18 @@ export const TeamActions = {
     const res = await axios.post<InviteMembersResponse>(
       TeamEndPoints.InviteMember.replace(":id", user!.team),
       data,
+    );
+    return res.data;
+  },
+
+  DeleteMember: async (memberId: string) => {
+    const { user } = useUserStores.getState();
+
+    const res = await axios.delete<DeleteTeamMembersResponse>(
+      TeamEndPoints.DeleteMember.replace(":id", user!.team).replace(
+        ":memberId",
+        memberId,
+      ),
     );
     return res.data;
   },

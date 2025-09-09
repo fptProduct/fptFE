@@ -21,6 +21,7 @@ interface MemberItem {
   name: string;
   email: string;
   code: string;
+  memberId: string;
   role: string;
 }
 
@@ -56,6 +57,7 @@ const Members = () => {
         name: `${m.user.firstName} ${m.user.lastName}`.trim(),
         email: m.user.email,
         code: m.user.userId,
+        memberId: m._id,
         role: m.role,
       }));
       setMembers(mapped);
@@ -133,7 +135,12 @@ const Members = () => {
 
         <div className="mt-[30px] space-y-3 pb-16 lg:pb-0">
           {members.map((member) => (
-            <MemberCard key={member.code} {...member} options={options} />
+            <MemberCard
+              key={member.code}
+              {...member}
+              options={options}
+              onDeleteSuccess={fetchMembers}
+            />
           ))}
         </div>
       </div>
