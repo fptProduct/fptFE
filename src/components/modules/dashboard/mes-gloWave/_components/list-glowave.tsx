@@ -47,6 +47,7 @@ const ListGlowave = ({
             onToggleSelect={onToggleSelect}
             isOnline={item.isPublished}
             slug={item.slug}
+            glowaveId={item.glowaveId}
           />
         ))}
       </div>

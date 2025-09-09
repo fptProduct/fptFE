@@ -4,14 +4,21 @@ import {
   deferredPrompt as globalDeferredPrompt,
   showPWAInstallPrompt,
 } from "@/utils/pwaDetection";
+import { updateManifestWithIcon } from "@/utils/updateManifest";
 
 import CommonButton from "./button";
 
 interface AndroidPwaInstallButtonProps {
   onClose: () => void;
+  avatarPwa: string;
+  appName: string;
 }
 
-const AndroidPwaInstallButton = ({ onClose }: AndroidPwaInstallButtonProps) => {
+const AndroidPwaInstallButton = ({
+  onClose,
+  avatarPwa,
+  appName,
+}: AndroidPwaInstallButtonProps) => {
   const [isInstallReady, setIsInstallReady] = useState(false);
   const [localPrompt, setLocalPrompt] = useState<any>(null);
 
@@ -63,6 +70,12 @@ const AndroidPwaInstallButton = ({ onClose }: AndroidPwaInstallButtonProps) => {
   }, []);
 
   const handleInstallClick = async () => {
+    // Update manifest with custom data
+    updateManifestWithIcon(avatarPwa, appName);
+
+    // Wait a bit for manifest to be applied
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
     // Prefer locally captured prompt if available
     if (localPrompt) {
       localPrompt.prompt();

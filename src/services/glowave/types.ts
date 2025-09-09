@@ -76,6 +76,7 @@ export type Glowave = {
   isPublished: boolean;
   followersCount: number;
   members: Members[];
+  glowaveId: string;
 };
 export type PayloadGetGlowave = {
   data: Glowave[];
@@ -86,6 +87,7 @@ export type GetGlowaveRequest = {
   limit: number;
   page: number;
   isPublished: boolean;
+  q: string;
 };
 export type GetGlowaveResponse = {
   status: boolean;
@@ -232,6 +234,7 @@ export type GlowaveDetailPayload = {
   totalViews: number;
   isPublished: boolean;
   currentUserRole: string;
+  isFollowing?: boolean;
 };
 
 export type GetDetailGlowaveResponse = {
@@ -251,6 +254,7 @@ export type GlowaveTemplates = {
   templateName: string;
   slug: string;
   glowavesCount: number;
+  glowaveTemplateId: string;
 };
 export type PayloadGetGlowaveTemplates = {
   data: GlowaveTemplates[];
@@ -324,3 +328,30 @@ export type UpdateGlowaveTemplatesResponse = CreateGlowaveTemplatesResponse;
 
 // public glowave
 export type PublicGlowaveResponse = GetDetailGlowaveResponse;
+
+// duplicate glowave
+export type DuplicateGlowaveRequest = DeleteGlowaveRequest;
+
+export type DuplicateGlowaveTemplatesRequest = DeleteGlowaveTemplatesRequest;
+
+export type PayLoadDuplicateGlowave = {
+  duplicated: string[];
+  totalGlowaves: number;
+  usedGlowaves: number;
+};
+
+export type DuplicateGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: PayLoadDuplicateGlowave;
+};
+
+export type FollowGlowave = {
+  glowaveId: string;
+  isFollowing: boolean;
+};
+export type FollowGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: FollowGlowave;
+};

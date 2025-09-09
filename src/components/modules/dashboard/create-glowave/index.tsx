@@ -64,8 +64,10 @@ const CreateGlowave = () => {
   const [modelName, setModelName] = useState<string>(
     location.state?.modelName || "",
   );
-  const id = location.state?.glowaveId || "";
+  const id = location.state?.id || "";
+  const glowaveId = location.state?.glowaveId || "";
   const [showPreview, setShowPreview] = useState(false);
+
   useLockScroll(showPreview);
 
   // Lock states for model
@@ -101,7 +103,7 @@ const CreateGlowave = () => {
     bio: undefined,
   });
 
-  const [showExchangePopup, setShowExchangePopup] = useState(false);
+  const [showQrPopup, setShowQrPopup] = useState(false);
   const [selectedSocialNetworks, setSelectedSocialNetworks] = useState<
     {
       icon: string;
@@ -737,12 +739,13 @@ const CreateGlowave = () => {
                 isOpen={showOptionsPopup}
                 onClose={() => setShowOptionsPopup(false)}
                 onOptionSelect={handleOptionSelect}
-                id={id}
+                glowaveId={glowaveId}
+                className="hidden md:block"
               />
             </div>
             <CommonButton
               variant="secondary"
-              onClick={() => setShowExchangePopup(true)}
+              onClick={() => setShowQrPopup(true)}
             >
               <div className="text-white">
                 <img src={Share} alt="Share" className="size-[18px]" />
@@ -774,9 +777,21 @@ const CreateGlowave = () => {
             <p className="text-base font-normal">Publier</p>
           </CommonButton>
         </div>
-        <ButtonNavbarMobile setShowPreview={setShowPreview} />
       </NavBar>
-
+      <div className="relative">
+        <ButtonNavbarMobile
+          setShowPreview={setShowPreview}
+          setShowOptionsPopup={setShowOptionsPopup}
+          setShowQrPopup={setShowQrPopup}
+        />
+        <OptionsPopup
+          isOpen={showOptionsPopup}
+          onClose={() => setShowOptionsPopup(false)}
+          onOptionSelect={handleOptionSelect}
+          glowaveId={glowaveId}
+          className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
+        />
+      </div>
       {/* Split Layout Content */}
       <div className="flex flex-col lg:min-h-screen lg:flex-row">
         {/* Left Panel - Editing Form */}
@@ -909,15 +924,12 @@ const CreateGlowave = () => {
         />
       )}
 
-      {showExchangePopup && (
+      {showQrPopup && (
         <>
-          <Overlay
-            isOpen={showExchangePopup}
-            onClose={() => setShowExchangePopup(false)}
-          />
+          <Overlay isOpen={showQrPopup} onClose={() => setShowQrPopup(false)} />
           <div className="fixed left-1/2 top-1/2 z-50 w-[360px] -translate-x-1/2 -translate-y-1/2">
             <QrPopup
-              onClose={() => setShowExchangePopup(false)}
+              onClose={() => setShowQrPopup(false)}
               className="p-5"
               classNameClose="rounded"
               id={id}

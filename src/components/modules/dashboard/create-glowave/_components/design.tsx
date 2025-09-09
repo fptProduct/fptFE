@@ -233,7 +233,7 @@ const DesignPage = ({
               onClick={() => setShowSelectPicture(true)}
             >
               <img src={Pen} alt="Pen" className="size-4" />
-              <span className="ml-2">Modifier l'icône</span>
+              <span>Modifier l'icône</span>
             </CommonButton>
 
             <SelectPicture

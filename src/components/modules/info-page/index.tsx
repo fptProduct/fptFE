@@ -52,11 +52,14 @@ const InfoPage = () => {
   const [preview, setPreview] = useState<string | null>(null);
   const [status, setStatus] = useState<number | null>(null);
   const [showPwaPopup, setShowPwaPopup] = useState(false);
+  const [logo, setLogo] = useState("");
+  const [appName, setAppName] = useState("");
+  const [isFollowing, setIsFollowing] = useState<boolean | undefined>(false);
 
   useEffect(() => {
-    const fetchPublicGlowave = async () => {
+    const fetchGlowaveDetail = async () => {
       try {
-        const res = await GlowaveActions.PublicGlowave(id as string);
+        const res = await GlowaveActions.GetDetailGlowave(id as string);
         setBasicInfo({
           _id: res.payload._id,
           slug: res.payload.slug,
@@ -70,16 +73,19 @@ const InfoPage = () => {
         setSelectedWidgetBgColor(res.payload.config.widgetColor);
         setSelectedIconColor(res.payload.config.logoColor);
         setPreview(res.payload.avatar);
+        setLogo(res.payload.config.logo);
+        setAppName(res.payload.config.name);
+        setIsFollowing(res.payload.isFollowing);
       } catch (error: any) {
-        if (error.response?.status === 404) {
-          setStatus(404);
+        if (error.response?.status === 404 || error.response?.status === 400) {
+          setStatus(error.response?.status);
         } else {
           handleError(error);
         }
       }
     };
 
-    fetchPublicGlowave();
+    fetchGlowaveDetail();
   }, []);
 
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
@@ -102,7 +108,16 @@ const InfoPage = () => {
     );
   };
 
-  if (status === 404) {
+  const onFollowing = async () => {
+    try {
+      const res = await GlowaveActions.FollowGlowave(id as string);
+      setIsFollowing(res.payload.isFollowing);
+    } catch (error: any) {
+      handleError(error);
+    }
+  };
+
+  if (status === 404 || status === 400) {
     return <NotFoundPage />;
   }
 
@@ -240,6 +255,8 @@ const InfoPage = () => {
             onClose={() => setShowPwaPopup(false)}
             avatar={basicInfo.avatar}
             name={basicInfo.name}
+            avatarPwa={logo}
+            appName={appName}
           />
           <button
             className={cn(
@@ -247,8 +264,11 @@ const InfoPage = () => {
               btnBg,
               textMain,
             )}
+            onClick={onFollowing}
           >
-            <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
+            <div className={cn(isFollowing && "text-blueViolet")}>
+              <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
+            </div>
             <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>
@@ -286,7 +306,7 @@ const InfoPage = () => {
           </button>
 
           {isExchangePopupOpen && (
-            <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
+            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center sm:top-[100px]">
               <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
           )}
@@ -314,6 +334,21 @@ const InfoPage = () => {
               </a>
             ))}
           </div>
+        )}
+      </div>
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 md:hidden">
+        {textMain === "text-black" ? (
+          <img
+            src="/assets/logo-glowave-black.svg"
+            alt="logo-glowave-black"
+            className="w-16"
+          />
+        ) : (
+          <img
+            src="/assets/logo-glowave.svg"
+            alt="logo-glowave"
+            className="w-16"
+          />
         )}
       </div>
     </div>

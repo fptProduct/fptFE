@@ -212,12 +212,13 @@ const ProspectsPage = () => {
                 }
                 className="h-full w-[67px] rounded-xl"
               />
-
               <SelectAttached
                 attached={attached}
                 className={cn(
                   "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
-                  openSelect ? "opacity-100" : "pointer-events-none opacity-0",
+                  openSelect
+                    ? "pointer-events-auto opacity-100"
+                    : "pointer-events-none opacity-0",
                 )}
                 onClose={() => {
                   setOpenSelect(false);

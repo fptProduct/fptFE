@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 
 import CommonButton from "@/components/common/button";
 import { Spinner } from "@/components/common/loading";
@@ -72,11 +73,42 @@ const SelectPicture = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      setTempSelection({ type: "file", value: file });
 
-      // Create preview URL for the selected file
+      // Validate image dimensions
+      const img = new Image();
       const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
+
+      img.onload = () => {
+        // Clean up the temporary URL
+        URL.revokeObjectURL(url);
+
+        if (img.width > 512 || img.height > 512) {
+          toast.error(
+            `La taille de l'image ne doit pas dépasser 512x512 pixels. Taille actuelle : ${img.width}x${img.height} pixels.`,
+          );
+          // Reset the input
+          if (e.target) {
+            e.target.value = "";
+          }
+          return;
+        }
+
+        // If validation passes, set the selection
+        setTempSelection({ type: "file", value: file });
+        setPreviewUrl(URL.createObjectURL(file));
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        toast.error(
+          "Impossible de lire le fichier image. Veuillez sélectionner un fichier image valide.",
+        );
+        if (e.target) {
+          e.target.value = "";
+        }
+      };
+
+      img.src = url;
     }
   };
 
@@ -84,11 +116,35 @@ const SelectPicture = ({
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
-      setTempSelection({ type: "file", value: file });
 
-      // Create preview URL for the dropped file
+      // Validate image dimensions
+      const img = new Image();
       const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
+
+      img.onload = () => {
+        // Clean up the temporary URL
+        URL.revokeObjectURL(url);
+
+        if (img.width > 512 || img.height > 512) {
+          toast.error(
+            `La taille de l'image ne doit pas dépasser 512x512 pixels. Taille actuelle : ${img.width}x${img.height} pixels.`,
+          );
+          return;
+        }
+
+        // If validation passes, set the selection
+        setTempSelection({ type: "file", value: file });
+        setPreviewUrl(URL.createObjectURL(file));
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        toast.error(
+          "Impossible de lire le fichier image. Veuillez sélectionner un fichier image valide.",
+        );
+      };
+
+      img.src = url;
     }
   };
 
@@ -186,14 +242,17 @@ const SelectPicture = ({
               <div className="mb-2 text-4xl text-lightIndigo">
                 <img src={Profile} alt="Profile" className="size-[32px]" />
               </div>
-              <div className="mb-[10px] text-center text-textMeglowave">
+              <p className="mb-[10px] text-center text-textMeglowave">
                 Sélectionnez le fichier à télécharger, ou faites-le
                 glisser-déposer
-              </div>
-              <div className="text-[10px] text-textMeglowave">
+              </p>
+              <p className="text-[10px] text-textMeglowave">
                 Types de fichiers acceptés : JPEG, PNG, GIF, WebP, AVIF, SVG,
                 BMP, HEIC, HEIF
-              </div>
+              </p>
+              <p className="text-[10px] text-textMeglowave">
+                Taille maximale : 512x512 pixels
+              </p>
             </>
           )}
           <input

@@ -1,12 +1,16 @@
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
+import useHandleFormError from "@/hooks/use-handle-form-error";
 import { cn } from "@/lib/utils";
+import { UserActions } from "@/services/user/actions";
+import { IUser, IUserUpdate } from "@/services/user/types";
 
 import { type ProfileFormValues, profileSchema } from "./validate-profile";
 
@@ -14,13 +18,22 @@ interface UpdateProfileProps {
   isOpen?: boolean;
   onClose?: () => void;
   className?: string;
+  user: IUser | null;
+  fetchGetUser: () => Promise<void>;
 }
-const UpdateProfile = ({ isOpen, onClose, className }: UpdateProfileProps) => {
+const UpdateProfile = ({
+  isOpen,
+  onClose,
+  className,
+  user,
+  fetchGetUser,
+}: UpdateProfileProps) => {
   const {
     handleSubmit,
     control,
     formState: { isSubmitting: isLoading },
     reset,
+    ...form
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -29,25 +42,40 @@ const UpdateProfile = ({ isOpen, onClose, className }: UpdateProfileProps) => {
     },
   });
 
+  const handleError = useHandleFormError();
+
   useEffect(() => {
     if (isOpen) {
       reset({
-        firstName: "Stéphane",
-        lastName: "Miralles",
+        firstName: user?.firstName,
+        lastName: user?.lastName,
       });
     }
   }, [isOpen, reset]);
 
   const onSubmit = async (data: ProfileFormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    console.log(data);
-    onClose?.();
+    const dataRequest: IUserUpdate = {
+      firstName: data.firstName.trim(),
+      lastName: data.lastName.trim(),
+      address: user?.address || "",
+      country: user?.country || "",
+      city: user?.city || "",
+      postalCode: user?.postalCode || "",
+    };
+    try {
+      await UserActions.UpdateMe(dataRequest);
+      toast.success("Profil mis à jour avec succès");
+      fetchGetUser();
+      onClose?.();
+    } catch (error: any) {
+      handleError(form as any, error);
+    }
   };
 
   const handleCancel = () => {
     reset({
-      firstName: "Stéphane",
-      lastName: "Miralles",
+      firstName: user?.firstName,
+      lastName: user?.lastName,
     });
     onClose?.();
   };

@@ -2,13 +2,14 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
+import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
+import Overlay from "@/components/common/overlay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import cheveron from "@/assets/chevron-icon.svg";
 import User from "@/assets/Members.svg";
-import Pen from "@/assets/pen-icon.svg";
 import save from "@/assets/save.svg";
 import share from "@/assets/share.svg";
 import view from "@/assets/view.svg";
@@ -16,6 +17,8 @@ import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { Members } from "@/services/glowave/types";
+
+import QrPopup from "../../create-glowave/_components/qr-popup";
 
 import InviteUserPopup from "./invite-user-popup";
 
@@ -33,6 +36,7 @@ export interface GloWaveItemProps {
   selectionMode?: boolean;
   onToggleSelect?: (id: string) => void;
   slug: string;
+  glowaveId: string;
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg#id";
@@ -58,9 +62,11 @@ const GloWaveItem = ({
   isSelected,
   onToggleSelect,
   slug,
+  glowaveId,
 }: GloWaveItemProps) => {
-  const [openInvite, setOpenInvite] = useState(false);
   const navigate = useNavigate();
+  const [openInvite, setOpenInvite] = useState(false);
+  const [openQr, setOpenQr] = useState(false);
 
   // Build invite member objects from utilisateurs
   const inviteMembers = utilisateurs.map((u) => ({
@@ -82,7 +88,8 @@ const GloWaveItem = ({
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
       {
         state: {
-          glowaveId: id,
+          id: id,
+          glowaveId: glowaveId,
         },
       },
     );
@@ -130,7 +137,7 @@ const GloWaveItem = ({
                   </p>
                 </div>
                 {/* name */}
-                <h3 className="text-lg font-medium text-white md:text-lg">
+                <h3 className="line-clamp-1 text-lg font-medium text-white md:text-lg">
                   {name}
                 </h3>
                 {/* id */}
@@ -145,11 +152,22 @@ const GloWaveItem = ({
                     toast.success("ID copié");
                   }}
                 >
-                  <p className="text-xs text-lavenderGray">{id}</p>
+                  <p className="text-xs text-lavenderGray">{glowaveId}</p>
                   <img src={save} alt="save" className="size-[14px]" />
                 </div>
               </div>
-              <img src={share} alt="share" />
+
+              <img
+                src={share}
+                alt="share"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenQr(true);
+                }}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                }}
+              />
             </div>
           </div>
 
@@ -224,8 +242,8 @@ const GloWaveItem = ({
                 handleEditClick();
               }}
             >
-              <img src={Pen} alt="pen" />
-              <p className="text-base">Modifier</p>
+              <AppIcon src="/assets/edit-icon.svg#id" width={20} height={20} />
+              <span className="text-base">Modifier</span>
             </CommonButton>
           </div>
           <InviteUserPopup
@@ -235,6 +253,20 @@ const GloWaveItem = ({
           />
         </div>
       </CardGradient>
+
+      {openQr && (
+        <>
+          <Overlay isOpen={openQr} onClose={() => setOpenQr(false)} />
+          <div className="fixed left-1/2 top-1/2 z-50 w-[360px] -translate-x-1/2 -translate-y-1/2">
+            <QrPopup
+              onClose={() => setOpenQr(false)}
+              className="p-5"
+              classNameClose="rounded"
+              id={id}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };

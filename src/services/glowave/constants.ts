@@ -10,4 +10,7 @@ export const GlowaveEndPoints = {
   PublicGlowave: "glowaves/:id",
   DeleteGlowave: "/client/glowaves",
   DeleteGlowaveTemplates: "/client/glowave-templates",
+  DuplicateGlowave: "/client/glowaves/duplicate",
+  DuplicateGlowaveTemplates: "/client/glowave-templates/duplicate",
+  FollowGlowave: "/client/glowaves/:id/toggle-follow",
 };

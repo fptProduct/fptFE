@@ -1,10 +1,10 @@
 export function updateManifestWithIcon(iconUrl: string, appName: string) {
-  const savedIcon = localStorage.getItem("customIcon");
-  const iconToUse = iconUrl || savedIcon || "";
+  const path = window.location.pathname;
+  const id = path.split("/").pop();
 
   // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
   const origin = window.location.origin;
-  const absoluteStartUrl = `${origin}/info/user-3`;
+  const absoluteStartUrl = `${origin}/info/${id}`;
   const absoluteScope = `${origin}/dashboard`;
 
   const customManifest = {
@@ -23,13 +23,49 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
     dir: "ltr",
     icons: [
       {
-        src: iconToUse,
+        src: iconUrl,
+        sizes: "72x72",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "96x96",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "128x128",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "144x144",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
+        sizes: "152x152",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: iconToUse,
+        src: iconUrl,
+        sizes: "384x384",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: iconUrl,
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
@@ -58,7 +94,7 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
   updateAndroidMeta(appName, "#000");
 
   // Update iOS specific meta tags
-  updateAppleIcon(iconToUse);
+  updateAppleIcon(iconUrl);
   updateAppleMeta(appName);
 
   // Update desktop favicon (keep favicon.svg for desktop)
@@ -71,7 +107,7 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
   }
 
   // save to localStorage
-  localStorage.setItem("customIcon", iconToUse);
+  localStorage.setItem("customIcon", iconUrl);
   localStorage.setItem("customAppName", appName);
 }
 

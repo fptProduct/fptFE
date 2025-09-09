@@ -6,6 +6,7 @@ import PopupSubscription from "@/components/app/popup-subcription";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 
 import PopupProfile from "../app/popup-profile";
@@ -35,6 +36,7 @@ export const useDashboard = () => {
 };
 
 const DashboardLayout = () => {
+  const user = useUserStores((state) => state.user!);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showProfilePopup, setShowProfilePopup] = useState(false);
   const [showSubscriptionPopup, setShowSubscriptionPopup] = useState(false);
@@ -48,8 +50,6 @@ const DashboardLayout = () => {
     lastName: "",
     companyName: "",
   });
-
-  const user = useUserStores((state) => state.user!);
 
   const hasPopup =
     !isComplete && (!user.isUpdatedProfile || !user.isMembership);
@@ -66,8 +66,10 @@ const DashboardLayout = () => {
     setShowSubscriptionPopup(false);
   };
 
-  const handleGenMeComplete = () => {
+  const handleGenMeComplete = async () => {
     setIsComplete(true);
+    const res = await UserActions.GetMe();
+    UserActions.setState({ user: res.payload });
   };
 
   const handleRecommendedComplete = () => {

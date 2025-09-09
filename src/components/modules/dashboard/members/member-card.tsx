@@ -6,8 +6,10 @@ import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { TeamActions } from "@/services/team/actions";
 
 import ButtonAction from "../_components/button-action";
 
@@ -18,18 +20,36 @@ interface MemberCardProps {
   name: string;
   email: string;
   code: string;
+  memberId: string;
+  role: string;
   options?: { value: string; label: string }[];
+  onDeleteSuccess?: () => void;
 }
 const MemberCard = ({
   avatar,
   name,
   email,
   code,
+  memberId,
+  role,
   options,
+  onDeleteSuccess,
 }: MemberCardProps) => {
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
-  const [selectedValue, setSelectedValue] = useState("Administrateur");
+  const [selectedValue, setSelectedValue] = useState(role);
   const [openOption, setOpenOption] = useState(false);
+  type Role = "ADMIN" | "MODERATOR" | "USER" | "OWNER";
+
+  // Map role value to display label
+  const getRoleLabel = (roleValue: Role) => {
+    const roleMap: Record<Role, string> = {
+      ADMIN: "Administrateur",
+      MODERATOR: "Modérateur",
+      USER: "Utilisateur",
+      OWNER: "Propriétaire",
+    };
+    return roleMap[roleValue] || roleValue;
+  };
 
   const initials = name
     ? name
@@ -40,13 +60,16 @@ const MemberCard = ({
     : "?";
 
   useLockScroll(isOpenDeleteCard);
+  const handleError = useHandleError();
+
   const handleDeleteMember = async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      toast.success("L’utilisateur k.estre@porsche.com a été supprimé.");
+      await TeamActions.DeleteMember(memberId);
+      toast.success("Utilisateur supprimé avec succès.");
+      setIsOpenDeleteCard(false);
+      onDeleteSuccess?.();
     } catch (error) {
-      console.log(error);
-      toast.error("Impossible de supprimer la fiche de contact");
+      handleError(error);
     }
   };
   const handleSelect = (value: string) => {
@@ -66,7 +89,14 @@ const MemberCard = ({
         <div className="flex flex-col gap-[2px]">
           <p className="text-sm font-medium">{name}</p>
           <span className="text-xs font-medium text-lavenderGray">{email}</span>
-          <div className="flex gap-[2px]">
+          <div
+            className="flex cursor-pointer gap-[2px]"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigator.clipboard.writeText(code);
+              toast.success("ID copié");
+            }}
+          >
             <span className="text-xs font-medium text-lavenderGray">
               {code}
             </span>
@@ -80,7 +110,7 @@ const MemberCard = ({
             isOpen={openOption}
             setIsOpen={setOpenOption}
             options={options || []}
-            selectedValue={selectedValue}
+            selectedValue={getRoleLabel(selectedValue as Role)}
             handleSelect={handleSelect}
             className="w-full md:w-[145px]"
             classNameContent="w-[var(--radix-popover-trigger-width)] md:w-[232px]"

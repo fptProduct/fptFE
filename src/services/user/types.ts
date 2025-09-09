@@ -19,6 +19,7 @@ export type IUser = {
   postalCode: string;
   isMembership: false;
   isVerified: false;
+  team: string;
 };
 
 export type IUserUpdate = {
@@ -54,4 +55,9 @@ export type BuyMemberShipResponse = {
   status: boolean;
   message: string;
   data: BuyMemberShip;
+};
+
+export type DeleteUserResponse = {
+  status: boolean;
+  message: string;
 };

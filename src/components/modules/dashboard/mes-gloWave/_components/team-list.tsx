@@ -28,7 +28,7 @@ export const TeamList = ({
   }, []);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       {isLoadingTemplates && <Loading className="col-span-3" />}
       {glowaveTemplates?.length === 0 && !isLoadingTemplates && (
         <p className="col-span-3 text-center text-sm font-medium text-lavenderGray">
@@ -41,6 +41,7 @@ export const TeamList = ({
           name={team.templateName}
           count={team.glowavesCount}
           id={team._id}
+          glowaveTemplateId={team.glowaveTemplateId}
           slug={team.slug}
           selectionMode={selectionMode}
           isSelected={selectedIds.includes(team._id)}

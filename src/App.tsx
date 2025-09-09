@@ -1,7 +1,12 @@
 import { useMemo } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import toast, { ToastBar, Toaster } from "react-hot-toast";
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+} from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
 import { IntlProvider } from "use-intl";
@@ -79,7 +84,7 @@ const router = createBrowserRouter([
                         : "border-gray-500",
                   )}
                 >
-                  <div className="[&>div]:m-0">{message}</div>
+                  <div className="flex-1 [&>div]:m-0">{message}</div>
                   {t.type !== "loading" && (
                     <CloseButton
                       onClose={() => {
@@ -130,6 +135,10 @@ const router = createBrowserRouter([
           </ProtectedLayout>
         ),
         children: [
+          {
+            index: true,
+            element: <Navigate to={RouteNames.DashBoard} replace />,
+          },
           {
             path: RouteNames.DashBoard,
             element: <DashboardPage />,

@@ -1,10 +1,10 @@
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
+import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
-import CardNotification from "@/components/common/card-notification";
+import CardGradient from "@/components/common/card-gradient";
 
-import Pen from "@/assets/pen-icon.svg";
 import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
@@ -16,6 +16,7 @@ export interface TeamCardProps {
   count: number;
   id: string;
   slug: string;
+  glowaveTemplateId: string;
   // Selection props (controlled by parent)
   isSelected?: boolean;
   selectionMode?: boolean;
@@ -27,6 +28,7 @@ const TeamCard = ({
   count,
   id,
   slug,
+  glowaveTemplateId,
   isSelected,
   onToggleSelect,
 }: TeamCardProps) => {
@@ -43,7 +45,8 @@ const TeamCard = ({
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
       {
         state: {
-          glowaveId: id,
+          id: id,
+          glowaveId: glowaveTemplateId,
         },
       },
     );
@@ -57,11 +60,13 @@ const TeamCard = ({
         isSelected ? "border-blueViolet" : "border-transparent",
       )}
     >
-      <CardNotification shadow>
+      <CardGradient className="p-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h3 className="text-lg font-medium text-white">{name}</h3>
+              <h3 className="line-clamp-1 text-lg font-medium text-white">
+                {name}
+              </h3>
             </div>
           </div>
 
@@ -71,21 +76,19 @@ const TeamCard = ({
               className="relative z-10 flex cursor-pointer gap-1"
               onClick={(e) => {
                 e.stopPropagation();
-                navigator.clipboard.writeText(id);
+                navigator.clipboard.writeText(glowaveTemplateId);
                 toast.success("ID copié");
               }}
             >
-              <p className="xl line-clamp-1 w-max break-all text-xs text-lavenderGray xl:w-[140px]">
-                {id}
-              </p>
+              <p className="text-xs text-lavenderGray">{glowaveTemplateId}</p>
               <img src={Save} alt="save" className="size-[14px]" />
             </div>
           </div>
 
-          <div className="relative">
+          <div className="mt-3 flex gap-3">
             <CommonButton
               variant="secondary"
-              className="mt-3 w-full"
+              className="flex-1"
               onMouseDown={(e) => {
                 e.stopPropagation();
               }}
@@ -94,12 +97,31 @@ const TeamCard = ({
                 onEdit();
               }}
             >
-              <img src={Pen} alt="pen" />
-              <p className="text-base">Modifier</p>
+              <AppIcon src="/assets/edit-icon.svg#id" width={16} height={16} />
+              <span className="text-sm">Modifier</span>
+            </CommonButton>
+
+            <CommonButton
+              variant="secondary"
+              className="flex-1"
+              onMouseDown={(e) => {
+                e.stopPropagation();
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              <AppIcon
+                src="/assets/arrow-right-2-icon.svg#id"
+                width={16}
+                height={16}
+                className="mt-[1px]"
+              />
+              <span className="text-sm">Utiliser ce modèle</span>
             </CommonButton>
           </div>
         </div>
-      </CardNotification>
+      </CardGradient>
     </div>
   );
 };

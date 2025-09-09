@@ -7,7 +7,8 @@ import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
-import { URL_QR } from "@/services/app/constants";
+
+const URL_QR = window.location.origin;
 
 interface ExchangePopupProps {
   id: string;
@@ -52,7 +53,7 @@ const QrPopup = ({
 
         <div className="mx-auto flex items-center justify-center overflow-hidden rounded bg-white p-[2px]">
           <QRCode
-            value={URL_QR.replace(":id", id)}
+            value={`${URL_QR}/info/${id}`}
             size={150}
             logoImage="/assets/logo-qr.svg"
             logoWidth={30}
