@@ -420,10 +420,9 @@ const CreateGlowave = () => {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
-        // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
 
-        if (res.payload.isPublished === true) {
+        if (res.payload.isPublished) {
           setShowConfirmPopup(true);
         } else {
           navigate(`${RouteNames.MesGloWave}?tab=glowave`);
@@ -452,7 +451,7 @@ const CreateGlowave = () => {
         const res = await GlowaveActions.UpdateGlowave(id, submitDataGlowave);
         toast.success("Glowave mis à jour avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        if (res.payload.isPublished === true) {
+        if (res.payload.isPublished) {
           setShowConfirmPopup(true);
         } else {
           navigate(`${RouteNames.MesGloWave}?tab=glowave`);
