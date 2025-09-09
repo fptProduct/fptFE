@@ -6,8 +6,10 @@ import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { TeamActions } from "@/services/team/actions";
 
 import ButtonAction from "../_components/button-action";
 
@@ -18,16 +20,20 @@ interface MemberCardProps {
   name: string;
   email: string;
   code: string;
+  memberId: string;
   role: string;
   options?: { value: string; label: string }[];
+  onDeleteSuccess?: () => void;
 }
 const MemberCard = ({
   avatar,
   name,
   email,
   code,
+  memberId,
   role,
   options,
+  onDeleteSuccess,
 }: MemberCardProps) => {
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [selectedValue, setSelectedValue] = useState(role);
@@ -54,13 +60,16 @@ const MemberCard = ({
     : "?";
 
   useLockScroll(isOpenDeleteCard);
+  const handleError = useHandleError();
+
   const handleDeleteMember = async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      toast.success("L’utilisateur k.estre@porsche.com a été supprimé.");
+      await TeamActions.DeleteMember(memberId);
+      toast.success("Utilisateur supprimé avec succès.");
+      setIsOpenDeleteCard(false);
+      onDeleteSuccess?.();
     } catch (error) {
-      console.log(error);
-      toast.error("Impossible de supprimer la fiche de contact");
+      handleError(error);
     }
   };
   const handleSelect = (value: string) => {

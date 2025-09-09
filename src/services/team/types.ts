@@ -58,3 +58,16 @@ export type InviteMembersResponse = {
   message: string;
   payload: InviteMembersPayload;
 };
+
+// delete team members types
+export type DeleteTeamMembersRequest = {
+  id: string;
+  memberId: string;
+};
+
+export type DeleteTeamMembersResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: string;
+};
