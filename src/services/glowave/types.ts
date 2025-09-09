@@ -54,6 +54,9 @@ export type PayLoad = {
   _id: string;
   totalGlowaves: number;
   usedGlowaves: number;
+  glowaveId: string;
+  config: Config;
+  totalFollowers: number;
 };
 
 export type CreateGlowaveResponse = {
@@ -246,7 +249,7 @@ export type GetDetailGlowaveResponse = {
 
 // Update glowave types
 export type UpdateGlowaveRequest = CreateGlowaveRequest;
-export type UpdateGlowaveResponse = GetDetailGlowaveResponse;
+export type UpdateGlowaveResponse = CreateGlowaveResponse;
 
 // get glowave template
 export type GlowaveTemplates = {

@@ -303,7 +303,7 @@ const CreateGlowave = () => {
     // eslint-disable-next-line
   }, [isEditMode, id]);
 
-  const onSubmit = async () => {
+  const onSubmit = async (isPublished: boolean) => {
     setIsSubmitting(true);
     const submitDataGlowave: CreateGlowaveRequest = {
       // profil
@@ -334,6 +334,7 @@ const CreateGlowave = () => {
         value: sn.url,
         isPublished: true,
       })),
+
       // widgets
       widgets: widgets.map((w, idx) => ({
         icon: w.icon,
@@ -342,8 +343,9 @@ const CreateGlowave = () => {
         position: idx,
         isPublished: true,
       })),
-      isPublished: true,
+      isPublished: isPublished,
     };
+
     const submitDataTemplate: CreateGlowaveTemplatesRequest = {
       templateName: modelName,
       avatar: {
@@ -412,7 +414,7 @@ const CreateGlowave = () => {
         isLocked: lockStates.contact,
       },
 
-      isPublished: true,
+      isPublished: isPublished,
     };
     if (profileMode === "glowave" && !isEditMode && !id) {
       try {
@@ -420,7 +422,12 @@ const CreateGlowave = () => {
         toast.success("Glowave créé avec succès");
         // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        setShowConfirmPopup(true);
+
+        if (res.payload.isPublished === true) {
+          setShowConfirmPopup(true);
+        } else {
+          navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+        }
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -442,9 +449,14 @@ const CreateGlowave = () => {
     }
     if (profileMode === "glowave" && isEditMode && id) {
       try {
-        await GlowaveActions.UpdateGlowave(id, submitDataGlowave);
+        const res = await GlowaveActions.UpdateGlowave(id, submitDataGlowave);
         toast.success("Glowave mis à jour avec succès");
-        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        if (res.payload.isPublished === true) {
+          setShowConfirmPopup(true);
+        } else {
+          navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+        }
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -720,8 +732,8 @@ const CreateGlowave = () => {
           <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">Ma GloWave</p>
 
-          <div className="hidden justify-center gap-[10px] md:flex">
-            <div className="relative">
+          <div className="flex justify-center gap-[10px]">
+            <div className="relative hidden md:block">
               <ButtonAction
                 icon={
                   <img
@@ -746,36 +758,33 @@ const CreateGlowave = () => {
             <CommonButton
               variant="secondary"
               onClick={() => setShowQrPopup(true)}
+              className="hidden md:flex"
             >
-              <div className="text-white">
-                <img src={Share} alt="Share" className="size-[18px]" />
-              </div>
+              <img src={Share} alt="Share" className="size-[18px]" />
 
               <p className="text-base font-normal">Partager</p>
             </CommonButton>
 
             <CommonButton
-              variant="primary"
-              className=""
+              variant="quaternary"
               onClick={() => {
-                onSubmit();
+                onSubmit(false);
+              }}
+              disabled={isSubmitting}
+            >
+              <p className="text-base font-normal">Brouillon</p>
+            </CommonButton>
+
+            <CommonButton
+              variant="primary"
+              onClick={() => {
+                onSubmit(true);
               }}
               disabled={isSubmitting}
             >
               <p className="text-base font-normal">Publier</p>
             </CommonButton>
           </div>
-
-          <CommonButton
-            variant="primary"
-            className="md:hidden"
-            onClick={() => {
-              onSubmit();
-            }}
-            disabled={isSubmitting}
-          >
-            <p className="text-base font-normal">Publier</p>
-          </CommonButton>
         </div>
       </NavBar>
       <div className="relative">
