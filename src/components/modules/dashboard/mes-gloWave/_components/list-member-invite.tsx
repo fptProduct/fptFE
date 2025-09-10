@@ -1,5 +1,3 @@
-import React from "react";
-
 import { TeamMember } from "@/services/team/types";
 
 import MemberInvite from "./member-invite";
