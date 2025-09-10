@@ -8,6 +8,8 @@ import {
   CreateGlowaveTemplatesResponse,
   DeleteGlowaveRequest,
   DeleteGlowaveTemplatesRequest,
+  DeleteMemberFromGlowaveRequest,
+  DeleteMemberFromGlowaveResponse,
   DuplicateGlowaveRequest,
   DuplicateGlowaveResponse,
   DuplicateGlowaveTemplatesRequest,
@@ -152,6 +154,19 @@ export const GlowaveActions = {
     const res = await axios.post<InviteMemberGlowaveResponse>(
       GlowaveEndPoints.InviteMemberGlowave.replace(":id", id),
       data,
+    );
+    return res.data;
+  },
+
+  DeleteMemberGlowave: async (
+    id: string,
+    data: DeleteMemberFromGlowaveRequest,
+  ) => {
+    const res = await axios.delete<DeleteMemberFromGlowaveResponse>(
+      GlowaveEndPoints.DeleteMemberGlowave.replace(":id", id),
+      {
+        data,
+      },
     );
     return res.data;
   },

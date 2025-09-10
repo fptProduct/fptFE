@@ -368,3 +368,13 @@ export type InviteMemberGlowaveResponse = {
   message: string;
   payload: Members[];
 };
+
+export type DeleteMemberFromGlowaveRequest = {
+  memberId: string;
+};
+
+export type DeleteMemberFromGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: Members[];
+};
