@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
+import { emailValidate } from "@/components/app/validate-common";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
@@ -18,7 +19,7 @@ import { AuthActions } from "@/services/auth/actions";
 import { UserActions } from "@/services/user/actions";
 
 const emailSchema = z.object({
-  email: z.string().min(1, "Champs requis.").email("Adresse email invalide"),
+  email: emailValidate,
   code: z.string().min(1, "Champs requis."),
 });
 
@@ -45,6 +46,7 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       email: "",
       code: "",
     },
+    mode: "onChange",
   });
 
   const navigate = useNavigate();

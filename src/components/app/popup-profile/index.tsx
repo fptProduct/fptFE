@@ -10,9 +10,16 @@ import TitleCommon from "@/components/common/title";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
-import { POSTAL_CODE_REGEX } from "@/services/app/regex";
 import { UserActions } from "@/services/user/actions";
 import { IUserUpdate } from "@/services/user/types";
+
+import {
+  additionalAddressValidate,
+  addressValidate,
+  cityValidate,
+  countryValidate,
+  postalCodeValidate,
+} from "../validate-common";
 
 interface PopupProfileProps {
   isOpen: boolean;
@@ -22,14 +29,11 @@ interface PopupProfileProps {
 }
 
 export const profileSchema = z.object({
-  address: z.string().min(1, "Champs requis."),
-  additionalAddress: z.string(),
-  country: z.string().min(1, "Champs requis."),
-  city: z.string().min(1, "Champs requis."),
-  postalCode: z
-    .string()
-    .min(1, "Champs requis.")
-    .regex(POSTAL_CODE_REGEX, "Code postal invalide."),
+  address: addressValidate,
+  additionalAddress: additionalAddressValidate,
+  country: countryValidate,
+  city: cityValidate,
+  postalCode: postalCodeValidate,
 });
 
 export type Profile = z.infer<typeof profileSchema>;
