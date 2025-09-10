@@ -131,7 +131,7 @@ const OptionsPopup = ({
           {menuItems.map((item) => (
             <button
               key={item.id}
-              // Duplicate Glowaves
+              // Duplicate Glowaves api
               onClick={async () => {
                 if (item.id === "duplicate-glowave") {
                   try {
