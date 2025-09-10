@@ -40,6 +40,7 @@ export interface GloWaveItemProps {
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg#id";
+
 const getUserInitials = (name: string): string => {
   return name
     ? name
@@ -58,23 +59,19 @@ const GloWaveItem = ({
   followersCount,
   isOnline,
   type,
-  utilisateurs,
   isSelected,
   onToggleSelect,
   slug,
   glowaveId,
+  utilisateurs,
 }: GloWaveItemProps) => {
   const navigate = useNavigate();
+
   const [openInvite, setOpenInvite] = useState(false);
   const [openQr, setOpenQr] = useState(false);
+  const [listUtilisateur, setListUtilisateur] =
+    useState<Members[]>(utilisateurs);
 
-  // Build invite member objects from utilisateurs
-  const inviteMembers = utilisateurs.map((u) => ({
-    name: u.user.firstName + " " + u.user.lastName,
-    avatar: u.user.avatar,
-    email: u.user.email,
-    id: u.user._id,
-  }));
   useLockScroll(openInvite);
 
   const handleEditClick = () => {
@@ -187,7 +184,7 @@ const GloWaveItem = ({
               <p>Utilisateurs</p>
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-1">
-                  {utilisateurs.map((u) => {
+                  {listUtilisateur.map((u) => {
                     const userInitials = getUserInitials(
                       u.user.firstName + " " + u.user.lastName,
                     );
@@ -197,8 +194,8 @@ const GloWaveItem = ({
                         className="size-6 border border-black"
                       >
                         <AvatarImage
-                          src={u.user.avatar}
-                          alt={u.user.name || "User"}
+                          src={u.user?.avatar}
+                          alt={u.user.firstName || "User"}
                         />
                         <AvatarFallback className="bg-electricPurple text-xs font-medium text-black">
                           {userInitials}
@@ -246,11 +243,13 @@ const GloWaveItem = ({
               <span className="text-base">Modifier</span>
             </CommonButton>
           </div>
-          <InviteUserPopup
-            open={openInvite}
-            onClose={() => setOpenInvite(false)}
-            members={inviteMembers}
-          />
+          {openInvite && (
+            <InviteUserPopup
+              onClose={() => setOpenInvite(false)}
+              id={id}
+              setListUtilisateur={setListUtilisateur}
+            />
+          )}
         </div>
       </CardGradient>
 

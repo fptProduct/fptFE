@@ -17,6 +17,8 @@ import {
   GetGlowaveResponse,
   GetGlowaveTemplatesDetail,
   GetGlowaveTemplatesResponse,
+  InviteMemberGlowaveRequest,
+  InviteMemberGlowaveResponse,
   PublicGlowaveResponse,
   UpdateGlowaveRequest,
   UpdateGlowaveResponse,
@@ -143,6 +145,13 @@ export const GlowaveActions = {
   FollowGlowave: async (id: string) => {
     const res = await axios.post<FollowGlowaveResponse>(
       GlowaveEndPoints.FollowGlowave.replace(":id", id),
+    );
+    return res.data;
+  },
+  InviteMemberGlowave: async (id: string, data: InviteMemberGlowaveRequest) => {
+    const res = await axios.post<InviteMemberGlowaveResponse>(
+      GlowaveEndPoints.InviteMemberGlowave.replace(":id", id),
+      data,
     );
     return res.data;
   },

@@ -358,3 +358,13 @@ export type FollowGlowaveResponse = {
   message: string;
   payload: FollowGlowave;
 };
+
+export type InviteMemberGlowaveRequest = {
+  memberIds: string[];
+};
+
+export type InviteMemberGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: Members[];
+};

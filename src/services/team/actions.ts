@@ -8,15 +8,19 @@ import {
   InviteMembersRequest,
   InviteMembersResponse,
   TeamGlowavesResponse,
+  TeamMembersRequest,
   TeamMembersResponse,
 } from "./types";
 
 export const TeamActions = {
-  GetTeamMembers: async () => {
+  GetTeamMembers: async (data?: TeamMembersRequest) => {
     const { user } = useUserStores.getState();
 
     const res = await axios.get<TeamMembersResponse>(
       TeamEndPoints.GetTeamMembers.replace(":id", user!.team),
+      {
+        params: data,
+      },
     );
     return res.data;
   },

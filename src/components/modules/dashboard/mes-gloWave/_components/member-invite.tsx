@@ -1,4 +1,3 @@
-import React from "react";
 import toast from "react-hot-toast";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -20,14 +19,14 @@ interface MemberInviteProps extends InviteMember {
   onCopyId?: (id: string) => void;
 }
 
-const MemberInvite: React.FC<MemberInviteProps> = ({
+const MemberInvite = ({
   name,
   avatar,
   email,
   id,
   onDelete,
   onCopyId,
-}) => {
+}: MemberInviteProps) => {
   const initials = name
     ? name
         .split(" ")
