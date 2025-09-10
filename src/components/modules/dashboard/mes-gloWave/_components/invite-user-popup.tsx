@@ -53,7 +53,7 @@ const InviteUser = ({
       ];
       setMembersExclude(membersOptions);
     } catch (error) {
-      console.error(error);
+      handleError(error);
     }
   };
 
@@ -130,7 +130,13 @@ const InviteUser = ({
           <div className="space-y-3">
             <p className="text-base font-medium">Utilisateur</p>
             <div className="rounded-2xl">
-              <ListMemberInvite members={membersInclude} />
+              <ListMemberInvite
+                members={membersInclude}
+                id={id}
+                setListUtilisateur={setListUtilisateur}
+                fetchGetMembersInclude={fetchGetMembersInclude}
+                fetchGetMembersExclude={fetchGetMembersExclude}
+              />
             </div>
           </div>
 
