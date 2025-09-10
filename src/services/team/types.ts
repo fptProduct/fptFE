@@ -4,6 +4,7 @@ export type User = {
   firstName: string;
   lastName: string;
   userId: string;
+  avatar?: string;
 };
 
 export type Glowave = {
@@ -16,6 +17,11 @@ export type TeamMember = {
   user: User;
   glowaves: Glowave[];
   role: string;
+};
+
+export type TeamMembersRequest = {
+  glowave: string;
+  purpose: string;
 };
 
 export type TeamMembersResponse = {

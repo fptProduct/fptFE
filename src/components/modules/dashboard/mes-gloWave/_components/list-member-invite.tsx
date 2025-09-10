@@ -1,16 +1,15 @@
 import React from "react";
 
-import MemberInvite, { InviteMember } from "./member-invite";
+import { TeamMember } from "@/services/team/types";
+
+import MemberInvite from "./member-invite";
 
 interface ListMemberInviteProps {
-  members: InviteMember[];
+  members: TeamMember[];
   onRemove?: (index: number) => void;
 }
 
-const ListMemberInvite: React.FC<ListMemberInviteProps> = ({
-  members,
-  onRemove,
-}) => {
+const ListMemberInvite = ({ members, onRemove }: ListMemberInviteProps) => {
   if (!members || members.length === 0) {
     return (
       <div className="rounded-2xl p-6 text-center text-white/60">
@@ -20,11 +19,13 @@ const ListMemberInvite: React.FC<ListMemberInviteProps> = ({
   }
 
   return (
-    <div className="flex h-max max-h-[180px] flex-col gap-3 overflow-auto pr-2 custom-scrollbar">
+    <div className="flex h-max max-h-[280px] flex-col gap-3 overflow-y-auto pr-2">
       {members.map((member, index) => (
         <MemberInvite
-          key={`${member.email ?? member.name}-${index}`}
-          {...member}
+          key={member.user.userId}
+          name={`${member.user.firstName} ${member.user.lastName}`}
+          email={member.user.email}
+          id={member.user.userId}
           onDelete={() => onRemove?.(index)}
         />
       ))}
