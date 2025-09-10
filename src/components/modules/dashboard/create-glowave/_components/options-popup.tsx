@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import toast from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
@@ -6,12 +7,16 @@ import CloseButton from "@/components/common/close-button";
 
 import Save from "@/assets/save.svg";
 import useClickOutside from "@/hooks/use-click-outside";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { useMembershipStore } from "@/services/membership/stores";
 
 interface OptionsPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onOptionSelect?: (option: string) => void;
+  id: string;
   glowaveId: string;
   className?: string;
 }
@@ -20,14 +25,18 @@ const OptionsPopup = ({
   isOpen,
   onClose,
   onOptionSelect,
+  id,
   glowaveId,
   className = "",
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const handleError = useHandleError();
+  const { setGlowaves } = useMembershipStore();
 
   // Check if we're in edit mode based on URL
   const isEditMode = location.search.includes("edit=true");
+  const isTemplateMode = location.search.includes("mode=model");
 
   useClickOutside(popupRef, onClose);
 
@@ -43,11 +52,11 @@ const OptionsPopup = ({
       icon: "/assets/member-icon.svg#id",
       label: "Gestion utilisateur",
     },
-    {
-      id: "duplicate-glowave",
-      icon: "/assets/dulicate-icon.svg#id",
-      label: "Dupliquer la GloWave",
-    },
+    // {
+    //   id: "duplicate-glowave",
+    //   icon: "/assets/dulicate-icon.svg#id",
+    //   label: "Dupliquer la GloWave",
+    // },
     // {
     //   id: "delete-glowave",
     //   icon: Delete,
@@ -122,9 +131,34 @@ const OptionsPopup = ({
           {menuItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => {
-                onOptionSelect?.(item.id);
-                onClose();
+              // Duplicate Glowaves
+              onClick={async () => {
+                if (item.id === "duplicate-glowave") {
+                  try {
+                    if (isTemplateMode) {
+                      await GlowaveActions.DuplicateGlowaveTemplates({
+                        glowaveTemplateIds: [id],
+                      });
+                      toast.success("Dupliqué avec succès");
+                    } else {
+                      const res = await GlowaveActions.DuplicateGlowave({
+                        glowaveIds: [id],
+                      });
+                      setGlowaves(
+                        res.payload.usedGlowaves,
+                        res.payload.totalGlowaves,
+                      );
+                      toast.success("Dupliqué avec succès");
+                    }
+                  } catch (error) {
+                    handleError(error);
+                  } finally {
+                    onClose();
+                  }
+                } else {
+                  onOptionSelect?.(item.id);
+                  onClose();
+                }
               }}
               className={cn(
                 "flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition-colors",
