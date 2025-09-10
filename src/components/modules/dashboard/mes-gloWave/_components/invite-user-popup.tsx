@@ -116,14 +116,14 @@ const InviteUser = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex cursor-default items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-40 flex cursor-default items-center justify-center bg-black/60 p-4"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
       }}
     >
       <div
-        className="background-calendar filter-blur w-full max-w-[600px] rounded-2xl p-5 text-white shadow-2xl"
+        className="background-calendar filter-blur w-full max-w-[410px] rounded-2xl p-5 text-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col gap-6">
