@@ -1,14 +1,11 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import DeleteCard from "@/components/common/delete-card";
-import Overlay from "@/components/common/overlay";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import Delete from "@/assets/Delete.svg";
 import Save from "@/assets/save.svg";
 import useHandleError from "@/hooks/use-handle-error";
-import { cn } from "@/lib/utils";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
   DeleteMemberFromGlowaveRequest,
@@ -16,6 +13,8 @@ import {
 } from "@/services/glowave/types";
 
 import ButtonAction from "../../_components/button-action";
+
+import DeleteMember from "./delete-member";
 
 export interface InviteMember {
   name: string;
@@ -124,18 +123,10 @@ const MemberInvite = ({
         />
       </div>
 
-      <Overlay
+      <DeleteMember
         isOpen={isOpenDeleteCard}
         onClose={() => setIsOpenDeleteCard(false)}
-      />
-      <DeleteCard
-        className={cn(
-          "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 !bg-[rgba(55,46,71,1)] transition-all duration-300 ease-in-out",
-          isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
-        )}
-        title="Retirer un utilisateur"
-        onClose={() => setIsOpenDeleteCard(false)}
-        handleDelete={onDeleteMember}
+        onDelete={onDeleteMember}
       />
     </div>
   );
