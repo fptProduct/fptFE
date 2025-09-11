@@ -1,28 +1,25 @@
 import z from "zod";
 
-import { NAME_REGEX } from "@/services/app/regex";
+import {
+  additionalAddressValidate,
+  addressValidate,
+  cityValidate,
+  companyNameValidate,
+  countryValidate,
+  firstNameValidate,
+  lastNameValidate,
+  postalCodeValidate,
+} from "@/components/app/validate-common";
 
 export const profileSchema = z.object({
-  firstName: z
-    .string()
-    .min(1, "Champ requis.")
-    .min(2, "Le prénom doit comporter au moins 2 caractères")
-    .max(50, "Le prénom doit comporter moins de 50 caractères")
-
-    // handle first name cannot contain numbers or special characters
-    .regex(
-      NAME_REGEX,
-      "Le prénom ne peut pas contenir de chiffres ni de caractères spéciaux",
-    ),
-  lastName: z
-    .string()
-    .min(1, "Champ requis.")
-    .min(2, "Le nom doit comporter au moins 2 caractères")
-    .max(50, "Le nom doit comporter moins de 50 caractères")
-    .regex(
-      NAME_REGEX,
-      "Le prénom ne peut pas contenir de chiffres ni de caractères spéciaux",
-    ),
+  firstName: firstNameValidate,
+  lastName: lastNameValidate,
+  companyName: companyNameValidate,
+  address: addressValidate,
+  additionalAddress: additionalAddressValidate,
+  country: countryValidate,
+  city: cityValidate,
+  postalCode: postalCodeValidate,
 });
 
 export const passwordSchema = z

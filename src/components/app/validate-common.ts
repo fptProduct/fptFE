@@ -45,7 +45,6 @@ export const companyNameValidate = z
   .string()
   .min(2, "Le nom de l'entreprise doit comporter au moins 2 caractères")
   .max(100, "Le nom de l'entreprise doit comporter moins de 100 caractères")
-  .optional()
   .or(z.literal(""));
 
 export const addressValidate = z

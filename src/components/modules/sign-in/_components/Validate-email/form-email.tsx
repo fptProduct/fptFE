@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
@@ -32,6 +33,7 @@ interface FormEmailProps {
 
 const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   const handleError = useHandleFormError();
+  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   const {
     control,
@@ -46,13 +48,14 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       email: "",
       code: "",
     },
-    mode: "onChange",
+    mode: hasSubmitted ? "onChange" : "onSubmit",
   });
 
   const navigate = useNavigate();
 
   const handleSubmitEmail = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    setHasSubmitted(true);
     const isValid = await trigger("email");
 
     if (isValid) {
@@ -69,6 +72,7 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   };
 
   const onSubmit = async (data: FormValues) => {
+    setHasSubmitted(true);
     try {
       const res = await AuthActions.VerifyCode(data.email, data.code);
       setAxiosToken(res.payload.accessToken);

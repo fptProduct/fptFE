@@ -48,7 +48,7 @@ const PopupBasicProfile = ({
     setBasicProfile({
       firstName: data.firstName.trim(),
       lastName: data.lastName.trim(),
-      companyName: data.companyName?.trim(),
+      companyName: data.companyName.trim(),
     });
     onComplete();
   };
