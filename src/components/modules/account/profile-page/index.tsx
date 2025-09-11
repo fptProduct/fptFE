@@ -73,8 +73,7 @@ const ProfilePage = () => {
           }}
         >
           <span className="text-xs font-medium text-lavenderGray">
-            {user?._id}
-            {/* {user?.userId} */}
+            {user?.userId}
           </span>
           <img src="/assets/list-icon.svg" alt="" width={12} height={12} />
         </div>

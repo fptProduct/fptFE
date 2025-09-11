@@ -26,17 +26,13 @@ interface MemberItem {
 }
 
 const options = [
-  //{ value: "Administrateur", label: "Administrateur - Accès complet" },
   { value: "ADMIN", label: "Administrateur - Accès complet" },
   {
-    //value: "Modérateur",
-    //label: "Modérateur - Gestion d’un groupe d’utilisteurs",
     value: "MODERATOR",
     label: "Modérateur - Gestion d'un groupe d'utilisteurs",
   },
-  //{ value: "Utilisateur", label: "Utilisateur - Accès limité" },
   { value: "USER", label: "Utilisateur - Accès limité" },
-  { value: "OWNER", label: " Propriétaire - Propriétaire" },
+  // { value: "OWNER", label: " Propriétaire - Propriétaire" },
 ];
 
 const Members = () => {
