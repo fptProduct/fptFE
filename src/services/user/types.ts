@@ -26,11 +26,11 @@ export type IUserUpdate = {
   firstName: string;
   lastName: string;
   companyName?: string;
-  address: string;
+  address?: string;
   additionalAddress?: string;
-  country: string;
-  city: string;
-  postalCode: string;
+  country?: string;
+  city?: string;
+  postalCode?: string;
 };
 
 export type BuyMemberShipRequest = {
