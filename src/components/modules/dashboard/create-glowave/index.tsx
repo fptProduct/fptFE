@@ -750,6 +750,7 @@ const CreateGlowave = () => {
                 isOpen={showOptionsPopup}
                 onClose={() => setShowOptionsPopup(false)}
                 onOptionSelect={handleOptionSelect}
+                id={id}
                 glowaveId={glowaveId}
                 className="hidden md:block"
               />
@@ -796,6 +797,7 @@ const CreateGlowave = () => {
           isOpen={showOptionsPopup}
           onClose={() => setShowOptionsPopup(false)}
           onOptionSelect={handleOptionSelect}
+          id={id}
           glowaveId={glowaveId}
           className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
         />

@@ -76,7 +76,26 @@ export const handleError = (error: any, mes?: string, t?: any) => {
 
 export const getFormErrors = (error: any): IErrorForm[] => {
   if (error instanceof AxiosError) {
-    return error.response?.data.errors ?? [];
+    const data = error.response?.data;
+
+    // If the API returns an array of errors
+    if (Array.isArray(data?.errors)) {
+      return data.errors;
+    }
+
+    // If the API returns a key and a message
+    if (data?.key) {
+      return [
+        {
+          key: data.key,
+          message: data.message,
+          param: data.key,
+          location: "",
+          msg: data.message,
+          value: "",
+        },
+      ];
+    }
   }
 
   return [];
