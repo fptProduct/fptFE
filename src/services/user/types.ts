@@ -20,6 +20,7 @@ export type IUser = {
   isMembership: false;
   isVerified: false;
   team: string;
+  userId: string;
 };
 
 export type IUserUpdate = {

@@ -38,7 +38,7 @@ const MemberCard = ({
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [selectedValue, setSelectedValue] = useState(role);
   const [openOption, setOpenOption] = useState(false);
-  type Role = "ADMIN" | "MODERATOR" | "USER" | "OWNER";
+  type Role = "ADMIN" | "MODERATOR" | "USER" | "OWNER" | "SUPER_ADMIN";
 
   // Map role value to display label
   const getRoleLabel = (roleValue: Role) => {
@@ -46,7 +46,8 @@ const MemberCard = ({
       ADMIN: "Administrateur",
       MODERATOR: "Modérateur",
       USER: "Utilisateur",
-      OWNER: "Propriétaire",
+      OWNER: "Administrateur",
+      SUPER_ADMIN: "Administrateur",
     };
     return roleMap[roleValue] || roleValue;
   };
