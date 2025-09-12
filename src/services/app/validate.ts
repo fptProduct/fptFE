@@ -95,3 +95,17 @@ export const urlValidate = z
   .min(1, "Champs requis")
   .max(100, "L'URL doit comporter moins de 100 caractères")
   .regex(URL_REGEX, "Veuillez saisir une URL valide (ex. https://example.com)");
+
+export const profileGlowaveSchema = z.object({
+  avatar: z.any().optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Le titre est requis")
+    .max(25, "Le titre ne doit pas dépasser 25 caractères"),
+  bio: z
+    .string()
+    .trim()
+    .max(80, "La bio ne doit pas dépasser 80 caractères")
+    .optional(),
+});

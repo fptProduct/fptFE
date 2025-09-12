@@ -16,17 +16,12 @@ import picture from "@/assets/picture-icon.svg";
 // import Right from "@/assets/right.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
+import { profileGlowaveSchema } from "@/services/app/validate";
 
 import InformationSocialPopup from "./information-social-popup";
 import SocialNetworkPopup from "./socialnetwork-popup";
 
-export const profileSchema = z.object({
-  avatar: z.any().optional(),
-  name: z.string().min(1, "Le nom est requis").max(25, "Maximum 25 caractères"),
-  bio: z.string().max(80, "Maximum 80 caractères").optional(),
-});
-
-export type ProfileFormValues = z.infer<typeof profileSchema>;
+export type ProfileFormValues = z.infer<typeof profileGlowaveSchema>;
 
 interface ProfilProps {
   avatar: string | undefined;
@@ -104,7 +99,7 @@ const Profil = ({
   } | null>(null);
 
   const { control } = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
+    resolver: zodResolver(profileGlowaveSchema),
     defaultValues: {
       name: "",
       bio: "",

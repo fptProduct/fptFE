@@ -50,10 +50,10 @@ const InformationSocialPopup = ({
   // Get placeholder based on selected social media
   const getPlaceholder = () => {
     if (selectedSocialMedia?.name === "WhatsApp") {
-      return "+84 912 345 678";
+      return "+84912345678";
     }
     if (selectedSocialMedia?.name === "Téléphone") {
-      return "+84 912 345 678";
+      return "++84912345678";
     }
     if (selectedSocialMedia?.name === "Mail") {
       return "email@example.com";

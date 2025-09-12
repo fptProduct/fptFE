@@ -6,7 +6,11 @@ import BaseInput from "@/components/common/base-input";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
-import { PHONE_NUMBER_REGEX, URL_REGEX } from "@/services/app/regex";
+import {
+  emailValidate,
+  phoneNumberValidate,
+  urlValidate,
+} from "@/services/app/validate";
 import { SocialNetworks } from "@/services/glowave/types";
 import { Icon } from "@/services/icon/types";
 
@@ -20,7 +24,7 @@ const buildSchema = (listSocials: Icon[]) => {
 
         // Check for specific types
         const isPhoneType =
-          socialMediaName === "WhatsApp" || socialMediaName === "Téléphone";
+          socialMediaName === "WhatsApp" || socialMediaName === "Telephone";
         const isMailType = socialMediaName === "Mail";
 
         // Define schema based on type
@@ -29,11 +33,7 @@ const buildSchema = (listSocials: Icon[]) => {
             item.name,
             z.object({
               icon: z.string(),
-              value: z
-                .string()
-                .min(1, "Champs requis.")
-                .regex(PHONE_NUMBER_REGEX, "Numéro de téléphone invalide")
-                .max(15, "Max 15 caractères"),
+              value: phoneNumberValidate,
             }),
           ];
         }
@@ -43,10 +43,7 @@ const buildSchema = (listSocials: Icon[]) => {
             item.name,
             z.object({
               icon: z.string(),
-              value: z
-                .string()
-                .min(1, "Champs requis.")
-                .email("Email invalide"),
+              value: emailValidate,
             }),
           ];
         }
@@ -56,13 +53,7 @@ const buildSchema = (listSocials: Icon[]) => {
           item.name,
           z.object({
             icon: z.string(),
-            value: z
-              .string()
-              .min(1, "Champs requis.")
-              .regex(
-                URL_REGEX,
-                "Veuillez saisir une URL valide (ex. https://example.com)",
-              ),
+            value: urlValidate,
           }),
         ];
       }),
@@ -94,10 +85,10 @@ const AddLink = ({ onNext, listSocials, setSocialNetworks }: AddLinkProps) => {
 
   const getPlaceholder = (item: Icon) => {
     if (item?.name === "WhatsApp") {
-      return "+84 912 345 678";
+      return "+84912345678";
     }
-    if (item?.name === "Téléphone") {
-      return "+84 912 345 678";
+    if (item?.name === "Telephone") {
+      return "+84912345678";
     }
     if (item?.name === "Mail") {
       return "email@example.com";
