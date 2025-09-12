@@ -773,15 +773,17 @@ const CreateGlowave = () => {
               <p className="text-base font-normal">Partager</p>
             </CommonButton>
 
-            <CommonButton
-              variant="quaternary"
-              onClick={() => {
-                onSubmit(false);
-              }}
-              disabled={isSubmitting}
-            >
-              <p className="text-base font-normal">Brouillon</p>
-            </CommonButton>
+            {profileMode === "glowave" && (
+              <CommonButton
+                variant="quaternary"
+                onClick={() => {
+                  onSubmit(false);
+                }}
+                disabled={isSubmitting}
+              >
+                <p className="text-base font-normal">Brouillon</p>
+              </CommonButton>
+            )}
 
             <CommonButton
               variant="primary"

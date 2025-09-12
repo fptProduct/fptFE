@@ -39,12 +39,30 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
   });
 
   const onSubmit = async (data: CreateProfileFormValues) => {
+    if (!preview) {
+      toast.error("Veuillez télécharger une image de profil");
+      return;
+    }
     const dataRequest: CreateGlowaveRequest = {
-      socialNetworks,
       name: data.name,
       bio: data.bio,
       avatar: preview,
+      socialNetworks,
+      widgets: [],
+      config: {
+        name: "GloWave",
+        themeColor: "WHITE",
+        widgetColor: "#479d9d",
+        logoColor: "#ffffff",
+        logo: preview || "",
+      },
+      contact: {
+        isPublished: false,
+      },
+      isPublished: true,
     };
+
+    console.log(dataRequest);
 
     try {
       await GlowaveActions.CreateGlowave(dataRequest);

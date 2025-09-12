@@ -42,6 +42,8 @@ interface DesignProps {
   appName: string;
 }
 
+const IMAGE_DEFAULT = "/assets/logo-color.svg#id";
+
 const DesignPage = ({
   profileMode = "glowave",
   selectedBgColor,
@@ -285,12 +287,13 @@ const DesignPage = ({
                         <div className="flex flex-col items-center">
                           <div className="size-14 overflow-hidden rounded-[18px] bg-white">
                             <img
-                              src={
-                                avatarPwa ||
-                                "https://cdn-icons-png.freepik.com/512/9709/9709605.png"
-                              }
+                              src={avatarPwa || IMAGE_DEFAULT}
                               alt="AppIcon"
                               className="size-full"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = IMAGE_DEFAULT;
+                              }}
                             />
                           </div>
                           <p className="mt-1 text-xs font-medium">
