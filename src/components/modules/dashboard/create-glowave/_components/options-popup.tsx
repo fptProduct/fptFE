@@ -1,14 +1,16 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
 import CloseButton from "@/components/common/close-button";
+import DeleteCard from "@/components/common/delete-card";
 
 import Save from "@/assets/save.svg";
 import useClickOutside from "@/hooks/use-click-outside";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import { useMembershipStore } from "@/services/membership/stores";
 
@@ -31,8 +33,43 @@ const OptionsPopup = ({
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
   const handleError = useHandleError();
   const { setGlowaves } = useMembershipStore();
+  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+
+  const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
+  const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
+
+  // Delete Glowave
+  const handleDeleteGlowave = async (
+    id: string,
+    isTemplateMode: boolean,
+    handleCloseDeleteCard: () => void,
+    onClose: () => void,
+  ) => {
+    try {
+      if (!isTemplateMode) {
+        const res = await GlowaveActions.DeleteGlowave({
+          glowaveIds: [id],
+        });
+        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        toast.success("Suppression réussie");
+        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+      } else {
+        await GlowaveActions.DeleteGlowaveTemplates({
+          glowaveTemplateIds: [id],
+        });
+        toast.success("Suppression réussie");
+        navigate(`${RouteNames.MesGloWave}?tab=model`);
+      }
+    } catch (error) {
+      handleError(error);
+    } finally {
+      handleCloseDeleteCard();
+      onClose();
+    }
+  };
 
   // Check if we're in edit mode based on URL
   const isEditMode = location.search.includes("edit=true");
@@ -155,6 +192,8 @@ const OptionsPopup = ({
                   } finally {
                     onClose();
                   }
+                } else if (item.id === "delete-glowave") {
+                  handleOpenDeleteCard();
                 } else {
                   onOptionSelect?.(item.id);
                   onClose();
@@ -184,6 +223,30 @@ const OptionsPopup = ({
             </button>
           )}
         </div>
+      </div>
+      {/* Delete Glowave */}
+      <div
+        className={
+          isOpenDeleteCard
+            ? "fixed inset-0 z-[60] block"
+            : "pointer-events-none fixed inset-0 z-[60] hidden"
+        }
+        onClick={handleCloseDeleteCard}
+      >
+        <div className="fixed inset-0 bg-black/50" />
+        <DeleteCard
+          className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          title="Supprimer la GloWave ?"
+          onClose={handleCloseDeleteCard}
+          handleDelete={async () => {
+            handleDeleteGlowave(
+              id,
+              isTemplateMode,
+              handleCloseDeleteCard,
+              onClose,
+            );
+          }}
+        />
       </div>
     </div>
   );
