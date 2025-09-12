@@ -10,11 +10,12 @@ import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
+import { profileGlowaveSchema } from "@/services/app/validate";
 import { GlowaveActions } from "@/services/glowave/actions";
 import { CreateGlowaveRequest, SocialNetworks } from "@/services/glowave/types";
 
 import AvatarUpload from "./avatar-upload";
-import { CreateProfileFormValues, createProfileSchema } from "./validate-popup";
+import { CreateProfileFormValues } from "./validate-popup";
 
 interface CreateProfileProps {
   onClose: () => void;
@@ -30,7 +31,7 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
     formState: { isSubmitting: isLoading },
     ...form
   } = useForm<CreateProfileFormValues>({
-    resolver: zodResolver(createProfileSchema),
+    resolver: zodResolver(profileGlowaveSchema),
     defaultValues: {
       name: "",
       bio: "",
@@ -84,6 +85,7 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
                   <BaseInput
                     {...field}
                     placeholder="John Doe"
+                    maxLength={25}
                     className="mt-1"
                     error={error?.message}
                   />
@@ -104,11 +106,12 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
                   <BaseTextarea
                     {...field}
                     placeholder="Saisir la bio"
+                    maxLength={80}
                     className="mt-1 h-[84px]"
                     error={error?.message}
                   />
                   <span className="absolute top-[110px] self-end text-[10px] font-medium opacity-40">
-                    {field.value.length}/80
+                    {field.value?.length}/80
                   </span>
                 </>
               )}

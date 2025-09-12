@@ -43,10 +43,10 @@ const UpdatePersonalWidget = ({
   // Get placeholder based on widget name
   const getPlaceholder = () => {
     if (widget.name === "WhatsApp") {
-      return "+84 912 345 678";
+      return "+84912345678";
     }
     if (widget.name === "Téléphone") {
-      return "+84 912 345 678";
+      return "+84912345678";
     }
     if (widget.name === "Mail") {
       return "email@example.com";
