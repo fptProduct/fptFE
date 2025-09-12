@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,7 +7,9 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
+import useHandleFormError from "@/hooks/use-handle-form-error";
 import { cn } from "@/lib/utils";
+import { UserActions } from "@/services/user/actions";
 
 import {
   type ConfirmEmailFormValues,
@@ -15,10 +17,18 @@ import {
 } from "../validate-profile";
 
 interface ConfirmEmailProps {
+  isOpen?: boolean;
   onClose?: () => void;
   className?: string;
+  fetchGetUser: () => Promise<void>;
 }
-const ConfirmEmail = ({ onClose, className = "" }: ConfirmEmailProps) => {
+const ConfirmEmail = ({
+  isOpen,
+  onClose,
+  className = "",
+  fetchGetUser,
+}: ConfirmEmailProps) => {
+  const handleError = useHandleFormError();
   const {
     handleSubmit,
     control,
@@ -26,11 +36,12 @@ const ConfirmEmail = ({ onClose, className = "" }: ConfirmEmailProps) => {
     reset,
     trigger,
     getValues,
+    ...form
   } = useForm<ConfirmEmailFormValues>({
     resolver: zodResolver(confirmEmailSchema),
     defaultValues: {
       email: "",
-      verificationCode: "",
+      code: "",
     },
   });
 
@@ -40,14 +51,24 @@ const ConfirmEmail = ({ onClose, className = "" }: ConfirmEmailProps) => {
     e.preventDefault();
     const isValid = await trigger("email");
     if (isValid) {
-      console.log(getValues("email"));
-      setIsVerificationCode(true);
+      try {
+        await UserActions.SendCodeUpdateEmail(getValues("email").trim());
+        form.setValue("email", getValues("email").trim());
+        setIsVerificationCode(true);
+      } catch (error: any) {
+        handleError(form as any, error);
+      }
     }
   };
   const onSubmit = async (data: ConfirmEmailFormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    console.log(data);
-    toast.success("Votre adresse email a été mis à jour.");
+    try {
+      await UserActions.VerifyNewEmail(data.email, data.code);
+      toast.success("Votre adresse email a bien été mise à jour");
+
+      fetchGetUser();
+    } catch (error: any) {
+      handleError(form as any, error);
+    }
     onClose?.();
   };
 
@@ -55,6 +76,13 @@ const ConfirmEmail = ({ onClose, className = "" }: ConfirmEmailProps) => {
     reset();
     onClose?.();
   };
+
+  useEffect(() => {
+    if (!isOpen) {
+      setIsVerificationCode(false);
+      reset();
+    }
+  }, [isOpen]);
 
   return (
     <div
@@ -95,7 +123,7 @@ const ConfirmEmail = ({ onClose, className = "" }: ConfirmEmailProps) => {
               className="flex"
             />
             <Controller
-              name="verificationCode"
+              name="code"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <>

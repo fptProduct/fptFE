@@ -43,4 +43,19 @@ export const UserActions = {
     UserActions.setState({ user: null });
     AppActions.logout();
   },
+
+  SendCodeUpdateEmail: async (email: string) => {
+    const res = await axios.post(UserEndPoints.SendCodeUpdateEmail, {
+      email,
+    });
+    return res.data;
+  },
+
+  VerifyNewEmail: async (email: string, code: string) => {
+    const res = await axios.post(UserEndPoints.VerifyNewEmail, {
+      email,
+      code,
+    });
+    return res.data;
+  },
 };
