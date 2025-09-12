@@ -46,7 +46,7 @@ type TabType = "profil" | "design" | "widgets" | "contact";
 export type ContactType = {
   firstName?: string;
   lastName?: string;
-  phone?: string;
+  phoneNumber?: string;
   email?: string;
 };
 const CreateGlowave = () => {
@@ -116,7 +116,7 @@ const CreateGlowave = () => {
   const [contact, setContact] = useState<ContactType>({
     firstName: undefined,
     lastName: undefined,
-    phone: undefined,
+    phoneNumber: undefined,
     email: undefined,
   });
 
@@ -196,7 +196,7 @@ const CreateGlowave = () => {
             setContact({
               firstName: glowaveData.contact.firstName,
               lastName: glowaveData.contact.lastName,
-              phone: glowaveData.contact.phoneNumber,
+              phoneNumber: glowaveData.contact.phoneNumber,
               email: glowaveData.contact.email,
             });
             setContactEnabled(glowaveData.contact.isPublished || false);
@@ -274,7 +274,7 @@ const CreateGlowave = () => {
             setContact({
               firstName: glowaveTemplatesData.contact.value.firstName,
               lastName: glowaveTemplatesData.contact.value.lastName,
-              phone: glowaveTemplatesData.contact.value.phoneNumber,
+              phoneNumber: glowaveTemplatesData.contact.value.phoneNumber,
               email: glowaveTemplatesData.contact.value.email,
             });
             setContactEnabled(
@@ -312,7 +312,7 @@ const CreateGlowave = () => {
       avatar: preview,
       // design
       config: {
-        name: appName,
+        name: appName.trim(),
         themeColor: selectedBgColor.toUpperCase(),
         widgetColor: selectedWidgetBgColor,
         logoColor: selectedIconColor,
@@ -321,10 +321,10 @@ const CreateGlowave = () => {
       // contact
 
       contact: {
-        firstName: contact.firstName,
-        lastName: contact.lastName,
-        phoneNumber: contact.phone,
-        email: contact.email,
+        firstName: contact.firstName?.trim(),
+        lastName: contact.lastName?.trim(),
+        phoneNumber: contact.phoneNumber?.trim(),
+        email: contact.email?.trim(),
         isPublished: contactEnabled,
       },
 
@@ -347,7 +347,7 @@ const CreateGlowave = () => {
     };
 
     const submitDataTemplate: CreateGlowaveTemplatesRequest = {
-      templateName: modelName,
+      templateName: modelName.trim(),
       avatar: {
         value: preview,
         isLocked: lockStates.avatar,
@@ -381,7 +381,7 @@ const CreateGlowave = () => {
       config: {
         value: {
           name: {
-            value: appName,
+            value: appName.trim(),
             isLocked: lockStates.designTitle,
           },
           themeColor: {
@@ -405,10 +405,10 @@ const CreateGlowave = () => {
 
       contact: {
         value: {
-          firstName: contact.firstName,
-          lastName: contact.lastName,
-          phoneNumber: contact.phone,
-          email: contact.email,
+          firstName: contact.firstName?.trim(),
+          lastName: contact.lastName?.trim(),
+          phoneNumber: contact.phoneNumber?.trim(),
+          email: contact.email?.trim(),
           isPublished: contactEnabled,
         },
         isLocked: lockStates.contact,
@@ -488,6 +488,14 @@ const CreateGlowave = () => {
   const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Validate max size 10MB
+    const TEN_MB = 10 * 1000 * 1000;
+
+    if (file.size > TEN_MB) {
+      toast.error("L'image ne doit pas dépasser 10 Mo");
+      return;
+    }
 
     setIsUploadingAvatar(true);
     try {

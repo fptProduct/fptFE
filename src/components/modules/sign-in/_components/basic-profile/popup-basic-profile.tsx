@@ -2,15 +2,16 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
-import {
-  companyNameValidate,
-  firstNameValidate,
-  lastNameValidate,
-} from "@/components/app/validate-common";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
+
+import {
+  companyNameValidate,
+  firstNameValidate,
+  lastNameValidate,
+} from "@/services/app/validate";
 
 const basicProfileSchema = z.object({
   firstName: firstNameValidate,

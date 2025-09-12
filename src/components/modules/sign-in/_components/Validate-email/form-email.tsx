@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
-import { emailValidate } from "@/components/app/validate-common";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
@@ -16,12 +15,13 @@ import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
+import { emailValidate } from "@/services/app/validate";
 import { AuthActions } from "@/services/auth/actions";
 import { UserActions } from "@/services/user/actions";
 
 const emailSchema = z.object({
   email: emailValidate,
-  code: z.string().min(1, "Champs requis."),
+  code: z.string().min(1, "Champs requis"),
 });
 
 type FormValues = z.infer<typeof emailSchema>;
@@ -59,12 +59,13 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
     const isValid = await trigger("email");
 
     if (isValid) {
-      setIsVerification(true);
       try {
-        await AuthActions.SendCode(getValues("email"));
+        await AuthActions.SendCode(getValues("email").trim());
         toast.success(
           "Un code de vérification vous sera envoyé par e-mail. Veuillez vérifier votre boîte de réception.",
         );
+        form.setValue("email", getValues("email").trim());
+        setIsVerification(true);
       } catch (error: any) {
         handleError(form as any, error);
       }
@@ -93,6 +94,13 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       handleError(form as any, error);
     }
   };
+
+  useEffect(() => {
+    if (!isVerification) {
+      form.setValue("email", "");
+      form.setValue("code", "");
+    }
+  }, [isVerification]);
 
   return (
     <div className="flex w-full max-w-md flex-col items-center px-8 md:w-[400px] md:px-0">
