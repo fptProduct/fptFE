@@ -62,3 +62,9 @@ export type DeleteUserResponse = {
   status: boolean;
   message: string;
 };
+
+export type UpdateEmailResponse = {
+  status: boolean;
+  message: string;
+  payload: string;
+};

@@ -6,6 +6,7 @@ import {
   cityValidate,
   companyNameValidate,
   countryValidate,
+  emailValidate,
   firstNameValidate,
   lastNameValidate,
   postalCodeValidate,
@@ -39,8 +40,8 @@ export const confirmPasswordSchema = z.object({
 });
 
 export const confirmEmailSchema = z.object({
-  email: z.string().min(1, "Champs requis."),
-  verificationCode: z.string().min(1, "Champs requis."),
+  email: emailValidate,
+  code: z.string().min(1, "Champs requis"),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;

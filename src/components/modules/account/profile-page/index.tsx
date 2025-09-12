@@ -23,7 +23,6 @@ const ProfilePage = () => {
   const [isOpenPassword, setIsOpenPassword] = useState(false);
   const [isOpenUpdateEmail, setIsOpenUpdateEmail] = useState(false);
   const [isOpenDelete, setIsOpenDelete] = useState(false);
-  const [isCheckPassword, setIsCheckPassword] = useState(false);
   const [user, setUser] = useState<IUser | null>(null);
 
   // Delete account
@@ -42,13 +41,11 @@ const ProfilePage = () => {
 
   const handleCloseUpdateEmail = () => {
     setIsOpenUpdateEmail(false);
-    setTimeout(() => {
-      setIsCheckPassword(false);
-    }, 500);
   };
 
   const fetchGetUser = async () => {
     const res = await UserActions.GetMe();
+    UserActions.setState({ user: res.payload });
     setUser(res.payload);
   };
 
@@ -139,9 +136,8 @@ const ProfilePage = () => {
         <UpdateEmail
           className="fixed left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2"
           isOpen={isOpenUpdateEmail}
-          isCheckPassword={isCheckPassword}
-          setIsCheckPassword={setIsCheckPassword}
           onClose={handleCloseUpdateEmail}
+          fetchGetUser={fetchGetUser}
         />
       </>
       <>
