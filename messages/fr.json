@@ -106,7 +106,7 @@
   "GLOWAVE_TEMPLATE_IDS_INVALID": "Certains IDs de modèles Glowave sont invalides",
   "GLOWAVE_TEMPLATE_IDS_NOT_FOUND": "Certains IDs de modèles Glowave sont introuvables",
   "EMAIL_REQUIRED": "L'email est requis",
-  "EMAIL_INVALID": "Format d'email invalide",
+  "EMAIL_INVALID": "Adresse email invalide",
   "PASSWORD_REQUIRED": "Le mot de passe est requis",
   "PASSWORD_TOO_SHORT": "Le mot de passe doit comporter au moins 6 caractères",
   "VERIFICATION_CODE_REQUIRED": "Le code de vérification est requis",

@@ -10,16 +10,15 @@ import TitleCommon from "@/components/common/title";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
-import { UserActions } from "@/services/user/actions";
-import { IUserUpdate } from "@/services/user/types";
-
 import {
   additionalAddressValidate,
   addressValidate,
   cityValidate,
   countryValidate,
   postalCodeValidate,
-} from "../validate-common";
+} from "@/services/app/validate";
+import { UserActions } from "@/services/user/actions";
+import { IUserUpdate } from "@/services/user/types";
 
 interface PopupProfileProps {
   isOpen: boolean;

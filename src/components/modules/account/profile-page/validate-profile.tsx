@@ -9,7 +9,7 @@ import {
   firstNameValidate,
   lastNameValidate,
   postalCodeValidate,
-} from "@/components/app/validate-common";
+} from "@/services/app/validate";
 
 export const profileSchema = z.object({
   firstName: firstNameValidate,
