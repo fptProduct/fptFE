@@ -36,7 +36,7 @@ export interface GloWaveItemProps {
   selectionMode?: boolean;
   onToggleSelect?: (id: string) => void;
   slug: string;
-  glowaveId: string;
+  glowaveIdFormat: string;
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg#id";
@@ -62,7 +62,7 @@ const GloWaveItem = ({
   isSelected,
   onToggleSelect,
   slug,
-  glowaveId,
+  glowaveIdFormat,
   utilisateurs,
 }: GloWaveItemProps) => {
   const navigate = useNavigate();
@@ -86,7 +86,7 @@ const GloWaveItem = ({
       {
         state: {
           id: id,
-          glowaveId: glowaveId,
+          glowaveId: glowaveIdFormat,
         },
       },
     );
@@ -145,11 +145,11 @@ const GloWaveItem = ({
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigator.clipboard.writeText(id);
+                    navigator.clipboard.writeText(glowaveIdFormat);
                     toast.success("ID copié");
                   }}
                 >
-                  <p className="text-xs text-lavenderGray">{glowaveId}</p>
+                  <p className="text-xs text-lavenderGray">{glowaveIdFormat}</p>
                   <img src={save} alt="save" className="size-[14px]" />
                 </div>
               </div>
@@ -227,7 +227,7 @@ const GloWaveItem = ({
               </div>
             </div>
 
-            {/* modifile */}
+            {/* modify */}
             <CommonButton
               variant="secondary"
               className="mt-3 w-full"

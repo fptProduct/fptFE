@@ -18,8 +18,9 @@ interface OptionsPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onOptionSelect?: (option: string) => void;
-  id: string;
   glowaveId: string;
+  glowaveIdFormat: string;
+  glowaveTemplateId: string;
   className?: string;
 }
 
@@ -27,8 +28,9 @@ const OptionsPopup = ({
   isOpen,
   onClose,
   onOptionSelect,
-  id,
   glowaveId,
+  glowaveIdFormat,
+  glowaveTemplateId,
   className = "",
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
@@ -43,7 +45,6 @@ const OptionsPopup = ({
 
   // Delete Glowave
   const handleDeleteGlowave = async (
-    id: string,
     isTemplateMode: boolean,
     handleCloseDeleteCard: () => void,
     onClose: () => void,
@@ -51,14 +52,14 @@ const OptionsPopup = ({
     try {
       if (!isTemplateMode) {
         const res = await GlowaveActions.DeleteGlowave({
-          glowaveIds: [id],
+          glowaveIds: [glowaveId],
         });
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
         toast.success("Suppression réussie");
         navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } else {
         await GlowaveActions.DeleteGlowaveTemplates({
-          glowaveTemplateIds: [id],
+          glowaveTemplateIds: [glowaveTemplateId],
         });
         toast.success("Suppression réussie");
         navigate(`${RouteNames.MesGloWave}?tab=model`);
@@ -174,12 +175,12 @@ const OptionsPopup = ({
                   try {
                     if (isTemplateMode) {
                       await GlowaveActions.DuplicateGlowaveTemplates({
-                        glowaveTemplateIds: [id],
+                        glowaveTemplateIds: [glowaveTemplateId],
                       });
                       toast.success("Dupliqué avec succès");
                     } else {
                       const res = await GlowaveActions.DuplicateGlowave({
-                        glowaveIds: [id],
+                        glowaveIds: [glowaveId],
                       });
                       setGlowaves(
                         res.payload.usedGlowaves,
@@ -213,13 +214,13 @@ const OptionsPopup = ({
           ))}
 
           {/* Footer with ID */}
-          {glowaveId && (
+          {glowaveIdFormat && (
             <button
               className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
-              onClick={() => navigator.clipboard.writeText(glowaveId)}
+              onClick={() => navigator.clipboard.writeText(glowaveIdFormat)}
             >
               <img src={Save} alt="" className="size-4" />
-              <span className="text-sm text-white">{glowaveId}</span>
+              <span className="text-sm text-white">{glowaveIdFormat}</span>
             </button>
           )}
         </div>
@@ -239,12 +240,7 @@ const OptionsPopup = ({
           title="Supprimer la GloWave ?"
           onClose={handleCloseDeleteCard}
           handleDelete={async () => {
-            handleDeleteGlowave(
-              id,
-              isTemplateMode,
-              handleCloseDeleteCard,
-              onClose,
-            );
+            handleDeleteGlowave(isTemplateMode, handleCloseDeleteCard, onClose);
           }}
         />
       </div>

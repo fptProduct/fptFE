@@ -30,6 +30,7 @@ export type Config = {
 };
 
 export type CreateGlowaveRequest = {
+  glowavesTemplate?: string;
   name: string;
   bio?: string;
   avatar?: string;
@@ -222,6 +223,14 @@ export type ConfigDetail = {
   _id: string;
 };
 
+export type GlowavesTemplateInfo = {
+  _id: string;
+  templateName: string;
+  name: {
+    value: string;
+  };
+};
+
 export type GlowaveDetailPayload = {
   _id: string;
   user: string;
@@ -238,6 +247,7 @@ export type GlowaveDetailPayload = {
   isPublished: boolean;
   currentUserRole: string;
   isFollowing?: boolean;
+  glowavesTemplate: GlowavesTemplateInfo;
 };
 
 export type GetDetailGlowaveResponse = {

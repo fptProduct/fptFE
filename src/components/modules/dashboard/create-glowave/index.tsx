@@ -61,11 +61,15 @@ const CreateGlowave = () => {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
   const [isUploadingPWA, setIsUploadingPWA] = useState<boolean>(false);
   const [isEditingModelName, setIsEditingModelName] = useState<boolean>(false);
-  const [modelName, setModelName] = useState<string>(
-    location.state?.modelName || "",
-  );
+  const [modelName, setModelName] = useState<string>(location.state?.modelName);
+  // glowave id
   const id = location.state?.id || "";
-  const glowaveId = location.state?.glowaveId || "";
+
+  // glowave id format
+  const glowaveIdFormat = location.state?.glowaveId || "";
+
+  // glowave template id
+  const glowaveTemplateId = location.state?.glowaveTemplateId || undefined;
   const [showPreview, setShowPreview] = useState(false);
 
   useLockScroll(showPreview);
@@ -201,6 +205,9 @@ const CreateGlowave = () => {
             });
             setContactEnabled(glowaveData.contact.isPublished || false);
           }
+
+          // glowave template name
+          setModelName(glowaveData.glowavesTemplate?.templateName);
         } catch (err) {
           handleError(err);
         }
@@ -209,10 +216,11 @@ const CreateGlowave = () => {
       return;
     }
 
-    if (profileMode === "model" && isEditMode && id) {
+    if (profileMode === "model" && isEditMode && glowaveTemplateId) {
       const fetchGlowaveTemplatesDetail = async () => {
         try {
-          const res = await GlowaveActions.GetGlowaveTemplatesDetail(id);
+          const res =
+            await GlowaveActions.GetGlowaveTemplatesDetail(glowaveTemplateId);
           const glowaveTemplatesData = res.payload;
 
           setModelName(glowaveTemplatesData.templateName);
@@ -300,12 +308,95 @@ const CreateGlowave = () => {
       fetchGlowaveTemplatesDetail();
       return;
     }
+
+    if (profileMode === "glowave" && !isEditMode && glowaveTemplateId) {
+      const fetchGlowaveTemplatesDetail = async () => {
+        try {
+          const res =
+            await GlowaveActions.GetGlowaveTemplatesDetail(glowaveTemplateId);
+          const glowaveTemplatesData = res.payload;
+
+          setModelName(glowaveTemplatesData.templateName);
+          // profil
+          setFormValues({
+            name: glowaveTemplatesData.name.value,
+            bio: glowaveTemplatesData.bio.value,
+          });
+
+          // avatar
+          setPreview(glowaveTemplatesData.avatar.value || undefined);
+
+          // design/config
+          if (glowaveTemplatesData.config) {
+            setAppName(
+              glowaveTemplatesData.config.value.name.value || "GloWave",
+            );
+            setSelectedBgColor(
+              glowaveTemplatesData.config.value.themeColor.value ||
+                selectedBgColor,
+            );
+            setSelectedWidgetBgColor(
+              glowaveTemplatesData.config.value.widgetColor.value ||
+                selectedWidgetBgColor,
+            );
+            setSelectedIconColor(
+              glowaveTemplatesData.config.value.logoColor.value ||
+                selectedIconColor,
+            );
+            setPreviewPwa(glowaveTemplatesData.config.value.logo.value || null);
+          }
+
+          // social networks
+          if (Array.isArray(glowaveTemplatesData.socialNetworks.value)) {
+            setSelectedSocialNetworks(
+              glowaveTemplatesData.socialNetworks.value.map((sn) => ({
+                icon: sn.icon._id || "",
+                name: sn.icon.name || "",
+                image: sn.icon.image || "",
+                url: sn.value || "",
+              })),
+            );
+          }
+
+          // widgets
+          if (Array.isArray(glowaveTemplatesData.widgets.value)) {
+            setSavedWidgets(
+              glowaveTemplatesData.widgets.value.map((w) => ({
+                icon: w.icon._id || "",
+                name: w.name || "",
+                url: w.value || "",
+                image: w.icon.image || "",
+              })),
+            );
+          }
+
+          // contact
+          if (glowaveTemplatesData.contact) {
+            setContact({
+              firstName: glowaveTemplatesData.contact.value.firstName,
+              lastName: glowaveTemplatesData.contact.value.lastName,
+              phoneNumber: glowaveTemplatesData.contact.value.phoneNumber,
+              email: glowaveTemplatesData.contact.value.email,
+            });
+            setContactEnabled(
+              glowaveTemplatesData.contact.value.isPublished || false,
+            );
+          }
+        } catch (err) {
+          handleError(err);
+        }
+      };
+      fetchGlowaveTemplatesDetail();
+      return;
+    }
+
     // eslint-disable-next-line
   }, [isEditMode, id]);
 
   const onSubmit = async (isPublished: boolean) => {
     setIsSubmitting(true);
     const submitDataGlowave: CreateGlowaveRequest = {
+      glowavesTemplate: glowaveTemplateId,
       // profil
       name: formValues.name.trim(),
       bio: formValues.bio?.trim(),
@@ -416,7 +507,7 @@ const CreateGlowave = () => {
 
       isPublished: isPublished,
     };
-    if (profileMode === "glowave" && !isEditMode && !id) {
+    if (profileMode === "glowave" && !isEditMode) {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
@@ -434,7 +525,7 @@ const CreateGlowave = () => {
       }
       return;
     }
-    if (profileMode === "model" && !isEditMode && !id) {
+    if (profileMode === "model" && !isEditMode) {
       try {
         await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
         toast.success("Glowave template créé avec succès");
@@ -463,9 +554,12 @@ const CreateGlowave = () => {
       }
       return;
     }
-    if (profileMode === "model" && isEditMode && id) {
+    if (profileMode === "model" && isEditMode && glowaveTemplateId) {
       try {
-        await GlowaveActions.UpdateGlowaveTemplates(id, submitDataTemplate);
+        await GlowaveActions.UpdateGlowaveTemplates(
+          glowaveTemplateId,
+          submitDataTemplate,
+        );
         toast.success("Glowave template mis à jour avec succès");
         navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
@@ -758,8 +852,9 @@ const CreateGlowave = () => {
                 isOpen={showOptionsPopup}
                 onClose={() => setShowOptionsPopup(false)}
                 onOptionSelect={handleOptionSelect}
-                id={id}
-                glowaveId={glowaveId}
+                glowaveId={id}
+                glowaveTemplateId={glowaveTemplateId}
+                glowaveIdFormat={glowaveIdFormat}
                 className="hidden md:block"
               />
             </div>
@@ -807,8 +902,9 @@ const CreateGlowave = () => {
           isOpen={showOptionsPopup}
           onClose={() => setShowOptionsPopup(false)}
           onOptionSelect={handleOptionSelect}
-          id={id}
-          glowaveId={glowaveId}
+          glowaveId={id}
+          glowaveTemplateId={glowaveTemplateId}
+          glowaveIdFormat={glowaveIdFormat}
           className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
         />
       </div>
@@ -837,16 +933,18 @@ const CreateGlowave = () => {
                     className="flex w-full items-center justify-center gap-2 transition-opacity hover:opacity-80"
                     onClick={handleModelNameClick}
                   >
-                    <p>{modelName || location.state?.modelName}</p>
+                    <p className="line-clamp-1 w-max max-w-[200px] break-all">
+                      {modelName}
+                    </p>
                     <img src={Pen} alt="Pen" />
                   </button>
                 )
               ) : (
                 <div className="text-center">
-                  {isEditMode ? (
+                  {modelName ? (
                     <GlowaveType
-                      title="GloWave sans modèle"
-                      content="Votre application est autonomne et ne dépends d’aucun modèle."
+                      title={modelName}
+                      content={`Votre application est basé sur le modèle : ${modelName}`}
                     />
                   ) : (
                     <GlowaveType

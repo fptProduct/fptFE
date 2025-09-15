@@ -16,7 +16,7 @@ export interface TeamCardProps {
   count: number;
   id: string;
   slug: string;
-  glowaveTemplateId: string;
+  glowaveTemplateIdFormat: string;
   // Selection props (controlled by parent)
   isSelected?: boolean;
   selectionMode?: boolean;
@@ -28,7 +28,7 @@ const TeamCard = ({
   count,
   id,
   slug,
-  glowaveTemplateId,
+  glowaveTemplateIdFormat,
   isSelected,
   onToggleSelect,
 }: TeamCardProps) => {
@@ -45,8 +45,19 @@ const TeamCard = ({
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
       {
         state: {
-          id: id,
-          glowaveId: glowaveTemplateId,
+          glowaveTemplateId: id,
+          glowaveId: glowaveTemplateIdFormat,
+        },
+      },
+    );
+  };
+
+  const onUse = () => {
+    navigate(
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=glowave`,
+      {
+        state: {
+          glowaveTemplateId: id,
         },
       },
     );
@@ -76,11 +87,13 @@ const TeamCard = ({
               className="relative z-10 flex cursor-pointer gap-1"
               onClick={(e) => {
                 e.stopPropagation();
-                navigator.clipboard.writeText(glowaveTemplateId);
+                navigator.clipboard.writeText(glowaveTemplateIdFormat);
                 toast.success("ID copié");
               }}
             >
-              <p className="text-xs text-lavenderGray">{glowaveTemplateId}</p>
+              <p className="text-xs text-lavenderGray">
+                {glowaveTemplateIdFormat}
+              </p>
               <img src={Save} alt="save" className="size-[14px]" />
             </div>
           </div>
@@ -109,6 +122,7 @@ const TeamCard = ({
               }}
               onClick={(e) => {
                 e.stopPropagation();
+                onUse();
               }}
             >
               <AppIcon
