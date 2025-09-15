@@ -21,6 +21,7 @@ export type IUser = {
   isVerified: false;
   team: string;
   userId: string;
+  role: string;
 };
 
 export type IUserUpdate = {

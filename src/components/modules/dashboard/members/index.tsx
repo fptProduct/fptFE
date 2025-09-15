@@ -32,7 +32,6 @@ const options = [
     label: "Modérateur - Gestion d'un groupe d'utilisteurs",
   },
   { value: "USER", label: "Utilisateur - Accès limité" },
-  // { value: "OWNER", label: " Propriétaire - Propriétaire" },
 ];
 
 const Members = () => {
