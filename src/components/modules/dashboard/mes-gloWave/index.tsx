@@ -224,12 +224,11 @@ const MesGloWare = () => {
 
     if (activeTab === "glowave") {
       try {
-        const res = await GlowaveActions.DuplicateGlowave({
+        await GlowaveActions.DuplicateGlowave({
           glowaveIds: selectedItems,
         });
         toast.success("Duplication réussie");
         setSelectedItems([]);
-        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
         fetchGlowaveOnline("");
         fetchGlowaveOffline("");
       } catch (error) {

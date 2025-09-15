@@ -179,13 +179,10 @@ const OptionsPopup = ({
                       });
                       toast.success("Dupliqué avec succès");
                     } else {
-                      const res = await GlowaveActions.DuplicateGlowave({
+                      await GlowaveActions.DuplicateGlowave({
                         glowaveIds: [glowaveId],
                       });
-                      setGlowaves(
-                        res.payload.usedGlowaves,
-                        res.payload.totalGlowaves,
-                      );
+
                       toast.success("Dupliqué avec succès");
                     }
                   } catch (error) {
