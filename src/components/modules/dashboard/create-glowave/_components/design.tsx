@@ -65,6 +65,7 @@ const DesignPage = ({
   appName,
 }: DesignProps) => {
   const [showSelectPicture, setShowSelectPicture] = useState(false);
+  const [isSmallIcon, setIsSmallIcon] = useState(false);
 
   // Load saved manifest khi component mount
   useEffect(() => {
@@ -285,11 +286,20 @@ const DesignPage = ({
 
                         {/* Active App Icon */}
                         <div className="flex flex-col items-center">
-                          <div className="size-14 overflow-hidden rounded-[18px] bg-white">
+                          <div className="flex size-14 items-center justify-center overflow-hidden rounded-[18px] bg-white">
                             <img
                               src={avatarPwa || IMAGE_DEFAULT}
                               alt="AppIcon"
-                              className="size-full"
+                              className={cn(
+                                isSmallIcon ? "size-[42px]" : "size-full",
+                              )}
+                              onLoad={(e) => {
+                                const img = e.currentTarget as HTMLImageElement;
+                                const small =
+                                  img.naturalWidth < 56 ||
+                                  img.naturalHeight < 56;
+                                setIsSmallIcon(small);
+                              }}
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = IMAGE_DEFAULT;
