@@ -2,6 +2,8 @@ import axios from "@/lib/axios";
 
 import { GlowaveEndPoints } from "./constants";
 import {
+  CreateExchangeRequest,
+  CreateExchangeResponse,
   CreateGlowaveRequest,
   CreateGlowaveResponse,
   CreateGlowaveTemplatesRequest,
@@ -167,6 +169,15 @@ export const GlowaveActions = {
       {
         data,
       },
+    );
+    return res.data;
+  },
+
+  // create exchange glowave (lead)
+  CreateExchangeGlowave: async (id: string, data: CreateExchangeRequest) => {
+    const res = await axios.post<CreateExchangeResponse>(
+      GlowaveEndPoints.CreateExchangeGlowave.replace(":id", id),
+      data,
     );
     return res.data;
   },
