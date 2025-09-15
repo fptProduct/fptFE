@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { animate, motion } from "framer-motion";
 
 import BaseInput from "@/components/common/base-input";
@@ -8,10 +9,14 @@ import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { GlowaveActions } from "@/services/glowave/actions";
+import type { CreateExchangeRequest } from "@/services/glowave/types";
 
 interface ExchangePopupProps {
   onClose: () => void;
+  glowaveId: string;
   contactData?: {
     enabled: boolean;
     lastName: string;
@@ -21,10 +26,24 @@ interface ExchangePopupProps {
   };
 }
 
-const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
+type FormValues = {
+  lastName: string;
+  firstName: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  meetingPlace?: string;
+};
+
+const ExchangePopup = ({
+  onClose,
+  glowaveId,
+  contactData,
+}: ExchangePopupProps) => {
   const exchangeRef = useRef<HTMLDivElement>(null);
   const [isEnabled, setIsEnabled] = useState(contactData?.enabled || false);
-  const { control, handleSubmit, reset } = useForm({
+  const handleError = useHandleError();
+  const { control, handleSubmit, reset } = useForm<FormValues>({
     defaultValues: {
       lastName: "",
       firstName: "",
@@ -40,9 +59,23 @@ const ExchangePopup = ({ onClose, contactData }: ExchangePopupProps) => {
     setIsEnabled((prev) => !prev);
   };
 
-  const onSubmit = (data: any) => {
-    // Handle form submit for sharing
-    console.log("ExchangePopup submit", data);
+  // create exchange
+  const onSubmit = async (data: FormValues) => {
+    try {
+      const payload: CreateExchangeRequest = {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        phoneNumber: data.phone || undefined,
+        email: data.email || undefined,
+        address: data.address || undefined,
+        meetingAddress: data.meetingPlace || undefined,
+      };
+      await GlowaveActions.CreateExchangeGlowave(glowaveId, payload);
+      toast.success("Envoyé avec succès.");
+      onClose();
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   useEffect(() => {

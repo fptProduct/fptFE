@@ -388,3 +388,32 @@ export type DeleteMemberFromGlowaveResponse = {
   message: string;
   payload: Members[];
 };
+
+// create exchange
+export type CreateExchangeRequest = {
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  email?: string;
+  address?: string;
+  meetingAddress?: string;
+};
+
+export type CreateExchangeResponse = {
+  status: boolean;
+  message: string;
+  payload: {
+    user: string;
+    team: string;
+    glowave: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber: string;
+    address: string;
+    meetingAddress: string;
+    adminNotes: string[];
+    _id: string;
+    createdAt: string;
+  };
+};
