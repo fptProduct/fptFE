@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { SocialNetworks } from "@/services/glowave/types";
+// import { SocialNetworks } from "@/services/glowave/types";
 import { Icon } from "@/services/icon/types";
 
 import AddLink from "./components/add-link";
@@ -18,13 +18,22 @@ const steps = [
   { name: "createNameMode", progress: 100 },
 ];
 
+export type SocialNetworksIcon = {
+  icon: string;
+  value: string;
+  name: string;
+  image: string;
+};
+
 interface PopupGenMeProps {
   onClose: () => void;
 }
 const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedSocials, setSelectedSocials] = useState<Icon[]>([]);
-  const [socialNetworks, setSocialNetworks] = useState<SocialNetworks[]>([]);
+  const [socialNetworks, setSocialNetworks] = useState<SocialNetworksIcon[]>(
+    [],
+  );
   const [checkSkipToNameMode, setCheckSkipToNameMode] = useState(false);
 
   const onNext = () => {
@@ -70,6 +79,7 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
             onNext={onNext}
             listSocials={selectedSocials}
             setSocialNetworks={setSocialNetworks}
+            savedValues={socialNetworks}
           />
         );
       case "createProfile":

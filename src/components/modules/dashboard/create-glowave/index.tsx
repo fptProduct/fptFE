@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
+import { SocialNetworksIcon } from "@/components/app/popup-gen-me";
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
@@ -62,6 +63,8 @@ const CreateGlowave = () => {
   const [isUploadingPWA, setIsUploadingPWA] = useState<boolean>(false);
   const [isEditingModelName, setIsEditingModelName] = useState<boolean>(false);
   const [modelName, setModelName] = useState<string>(location.state?.modelName);
+  const [showPreview, setShowPreview] = useState(false);
+
   // glowave id
   const id = location.state?.id || "";
 
@@ -70,7 +73,9 @@ const CreateGlowave = () => {
 
   // glowave template id
   const glowaveTemplateId = location.state?.glowaveTemplateId || undefined;
-  const [showPreview, setShowPreview] = useState(false);
+
+  // data glowave
+  const dataGlowave = location.state?.dataGlowave;
 
   useLockScroll(showPreview);
 
@@ -390,8 +395,29 @@ const CreateGlowave = () => {
       return;
     }
 
+    if (profileMode === "glowave" && dataGlowave) {
+      setFormValues({
+        name: dataGlowave.name,
+        bio: dataGlowave.bio,
+      });
+      setPreview(dataGlowave.avatar);
+      console.log(dataGlowave.socialNetworks);
+
+      if (Array.isArray(dataGlowave.socialNetworks)) {
+        setSelectedSocialNetworks(
+          dataGlowave.socialNetworks.map((sn: SocialNetworksIcon) => ({
+            icon: sn.icon || "",
+            name: sn.name || "",
+            image: sn.image || "",
+            url: sn.value || "",
+          })),
+        );
+      }
+      return;
+    }
+
     // eslint-disable-next-line
-  }, [isEditMode, id]);
+  }, [isEditMode, id, glowaveTemplateId]);
 
   const onSubmit = async (isPublished: boolean) => {
     setIsSubmitting(true);
@@ -438,7 +464,7 @@ const CreateGlowave = () => {
     };
 
     const submitDataTemplate: CreateGlowaveTemplatesRequest = {
-      templateName: modelName.trim(),
+      templateName: modelName?.trim(),
       avatar: {
         value: preview,
         isLocked: lockStates.avatar,

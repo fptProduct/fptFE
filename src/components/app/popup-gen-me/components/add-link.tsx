@@ -11,8 +11,9 @@ import {
   phoneNumberValidate,
   urlValidate,
 } from "@/services/app/validate";
-import { SocialNetworks } from "@/services/glowave/types";
 import { Icon } from "@/services/icon/types";
+
+import type { SocialNetworksIcon } from "..";
 
 import SocialMediaItem from "./social-media-item";
 
@@ -66,13 +67,22 @@ type FormValues = Record<string, { icon: string; value: string }>;
 interface AddLinkProps {
   listSocials: Icon[];
   onNext: () => void;
-  setSocialNetworks: (socialNetworks: SocialNetworks[]) => void;
+  setSocialNetworks: (socialNetworks: SocialNetworksIcon[]) => void;
+  savedValues?: SocialNetworksIcon[];
 }
 
-const AddLink = ({ onNext, listSocials, setSocialNetworks }: AddLinkProps) => {
+const AddLink = ({
+  onNext,
+  listSocials,
+  setSocialNetworks,
+  savedValues = [],
+}: AddLinkProps) => {
   const schema = buildSchema(listSocials);
   const defaultValues = Object.fromEntries(
-    listSocials.map((item) => [item.name, { icon: item._id, value: "" }]),
+    listSocials.map((item) => {
+      const existing = savedValues.find((v) => v.name === item.name);
+      return [item.name, { icon: item._id, value: existing?.value ?? "" }];
+    }),
   );
   const {
     handleSubmit,
@@ -98,7 +108,11 @@ const AddLink = ({ onNext, listSocials, setSocialNetworks }: AddLinkProps) => {
   };
 
   const onSubmit = async (data: FormValues) => {
-    const dataArray = Object.values(data);
+    const dataArray = listSocials.map((item) => ({
+      ...data[item.name],
+      name: item.name,
+      image: item.image,
+    }));
     setSocialNetworks(dataArray);
     onNext();
   };

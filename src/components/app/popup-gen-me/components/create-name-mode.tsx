@@ -1,10 +1,13 @@
 import { Controller, useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
+
+import { RouteNames } from "@/services/app/route-names";
 
 import {
   CreateNameModeFormValues,
@@ -27,9 +30,17 @@ const CreateNameMode = ({ onClose }: CreateNameModeProps) => {
     },
   });
 
+  const navigate = useNavigate();
+
   const onSubmit = async (data: CreateNameModeFormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log(data);
+    navigate(
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=model`,
+      {
+        state: {
+          modelName: data.name,
+        },
+      },
+    );
     onClose();
   };
 
