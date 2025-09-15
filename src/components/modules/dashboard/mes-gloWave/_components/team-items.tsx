@@ -98,7 +98,7 @@ const TeamCard = ({
             </div>
           </div>
 
-          <div className="mt-3 flex gap-3">
+          <div className="mt-3 flex flex-col gap-2">
             <CommonButton
               variant="secondary"
               className="flex-1"

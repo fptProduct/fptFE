@@ -89,11 +89,11 @@ const ProfilePage = () => {
           desc="Changez votre adresse email"
           onClick={() => setIsOpenUpdateEmail(true)}
         />
-        <ProfileCard
+        {/* <ProfileCard
           title="Mot de passe"
           desc="Changez votre mot de passe"
           onClick={() => setIsOpenPassword(true)}
-        />
+        /> */}
       </div>
 
       <CommonButton
