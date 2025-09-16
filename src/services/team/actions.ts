@@ -17,6 +17,8 @@ import {
   TeamMembersResponse,
   UpdateLeadRequest,
   UpdateLeadResponse,
+  UpdateTeamMembersRequest,
+  UpdateTeamMembersResponse,
 } from "./types";
 
 export const TeamActions = {
@@ -46,6 +48,19 @@ export const TeamActions = {
 
     const res = await axios.post<InviteMembersResponse>(
       TeamEndPoints.InviteMember.replace(":id", user!.team),
+      data,
+    );
+    return res.data;
+  },
+
+  UpdateMember: async (memberId: string, data: UpdateTeamMembersRequest) => {
+    const { user } = useUserStores.getState();
+
+    const res = await axios.put<UpdateTeamMembersResponse>(
+      TeamEndPoints.UpdateMember.replace(":id", user!.team).replace(
+        ":memberId",
+        memberId,
+      ),
       data,
     );
     return res.data;
