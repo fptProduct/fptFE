@@ -77,3 +77,30 @@ export type DeleteTeamMembersResponse = {
   message: string;
   payload: string;
 };
+
+// get leads
+export type Lead = {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  createdAt: string;
+};
+
+export type PayloadLeads = {
+  data: Lead[];
+  total: number;
+};
+
+export type GetLeadsRequest = {
+  page: number;
+  limit: number;
+  q: string;
+};
+
+export type GetLeadsResponse = {
+  status: number;
+  message: string;
+  payload: PayloadLeads;
+};
