@@ -4,6 +4,8 @@ import { useUserStores } from "../user/stores";
 
 import { TeamEndPoints } from "./constants";
 import {
+  DeleteLeadRequest,
+  DeleteLeadResponse,
   DeleteTeamMembersResponse,
   GetLeadsRequest,
   GetLeadsResponse,
@@ -65,6 +67,17 @@ export const TeamActions = {
       TeamEndPoints.GetLeads.replace(":id", user!.team),
       {
         params: data,
+      },
+    );
+    return res.data;
+  },
+
+  DeleteLead: async (data: DeleteLeadRequest) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.delete<DeleteLeadResponse>(
+      TeamEndPoints.DeleteLead.replace(":id", user!.team),
+      {
+        data,
       },
     );
     return res.data;

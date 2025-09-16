@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { TeamActions } from "@/services/team/actions";
 import { formatDateTime } from "@/utils/format-date-time";
@@ -60,6 +61,7 @@ const PAGE_SIZE = 20;
 const ProspectsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const handleError = useHandleError();
 
   const getCurrentPage = () => {
     const pageNum = parseInt(searchParams.get("page") || "1", 10);
@@ -127,13 +129,37 @@ const ProspectsPage = () => {
     }
   };
 
+  const fetchGetLeads = async () => {
+    const res = await TeamActions.GetLeads({
+      page: currentPage,
+      limit: PAGE_SIZE,
+      q: debouncedSearch,
+    });
+    const data = res.payload.data.map((item) => ({
+      id: item._id,
+      nom: item.lastName,
+      prenom: item.firstName,
+      email: item.email,
+      telephone: item.phoneNumber,
+      date: formatDateTime(item.createdAt),
+    }));
+    setData(data);
+    setTotalItems(res.payload.total);
+  };
+
   const handleDeleteUser = async () => {
+    const dataRequest = {
+      leadIds: selectedItems,
+    };
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await TeamActions.DeleteLead(dataRequest);
       toast.success("Les éléments sélectionnés ont été supprimés.");
+      setSelectedItems([]);
+      setIsOpenDeleteCard(false);
+      fetchGetLeads();
+      setSearchParams({ page: "1" });
     } catch (error) {
-      console.log(error);
-      toast.error("Les éléments sélectionnés ne peuvent pas être supprimés.");
+      handleError(error);
     }
   };
   const handleCloseDeleteCard = () => {
@@ -155,24 +181,6 @@ const ProspectsPage = () => {
   };
 
   useEffect(() => {
-    const fetchGetLeads = async () => {
-      const res = await TeamActions.GetLeads({
-        page: currentPage,
-        limit: PAGE_SIZE,
-        q: debouncedSearch,
-      });
-      const data = res.payload.data.map((item) => ({
-        id: item._id,
-        nom: item.lastName,
-        prenom: item.firstName,
-        email: item.email,
-        telephone: item.phoneNumber,
-        date: formatDateTime(item.createdAt),
-      }));
-      setData(data);
-      setTotalItems(res.payload.total);
-    };
-
     fetchGetLeads();
   }, [currentPage, PAGE_SIZE, debouncedSearch]);
 
