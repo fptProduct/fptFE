@@ -40,6 +40,7 @@ interface TableDataProps {
   setSearchParams: (params: { [key: string]: string }) => void;
   isAllSelected(): boolean;
   handleSelectAll: (checked: boolean) => void;
+  fetchGetLeads: () => void;
 }
 
 const TableData = ({
@@ -52,6 +53,7 @@ const TableData = ({
   setSearchParams,
   isAllSelected,
   handleSelectAll,
+  fetchGetLeads,
 }: TableDataProps) => {
   const [openEditOptions, setOpenEditOptions] = useState<string | null>(null);
 
@@ -146,6 +148,9 @@ const TableData = ({
                     <EditOption
                       className="fixed right-0 top-0 z-40 lg:top-[130px]"
                       onCloseEditOptions={handleCloseEditOptions}
+                      id={row.id}
+                      fetchGetLeads={fetchGetLeads}
+                      currentPage={currentPage}
                     />
                   )}
                 </div>

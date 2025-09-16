@@ -5,4 +5,6 @@ export const TeamEndPoints = {
   DeleteMember: "/client/teams/:id/members/:memberId",
   GetLeads: "/client/teams/:id/leads",
   DeleteLead: "/client/teams/:id/leads",
+  UpdateLead: "/client/teams/:id/leads/:leadId",
+  GetLeadDetail: "/client/teams/:id/leads/:leadId",
 };

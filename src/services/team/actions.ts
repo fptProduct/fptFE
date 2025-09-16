@@ -7,6 +7,7 @@ import {
   DeleteLeadRequest,
   DeleteLeadResponse,
   DeleteTeamMembersResponse,
+  GetLeadDetailResponse,
   GetLeadsRequest,
   GetLeadsResponse,
   InviteMembersRequest,
@@ -14,6 +15,8 @@ import {
   TeamGlowavesResponse,
   TeamMembersRequest,
   TeamMembersResponse,
+  UpdateLeadRequest,
+  UpdateLeadResponse,
 } from "./types";
 
 export const TeamActions = {
@@ -79,6 +82,29 @@ export const TeamActions = {
       {
         data,
       },
+    );
+    return res.data;
+  },
+
+  UpdateLead: async (id: string, data: UpdateLeadRequest) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.put<UpdateLeadResponse>(
+      TeamEndPoints.UpdateLead.replace(":id", user!.team).replace(
+        ":leadId",
+        id,
+      ),
+      data,
+    );
+    return res.data;
+  },
+
+  GetLeadDetail: async (id: string) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.get<GetLeadDetailResponse>(
+      TeamEndPoints.GetLeadDetail.replace(":id", user!.team).replace(
+        ":leadId",
+        id,
+      ),
     );
     return res.data;
   },
