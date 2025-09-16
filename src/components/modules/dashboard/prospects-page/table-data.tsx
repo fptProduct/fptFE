@@ -173,14 +173,19 @@ const TableData = ({
       {/* Pagination */}
       <div className="sticky bottom-[63px] flex h-[47px] w-full items-center justify-between border-t bg-blackViolet px-4 py-2 lg:bottom-0">
         <div className="hidden flex-1 sm:block"></div>
-        <Pagination
-          currentPage={currentPage}
-          totalPages={pageCount}
-          onPageChange={(page) => updatePage(page)}
-        />
+        {data.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={pageCount}
+            onPageChange={(page) => updatePage(page)}
+          />
+        )}
         <p className="flex-1 text-right text-sm font-medium text-lavenderGray">
-          {(currentPage - 1) * pageSize + 1}-
-          {(currentPage - 1) * pageSize + data.length} sur {totalItems}
+          {totalItems === 0
+            ? "0-0 sur 0"
+            : data.length === 0
+              ? `0-0 sur ${totalItems}`
+              : `${(currentPage - 1) * pageSize + 1}-${(currentPage - 1) * pageSize + data.length} sur ${totalItems}`}
         </p>
       </div>
     </div>

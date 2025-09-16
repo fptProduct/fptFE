@@ -104,3 +104,14 @@ export type GetLeadsResponse = {
   message: string;
   payload: PayloadLeads;
 };
+
+// delete lead
+export type DeleteLeadRequest = {
+  leadIds: string[];
+};
+
+export type DeleteLeadResponse = {
+  status: number;
+  message: string;
+  payload: string[];
+};
