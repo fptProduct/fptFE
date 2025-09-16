@@ -27,7 +27,7 @@ export interface GloWaveItemProps {
   id: string;
   avatar: string;
   totalViews: number;
-  followersCount: number;
+  totalFollowers: number;
   isOnline?: boolean;
   type: "online" | "offline";
   utilisateurs: Members[];
@@ -56,7 +56,7 @@ const GloWaveItem = ({
   id,
   avatar,
   totalViews,
-  followersCount,
+  totalFollowers,
   isOnline,
   type,
   isSelected,
@@ -220,9 +220,9 @@ const GloWaveItem = ({
               </div>
               <div className="flex items-center gap-1">
                 <img src={User} alt="view" className="size-4" />
-                <span className="text-sm">{followersCount}</span>
+                <span className="text-sm">{totalFollowers}</span>
                 <span className="text-sm">
-                  {followersCount === 0 ? "abonné" : "abonnés"}
+                  {totalFollowers === 0 ? "abonné" : "abonnés"}
                 </span>
               </div>
             </div>

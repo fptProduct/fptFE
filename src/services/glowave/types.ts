@@ -78,7 +78,7 @@ export type Glowave = {
   name: string;
   totalViews: number;
   isPublished: boolean;
-  followersCount: number;
+  totalFollowers: number;
   members: Members[];
   glowaveId: string;
 };
