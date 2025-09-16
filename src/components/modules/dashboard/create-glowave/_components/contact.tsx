@@ -23,7 +23,7 @@ interface ContactProps {
   onLockToggle?: () => void;
 }
 
-const optionalEmpty = (schema: z.ZodString) =>
+export const optionalEmpty = (schema: z.ZodString) =>
   z
     .union([schema, z.literal("")])
     .transform((v) => (v === "" ? undefined : v))

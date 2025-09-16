@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+import { useParams } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { animate, motion } from "framer-motion";
 
 import BaseInput from "@/components/common/base-input";
@@ -14,9 +16,14 @@ import { cn } from "@/lib/utils";
 import { GlowaveActions } from "@/services/glowave/actions";
 import type { CreateExchangeRequest } from "@/services/glowave/types";
 
+import {
+  createExchangeSchema,
+  type ExchangeFormValues,
+} from "./validate-input";
+
 interface ExchangePopupProps {
   onClose: () => void;
-  glowaveId: string;
+  disabled?: boolean;
   contactData?: {
     enabled: boolean;
     lastName: string;
@@ -26,28 +33,22 @@ interface ExchangePopupProps {
   };
 }
 
-type FormValues = {
-  lastName: string;
-  firstName: string;
-  phone?: string;
-  email?: string;
-  address?: string;
-  meetingPlace?: string;
-};
-
 const ExchangePopup = ({
   onClose,
-  glowaveId,
   contactData,
+  disabled = false,
 }: ExchangePopupProps) => {
   const exchangeRef = useRef<HTMLDivElement>(null);
   const [isEnabled, setIsEnabled] = useState(contactData?.enabled || false);
   const handleError = useHandleError();
-  const { control, handleSubmit, reset } = useForm<FormValues>({
+  const { id } = useParams<{ id: string }>();
+
+  const { control, handleSubmit, reset } = useForm<ExchangeFormValues>({
+    resolver: zodResolver(createExchangeSchema),
     defaultValues: {
       lastName: "",
       firstName: "",
-      phone: "",
+      phoneNumber: "",
       email: "",
       address: "",
       meetingPlace: "",
@@ -60,17 +61,17 @@ const ExchangePopup = ({
   };
 
   // create exchange
-  const onSubmit = async (data: FormValues) => {
+  const onSubmit = async (data: ExchangeFormValues) => {
     try {
       const payload: CreateExchangeRequest = {
         firstName: data.firstName,
         lastName: data.lastName,
-        phoneNumber: data.phone || undefined,
+        phoneNumber: data.phoneNumber || undefined,
         email: data.email || undefined,
         address: data.address || undefined,
         meetingAddress: data.meetingPlace || undefined,
       };
-      await GlowaveActions.CreateExchangeGlowave(glowaveId, payload);
+      await GlowaveActions.CreateExchangeGlowave(id!, payload);
       toast.success("Envoyé avec succès.");
       onClose();
     } catch (error) {
@@ -84,7 +85,7 @@ const ExchangePopup = ({
       reset({
         lastName: contactData.lastName || "",
         firstName: contactData.firstName || "",
-        phone: contactData.phone || "",
+        phoneNumber: contactData.phone || "",
         email: contactData.email || "",
       });
     }
@@ -176,7 +177,7 @@ const ExchangePopup = ({
           <div>
             <BaseLabel title="Téléphone" className="text-white/40" />
             <Controller
-              name="phone"
+              name="phoneNumber"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <BaseInput
@@ -249,7 +250,12 @@ const ExchangePopup = ({
             Politique de confidentialité et aux Conditions générales de GloWave.
           </span>
 
-          <CommonButton variant="primary" className="w-full" type="submit">
+          <CommonButton
+            variant="primary"
+            className="w-full"
+            type="submit"
+            disabled={disabled}
+          >
             <p className="text-base font-medium">Envoyer</p>
           </CommonButton>
         </form>
