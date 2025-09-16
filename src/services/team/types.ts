@@ -86,6 +86,9 @@ export type Lead = {
   email: string;
   phoneNumber: string;
   createdAt: string;
+  meetingAddress: string;
+  adminNotes: string[];
+  address: string;
 };
 
 export type PayloadLeads = {
@@ -114,4 +117,27 @@ export type DeleteLeadResponse = {
   status: number;
   message: string;
   payload: string[];
+};
+
+// update lead response types
+export type UpdateLeadRequest = {
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  email: string;
+  address?: string;
+  meetingAddress?: string;
+};
+
+export type UpdateLeadResponse = {
+  status: number;
+  message: string;
+  payload: Lead;
+};
+
+// get lead detail
+export type GetLeadDetailResponse = {
+  status: number;
+  message: string;
+  payload: Lead;
 };

@@ -56,7 +56,7 @@ const fromDefault = new Date(
 
 const toDefault = new Date().toISOString();
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 3;
 
 const ProspectsPage = () => {
   const { control } = useForm();
@@ -129,7 +129,7 @@ const ProspectsPage = () => {
     }
   };
 
-  const fetchGetLeads = async () => {
+  const fetchGetLeads = async (currentPage: number = 1) => {
     const res = await TeamActions.GetLeads({
       page: currentPage,
       limit: PAGE_SIZE,
@@ -181,7 +181,7 @@ const ProspectsPage = () => {
   };
 
   useEffect(() => {
-    fetchGetLeads();
+    fetchGetLeads(currentPage);
   }, [currentPage, PAGE_SIZE, debouncedSearch]);
 
   return (
@@ -402,6 +402,7 @@ const ProspectsPage = () => {
           setSearchParams={setSearchParams}
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
+          fetchGetLeads={fetchGetLeads}
         />
       </div>
 
