@@ -20,8 +20,9 @@ export type TeamMember = {
 };
 
 export type TeamMembersRequest = {
-  glowave: string;
-  purpose: string;
+  glowave?: string;
+  purpose?: string;
+  q?: string;
 };
 
 export type TeamMembersResponse = {
