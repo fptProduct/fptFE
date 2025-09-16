@@ -279,7 +279,10 @@ const IphoneLayout = ({
         {/* Exchange Popup - Positioned over the entire iPhone frame */}
         {isExchangePopupOpen && (
           <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
-            <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+            <ExchangePopup
+              onClose={() => setIsExchangePopupOpen(false)}
+              disabled={true}
+            />
           </div>
         )}
 

@@ -307,10 +307,7 @@ const InfoPage = () => {
 
           {isExchangePopupOpen && (
             <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center sm:top-[100px]">
-              <ExchangePopup
-                glowaveId={basicInfo._id}
-                onClose={() => setIsExchangePopupOpen(false)}
-              />
+              <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
           )}
         </div>

@@ -31,14 +31,17 @@ const options = [
   {
     value: "ADMIN",
     label: "Administrateur - Accès complet",
+    disabled: false,
   },
   {
     value: "MODERATOR",
     label: "Modérateur - Gestion d'un groupe d'utilisteurs",
+    disabled: false,
   },
   {
     value: "USER",
     label: "Utilisateur - Accès limité",
+    disabled: false,
   },
   // {
   //   value: "OWNER",
