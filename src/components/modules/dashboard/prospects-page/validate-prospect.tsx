@@ -1,11 +1,6 @@
 import z from "zod";
 
-export const prospectInfoSchema = z.object({
-  name: z.string().min(1, "Champs requis."),
-  phoneNumber: z.string().min(1, "Champs requis."),
-  email: z.string().min(1, "Champs requis."),
-  place: z.string().min(1, "Champs requis."),
-});
+import { createExchangeSchema } from "../create-glowave/_components/validate-input";
 
 export const complementaryInfoSchema = z.object({
   businessName: z.string().min(1, "Champs requis."),
@@ -24,7 +19,7 @@ export const editPaginationSchema = z.object({
   number: z.string().min(1, "Champs requis."),
 });
 
-export type ProspectInfoSchemaFormValues = z.infer<typeof prospectInfoSchema>;
+export type ProspectInfoSchemaFormValues = z.infer<typeof createExchangeSchema>;
 export type ComplementaryInfoSchemaFormValues = z.infer<
   typeof complementaryInfoSchema
 >;

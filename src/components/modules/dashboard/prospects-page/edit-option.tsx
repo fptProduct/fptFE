@@ -6,8 +6,11 @@ import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
+import useHandleError from "@/hooks/use-handle-error";
 // import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { TeamActions } from "@/services/team/actions";
+import { Lead } from "@/services/team/types";
 
 import ComplementaryGroup from "./complementary-group";
 import NoteGroup from "./note-group";
@@ -16,6 +19,9 @@ import ProspectGroup from "./prospect-group";
 interface EditOptionProps {
   className?: string;
   onCloseEditOptions?: () => void;
+  id: string;
+  fetchGetLeads: () => void;
+  currentPage: number;
 }
 
 const editVariants: Variants = {
@@ -33,10 +39,16 @@ const editVariants: Variants = {
 const EditOption = ({
   className = "",
   onCloseEditOptions,
+  id,
+  fetchGetLeads,
+  currentPage,
 }: EditOptionProps) => {
+  const handleError = useHandleError();
+
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const editRef = useRef<HTMLDivElement>(null);
+  const [lead, setLead] = useState<Lead | null>(null);
 
   // useLockScroll(isOpenDeleteCard);
 
@@ -79,6 +91,18 @@ const EditOption = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [onCloseEditOptions, isOpenDeleteCard]);
 
+  useEffect(() => {
+    const fetchLeadDetail = async () => {
+      try {
+        const res = await TeamActions.GetLeadDetail(id);
+        setLead(res.payload);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+    fetchLeadDetail();
+  }, []);
+
   return (
     <>
       <motion.div
@@ -94,7 +118,13 @@ const EditOption = ({
         initial="hidden"
         animate="visible"
       >
-        <ProspectGroup onClose={onCloseEditOptions} />
+        <ProspectGroup
+          onClose={onCloseEditOptions}
+          lead={lead}
+          fetchGetLeads={fetchGetLeads}
+          currentPage={currentPage}
+        />
+
         <div className="mt-3">
           <ComplementaryGroup />
         </div>
