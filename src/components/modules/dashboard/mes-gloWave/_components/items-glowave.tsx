@@ -36,10 +36,11 @@ export interface GloWaveItemProps {
   selectionMode?: boolean;
   onToggleSelect?: (id: string) => void;
   slug: string;
-  glowaveId: string;
+  glowaveIdFormat: string;
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg#id";
+
 const getUserInitials = (name: string): string => {
   return name
     ? name
@@ -58,23 +59,19 @@ const GloWaveItem = ({
   followersCount,
   isOnline,
   type,
-  utilisateurs,
   isSelected,
   onToggleSelect,
   slug,
-  glowaveId,
+  glowaveIdFormat,
+  utilisateurs,
 }: GloWaveItemProps) => {
   const navigate = useNavigate();
+
   const [openInvite, setOpenInvite] = useState(false);
   const [openQr, setOpenQr] = useState(false);
+  const [listUtilisateur, setListUtilisateur] =
+    useState<Members[]>(utilisateurs);
 
-  // Build invite member objects from utilisateurs
-  const inviteMembers = utilisateurs.map((u) => ({
-    name: u.user.firstName + " " + u.user.lastName,
-    avatar: u.user.avatar,
-    email: u.user.email,
-    id: u.user._id,
-  }));
   useLockScroll(openInvite);
 
   const handleEditClick = () => {
@@ -89,7 +86,7 @@ const GloWaveItem = ({
       {
         state: {
           id: id,
-          glowaveId: glowaveId,
+          glowaveId: glowaveIdFormat,
         },
       },
     );
@@ -148,11 +145,11 @@ const GloWaveItem = ({
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigator.clipboard.writeText(id);
+                    navigator.clipboard.writeText(glowaveIdFormat);
                     toast.success("ID copié");
                   }}
                 >
-                  <p className="text-xs text-lavenderGray">{glowaveId}</p>
+                  <p className="text-xs text-lavenderGray">{glowaveIdFormat}</p>
                   <img src={save} alt="save" className="size-[14px]" />
                 </div>
               </div>
@@ -187,7 +184,7 @@ const GloWaveItem = ({
               <p>Utilisateurs</p>
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-1">
-                  {utilisateurs.map((u) => {
+                  {listUtilisateur.map((u) => {
                     const userInitials = getUserInitials(
                       u.user.firstName + " " + u.user.lastName,
                     );
@@ -197,8 +194,8 @@ const GloWaveItem = ({
                         className="size-6 border border-black"
                       >
                         <AvatarImage
-                          src={u.user.avatar}
-                          alt={u.user.name || "User"}
+                          src={u.user?.avatar}
+                          alt={u.user.firstName || "User"}
                         />
                         <AvatarFallback className="bg-electricPurple text-xs font-medium text-black">
                           {userInitials}
@@ -230,7 +227,7 @@ const GloWaveItem = ({
               </div>
             </div>
 
-            {/* modifile */}
+            {/* modify */}
             <CommonButton
               variant="secondary"
               className="mt-3 w-full"
@@ -246,11 +243,13 @@ const GloWaveItem = ({
               <span className="text-base">Modifier</span>
             </CommonButton>
           </div>
-          <InviteUserPopup
-            open={openInvite}
-            onClose={() => setOpenInvite(false)}
-            members={inviteMembers}
-          />
+          {openInvite && (
+            <InviteUserPopup
+              onClose={() => setOpenInvite(false)}
+              id={id}
+              setListUtilisateur={setListUtilisateur}
+            />
+          )}
         </div>
       </CardGradient>
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
+import { SocialNetworksIcon } from "@/components/app/popup-gen-me";
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
@@ -46,7 +47,7 @@ type TabType = "profil" | "design" | "widgets" | "contact";
 export type ContactType = {
   firstName?: string;
   lastName?: string;
-  phone?: string;
+  phoneNumber?: string;
   email?: string;
 };
 const CreateGlowave = () => {
@@ -61,12 +62,20 @@ const CreateGlowave = () => {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
   const [isUploadingPWA, setIsUploadingPWA] = useState<boolean>(false);
   const [isEditingModelName, setIsEditingModelName] = useState<boolean>(false);
-  const [modelName, setModelName] = useState<string>(
-    location.state?.modelName || "",
-  );
-  const id = location.state?.id || "";
-  const glowaveId = location.state?.glowaveId || "";
+  const [modelName, setModelName] = useState<string>(location.state?.modelName);
   const [showPreview, setShowPreview] = useState(false);
+
+  // glowave id
+  const id = location.state?.id || "";
+
+  // glowave id format
+  const glowaveIdFormat = location.state?.glowaveId || "";
+
+  // glowave template id
+  const glowaveTemplateId = location.state?.glowaveTemplateId || undefined;
+
+  // data glowave
+  const dataGlowave = location.state?.dataGlowave;
 
   useLockScroll(showPreview);
 
@@ -116,7 +125,7 @@ const CreateGlowave = () => {
   const [contact, setContact] = useState<ContactType>({
     firstName: undefined,
     lastName: undefined,
-    phone: undefined,
+    phoneNumber: undefined,
     email: undefined,
   });
 
@@ -196,11 +205,14 @@ const CreateGlowave = () => {
             setContact({
               firstName: glowaveData.contact.firstName,
               lastName: glowaveData.contact.lastName,
-              phone: glowaveData.contact.phoneNumber,
+              phoneNumber: glowaveData.contact.phoneNumber,
               email: glowaveData.contact.email,
             });
             setContactEnabled(glowaveData.contact.isPublished || false);
           }
+
+          // glowave template name
+          setModelName(glowaveData.glowavesTemplate?.templateName);
         } catch (err) {
           handleError(err);
         }
@@ -209,10 +221,11 @@ const CreateGlowave = () => {
       return;
     }
 
-    if (profileMode === "model" && isEditMode && id) {
+    if (profileMode === "model" && isEditMode && glowaveTemplateId) {
       const fetchGlowaveTemplatesDetail = async () => {
         try {
-          const res = await GlowaveActions.GetGlowaveTemplatesDetail(id);
+          const res =
+            await GlowaveActions.GetGlowaveTemplatesDetail(glowaveTemplateId);
           const glowaveTemplatesData = res.payload;
 
           setModelName(glowaveTemplatesData.templateName);
@@ -274,7 +287,7 @@ const CreateGlowave = () => {
             setContact({
               firstName: glowaveTemplatesData.contact.value.firstName,
               lastName: glowaveTemplatesData.contact.value.lastName,
-              phone: glowaveTemplatesData.contact.value.phoneNumber,
+              phoneNumber: glowaveTemplatesData.contact.value.phoneNumber,
               email: glowaveTemplatesData.contact.value.email,
             });
             setContactEnabled(
@@ -300,19 +313,122 @@ const CreateGlowave = () => {
       fetchGlowaveTemplatesDetail();
       return;
     }
+
+    if (profileMode === "glowave" && !isEditMode && glowaveTemplateId) {
+      const fetchGlowaveTemplatesDetail = async () => {
+        try {
+          const res =
+            await GlowaveActions.GetGlowaveTemplatesDetail(glowaveTemplateId);
+          const glowaveTemplatesData = res.payload;
+
+          setModelName(glowaveTemplatesData.templateName);
+          // profil
+          setFormValues({
+            name: glowaveTemplatesData.name.value,
+            bio: glowaveTemplatesData.bio.value,
+          });
+
+          // avatar
+          setPreview(glowaveTemplatesData.avatar.value || undefined);
+
+          // design/config
+          if (glowaveTemplatesData.config) {
+            setAppName(
+              glowaveTemplatesData.config.value.name.value || "GloWave",
+            );
+            setSelectedBgColor(
+              glowaveTemplatesData.config.value.themeColor.value ||
+                selectedBgColor,
+            );
+            setSelectedWidgetBgColor(
+              glowaveTemplatesData.config.value.widgetColor.value ||
+                selectedWidgetBgColor,
+            );
+            setSelectedIconColor(
+              glowaveTemplatesData.config.value.logoColor.value ||
+                selectedIconColor,
+            );
+            setPreviewPwa(glowaveTemplatesData.config.value.logo.value || null);
+          }
+
+          // social networks
+          if (Array.isArray(glowaveTemplatesData.socialNetworks.value)) {
+            setSelectedSocialNetworks(
+              glowaveTemplatesData.socialNetworks.value.map((sn) => ({
+                icon: sn.icon._id || "",
+                name: sn.icon.name || "",
+                image: sn.icon.image || "",
+                url: sn.value || "",
+              })),
+            );
+          }
+
+          // widgets
+          if (Array.isArray(glowaveTemplatesData.widgets.value)) {
+            setSavedWidgets(
+              glowaveTemplatesData.widgets.value.map((w) => ({
+                icon: w.icon._id || "",
+                name: w.name || "",
+                url: w.value || "",
+                image: w.icon.image || "",
+              })),
+            );
+          }
+
+          // contact
+          if (glowaveTemplatesData.contact) {
+            setContact({
+              firstName: glowaveTemplatesData.contact.value.firstName,
+              lastName: glowaveTemplatesData.contact.value.lastName,
+              phoneNumber: glowaveTemplatesData.contact.value.phoneNumber,
+              email: glowaveTemplatesData.contact.value.email,
+            });
+            setContactEnabled(
+              glowaveTemplatesData.contact.value.isPublished || false,
+            );
+          }
+        } catch (err) {
+          handleError(err);
+        }
+      };
+      fetchGlowaveTemplatesDetail();
+      return;
+    }
+
+    if (profileMode === "glowave" && dataGlowave) {
+      setFormValues({
+        name: dataGlowave.name,
+        bio: dataGlowave.bio,
+      });
+      setPreview(dataGlowave.avatar);
+
+      if (Array.isArray(dataGlowave.socialNetworks)) {
+        setSelectedSocialNetworks(
+          dataGlowave.socialNetworks.map((sn: SocialNetworksIcon) => ({
+            icon: sn.icon || "",
+            name: sn.name || "",
+            image: sn.image || "",
+            url: sn.value || "",
+          })),
+        );
+      }
+      return;
+    }
+
     // eslint-disable-next-line
-  }, [isEditMode, id]);
+  }, [isEditMode, id, glowaveTemplateId]);
 
   const onSubmit = async (isPublished: boolean) => {
     setIsSubmitting(true);
     const submitDataGlowave: CreateGlowaveRequest = {
+      glowavesTemplate: glowaveTemplateId,
       // profil
       name: formValues.name.trim(),
       bio: formValues.bio?.trim(),
       avatar: preview,
       // design
       config: {
-        name: appName,
+        name: appName.trim(),
         themeColor: selectedBgColor.toUpperCase(),
         widgetColor: selectedWidgetBgColor,
         logoColor: selectedIconColor,
@@ -321,10 +437,10 @@ const CreateGlowave = () => {
       // contact
 
       contact: {
-        firstName: contact.firstName,
-        lastName: contact.lastName,
-        phoneNumber: contact.phone,
-        email: contact.email,
+        firstName: contact.firstName?.trim(),
+        lastName: contact.lastName?.trim(),
+        phoneNumber: contact.phoneNumber?.trim(),
+        email: contact.email?.trim(),
         isPublished: contactEnabled,
       },
 
@@ -347,7 +463,7 @@ const CreateGlowave = () => {
     };
 
     const submitDataTemplate: CreateGlowaveTemplatesRequest = {
-      templateName: modelName,
+      templateName: modelName?.trim(),
       avatar: {
         value: preview,
         isLocked: lockStates.avatar,
@@ -381,7 +497,7 @@ const CreateGlowave = () => {
       config: {
         value: {
           name: {
-            value: appName,
+            value: appName.trim(),
             isLocked: lockStates.designTitle,
           },
           themeColor: {
@@ -405,10 +521,10 @@ const CreateGlowave = () => {
 
       contact: {
         value: {
-          firstName: contact.firstName,
-          lastName: contact.lastName,
-          phoneNumber: contact.phone,
-          email: contact.email,
+          firstName: contact.firstName?.trim(),
+          lastName: contact.lastName?.trim(),
+          phoneNumber: contact.phoneNumber?.trim(),
+          email: contact.email?.trim(),
           isPublished: contactEnabled,
         },
         isLocked: lockStates.contact,
@@ -416,7 +532,7 @@ const CreateGlowave = () => {
 
       isPublished: isPublished,
     };
-    if (profileMode === "glowave" && !isEditMode && !id) {
+    if (profileMode === "glowave" && !isEditMode) {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
@@ -434,7 +550,7 @@ const CreateGlowave = () => {
       }
       return;
     }
-    if (profileMode === "model" && !isEditMode && !id) {
+    if (profileMode === "model" && !isEditMode) {
       try {
         await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
         toast.success("Glowave template créé avec succès");
@@ -463,9 +579,12 @@ const CreateGlowave = () => {
       }
       return;
     }
-    if (profileMode === "model" && isEditMode && id) {
+    if (profileMode === "model" && isEditMode && glowaveTemplateId) {
       try {
-        await GlowaveActions.UpdateGlowaveTemplates(id, submitDataTemplate);
+        await GlowaveActions.UpdateGlowaveTemplates(
+          glowaveTemplateId,
+          submitDataTemplate,
+        );
         toast.success("Glowave template mis à jour avec succès");
         navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
@@ -488,6 +607,14 @@ const CreateGlowave = () => {
   const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Validate max size 10MB
+    const TEN_MB = 10 * 1000 * 1000;
+
+    if (file.size > TEN_MB) {
+      toast.error("L'image ne doit pas dépasser 10 Mo");
+      return;
+    }
 
     setIsUploadingAvatar(true);
     try {
@@ -750,7 +877,9 @@ const CreateGlowave = () => {
                 isOpen={showOptionsPopup}
                 onClose={() => setShowOptionsPopup(false)}
                 onOptionSelect={handleOptionSelect}
-                glowaveId={glowaveId}
+                glowaveId={id}
+                glowaveTemplateId={glowaveTemplateId}
+                glowaveIdFormat={glowaveIdFormat}
                 className="hidden md:block"
               />
             </div>
@@ -764,15 +893,17 @@ const CreateGlowave = () => {
               <p className="text-base font-normal">Partager</p>
             </CommonButton>
 
-            <CommonButton
-              variant="quaternary"
-              onClick={() => {
-                onSubmit(false);
-              }}
-              disabled={isSubmitting}
-            >
-              <p className="text-base font-normal">Brouillon</p>
-            </CommonButton>
+            {profileMode === "glowave" && (
+              <CommonButton
+                variant="quaternary"
+                onClick={() => {
+                  onSubmit(false);
+                }}
+                disabled={isSubmitting}
+              >
+                <p className="text-base font-normal">Brouillon</p>
+              </CommonButton>
+            )}
 
             <CommonButton
               variant="primary"
@@ -796,7 +927,9 @@ const CreateGlowave = () => {
           isOpen={showOptionsPopup}
           onClose={() => setShowOptionsPopup(false)}
           onOptionSelect={handleOptionSelect}
-          glowaveId={glowaveId}
+          glowaveId={id}
+          glowaveTemplateId={glowaveTemplateId}
+          glowaveIdFormat={glowaveIdFormat}
           className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
         />
       </div>
@@ -825,16 +958,18 @@ const CreateGlowave = () => {
                     className="flex w-full items-center justify-center gap-2 transition-opacity hover:opacity-80"
                     onClick={handleModelNameClick}
                   >
-                    <p>{modelName || location.state?.modelName}</p>
+                    <p className="line-clamp-1 w-max max-w-[200px] break-all">
+                      {modelName}
+                    </p>
                     <img src={Pen} alt="Pen" />
                   </button>
                 )
               ) : (
                 <div className="text-center">
-                  {isEditMode ? (
+                  {modelName ? (
                     <GlowaveType
-                      title="GloWave sans modèle"
-                      content="Votre application est autonomne et ne dépends d’aucun modèle."
+                      title={modelName}
+                      content={`Votre application est basé sur le modèle : ${modelName}`}
                     />
                   ) : (
                     <GlowaveType

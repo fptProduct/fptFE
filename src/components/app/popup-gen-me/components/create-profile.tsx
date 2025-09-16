@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
+// import toast from "react-hot-toast";
+import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import BaseInput from "@/components/common/base-input";
@@ -9,28 +10,29 @@ import BaseTextarea from "@/components/common/base-textarea";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
-import useHandleFormError from "@/hooks/use-handle-form-error";
-import { GlowaveActions } from "@/services/glowave/actions";
-import { CreateGlowaveRequest, SocialNetworks } from "@/services/glowave/types";
+import { RouteNames } from "@/services/app/route-names";
+import { profileGlowaveSchema } from "@/services/app/validate";
+
+import { SocialNetworksIcon } from "..";
 
 import AvatarUpload from "./avatar-upload";
-import { CreateProfileFormValues, createProfileSchema } from "./validate-popup";
+import { CreateProfileFormValues } from "./validate-popup";
 
 interface CreateProfileProps {
   onClose: () => void;
-  socialNetworks: SocialNetworks[];
+  socialNetworks: SocialNetworksIcon[];
 }
 const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
-  const handleError = useHandleFormError();
+  // const handleError = useHandleFormError();
   const [preview, setPreview] = useState<string | undefined>(undefined);
+  const navigate = useNavigate();
 
   const {
     handleSubmit,
     control,
     formState: { isSubmitting: isLoading },
-    ...form
   } = useForm<CreateProfileFormValues>({
-    resolver: zodResolver(createProfileSchema),
+    resolver: zodResolver(profileGlowaveSchema),
     defaultValues: {
       name: "",
       bio: "",
@@ -38,20 +40,22 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
   });
 
   const onSubmit = async (data: CreateProfileFormValues) => {
-    const dataRequest: CreateGlowaveRequest = {
-      socialNetworks,
+    const dataRequest = {
       name: data.name,
       bio: data.bio,
       avatar: preview,
+      socialNetworks,
     };
 
-    try {
-      await GlowaveActions.CreateGlowave(dataRequest);
-      toast.success("Glowave créé avec succès");
-      onClose();
-    } catch (error: any) {
-      handleError(form as any, error);
-    }
+    navigate(
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=glowave`,
+      {
+        state: {
+          dataGlowave: dataRequest,
+        },
+      },
+    );
+    onClose();
   };
 
   return (
@@ -83,7 +87,8 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
                 <>
                   <BaseInput
                     {...field}
-                    placeholder="John Doe"
+                    placeholder="Titre de votre GloWave"
+                    maxLength={25}
                     className="mt-1"
                     error={error?.message}
                   />
@@ -103,12 +108,13 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
                 <>
                   <BaseTextarea
                     {...field}
-                    placeholder="Saisir la bio"
+                    placeholder="Votre bio ici..."
+                    maxLength={80}
                     className="mt-1 h-[84px]"
                     error={error?.message}
                   />
                   <span className="absolute top-[110px] self-end text-[10px] font-medium opacity-40">
-                    {field.value.length}/80
+                    {field.value?.length}/80
                   </span>
                 </>
               )}

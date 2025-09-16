@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
@@ -14,12 +15,13 @@ import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
+import { emailValidate } from "@/services/app/validate";
 import { AuthActions } from "@/services/auth/actions";
 import { UserActions } from "@/services/user/actions";
 
 const emailSchema = z.object({
-  email: z.string().min(1, "Champs requis.").email("Adresse email invalide"),
-  code: z.string().min(1, "Champs requis."),
+  email: emailValidate,
+  code: z.string().min(1, "Champs requis"),
 });
 
 type FormValues = z.infer<typeof emailSchema>;
@@ -31,6 +33,7 @@ interface FormEmailProps {
 
 const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   const handleError = useHandleFormError();
+  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   const {
     control,
@@ -45,21 +48,24 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       email: "",
       code: "",
     },
+    mode: hasSubmitted ? "onChange" : "onSubmit",
   });
 
   const navigate = useNavigate();
 
   const handleSubmitEmail = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    setHasSubmitted(true);
     const isValid = await trigger("email");
 
     if (isValid) {
-      setIsVerification(true);
       try {
-        await AuthActions.SendCode(getValues("email"));
+        await AuthActions.SendCode(getValues("email").trim());
         toast.success(
           "Un code de vérification vous sera envoyé par e-mail. Veuillez vérifier votre boîte de réception.",
         );
+        form.setValue("email", getValues("email").trim());
+        setIsVerification(true);
       } catch (error: any) {
         handleError(form as any, error);
       }
@@ -67,6 +73,7 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   };
 
   const onSubmit = async (data: FormValues) => {
+    setHasSubmitted(true);
     try {
       const res = await AuthActions.VerifyCode(data.email, data.code);
       setAxiosToken(res.payload.accessToken);
@@ -87,6 +94,13 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       handleError(form as any, error);
     }
   };
+
+  useEffect(() => {
+    if (!isVerification) {
+      form.setValue("email", "");
+      form.setValue("code", "");
+    }
+  }, [isVerification]);
 
   return (
     <div className="flex w-full max-w-md flex-col items-center px-8 md:w-[400px] md:px-0">

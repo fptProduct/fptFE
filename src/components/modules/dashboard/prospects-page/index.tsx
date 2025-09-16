@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
+import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
@@ -14,7 +15,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { TeamActions } from "@/services/team/actions";
+import { formatDateTime } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -23,8 +27,7 @@ import SelectAttached from "../_components/select-attached";
 import TableData from "./table-data";
 
 export interface Item {
-  id: number;
-  option: string;
+  id: string;
   nom: string;
   prenom: string;
   email: string;
@@ -53,28 +56,46 @@ const fromDefault = new Date(
 
 const toDefault = new Date().toISOString();
 
+const PAGE_SIZE = 20;
+
 const ProspectsPage = () => {
-  const pageSize = 100;
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const handleError = useHandleError();
 
   const getCurrentPage = () => {
-    const pageNum = parseInt(searchParams.get("page") || "1", 10) - 1;
-    return Math.max(0, pageNum);
+    const pageNum = parseInt(searchParams.get("page") || "1", 10);
+    return Math.max(1, pageNum);
   };
 
   const [openSearch, setOpenSearch] = useState(false);
   const [openSelect, setOpenSelect] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<Item[]>([]);
   const [totalItems, setTotalItems] = useState(0);
-  const [currentPage, setCurrentPage] = useState(getCurrentPage());
+  const currentPage = getCurrentPage();
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState({
     from: fromDefault,
     to: toDefault,
   });
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+  const debouncedSearchHandler = useMemo(
+    () =>
+      debounce((value: string) => {
+        setSearchParams({ page: "1" });
+        setDebouncedSearch((value || "").trim());
+      }, 400),
+    [setSearchParams],
+  );
+
+  useEffect(() => {
+    return () => {
+      debouncedSearchHandler.cancel();
+    };
+  }, [debouncedSearchHandler]);
 
   console.log("selectedDateRange", {
     fromFormatted: new Date(selectedDateRange.from).toLocaleDateString("fr-FR"),
@@ -82,53 +103,63 @@ const ProspectsPage = () => {
   });
 
   const isAllSelected = () => {
-    const startIndex = currentPage * pageSize;
-    const currentPageSize = Math.min(pageSize, totalItems - startIndex);
-    const currentPageItems = Array.from(
-      { length: currentPageSize },
-      (_, i) => startIndex + i,
-    );
-    return currentPageItems.every((item) => selectedItems.has(item));
+    return data.every((item) => selectedItems.includes(item.id));
   };
 
   const handleSelectAll = (checked: boolean) => {
-    const startIndex = currentPage * pageSize;
-    const currentPageSize = Math.min(pageSize, totalItems - startIndex);
-    const currentPageItems = Array.from(
-      { length: currentPageSize },
-      (_, i) => startIndex + i,
-    );
-
+    const currentPageIds = data.map((d) => d.id);
     if (checked) {
-      setSelectedItems((prev) => new Set([...prev, ...currentPageItems]));
+      setSelectedItems((prev) =>
+        Array.from(new Set([...prev, ...currentPageIds])),
+      );
     } else {
-      setSelectedItems((prev) => {
-        const newSet = new Set(prev);
-        currentPageItems.forEach((item) => newSet.delete(item));
-        return newSet;
-      });
+      setSelectedItems((prev) =>
+        prev.filter((id) => !currentPageIds.includes(id)),
+      );
     }
   };
 
-  const handleSelectItem = (itemId: number, checked: boolean) => {
+  const handleSelectItem = (itemId: string, checked: boolean) => {
     if (checked) {
-      setSelectedItems((prev) => new Set([...prev, itemId]));
+      setSelectedItems((prev) =>
+        prev.includes(itemId) ? prev : [...prev, itemId],
+      );
     } else {
-      setSelectedItems((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(itemId);
-        return newSet;
-      });
+      setSelectedItems((prev) => prev.filter((id) => id !== itemId));
     }
+  };
+
+  const fetchGetLeads = async () => {
+    const res = await TeamActions.GetLeads({
+      page: currentPage,
+      limit: PAGE_SIZE,
+      q: debouncedSearch,
+    });
+    const data = res.payload.data.map((item) => ({
+      id: item._id,
+      nom: item.lastName,
+      prenom: item.firstName,
+      email: item.email,
+      telephone: item.phoneNumber,
+      date: formatDateTime(item.createdAt),
+    }));
+    setData(data);
+    setTotalItems(res.payload.total);
   };
 
   const handleDeleteUser = async () => {
+    const dataRequest = {
+      leadIds: selectedItems,
+    };
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await TeamActions.DeleteLead(dataRequest);
       toast.success("Les éléments sélectionnés ont été supprimés.");
+      setSelectedItems([]);
+      setIsOpenDeleteCard(false);
+      fetchGetLeads();
+      setSearchParams({ page: "1" });
     } catch (error) {
-      console.log(error);
-      toast.error("Les éléments sélectionnés ne peuvent pas être supprimés.");
+      handleError(error);
     }
   };
   const handleCloseDeleteCard = () => {
@@ -150,21 +181,8 @@ const ProspectsPage = () => {
   };
 
   useEffect(() => {
-    const fetchData = async () => {
-      const response = Array.from({ length: 500 }, (_, i) => ({
-        id: i + 1,
-        option: "Option 1",
-        nom: "Miralles",
-        prenom: "Stéphane",
-        email: "s.miralles@anfci.fr",
-        telephone: "0102030405",
-        date: "07/04/2025 à 17h36",
-      }));
-      setData(response);
-      setTotalItems(response.length);
-    };
-    fetchData();
-  }, []);
+    fetchGetLeads();
+  }, [currentPage, PAGE_SIZE, debouncedSearch]);
 
   return (
     <div className="bg-black">
@@ -250,6 +268,10 @@ const ProspectsPage = () => {
                       openSearch ? "" : "top-[17px] right-[7px]",
                     )}
                     placeholder={openSearch ? "Rechercher" : ""}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      debouncedSearchHandler(e.target.value);
+                    }}
                     icon={
                       <AppIcon
                         src="/assets/search-icon.svg#id"
@@ -270,6 +292,10 @@ const ProspectsPage = () => {
                     {...field}
                     className="h-full w-[225px]"
                     placeholder="Rechercher"
+                    onChange={(e) => {
+                      field.onChange(e);
+                      debouncedSearchHandler(e.target.value);
+                    }}
                     icon={
                       <AppIcon
                         src="/assets/search-icon.svg#id"
@@ -302,7 +328,7 @@ const ProspectsPage = () => {
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
               onClick={() => setIsOpenDeleteCard(true)}
-              disabled={selectedItems.size === 0}
+              disabled={selectedItems.length === 0}
             />
 
             <ButtonAction
@@ -370,8 +396,7 @@ const ProspectsPage = () => {
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}
           currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          pageSize={pageSize}
+          pageSize={PAGE_SIZE}
           totalItems={totalItems}
           data={data}
           setSearchParams={setSearchParams}

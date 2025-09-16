@@ -1,6 +1,6 @@
 export const NAME_REGEX = /^[A-Za-zÀ-ỹ\s]+$/;
 
-export const PHONE_NUMBER_REGEX = /^\+?[1-9]\d{7,11}$/;
+export const PHONE_NUMBER_REGEX = /^\+[1-9]\d{7,14}$/;
 
 export const POSTAL_CODE_REGEX = /^\d{5}$/;
 

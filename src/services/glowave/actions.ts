@@ -2,12 +2,16 @@ import axios from "@/lib/axios";
 
 import { GlowaveEndPoints } from "./constants";
 import {
+  CreateExchangeRequest,
+  CreateExchangeResponse,
   CreateGlowaveRequest,
   CreateGlowaveResponse,
   CreateGlowaveTemplatesRequest,
   CreateGlowaveTemplatesResponse,
   DeleteGlowaveRequest,
   DeleteGlowaveTemplatesRequest,
+  DeleteMemberFromGlowaveRequest,
+  DeleteMemberFromGlowaveResponse,
   DuplicateGlowaveRequest,
   DuplicateGlowaveResponse,
   DuplicateGlowaveTemplatesRequest,
@@ -17,6 +21,8 @@ import {
   GetGlowaveResponse,
   GetGlowaveTemplatesDetail,
   GetGlowaveTemplatesResponse,
+  InviteMemberGlowaveRequest,
+  InviteMemberGlowaveResponse,
   PublicGlowaveResponse,
   UpdateGlowaveRequest,
   UpdateGlowaveResponse,
@@ -143,6 +149,35 @@ export const GlowaveActions = {
   FollowGlowave: async (id: string) => {
     const res = await axios.post<FollowGlowaveResponse>(
       GlowaveEndPoints.FollowGlowave.replace(":id", id),
+    );
+    return res.data;
+  },
+  InviteMemberGlowave: async (id: string, data: InviteMemberGlowaveRequest) => {
+    const res = await axios.post<InviteMemberGlowaveResponse>(
+      GlowaveEndPoints.InviteMemberGlowave.replace(":id", id),
+      data,
+    );
+    return res.data;
+  },
+
+  DeleteMemberGlowave: async (
+    id: string,
+    data: DeleteMemberFromGlowaveRequest,
+  ) => {
+    const res = await axios.delete<DeleteMemberFromGlowaveResponse>(
+      GlowaveEndPoints.DeleteMemberGlowave.replace(":id", id),
+      {
+        data,
+      },
+    );
+    return res.data;
+  },
+
+  // create exchange glowave (lead)
+  CreateExchangeGlowave: async (id: string, data: CreateExchangeRequest) => {
+    const res = await axios.post<CreateExchangeResponse>(
+      GlowaveEndPoints.CreateExchangeGlowave.replace(":id", id),
+      data,
     );
     return res.data;
   },

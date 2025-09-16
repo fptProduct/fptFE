@@ -30,6 +30,7 @@ export type Config = {
 };
 
 export type CreateGlowaveRequest = {
+  glowavesTemplate?: string;
   name: string;
   bio?: string;
   avatar?: string;
@@ -222,6 +223,14 @@ export type ConfigDetail = {
   _id: string;
 };
 
+export type GlowavesTemplateInfo = {
+  _id: string;
+  templateName: string;
+  name: {
+    value: string;
+  };
+};
+
 export type GlowaveDetailPayload = {
   _id: string;
   user: string;
@@ -238,6 +247,7 @@ export type GlowaveDetailPayload = {
   isPublished: boolean;
   currentUserRole: string;
   isFollowing?: boolean;
+  glowavesTemplate: GlowavesTemplateInfo;
 };
 
 export type GetDetailGlowaveResponse = {
@@ -357,4 +367,53 @@ export type FollowGlowaveResponse = {
   status: boolean;
   message: string;
   payload: FollowGlowave;
+};
+
+export type InviteMemberGlowaveRequest = {
+  memberIds: string[];
+};
+
+export type InviteMemberGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: Members[];
+};
+
+export type DeleteMemberFromGlowaveRequest = {
+  memberId: string;
+};
+
+export type DeleteMemberFromGlowaveResponse = {
+  status: boolean;
+  message: string;
+  payload: Members[];
+};
+
+// create exchange
+export type CreateExchangeRequest = {
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  email?: string;
+  address?: string;
+  meetingAddress?: string;
+};
+
+export type CreateExchangeResponse = {
+  status: boolean;
+  message: string;
+  payload: {
+    user: string;
+    team: string;
+    glowave: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber: string;
+    address: string;
+    meetingAddress: string;
+    adminNotes: string[];
+    _id: string;
+    createdAt: string;
+  };
 };

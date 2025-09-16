@@ -10,6 +10,12 @@ import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { TeamActions } from "@/services/team/actions";
+import { useUserStores } from "@/services/user/stores";
+import {
+  canChangeMemberRole,
+  isRoleOptionDisabled,
+  type TeamRole,
+} from "@/utils/role-hierarchy";
 
 import ButtonAction from "../_components/button-action";
 
@@ -38,17 +44,41 @@ const MemberCard = ({
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [selectedValue, setSelectedValue] = useState(role);
   const [openOption, setOpenOption] = useState(false);
-  type Role = "ADMIN" | "MODERATOR" | "USER" | "OWNER";
+
+  // Get role of user from API response
+  const { user } = useUserStores();
+  const currentUserRole = user?.role as TeamRole;
 
   // Map role value to display label
-  const getRoleLabel = (roleValue: Role) => {
-    const roleMap: Record<Role, string> = {
+  const getRoleLabel = (roleValue: TeamRole) => {
+    const roleMap: Record<TeamRole, string> = {
       ADMIN: "Administrateur",
       MODERATOR: "Modérateur",
       USER: "Utilisateur",
-      OWNER: "Propriétaire",
+      OWNER: "Administrateur",
+      SUPER_ADMIN: "Administrateur",
     };
     return roleMap[roleValue] || roleValue;
+  };
+
+  // Filter and disable options based on role hierarchy
+  const getFilteredOptions = () => {
+    if (!options) return [];
+
+    return options.map((option) => ({
+      ...option,
+      disabled: isRoleOptionDisabled(option.value as TeamRole, currentUserRole),
+    }));
+  };
+
+  // Check if the user has permission to change this member's role
+  const canChangeRole = () => {
+    return canChangeMemberRole(currentUserRole, role as TeamRole);
+  };
+
+  // Check if the user has permission to delete this member's role
+  const canDeleteMember = () => {
+    return canChangeMemberRole(currentUserRole, role as TeamRole);
   };
 
   const initials = name
@@ -109,11 +139,12 @@ const MemberCard = ({
           <DropdownOption
             isOpen={openOption}
             setIsOpen={setOpenOption}
-            options={options || []}
-            selectedValue={getRoleLabel(selectedValue as Role)}
+            options={getFilteredOptions()}
+            selectedValue={getRoleLabel(selectedValue as TeamRole)}
             handleSelect={handleSelect}
             className="w-full md:w-[145px]"
             classNameContent="w-[var(--radix-popover-trigger-width)] md:w-[232px]"
+            disabled={!canChangeRole()}
           />
         </div>
         <ButtonAction
@@ -121,6 +152,7 @@ const MemberCard = ({
             <AppIcon src="/assets/delete-icon.svg#id" width={14} height={14} />
           }
           className="size-6 rounded-[6px] !bg-blackberryPlum"
+          disabled={!canDeleteMember()}
           onClick={() => setIsOpenDeleteCard(true)}
         />
       </div>

@@ -29,24 +29,24 @@ interface InviteUserProps {
 
 const options = [
   {
-    //value: "Administrateur - Accès complet",
     value: "ADMIN",
     label: "Administrateur - Accès complet",
+    disabled: false,
   },
   {
-    //value: "Modérateur - Gestion d'un groupe d'utilisteurs",
     value: "MODERATOR",
     label: "Modérateur - Gestion d'un groupe d'utilisteurs",
+    disabled: false,
   },
   {
-    //value: "Utilisateur - Accès limité"
     value: "USER",
     label: "Utilisateur - Accès limité",
+    disabled: false,
   },
-  {
-    value: "OWNER",
-    label: "Propriétaire - Propriétaire",
-  },
+  // {
+  //   value: "OWNER",
+  //   label: "Propriétaire - Propriétaire",
+  // },
 ];
 
 const InviteUser = ({
@@ -86,7 +86,8 @@ const InviteUser = ({
       ADMIN: "Administrateur",
       MODERATOR: "Modérateur",
       USER: "Utilisateur",
-      OWNER: "Propriétaire",
+      OWNER: "Administrateur",
+      SUPER_ADMIN: "Administrateur",
     };
     return roleMap[roleValue] || roleValue;
   };
@@ -218,6 +219,7 @@ const InviteUser = ({
                 className="mt-[1px]"
               />
             </div>
+
             <DropdownOption
               isOpen={isOpenMenuRole}
               setIsOpen={setIsOpenMenuRole}

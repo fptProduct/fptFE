@@ -3,4 +3,6 @@ export const UserEndPoints = {
   UpdateMe: "/client/me",
   BuyMemberShip: "/client/me/buy-membership",
   DeleteMe: "/client/me",
+  SendCodeUpdateEmail: "/client/me/send-code",
+  VerifyNewEmail: "/client/me/verify-email",
 };

@@ -4,6 +4,7 @@ export type User = {
   firstName: string;
   lastName: string;
   userId: string;
+  avatar?: string;
 };
 
 export type Glowave = {
@@ -16,6 +17,11 @@ export type TeamMember = {
   user: User;
   glowaves: Glowave[];
   role: string;
+};
+
+export type TeamMembersRequest = {
+  glowave: string;
+  purpose: string;
 };
 
 export type TeamMembersResponse = {
@@ -70,4 +76,42 @@ export type DeleteTeamMembersResponse = {
   code: number;
   message: string;
   payload: string;
+};
+
+// get leads
+export type Lead = {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  createdAt: string;
+};
+
+export type PayloadLeads = {
+  data: Lead[];
+  total: number;
+};
+
+export type GetLeadsRequest = {
+  page: number;
+  limit: number;
+  q: string;
+};
+
+export type GetLeadsResponse = {
+  status: number;
+  message: string;
+  payload: PayloadLeads;
+};
+
+// delete lead
+export type DeleteLeadRequest = {
+  leadIds: string[];
+};
+
+export type DeleteLeadResponse = {
+  status: number;
+  message: string;
+  payload: string[];
 };

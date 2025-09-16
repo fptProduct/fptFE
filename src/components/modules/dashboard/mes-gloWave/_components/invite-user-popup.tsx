@@ -1,92 +1,156 @@
-import React, { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 import CommonButton from "@/components/common/button";
 import Overlay from "@/components/common/overlay";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { EXCLUDE_JOINED, INCLUDE_JOINED } from "@/services/app/constants";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { InviteMemberGlowaveRequest, Members } from "@/services/glowave/types";
+import { TeamActions } from "@/services/team/actions";
+import { TeamMember, TeamMembersRequest } from "@/services/team/types";
+import { addOrRemoveStringArray } from "@/utils/add-or-remove-string-array";
 
 import DropdownAddTo from "../../members/dropdown-add-to";
 import SelectMenu from "../../members/select-menu";
 
 import ListMemberInvite from "./list-member-invite";
-import type { InviteMember } from "./member-invite";
 
 interface InviteUserPopupProps {
-  open: boolean;
+  id: string;
   onClose: () => void;
-  members: InviteMember[];
-  onAdd?: (member: InviteMember | null) => void;
+  setListUtilisateur: React.Dispatch<React.SetStateAction<Members[]>>;
 }
 
 const InviteUser = ({
-  open,
+  id,
   onClose,
-  members,
-  onAdd,
+  setListUtilisateur,
 }: InviteUserPopupProps) => {
-  const [selectedIndex, setSelectedIndex] = useState<string>("Aucun");
+  const handleError = useHandleError();
   const [isOpenMenu, setIsOpenMenu] = useState(false);
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [selectedMemberNames, setSelectedMemberNames] = useState<string[]>([]);
+  const [membersInclude, setMembersInclude] = useState<TeamMember[]>([]);
+  const [membersExclude, setMembersExclude] = useState([
+    { value: "None", label: "Aucun" },
+  ]);
 
-  const options = useMemo(() => {
-    return [
-      { label: "Aucun", value: "none" },
-      ...members.map((m, idx) => ({ label: m.name, value: String(idx) })),
-    ];
-  }, [members]);
+  const fetchGetMembersExclude = async () => {
+    const dataRequest: TeamMembersRequest = {
+      glowave: id,
+      purpose: EXCLUDE_JOINED,
+    };
+    try {
+      const res = await TeamActions.GetTeamMembers(dataRequest);
+      const membersOptions = [
+        { value: "None", label: "Aucun" },
+        ...(res?.payload || []).map((item) => ({
+          value: item._id,
+          label: item.user.firstName + " " + item.user.lastName,
+        })),
+      ];
+      setMembersExclude(membersOptions);
+    } catch (error) {
+      handleError(error);
+    }
+  };
 
-  if (!open) return null;
+  const fetchGetMembersInclude = async () => {
+    const dataRequest: TeamMembersRequest = {
+      glowave: id,
+      purpose: INCLUDE_JOINED,
+    };
+    try {
+      const res = await TeamActions.GetTeamMembers(dataRequest);
+      setMembersInclude(res.payload);
+    } catch (error) {
+      handleError(error);
+    }
+  };
 
   const handleOpenMenu = () => {
     setIsOpenMenu(true);
   };
 
-  const handleSelect = (
+  const handleSelectAddTo = (
     e: React.MouseEvent<HTMLSpanElement>,
     value: string,
+    label: string,
   ) => {
     e.stopPropagation();
-    setSelectedIndex(
-      value === "none" ? "Aucun" : members[Number(value)]?.name || "Aucun",
-    );
-    setIsOpenMenu(false);
+
+    if (value === "None") {
+      setSelectedMembers([]);
+      setSelectedMemberNames([]);
+    } else {
+      setSelectedMembers((prev) => addOrRemoveStringArray(prev, value));
+      setSelectedMemberNames((prev) => addOrRemoveStringArray(prev, label));
+    }
   };
 
-  const handleAdd = () => {
-    if (selectedIndex === "Aucun") {
-      onAdd?.(null);
-      return onClose();
+  const handleAdd = async () => {
+    const dataRequest: InviteMemberGlowaveRequest = {
+      memberIds: selectedMembers,
+    };
+    try {
+      const res = await GlowaveActions.InviteMemberGlowave(id, dataRequest);
+      toast.success("Membres invités à Glowave avec succès");
+
+      setListUtilisateur(res.payload.slice(0, 3));
+      setSelectedMembers([]);
+      setSelectedMemberNames([]);
+
+      fetchGetMembersInclude();
+      fetchGetMembersExclude();
+    } catch (error) {
+      handleError(error);
     }
-    const idx = members.findIndex((m) => m.name === selectedIndex);
-    const chosen = idx >= 0 ? members[idx] : null;
-    onAdd?.(chosen);
-    onClose();
   };
+
+  useEffect(() => {
+    fetchGetMembersInclude();
+    fetchGetMembersExclude();
+  }, []);
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-40 flex cursor-default items-center justify-center bg-black/60 p-4"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
       }}
     >
       <div
-        className="background-calendar filter-blur w-full max-w-[600px] rounded-2xl p-5 text-white shadow-2xl"
+        className="background-calendar filter-blur w-full max-w-[410px] rounded-2xl p-5 text-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col gap-6">
           <div className="space-y-3">
-            <p className="text-base font-semibold text-white/90">Utilisateur</p>
+            <p className="text-base font-medium">Utilisateur</p>
             <div className="rounded-2xl">
-              <ListMemberInvite members={members} />
+              <ListMemberInvite
+                members={membersInclude}
+                id={id}
+                setListUtilisateur={setListUtilisateur}
+                fetchGetMembersInclude={fetchGetMembersInclude}
+                fetchGetMembersExclude={fetchGetMembersExclude}
+              />
             </div>
           </div>
 
           <div className="space-y-3">
-            <p className="mb-2 text-sm font-medium text-white/80">
-              Ajouter un utilisateur
-            </p>
+            <p className="mb-2 text-base font-medium">Ajouter un utilisateur</p>
             <div className="relative">
               <SelectMenu
-                selectedValue={selectedIndex}
+                selectedValue={
+                  selectedMemberNames.length === 0
+                    ? "Aucun"
+                    : selectedMemberNames.length === 1
+                      ? selectedMemberNames[0]
+                      : `${selectedMemberNames.length} Membres sélectionnées`
+                }
                 onOpen={handleOpenMenu}
                 className="input-border input-gradient w-full border"
               />
@@ -98,8 +162,9 @@ const InviteUser = ({
               <DropdownAddTo
                 isOpen={isOpenMenu}
                 onClose={() => setIsOpenMenu(false)}
-                options={options}
-                handleSelect={handleSelect}
+                options={membersExclude}
+                handleSelect={handleSelectAddTo}
+                selectedValues={selectedMembers}
                 className="left-0 w-full !bg-midnightPlum"
               />
             </div>
@@ -117,6 +182,7 @@ const InviteUser = ({
               variant="primary"
               onClick={handleAdd}
               className="flex-1"
+              disabled={selectedMembers.length === 0}
             >
               Ajouter
             </CommonButton>

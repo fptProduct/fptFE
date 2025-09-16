@@ -1,22 +1,19 @@
 import { cn } from "@/lib/utils";
 
 import ConfirmEmail from "./confirm-email";
-import ConfirmPassword from "./confirm-password";
 
 interface UpdateEmailProps {
   isOpen?: boolean;
   onClose?: () => void;
   className?: string;
-  isCheckPassword: boolean;
-  setIsCheckPassword: (value: boolean) => void;
+  fetchGetUser: () => Promise<void>;
 }
 
 const UpdateEmail = ({
   isOpen,
   onClose,
   className = "",
-  isCheckPassword,
-  setIsCheckPassword,
+  fetchGetUser,
 }: UpdateEmailProps) => {
   return (
     <div
@@ -26,17 +23,11 @@ const UpdateEmail = ({
         isOpen ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
-      {isCheckPassword ? (
-        <ConfirmEmail onClose={onClose} />
-      ) : (
-        <>
-          <ConfirmPassword
-            isOpenPassword={isOpen}
-            setIsCheckPassword={setIsCheckPassword}
-            onClose={onClose}
-          />
-        </>
-      )}
+      <ConfirmEmail
+        isOpen={isOpen}
+        onClose={onClose}
+        fetchGetUser={fetchGetUser}
+      />
     </div>
   );
 };

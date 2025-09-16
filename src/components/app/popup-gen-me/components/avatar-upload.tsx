@@ -1,5 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Control, Controller } from "react-hook-form";
+
+import { Spinner } from "@/components/common/loading";
 
 import pen from "@/assets/pen-icon.svg";
 import picture from "@/assets/picture-icon.svg";
@@ -22,13 +24,15 @@ const AvatarUpload = ({
   setPreview,
 }: AvatarUploadProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-
   const handleError = useHandleError();
+
+  const [isUploading, setIsUploading] = useState(false);
 
   const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       try {
+        setIsUploading(true);
         const res = await UploadActions.UploadFile(file);
         const uploadedUrl = res?.payload?.[0];
         if (uploadedUrl) {
@@ -36,6 +40,8 @@ const AvatarUpload = ({
         }
       } catch (err: any) {
         handleError(err);
+      } finally {
+        setIsUploading(false);
       }
     }
   };
@@ -69,6 +75,12 @@ const AvatarUpload = ({
             <div className="absolute bottom-[1px] right-[1px] flex size-8 cursor-pointer items-center justify-center rounded-full bg-electricPurple">
               <img src={pen} alt="pen icon" />
             </div>
+
+            {isUploading && (
+              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50">
+                <Spinner size={24} className="text-white" />
+              </div>
+            )}
           </div>
         </div>
       )}

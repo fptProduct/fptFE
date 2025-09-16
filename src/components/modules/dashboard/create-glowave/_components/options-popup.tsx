@@ -1,18 +1,26 @@
-import { useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useRef, useState } from "react";
+import toast from "react-hot-toast";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
 import CloseButton from "@/components/common/close-button";
+import DeleteCard from "@/components/common/delete-card";
 
 import Save from "@/assets/save.svg";
 import useClickOutside from "@/hooks/use-click-outside";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { useMembershipStore } from "@/services/membership/stores";
 
 interface OptionsPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onOptionSelect?: (option: string) => void;
   glowaveId: string;
+  glowaveIdFormat: string;
+  glowaveTemplateId: string;
   className?: string;
 }
 
@@ -21,13 +29,52 @@ const OptionsPopup = ({
   onClose,
   onOptionSelect,
   glowaveId,
+  glowaveIdFormat,
+  glowaveTemplateId,
   className = "",
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
+  const handleError = useHandleError();
+  const { setGlowaves } = useMembershipStore();
+  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+
+  const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
+  const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
+
+  // Delete Glowave
+  const handleDeleteGlowave = async (
+    isTemplateMode: boolean,
+    handleCloseDeleteCard: () => void,
+    onClose: () => void,
+  ) => {
+    try {
+      if (!isTemplateMode) {
+        const res = await GlowaveActions.DeleteGlowave({
+          glowaveIds: [glowaveId],
+        });
+        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        toast.success("Suppression réussie");
+        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+      } else {
+        await GlowaveActions.DeleteGlowaveTemplates({
+          glowaveTemplateIds: [glowaveTemplateId],
+        });
+        toast.success("Suppression réussie");
+        navigate(`${RouteNames.MesGloWave}?tab=model`);
+      }
+    } catch (error) {
+      handleError(error);
+    } finally {
+      handleCloseDeleteCard();
+      onClose();
+    }
+  };
 
   // Check if we're in edit mode based on URL
   const isEditMode = location.search.includes("edit=true");
+  const isTemplateMode = location.search.includes("mode=model");
 
   useClickOutside(popupRef, onClose);
 
@@ -43,11 +90,11 @@ const OptionsPopup = ({
       icon: "/assets/member-icon.svg#id",
       label: "Gestion utilisateur",
     },
-    {
-      id: "duplicate-glowave",
-      icon: "/assets/dulicate-icon.svg#id",
-      label: "Dupliquer la GloWave",
-    },
+    // {
+    //   id: "duplicate-glowave",
+    //   icon: "/assets/dulicate-icon.svg#id",
+    //   label: "Dupliquer la GloWave",
+    // },
     // {
     //   id: "delete-glowave",
     //   icon: Delete,
@@ -122,9 +169,33 @@ const OptionsPopup = ({
           {menuItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => {
-                onOptionSelect?.(item.id);
-                onClose();
+              // Duplicate Glowaves api
+              onClick={async () => {
+                if (item.id === "duplicate-glowave") {
+                  try {
+                    if (isTemplateMode) {
+                      await GlowaveActions.DuplicateGlowaveTemplates({
+                        glowaveTemplateIds: [glowaveTemplateId],
+                      });
+                      toast.success("Dupliqué avec succès");
+                    } else {
+                      await GlowaveActions.DuplicateGlowave({
+                        glowaveIds: [glowaveId],
+                      });
+
+                      toast.success("Dupliqué avec succès");
+                    }
+                  } catch (error) {
+                    handleError(error);
+                  } finally {
+                    onClose();
+                  }
+                } else if (item.id === "delete-glowave") {
+                  handleOpenDeleteCard();
+                } else {
+                  onOptionSelect?.(item.id);
+                  onClose();
+                }
               }}
               className={cn(
                 "flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition-colors",
@@ -140,16 +211,35 @@ const OptionsPopup = ({
           ))}
 
           {/* Footer with ID */}
-          {glowaveId && (
+          {glowaveIdFormat && (
             <button
               className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
-              onClick={() => navigator.clipboard.writeText(glowaveId)}
+              onClick={() => navigator.clipboard.writeText(glowaveIdFormat)}
             >
               <img src={Save} alt="" className="size-4" />
-              <span className="text-sm text-white">{glowaveId}</span>
+              <span className="text-sm text-white">{glowaveIdFormat}</span>
             </button>
           )}
         </div>
+      </div>
+      {/* Delete Glowave */}
+      <div
+        className={
+          isOpenDeleteCard
+            ? "fixed inset-0 z-[60] block"
+            : "pointer-events-none fixed inset-0 z-[60] hidden"
+        }
+        onClick={handleCloseDeleteCard}
+      >
+        <div className="fixed inset-0 bg-black/50" />
+        <DeleteCard
+          className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          title="Supprimer la GloWave ?"
+          onClose={handleCloseDeleteCard}
+          handleDelete={async () => {
+            handleDeleteGlowave(isTemplateMode, handleCloseDeleteCard, onClose);
+          }}
+        />
       </div>
     </div>
   );

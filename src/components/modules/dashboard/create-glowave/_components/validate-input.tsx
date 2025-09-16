@@ -1,6 +1,16 @@
 import { z } from "zod";
 
-import { URL_REGEX } from "@/services/app/regex";
+import { PHONE_NUMBER_REGEX } from "@/services/app/regex";
+import {
+  addressValidate,
+  emailValidate,
+  firstNameValidate,
+  lastNameValidate,
+  phoneNumberValidate,
+  urlValidate,
+} from "@/services/app/validate";
+
+import { optionalEmpty } from "./contact";
 
 export const personalWidgetSchema = z.object({
   title: z.string().min(1, "Champs requis."),
@@ -12,76 +22,29 @@ export type PersonalWidgetFormValues = z.infer<typeof personalWidgetSchema>;
 // Dynamic validation schema for add-social component
 export const createAddSocialSchema = (socialMediaName?: string) => {
   const isPhoneType =
-    socialMediaName === "WhatsApp" || socialMediaName === "Téléphone";
+    socialMediaName === "WhatsApp" || socialMediaName === "Telephone";
 
   const isMailType = socialMediaName === "Mail";
 
   if (isPhoneType) {
     return z.object({
       name: z.string().min(1, "Champs requis."),
-      url: z
-        .string()
-        .min(1, "Champs requis.")
-        .regex(/^\+?[1-9]\d{7,11}$/, "Numéro de téléphone invalide")
-        .max(15, "Max 15 caractères"),
+      url: phoneNumberValidate,
     });
   }
 
   if (isMailType) {
     return z.object({
       name: z.string().min(1, "Champs requis."),
-      url: z.string().min(1, "Champs requis.").email("Email invalide"),
+      url: emailValidate,
     });
   }
 
   return z.object({
     name: z.string().min(1, "Champs requis."),
-    url: z
-      .string()
-      .min(1, "Champs requis.")
-      .regex(
-        URL_REGEX,
-        "Veuillez saisir une URL valide (ex. https://example.com)",
-      ),
+    url: urlValidate,
   });
 };
-
-// export const createUpdateWidgetSchema = (socialMediaName?: string) => {
-//   const isPhoneType =
-//     socialMediaName === "WhatsApp" || socialMediaName === "Téléphone";
-
-//   const isMailType = socialMediaName === "Mail";
-
-//   if (isPhoneType) {
-//     return z.object({
-//       name: z.string().min(1, "Champs requis."),
-//       url: z
-//         .string()
-//         .min(1, "Champs requis.")
-//         .regex(/^\+?[1-9]\d{7,11}$/, "Numéro de téléphone invalide")
-//         .max(15, "Max 15 caractères"),
-//     });
-//   }
-
-//   if (isMailType) {
-//     return z.object({
-//       name: z.string().min(1, "Champs requis."),
-//       url: z.string().min(1, "Champs requis.").email("Email invalide"),
-//     });
-//   }
-
-//   // Default: URL
-//   return z.object({
-//     name: z.string().min(1, "Champs requis."),
-//     url: z
-//       .string()
-//       .min(1, "Champs requis.")
-//       .regex(
-//         URL_REGEX,
-//         "Veuillez saisir une URL valide (ex. https://example.com)",
-//       ),
-//   });
-// };
 
 export type AddSocialFormValues = z.infer<
   ReturnType<typeof createAddSocialSchema>
@@ -90,3 +53,37 @@ export type AddSocialFormValues = z.infer<
 export type UpdateWidgetFormValues = z.infer<
   ReturnType<typeof createAddSocialSchema>
 >;
+
+// Schema for exchange popup form
+export const createExchangeSchema = z.object({
+  firstName: firstNameValidate,
+  lastName: lastNameValidate,
+  phoneNumber: optionalEmpty(
+    z
+      .string()
+      .trim()
+      .max(25, "Le numéro de téléphone ne doit pas dépasser 25 chiffres")
+      .regex(PHONE_NUMBER_REGEX, "Numéro de téléphone invalide"),
+  ),
+
+  email: optionalEmpty(
+    z
+      .string()
+      .trim()
+      .max(100, "L'email doit comporter moins de 100 caractères")
+      .email("Adresse email invalide")
+      .refine(
+        (val) => {
+          const [local] = val.split("@");
+          return local.length <= 64;
+        },
+        {
+          message: "Adresse email invalide",
+        },
+      ),
+  ),
+  address: addressValidate,
+  meetingPlace: z.string().max(200, "Maximum 200 caractères.").optional(),
+});
+
+export type ExchangeFormValues = z.infer<typeof createExchangeSchema>;

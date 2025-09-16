@@ -13,4 +13,7 @@ export const GlowaveEndPoints = {
   DuplicateGlowave: "/client/glowaves/duplicate",
   DuplicateGlowaveTemplates: "/client/glowave-templates/duplicate",
   FollowGlowave: "/client/glowaves/:id/toggle-follow",
+  InviteMemberGlowave: "/client/glowaves/:id/invite-member",
+  DeleteMemberGlowave: "/client/glowaves/:id/kick-member",
+  CreateExchangeGlowave: "/client/glowaves/:id/leads",
 };
