@@ -5,6 +5,8 @@ import { useUserStores } from "../user/stores";
 import { TeamEndPoints } from "./constants";
 import {
   DeleteTeamMembersResponse,
+  GetLeadsRequest,
+  GetLeadsResponse,
   InviteMembersRequest,
   InviteMembersResponse,
   TeamGlowavesResponse,
@@ -52,6 +54,18 @@ export const TeamActions = {
         ":memberId",
         memberId,
       ),
+    );
+    return res.data;
+  },
+
+  GetLeads: async (data: GetLeadsRequest) => {
+    const { user } = useUserStores.getState();
+
+    const res = await axios.get<GetLeadsResponse>(
+      TeamEndPoints.GetLeads.replace(":id", user!.team),
+      {
+        params: data,
+      },
     );
     return res.data;
   },

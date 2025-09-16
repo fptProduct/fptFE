@@ -3,4 +3,5 @@ export const TeamEndPoints = {
   GetTeamGlowaves: "/client/teams/:id/glowaves",
   InviteMember: "/client/teams/:id/members",
   DeleteMember: "/client/teams/:id/members/:memberId",
+  GetLeads: "/client/teams/:id/leads",
 };

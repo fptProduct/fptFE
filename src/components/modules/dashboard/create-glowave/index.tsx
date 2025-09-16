@@ -401,7 +401,6 @@ const CreateGlowave = () => {
         bio: dataGlowave.bio,
       });
       setPreview(dataGlowave.avatar);
-      console.log(dataGlowave.socialNetworks);
 
       if (Array.isArray(dataGlowave.socialNetworks)) {
         setSelectedSocialNetworks(

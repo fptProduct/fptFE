@@ -13,10 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-// import { cn } from "@/lib/utils";
-// import ButtonPagination from "./button-pagination";
 import EditOption from "./edit-option";
-// import EditPagination from "./edit-pagination";
 import type { Item } from "./index";
 
 interface Column {
@@ -34,10 +31,9 @@ const columns: Column[] = [
 const dateColumn: Column = { key: "date", label: "Date de rencontre" };
 
 interface TableDataProps {
-  selectedItems: Set<number>;
-  onSelectItem: (itemId: number, checked: boolean) => void;
+  selectedItems: string[];
+  onSelectItem: (itemId: string, checked: boolean) => void;
   currentPage: number;
-  setCurrentPage: (page: number) => void;
   pageSize: number;
   totalItems: number;
   data: Item[];
@@ -50,7 +46,6 @@ const TableData = ({
   selectedItems,
   onSelectItem,
   currentPage,
-  setCurrentPage,
   pageSize,
   totalItems,
   data,
@@ -58,34 +53,16 @@ const TableData = ({
   isAllSelected,
   handleSelectAll,
 }: TableDataProps) => {
-  // const [openEditPagination, setOpenEditPagination] = useState(false);
-  const [openEditOptions, setOpenEditOptions] = useState<number | null>(null);
+  const [openEditOptions, setOpenEditOptions] = useState<string | null>(null);
 
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
-    const validPage = Math.max(0, Math.min(newPage, pageCount - 1));
-    setCurrentPage(validPage);
-    setSearchParams({ page: (validPage + 1).toString() });
+    const validPage = Math.max(1, Math.min(newPage, pageCount));
+    setSearchParams({ page: validPage.toString() });
   };
 
-  // const goToFirstPage = () => updatePage(0);
-  // const goToPrevPage = () => updatePage(currentPage - 1);
-  // const goToNextPage = () => updatePage(currentPage + 1);
-  // const goToLastPage = () => updatePage(pageCount - 1);
-
-  const startIndex = currentPage * pageSize;
-  const pagedData = data.slice(startIndex, startIndex + pageSize);
-
-  // const handleCloseEditPagination = () => {
-  //   setOpenEditPagination(false);
-  // };
-
-  // const handleSubmitPage = (pageNum: number) => {
-  //   updatePage(pageNum - 1);
-  // };
-
-  const handleOptionClick = (id: number) => {
+  const handleOptionClick = (id: string) => {
     setOpenEditOptions(id);
   };
 
@@ -141,18 +118,15 @@ const TableData = ({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {pagedData.map((row, index) => (
+          {data.map((row, index) => (
             <TableRow key={index} className="input-border border">
               {/* Cell checkbox */}
               <TableCell className="input-border border-y px-0 text-center">
                 <Checkbox
                   className="border-whiteSmokeTransparent"
-                  checked={selectedItems.has(currentPage * pageSize + index)}
+                  checked={selectedItems.includes(row.id)}
                   onCheckedChange={(checked) =>
-                    onSelectItem(
-                      currentPage * pageSize + index,
-                      checked as boolean,
-                    )
+                    onSelectItem(row.id, checked as boolean)
                   }
                 />
               </TableCell>
@@ -197,106 +171,16 @@ const TableData = ({
       </Table>
 
       {/* Pagination */}
-      {/* <div className="sticky bottom-[57px] flex h-[47px] w-full items-center justify-between border-t bg-[#0F0915] px-4 py-2 lg:bottom-0">
-        <div className="hidden flex-1 sm:block"></div>
-        <div className="flex flex-1 items-center justify-center gap-[6px]">
-          <button
-            className={cn(
-              "flex size-5 items-center justify-center rounded bg-GunmetalGray",
-              currentPage === 0 && "cursor-not-allowed",
-            )}
-            onClick={goToFirstPage}
-            disabled={currentPage === 0}
-          >
-            <AppIcon src="/assets/double-back-icon.svg" width={9} height={9} />
-          </button>
-          <button
-            className={cn(
-              "flex size-5 items-center justify-center rounded bg-GunmetalGray",
-              currentPage === 0 && "cursor-not-allowed",
-            )}
-            onClick={goToPrevPage}
-            disabled={currentPage === 0}
-          >
-            <AppIcon src="/assets/return-icon.svg" width={9} height={9} />
-          </button>
-          <p className="text-sm font-medium text-lavenderGray">Page</p>
-          <div className="relative">
-            <ButtonPagination
-              onClick={() => setOpenEditPagination(true)}
-              currentPage={currentPage + 1}
-              totalPage={pageCount}
-            />
-            <>
-              <div
-                className={cn(
-                  "fixed inset-0 z-40 flex items-center justify-center bg-transparent",
-                  openEditPagination ? "flex" : "hidden",
-                )}
-                onClick={handleCloseEditPagination}
-              ></div>
-              <EditPagination
-                className={cn(
-                  "absolute bottom-[37px] left-1/2 z-50 translate-x-[-50%] transition-all duration-300 ease-in-out",
-                  openEditPagination
-                    ? "opacity-100"
-                    : "pointer-events-none opacity-0",
-                )}
-                visible={openEditPagination}
-                onClose={handleCloseEditPagination}
-                totalPage={pageCount}
-                onSubmitPage={handleSubmitPage}
-                currentPage={currentPage + 1}
-              />
-            </>
-          </div>
-          <button
-            className={cn(
-              "flex size-5 items-center justify-center rounded bg-GunmetalGray",
-              currentPage === pageCount - 1 && "cursor-not-allowed",
-            )}
-            onClick={goToNextPage}
-            disabled={currentPage === pageCount - 1}
-          >
-            <AppIcon
-              src="/assets/return-icon.svg"
-              width={9}
-              height={9}
-              className="rotate-180"
-            />
-          </button>
-          <button
-            className={cn(
-              "flex size-5 items-center justify-center rounded bg-GunmetalGray",
-              currentPage === pageCount - 1 && "cursor-not-allowed",
-            )}
-            onClick={goToLastPage}
-            disabled={currentPage === pageCount - 1}
-          >
-            <AppIcon
-              src="/assets/double-back-icon.svg"
-              width={9}
-              height={9}
-              className="rotate-180"
-            />
-          </button>
-        </div>
-        <p className="flex-1 text-right text-lavenderGray">
-          {currentPage * pageSize + 1}-
-          {currentPage * pageSize + pagedData.length} sur {data.length}
-        </p>
-      </div> */}
-
       <div className="sticky bottom-[63px] flex h-[47px] w-full items-center justify-between border-t bg-blackViolet px-4 py-2 lg:bottom-0">
         <div className="hidden flex-1 sm:block"></div>
         <Pagination
-          currentPage={currentPage + 1}
+          currentPage={currentPage}
           totalPages={pageCount}
-          onPageChange={(page) => updatePage(page - 1)}
+          onPageChange={(page) => updatePage(page)}
         />
         <p className="flex-1 text-right text-sm font-medium text-lavenderGray">
-          {currentPage * pageSize + 1}-
-          {currentPage * pageSize + pagedData.length} sur {data.length}
+          {(currentPage - 1) * pageSize + 1}-
+          {(currentPage - 1) * pageSize + data.length} sur {totalItems}
         </p>
       </div>
     </div>
