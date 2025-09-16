@@ -10,9 +10,14 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
-import { SocialNetworkDetail, WidgetDetail } from "@/services/glowave/types";
+import {
+  Contact,
+  SocialNetworkDetail,
+  WidgetDetail,
+} from "@/services/glowave/types";
 import { getColorScheme } from "@/utils/colorScheme";
 
+import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
@@ -29,6 +34,7 @@ export type BasicInfo = {
 
 const InfoPage = () => {
   const handleError = useHandleError();
+  const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const navigate = useNavigate();
@@ -55,6 +61,7 @@ const InfoPage = () => {
   const [logo, setLogo] = useState("");
   const [appName, setAppName] = useState("");
   const [isFollowing, setIsFollowing] = useState<boolean | undefined>(false);
+  const [contact, setContact] = useState<Contact | null>(null);
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -76,6 +83,7 @@ const InfoPage = () => {
         setLogo(res.payload.config.logo);
         setAppName(res.payload.config.name);
         setIsFollowing(res.payload.isFollowing);
+        setContact(res.payload.contact);
       } catch (error: any) {
         if (error.response?.status === 404 || error.response?.status === 400) {
           setStatus(error.response?.status);
@@ -283,6 +291,9 @@ const InfoPage = () => {
               btnLightBg,
               textMain,
             )}
+            onClick={() => {
+              setIsContactPopupOpen(true);
+            }}
           >
             <AppIcon src="/assets/contact-icon.svg#id" width={18} height={18} />
             Contact
@@ -304,6 +315,20 @@ const InfoPage = () => {
             />
             Échange
           </button>
+
+          {isContactPopupOpen && (
+            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-max w-[276px] items-center justify-center sm:top-[100px]">
+              <ContactPopup
+                onClose={() => setIsContactPopupOpen(false)}
+                contactData={{
+                  firstName: contact?.firstName ?? "",
+                  lastName: contact?.lastName ?? "",
+                  phoneNumber: contact?.phoneNumber ?? "",
+                  email: contact?.email ?? "",
+                }}
+              />
+            </div>
+          )}
 
           {isExchangePopupOpen && (
             <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center sm:top-[100px]">
