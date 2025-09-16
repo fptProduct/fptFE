@@ -66,6 +66,32 @@ export type InviteMembersResponse = {
   payload: InviteMembersPayload;
 };
 
+// update team members types
+export type UserMember = {
+  _id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  userId: string;
+};
+
+export type UpdateTeamMembersRequest = {
+  role: string;
+  glowaves: string[];
+};
+
+export type UpdateTeamMembersResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: {
+    _id: string;
+    user: UserMember;
+    glowaves: string[];
+    role: string;
+  };
+};
+
 // delete team members types
 export type DeleteTeamMembersRequest = {
   id: string;
