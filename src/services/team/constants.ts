@@ -4,4 +4,5 @@ export const TeamEndPoints = {
   InviteMember: "/client/teams/:id/members",
   DeleteMember: "/client/teams/:id/members/:memberId",
   GetLeads: "/client/teams/:id/leads",
+  DeleteLead: "/client/teams/:id/leads",
 };
