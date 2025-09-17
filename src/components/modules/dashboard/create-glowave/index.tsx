@@ -877,6 +877,7 @@ const CreateGlowave = () => {
                 isOpen={showOptionsPopup}
                 onClose={() => setShowOptionsPopup(false)}
                 onOptionSelect={handleOptionSelect}
+                onSaveDraft={onSubmit}
                 glowaveId={id}
                 glowaveTemplateId={glowaveTemplateId}
                 glowaveIdFormat={glowaveIdFormat}
@@ -927,6 +928,7 @@ const CreateGlowave = () => {
           isOpen={showOptionsPopup}
           onClose={() => setShowOptionsPopup(false)}
           onOptionSelect={handleOptionSelect}
+          onSaveDraft={onSubmit}
           glowaveId={id}
           glowaveTemplateId={glowaveTemplateId}
           glowaveIdFormat={glowaveIdFormat}

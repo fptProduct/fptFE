@@ -18,6 +18,7 @@ interface OptionsPopupProps {
   isOpen: boolean;
   onClose: () => void;
   onOptionSelect?: (option: string) => void;
+  onSaveDraft: (isPublished: boolean) => Promise<void>;
   glowaveId: string;
   glowaveIdFormat: string;
   glowaveTemplateId: string;
@@ -28,6 +29,7 @@ const OptionsPopup = ({
   isOpen,
   onClose,
   onOptionSelect,
+  onSaveDraft,
   glowaveId,
   glowaveIdFormat,
   glowaveTemplateId,
@@ -40,11 +42,11 @@ const OptionsPopup = ({
   const { setGlowaves } = useMembershipStore();
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
 
-  const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
-  const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
+  const onOpenDeleteCard = () => setIsOpenDeleteCard(true);
+  const onCloseDeleteCard = () => setIsOpenDeleteCard(false);
 
   // Delete Glowave
-  const handleDeleteGlowave = async (
+  const onDeleteGlowave = async (
     isTemplateMode: boolean,
     handleCloseDeleteCard: () => void,
     onClose: () => void,
@@ -68,6 +70,28 @@ const OptionsPopup = ({
       handleError(error);
     } finally {
       handleCloseDeleteCard();
+      onClose();
+    }
+  };
+
+  // Duplicate Glowave
+  const onDuplicateGlowave = async () => {
+    try {
+      if (isTemplateMode) {
+        await GlowaveActions.DuplicateGlowaveTemplates({
+          glowaveTemplateIds: [glowaveTemplateId],
+        });
+        toast.success("Dupliqué avec succès");
+      } else {
+        await GlowaveActions.DuplicateGlowave({
+          glowaveIds: [glowaveId],
+        });
+
+        toast.success("Dupliqué avec succès");
+      }
+    } catch (error) {
+      handleError(error);
+    } finally {
       onClose();
     }
   };
@@ -172,26 +196,11 @@ const OptionsPopup = ({
               // Duplicate Glowaves api
               onClick={async () => {
                 if (item.id === "duplicate-glowave") {
-                  try {
-                    if (isTemplateMode) {
-                      await GlowaveActions.DuplicateGlowaveTemplates({
-                        glowaveTemplateIds: [glowaveTemplateId],
-                      });
-                      toast.success("Dupliqué avec succès");
-                    } else {
-                      await GlowaveActions.DuplicateGlowave({
-                        glowaveIds: [glowaveId],
-                      });
-
-                      toast.success("Dupliqué avec succès");
-                    }
-                  } catch (error) {
-                    handleError(error);
-                  } finally {
-                    onClose();
-                  }
+                  onDuplicateGlowave();
                 } else if (item.id === "delete-glowave") {
-                  handleOpenDeleteCard();
+                  onOpenDeleteCard();
+                } else if (item.id === "set-offline") {
+                  onSaveDraft(false);
                 } else {
                   onOptionSelect?.(item.id);
                   onClose();
@@ -229,15 +238,15 @@ const OptionsPopup = ({
             ? "fixed inset-0 z-[60] block"
             : "pointer-events-none fixed inset-0 z-[60] hidden"
         }
-        onClick={handleCloseDeleteCard}
+        onClick={onCloseDeleteCard}
       >
         <div className="fixed inset-0 bg-black/50" />
         <DeleteCard
           className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
           title="Supprimer la GloWave ?"
-          onClose={handleCloseDeleteCard}
+          onClose={onCloseDeleteCard}
           handleDelete={async () => {
-            handleDeleteGlowave(isTemplateMode, handleCloseDeleteCard, onClose);
+            onDeleteGlowave(isTemplateMode, onCloseDeleteCard, onClose);
           }}
         />
       </div>
