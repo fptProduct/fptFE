@@ -96,7 +96,7 @@ const MemberInvite = ({
               {email}
             </span>
           )}
-          {userId && (
+          {userIdFormat && (
             <div className="flex gap-[2px]">
               <button
                 onClick={handleCopyId}
@@ -104,7 +104,7 @@ const MemberInvite = ({
                 className="flex items-center gap-1"
               >
                 <span className="text-xs font-medium text-lavenderGray">
-                  {userId}
+                  {userIdFormat}
                 </span>
                 <img src={Save} alt="Save" width={12} height={12} />
               </button>

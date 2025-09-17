@@ -20,7 +20,7 @@ interface EditOptionProps {
   className?: string;
   onCloseEditOptions?: () => void;
   id: string;
-  fetchGetLeads: () => void;
+  fetchGetLeads: (currentPage?: number) => void;
   currentPage: number;
 }
 
@@ -65,12 +65,12 @@ const EditOption = ({
 
   const handleDeleteEdit = async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await TeamActions.DeleteLead({ leadIds: [id] });
       toast.success("La fiche de contact a été supprimée");
+      fetchGetLeads();
       onCloseEditOptions?.();
     } catch (error) {
-      console.log(error);
-      toast.error("Impossible de supprimer la fiche de contact");
+      handleError(error);
     }
   };
   const handleCloseDeleteCard = () => {
