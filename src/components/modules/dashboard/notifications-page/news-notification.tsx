@@ -1,7 +1,7 @@
-import { USER_ROLES } from "@/utils/get-role";
+// import { USER_ROLES } from "@/utils/get-role";
 
 import type { Card } from ".";
-import CardItem from "./card-item";
+// import CardItem from "./card-item";
 import SectionCard from "./section-card";
 
 const scheduledCards: Card[] = [
@@ -74,36 +74,45 @@ const NewsNotification = ({ activeTab }: NewsNotificationProps) => {
     <div>
       <SectionCard title="Programmée" className="mt-[30px]">
         {scheduledCards.map((card, index) => (
-          <CardItem
-            key={index}
-            card={card}
-            type="scheduled"
-            tab={activeTab}
-            role={USER_ROLES.SUPER_ADMIN}
-          />
+          <div key={index}>
+            {card.title} {activeTab}
+          </div>
+          // <CardItem
+          //   key={index}
+          //   card={card}
+          //   type="scheduled"
+          //   tab={activeTab}
+          //   role={USER_ROLES.SUPER_ADMIN}
+          // />
         ))}
       </SectionCard>
 
       <SectionCard title="Brouillon" className="mt-[30px]">
         {draftCards.map((card, index) => (
-          <CardItem
-            key={index}
-            card={card}
-            type="draft"
-            tab={activeTab}
-            role={USER_ROLES.SUPER_ADMIN}
-          />
+          <div key={index}>
+            {card.title} {activeTab}
+          </div>
+          // <CardItem
+          //   key={index}
+          //   card={card}
+          //   type="draft"
+          //   tab={activeTab}
+          //   role={USER_ROLES.SUPER_ADMIN}
+          // />
         ))}
       </SectionCard>
 
       <SectionCard title="Historique" className="mt-[30px]">
         {sentCards.map((card, index) => (
-          <CardItem
-            key={index}
-            card={card}
-            type="sent"
-            role={USER_ROLES.SUPER_ADMIN}
-          />
+          <div key={index}>
+            {card.title} {activeTab}
+          </div>
+          // <CardItem
+          //   key={index}
+          //   card={card}
+          //   type="sent"
+          //   role={USER_ROLES.SUPER_ADMIN}
+          // />
         ))}
       </SectionCard>
     </div>
