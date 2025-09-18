@@ -10,6 +10,8 @@ import {
   DeleteUserResponse,
   IUserResponse,
   IUserUpdate,
+  NotificationSettingRequest,
+  NotificationSettingResponse,
 } from "./types";
 
 export const UserActions = {
@@ -56,6 +58,14 @@ export const UserActions = {
       email,
       code,
     });
+    return res.data;
+  },
+
+  NotificationSetting: async (data: NotificationSettingRequest) => {
+    const res = await axios.put<NotificationSettingResponse>(
+      UserEndPoints.NotificationSetting,
+      data,
+    );
     return res.data;
   },
 };

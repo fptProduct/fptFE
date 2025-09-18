@@ -29,6 +29,7 @@ import Dilicate from "@/assets/Dulicate.svg";
 import Filter from "@/assets/filter-icon.svg";
 import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
+import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
@@ -39,7 +40,6 @@ import {
   GlowaveTemplates,
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
-import { handleError } from "@/utils";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -68,6 +68,7 @@ const IS_PUBLISHED = true;
 const MesGloWare = () => {
   const navigate = useNavigate();
   const { setGlowaves } = useMembershipStore();
+  const handleError = useHandleError();
 
   const [glowaveOnline, setGlowaveOnline] = useState<Glowave[] | null>(null);
   const [glowaveOffline, setGlowaveOffline] = useState<Glowave[] | null>(null);

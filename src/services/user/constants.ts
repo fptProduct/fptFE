@@ -5,4 +5,5 @@ export const UserEndPoints = {
   DeleteMe: "/client/me",
   SendCodeUpdateEmail: "/client/me/send-code",
   VerifyNewEmail: "/client/me/verify-email",
+  NotificationSetting: "/client/me/notification-settings",
 };
