@@ -4,15 +4,14 @@ import { Link, useLocation } from "react-router-dom";
 import Burger from "@/assets/burger.svg";
 import Dashboard from "@/assets/Dashboard.svg";
 import Mes from "@/assets/logo-icon.svg";
-import Members from "@/assets/Members.svg";
 import Notification from "@/assets/Notfication.svg";
 import Parrainage from "@/assets/Parrainage.svg";
-import Prospects from "@/assets/Prospects.svg";
-import Statistiques from "@/assets/Statistiques.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import type { UserRole } from "@/utils/get-role";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
+
+import MenuItems from "./menu";
 
 const BASE_MOBILE_ITEMS = [
   {
@@ -57,27 +56,6 @@ const BASE_MOBILE_ITEMS = [
   },
 ];
 
-const MENU_ITEMS = [
-  {
-    id: "members",
-    icon: Members,
-    label: "Membres",
-    to: RouteNames.Membres,
-  },
-  {
-    id: "prospects",
-    icon: Prospects,
-    label: "Prospects",
-    to: RouteNames.Prospects,
-  },
-  {
-    id: "statistics",
-    icon: Statistiques,
-    label: "Statistiques",
-    to: RouteNames.Statistiques,
-  },
-];
-
 const SidebarIphone = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -107,24 +85,10 @@ const SidebarIphone = () => {
       {/* Menu overlay */}
       {isMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-deepPurple backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-50 lg:hidden"
           onClick={() => setIsMenuOpen(false)}
         >
-          <div className="absolute bottom-12 left-0 right-0 rounded-t-2xl border-t border-GunmetalGray bg-GunmetalGray/70 p-4 backdrop-blur-md">
-            <div className="grid grid-cols-2 gap-4">
-              {MENU_ITEMS.map((item) => (
-                <Link
-                  key={item.id}
-                  to={item.to}
-                  className="flex items-center gap-3 rounded-lg p-3 text-lavenderGray transition-colors hover:bg-lavenderGray/20"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <img src={item.icon} alt={item.label} className="size-5" />
-                  <span className="text-sm">{item.label}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
+          <MenuItems isOpen={isMenuOpen} />
         </div>
       )}
 

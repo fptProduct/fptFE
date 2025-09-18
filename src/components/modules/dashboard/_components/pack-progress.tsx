@@ -41,11 +41,11 @@ const PackProgress = ({
 
       <Progress
         value={percentage}
-        className="mb:mb-[10px] h-[3px] w-full rounded-full bg-[#FFFFFF26] lg:mb-3"
+        className="h-[3px] w-full rounded-full bg-[#FFFFFF26] md:mb-[10px] lg:mb-3"
       />
 
       <button
-        className="button-sidebar hidden w-full rounded-xl border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-105 hover:bg-lavenderGray/10 hover:shadow-md lg:block"
+        className="button-sidebar w-full rounded-xl border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-[1.01] hover:bg-lavenderGray/10 hover:shadow-md"
         onClick={onManage}
       >
         Modifier votre pack

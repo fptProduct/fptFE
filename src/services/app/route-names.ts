@@ -11,6 +11,7 @@ export const RouteNames = {
   CreateMesGlowave: "create",
   NotificationPush: "push",
   Prospects: "/prospects",
+  Shop: "/shop",
   Membres: "/members",
   Sponsorship: "/sponsorship",
   MesClients: "/mes-clients",
@@ -19,6 +20,10 @@ export const RouteNames = {
   Info: "/info/:id",
   Profile: "/manage-profile",
   Billing: "/manage-billing",
+  Order: "/manage-order",
   ManageNotifications: "/manage-notifications",
+  FAQ: "/faq",
+  ContactSupport: "/contact-support",
+  Conditions: "/conditions",
   NotFound: "*",
 };
