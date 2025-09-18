@@ -47,11 +47,16 @@ const NotificationPushUser = () => {
   const [scheduledDate, setScheduledDate] = useState<string | undefined>(
     undefined,
   );
+  const [isSwitchManuallyOff, setIsSwitchManuallyOff] = useState(false);
   const [openSelect, setOpenSelect] = useState(false);
   const [activeButton, setActiveButton] = useState<string | null>(null);
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
+
+  const idNotification = location.state?.id || "";
+  const isSchedulingActive =
+    openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
 
   const navigate = useNavigate();
 
@@ -59,11 +64,12 @@ const NotificationPushUser = () => {
     handleSubmit,
     control,
     formState: { isSubmitting: isLoading },
+    reset,
   } = useForm<NotificationPushFormValues>({
     resolver: zodResolver(notificationPushSchema),
     defaultValues: {
-      title: location.state?.title || "",
-      description: location.state?.description || "",
+      title: "",
+      description: "",
     },
   });
 
@@ -78,7 +84,14 @@ const NotificationPushUser = () => {
       };
       try {
         setActiveButton(buttonName);
-        await NotificationActions.CreateNotification(dataRequest);
+        const res = await NotificationActions.CreateNotification(dataRequest);
+
+        if (res.payload.status === NOTIFICATION_STATUS.SENT) {
+          toast.success("Notification envoyé");
+        } else {
+          toast.success("Notification créée avec succès");
+        }
+
         navigate(RouteNames.Notifications);
       } catch (error) {
         handleError(error);
@@ -125,7 +138,30 @@ const NotificationPushUser = () => {
       }
     };
 
+    const fetchNotificationDetail = async () => {
+      try {
+        const res =
+          await NotificationActions.GetNotificationDetail(idNotification);
+        const dataAttached = res.payload.glowaves.map((item) => ({
+          name: item.name,
+          value: item._id,
+        }));
+        setSelectedAttached(dataAttached.map((item) => item.value));
+        reset({
+          title: res.payload.title,
+          description: res.payload.description,
+        });
+        setScheduledDate(res.payload.sendAt);
+        if (res.payload.sendAt) {
+          setIsSwitchManuallyOff(false);
+        }
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     fetchAttached();
+    if (idNotification) fetchNotificationDetail();
   }, []);
 
   return (
@@ -206,7 +242,7 @@ const NotificationPushUser = () => {
         <div
           className={cn(
             "input-border mt-4 flex flex-col border bg-[#FFFFFF0D] p-3 transition-all duration-300 ease-in-out",
-            openOptionCalendar
+            isSchedulingActive
               ? "max-h-[95px] rounded-[14px]"
               : "max-h-[43px] overflow-hidden rounded-[18px]",
           )}
@@ -217,8 +253,11 @@ const NotificationPushUser = () => {
             </p>
             <Switch
               className="h-4 w-[28px]"
-              checked={openOptionCalendar}
-              onCheckedChange={setOpenOptionCalendar}
+              checked={isSchedulingActive}
+              onCheckedChange={(val) => {
+                setOpenOptionCalendar(val);
+                setIsSwitchManuallyOff(!val);
+              }}
             />
           </div>
           <SelectButton
@@ -227,8 +266,7 @@ const NotificationPushUser = () => {
             }
             className={cn(
               "mt-4 transition-opacity duration-300 ease-in-out",
-
-              openOptionCalendar ? "opacity-100" : "opacity-0",
+              isSchedulingActive ? "opacity-100" : "opacity-0",
             )}
             onClick={() => setOpenCalendar(true)}
           />

@@ -1,4 +1,5 @@
 export const NotificationEndPoints = {
   CreateNotification: "/client/teams/:id/notifications",
   GetNotification: "/client/teams/:id/notifications",
+  GetNotificationDetail: "/client/teams/:id/notifications/:notificationId",
 };
