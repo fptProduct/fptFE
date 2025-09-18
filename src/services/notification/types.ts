@@ -2,6 +2,7 @@ export const NOTIFICATION_STATUS = {
   SCHEDULED: "SCHEDULED",
   DRAFT: "DRAFT",
   SENT: "SENT",
+  MODEL: "MODEL",
 } as const;
 
 export type NotificationStatus =
@@ -30,4 +31,35 @@ export type CreateNotificationResponse = {
   status: number;
   message: string;
   payload: Notification;
+};
+
+// get notification
+
+export type Glowave = {
+  _id: string;
+  glowaveId: string;
+  totalFollowers: number;
+};
+
+export type GetNotificationRequest = {
+  q?: string;
+  status: NotificationStatus;
+};
+
+export type NotificationItem = {
+  _id: string;
+  glowaves: Glowave[];
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+
+export type GetNotificationResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: NotificationItem[];
+    total: number;
+  };
 };

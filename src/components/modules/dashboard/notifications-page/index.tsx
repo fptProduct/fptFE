@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
+import { debounce } from "lodash";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
@@ -52,6 +53,21 @@ const NotificationsPage = () => {
   const queryParams = new URLSearchParams(location.search);
   const initialTab = (queryParams.get("tab") as TabType) || currentTab[0].id;
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  const debouncedSearchHandler = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearch((value || "").trim());
+      }, 400),
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      debouncedSearchHandler.cancel();
+    };
+  }, [debouncedSearchHandler]);
 
   const navigate = useNavigate();
   const handleTabChange = (tab: TabType) => {
@@ -126,6 +142,10 @@ const NotificationsPage = () => {
                     height={18}
                   />
                 }
+                onChange={(e) => {
+                  field.onChange(e.target.value);
+                  debouncedSearchHandler(e.target.value);
+                }}
               />
             )}
           />
@@ -153,7 +173,7 @@ const NotificationsPage = () => {
         ) : (
           <div className="mt-[30px] w-full">
             {activeTab === "notification" ? (
-              <MesNotification activeTab={activeTab} />
+              <MesNotification activeTab={activeTab} search={debouncedSearch} />
             ) : (
               <ModelNotification activeTab={activeTab} />
             )}
