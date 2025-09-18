@@ -63,3 +63,24 @@ export type GetNotificationResponse = {
     total: number;
   };
 };
+
+// get notification detail
+export type GlowaveDetail = {
+  _id: string;
+  glowaveId: string;
+  name: string;
+};
+export type PayloadGetNotificationDetail = {
+  _id: string;
+  glowaves: GlowaveDetail[];
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+
+export type GetNotificationDetailResponse = {
+  status: number;
+  message: string;
+  payload: PayloadGetNotificationDetail;
+};
