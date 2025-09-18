@@ -69,3 +69,17 @@ export type UpdateEmailResponse = {
   message: string;
   payload: string;
 };
+
+export type NotificationSettingRequest = {
+  glowaveEmail: boolean;
+  glowaveFCM: boolean;
+  adsEmail: boolean;
+  adsFCM: boolean;
+  exchangeEmail: boolean;
+  exchangeFCM: boolean;
+};
+
+export type NotificationSettingResponse = ISuccessApi<{
+  notificationSetting: NotificationSettingRequest;
+  _id: string;
+}>;
