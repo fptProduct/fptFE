@@ -1,0 +1,238 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+
+import Choice from "@/components/app/popup-gen-me/components/choice";
+import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
+import CommonButton from "@/components/common/button";
+import CloseButton from "@/components/common/close-button";
+
+import useLockScroll from "@/hooks/use-lock-scroll";
+import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
+import { RouteNames } from "@/services/app/route-names";
+import { useMembershipStore } from "@/services/membership/stores";
+import { UserActions } from "@/services/user/actions";
+
+import PackProgress from "./pack-progress";
+import ProfileChoice from "./profile-choice";
+
+const MENU_ITEMS = [
+  {
+    to: RouteNames.Prospects,
+    icon: "/assets/prospects-icon.svg",
+    label: "Prospects",
+    alt: "Prospects",
+  },
+  {
+    to: RouteNames.Shop,
+    icon: "/assets/shop-icon.svg#id",
+    label: "Shop",
+    alt: "Shop",
+  },
+  {
+    to: RouteNames.Statistiques,
+    icon: "/assets/statistiques-icon.svg#id",
+    label: "Statistiques",
+    alt: "Statistiques",
+  },
+  {
+    to: RouteNames.Membres,
+    icon: "/assets/member-icon.svg#id",
+    label: "Membres",
+    alt: "Membres",
+  },
+];
+
+const MENU_ITEMS_ACCOUNT = [
+  {
+    to: RouteNames.Profile,
+    icon: "/assets/member-icon.svg#id",
+    label: "Profil",
+    alt: "Profil",
+  },
+  {
+    to: RouteNames.Billing,
+    icon: "/assets/wallet-icon.svg#id",
+    label: "Facturation",
+    alt: "Facturation",
+  },
+  {
+    to: RouteNames.Order,
+    icon: "/assets/order-icon.svg#id",
+    label: "Commande",
+    alt: "Commande",
+  },
+  {
+    to: RouteNames.ManageNotifications,
+    icon: "/assets/notification-icon.svg#id",
+    label: "Notifications",
+    alt: "Notifications",
+  },
+];
+
+const MENU_ITEMS_SUPPORT = [
+  {
+    to: RouteNames.FAQ,
+    icon: "/assets/faq-icon.svg#id",
+    label: "FAQ",
+    alt: "FAQ",
+  },
+  {
+    to: RouteNames.ContactSupport,
+    icon: "/assets/member-icon.svg#id",
+    label: "Contact Support",
+    alt: "Contact Support",
+  },
+  {
+    to: "https://discord.com/",
+    icon: "/assets/discord-icon-1.svg#id",
+    label: "Rejondre la communauté",
+    alt: "Rejondre la communauté",
+  },
+  {
+    to: RouteNames.Conditions,
+    icon: "/assets/sheet-icon.svg#id",
+    label: "Conditions",
+    alt: "Conditions",
+  },
+];
+
+interface MenuItemsProps {
+  isOpen: boolean;
+}
+
+function MenuItems({ isOpen = true }: MenuItemsProps) {
+  const { usedGlowaves, totalGlowaves, fetchMembership } = useMembershipStore();
+  const [isShowSubscription, setIsShowSubscription] = useState(false);
+  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
+  const [memberCount, setMemberCount] = useState(1);
+
+  const navigate = useNavigate();
+
+  // Lock scroll
+  useLockScroll(isOpen || isShowSubscription);
+
+  const handleLogout = () => {
+    UserActions.Logout();
+    navigate(RouteNames.SignIn);
+  };
+
+  useEffect(() => {
+    fetchMembership();
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-blackViolet">
+      <div className="pb-[18px] pl-4 pt-12">
+        <h3 className="text-2xl font-semibold text-white">Menu</h3>
+      </div>
+
+      <div className="border"></div>
+
+      <div className="p-4">
+        <PackProgress
+          current={usedGlowaves}
+          total={totalGlowaves}
+          onManage={() => setIsShowSubscription(true)}
+        />
+
+        <div className="py-4">
+          <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
+
+          <div className="flex flex-col gap-2 pt-2">
+            {MENU_ITEMS.map((item) => (
+              <Choice
+                key={item.to}
+                icon={item.icon}
+                title={item.label}
+                desc={`Accédez à ${item.label}`}
+                onClick={() => navigate(item.to)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="border"></div>
+
+        <div className="py-4">
+          <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
+
+          <div className="flex flex-col gap-2 pt-2">
+            {MENU_ITEMS_ACCOUNT.map((item) => (
+              <ProfileChoice
+                key={item.to}
+                icon={item.icon}
+                title={item.label}
+                to={item.to}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="border"></div>
+
+        <div className="py-4">
+          <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
+
+          <div className="flex flex-col gap-2 pt-2">
+            {MENU_ITEMS_SUPPORT.map((item) => (
+              <ProfileChoice
+                key={item.to}
+                icon={item.icon}
+                title={item.label}
+                to={item.to}
+              />
+            ))}
+          </div>
+        </div>
+
+        <CommonButton
+          variant="quaternary"
+          className="w-full"
+          onClick={handleLogout}
+        >
+          Se déconnecter
+        </CommonButton>
+
+        <div className="mt-[40px] flex-center">
+          <img
+            src="/assets/logo-glowave.svg"
+            alt="logo-glowave"
+            className="w-24"
+          />
+        </div>
+
+        {isShowSubscription && (
+          <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              className="fixed inset-0 bg-black/50"
+              onClick={() => setIsShowSubscription(false)}
+              style={{ zIndex: 51 }}
+            />
+            <div className="flex min-h-full items-center justify-center">
+              <div
+                className="filter-blur h-full rounded-xl bg-glassWhite px-6 py-6"
+                onClick={(e) => e.stopPropagation()}
+                style={{ zIndex: 52 }}
+              >
+                <div className="flex items-center justify-between">
+                  <p>Modification du pack</p>
+                  <CloseButton onClose={() => setIsShowSubscription(false)} />
+                </div>
+                <SubscriptionPricing
+                  setCheck={() => setIsShowSubscription(false)}
+                  pricingPlan={pricingPlan}
+                  setPricingPlan={setPricingPlan}
+                  memberCount={memberCount}
+                  setMemberCount={setMemberCount}
+                  className=""
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default MenuItems;
