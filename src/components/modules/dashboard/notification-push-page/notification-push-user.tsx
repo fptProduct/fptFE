@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -14,10 +14,22 @@ import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { Switch } from "@/components/ui/switch";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
+import { NotificationActions } from "@/services/notification/actions";
+import {
+  CreateNotificationRequest,
+  NOTIFICATION_STATUS,
+  NotificationStatus,
+} from "@/services/notification/types";
+import { formatDateTime } from "@/utils/format-date-time";
 
-import SelectAttached from "../_components/select-attached";
+import SelectAttached, {
+  SelectAttachedType,
+} from "../_components/select-attached";
 import SelectButton from "../_components/select-button";
 
 import CalendarModal from "./calendar-modal";
@@ -26,19 +38,20 @@ import {
   notificationPushSchema,
 } from "./validate-form";
 
-const attached = [
-  { name: "Formation" },
-  { name: "Support" },
-  { name: "Vente" },
-];
 const NotificationPushUser = () => {
   const location = useLocation();
+  const handleError = useHandleError();
+
   const [openOptionCalendar, setOpenOptionCalendar] = useState(false);
   const [openCalendar, setOpenCalendar] = useState(false);
-  const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
+  const [scheduledDate, setScheduledDate] = useState<string | undefined>(
+    undefined,
+  );
   const [openSelect, setOpenSelect] = useState(false);
   const [activeButton, setActiveButton] = useState<string | null>(null);
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const [attached, setAttached] = useState<SelectAttachedType[]>([]);
+  const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
 
   const navigate = useNavigate();
 
@@ -50,23 +63,29 @@ const NotificationPushUser = () => {
     resolver: zodResolver(notificationPushSchema),
     defaultValues: {
       title: location.state?.title || "",
-      content: location.state?.content || "",
+      description: location.state?.description || "",
     },
   });
 
-  const onSubmit = (buttonName: string) => async (data: any) => {
-    try {
-      setActiveButton(buttonName);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      console.log("data", {
+  const onSubmit =
+    (buttonName: string, status: NotificationStatus, isDate: boolean) =>
+    async (data: NotificationPushFormValues) => {
+      const dataRequest: CreateNotificationRequest = {
         ...data,
-        scheduledDate: scheduledDate,
-      });
-      navigate(RouteNames.Notifications);
-    } finally {
-      setActiveButton(null);
-    }
-  };
+        glowaves: selectedAttached,
+        status: status,
+        sendAt: isDate ? scheduledDate : undefined,
+      };
+      try {
+        setActiveButton(buttonName);
+        await NotificationActions.CreateNotification(dataRequest);
+        navigate(RouteNames.Notifications);
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setActiveButton(null);
+      }
+    };
 
   const handleCloseCalendar = () => {
     setOpenCalendar(false);
@@ -86,6 +105,29 @@ const NotificationPushUser = () => {
     }
   };
 
+  useEffect(() => {
+    const fetchAttached = async () => {
+      const dataRequest: GetGlowaveRequest = {
+        limit: 40,
+        page: 1,
+        isPublished: true,
+        q: "",
+      };
+      try {
+        const res = await GlowaveActions.GetGlowave(dataRequest);
+        const dataAttached = res.payload.data.map((item: Glowave) => ({
+          name: item.name,
+          value: item._id,
+        }));
+        setAttached(dataAttached);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    fetchAttached();
+  }, []);
+
   return (
     <div className="px-4 py-8 md:px-0">
       <form className="input-border input-gradient mx-auto max-w-[560px] rounded-[18px] border p-8 filter">
@@ -100,6 +142,7 @@ const NotificationPushUser = () => {
                   {...field}
                   placeholder="Votre titre de la notification"
                   className="mt-1 h-[35px]"
+                  maxLength={40}
                   error={error?.message}
                 />
                 <span className="absolute top-[65px] self-end text-[10px] font-medium opacity-40 md:top-[63px]">
@@ -113,7 +156,7 @@ const NotificationPushUser = () => {
         <div className="relative mt-[27px] flex flex-col">
           <BaseLabel title="Contenu de la notification" />
           <Controller
-            name="content"
+            name="description"
             control={control}
             render={({ field, fieldState: { error } }) => (
               <>
@@ -121,6 +164,7 @@ const NotificationPushUser = () => {
                   {...field}
                   placeholder="Votre contenu de la notification"
                   className="mt-1 h-[84px]"
+                  maxLength={120}
                   error={error?.message}
                 />
                 <span className="absolute top-[113px] self-end text-[10px] font-medium opacity-40">
@@ -134,7 +178,11 @@ const NotificationPushUser = () => {
         <div className="relative mt-[27px] space-y-1">
           <BaseLabel title="GloWave rattachée(s)" />
           <SelectButton
-            title="Aucun"
+            title={
+              selectedAttached.length > 0
+                ? `${selectedAttached.length} GloWave sélectionnées`
+                : "Aucun"
+            }
             onClick={() => {
               setOpenSelect(true);
             }}
@@ -142,6 +190,9 @@ const NotificationPushUser = () => {
           />
           <SelectAttached
             attached={attached}
+            initialSelectedIds={selectedAttached}
+            isOpen={openSelect}
+            setSelectedAttached={setSelectedAttached}
             className={cn(
               "absolute top-6 z-50 transition-all duration-300 ease-in-out",
               openSelect
@@ -162,7 +213,7 @@ const NotificationPushUser = () => {
         >
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-lavenderGray">
-              Programmer l’envoi
+              Programmer l'envoi
             </p>
             <Switch
               className="h-4 w-[28px]"
@@ -171,7 +222,9 @@ const NotificationPushUser = () => {
             />
           </div>
           <SelectButton
-            title="Date et heure"
+            title={
+              scheduledDate ? formatDateTime(scheduledDate) : "Date et heure"
+            }
             className={cn(
               "mt-4 transition-opacity duration-300 ease-in-out",
 
@@ -188,7 +241,9 @@ const NotificationPushUser = () => {
             name="draft"
             className="h-[38px]"
             isLoading={isLoading && activeButton === "draft"}
-            onClick={handleSubmit(onSubmit("draft"))}
+            onClick={handleSubmit(
+              onSubmit("draft", NOTIFICATION_STATUS.DRAFT, openOptionCalendar),
+            )}
           >
             <div className="text-quaternary flex items-center gap-1">
               <AppIcon src="/assets/sheet-icon.svg#id" width={18} height={18} />
@@ -202,8 +257,16 @@ const NotificationPushUser = () => {
             type="button"
             name="send"
             className="h-[38px]"
-            isLoading={isLoading && activeButton === "send"}
-            onClick={handleSubmit(onSubmit("send"))}
+            isLoading={isLoading && activeButton === "sent"}
+            onClick={handleSubmit(
+              onSubmit(
+                "sent",
+                openOptionCalendar
+                  ? NOTIFICATION_STATUS.SCHEDULED
+                  : NOTIFICATION_STATUS.SENT,
+                !!openOptionCalendar,
+              ),
+            )}
           >
             <div className="flex items-center gap-1">
               <AppIcon
@@ -238,9 +301,10 @@ const NotificationPushUser = () => {
             <CalendarModal
               onClose={handleCloseCalendar}
               onConfirm={(date) => {
-                setScheduledDate(date);
+                setScheduledDate(date.toISOString());
                 setOpenCalendar(false);
               }}
+              defaultDate={scheduledDate ? new Date(scheduledDate) : undefined}
             />
           </div>
         </div>
