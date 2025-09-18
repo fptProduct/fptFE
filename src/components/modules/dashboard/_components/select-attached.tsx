@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
 
@@ -7,19 +7,67 @@ import { cn } from "@/lib/utils";
 
 import Check from "../notification-push-page/check";
 
+export type SelectAttachedType = {
+  name: string;
+  value: string;
+};
 interface SelectAttachedProps {
   className?: string;
   onClose: () => void;
-  attached: { name: string }[];
+  attached: SelectAttachedType[];
+  initialSelectedIds: string[];
+  isOpen: boolean;
+  setSelectedAttached: React.Dispatch<React.SetStateAction<string[]>>;
 }
 const SelectAttached = ({
   className = "",
   onClose,
   attached,
+  initialSelectedIds,
+  isOpen,
+  setSelectedAttached,
 }: SelectAttachedProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useClickOutside(dropdownRef, onClose);
+
+  const [localSelected, setLocalSelected] = useState<Record<string, boolean>>(
+    {},
+  );
+
+  // Re-init local selection from parent each time dropdown opens
+  useEffect(() => {
+    if (!isOpen) return;
+    const next: Record<string, boolean> = {};
+    initialSelectedIds.forEach((id) => (next[id] = true));
+    setLocalSelected(next);
+  }, [isOpen, initialSelectedIds]);
+
+  const allSelected = useMemo(() => {
+    if (!attached.length) return false;
+    return attached.every((i) => localSelected[i.value]);
+  }, [attached, localSelected]);
+
+  const toggleAll = (checked: boolean) => {
+    const next: Record<string, boolean> = {};
+    if (checked) {
+      attached.forEach((i) => (next[i.value] = true));
+    }
+    setLocalSelected(next);
+  };
+
+  const toggleOne = (value: string, checked: boolean) => {
+    setLocalSelected((prev) => ({ ...prev, [value]: checked }));
+  };
+
+  const onValidator = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const selectedIds = attached
+      .filter((i) => localSelected[i.value])
+      .map((i) => i.value);
+    setSelectedAttached(selectedIds);
+    onClose?.();
+  };
 
   return (
     <div
@@ -33,22 +81,21 @@ const SelectAttached = ({
         Rechercher
       </div>
       <div className="px-[10px]">
-        <Check title="Tout" />
+        <Check title="Tout" checked={allSelected} onCheckedChange={toggleAll} />
         {attached.map((item) => (
           <Check
-            key={item.name}
+            key={item.value}
             title={item.name}
             icon={"/assets/group-user-icon.svg#id"}
+            checked={!!localSelected[item.value]}
+            onCheckedChange={(c) => toggleOne(item.value, c)}
           />
         ))}
 
         <CommonButton
           type="button"
           className="mt-5 w-full"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose?.();
-          }}
+          onClick={onValidator}
         >
           <span className="text-base">Valider</span>
         </CommonButton>
