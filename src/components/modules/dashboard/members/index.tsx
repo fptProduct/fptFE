@@ -17,6 +17,7 @@ import NavBar from "../_components/navbar";
 
 import InviteUser from "./invite-user";
 import MemberCard from "./member-card";
+import RoleInfoCard from "./role-info-card";
 
 interface MemberItem {
   avatar: string;
@@ -44,9 +45,15 @@ const Members = () => {
   const [isOpenInvite, setIsOpenInvite] = useState(false);
   const [members, setMembers] = useState<MemberItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
+
   const handleError = useHandleError();
 
-  useLockScroll(isOpenInvite);
+  const handleIconClick = () => {
+    setIsPopupVisible(true);
+  };
+
+  useLockScroll(isOpenInvite || isPopupVisible);
 
   // fetch members
   const fetchMembers = async (q?: string) => {
@@ -115,7 +122,8 @@ const Members = () => {
               src="/assets/question-mark-icon.svg#id"
               width={12}
               height={12}
-              className="mt-[1px]"
+              className="mt-[1px] cursor-pointer"
+              onClick={handleIconClick}
             />
           </div>
           <div className="flex flex-1 items-center gap-2">
@@ -183,6 +191,20 @@ const Members = () => {
         onClose={() => setIsOpenInvite(false)}
         onSuccess={fetchMembers}
       />
+
+      {isPopupVisible && (
+        <div
+          className="z-4 fixed inset-0"
+          onClick={() => setIsPopupVisible(false)}
+        >
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <RoleInfoCard onClose={() => setIsPopupVisible(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

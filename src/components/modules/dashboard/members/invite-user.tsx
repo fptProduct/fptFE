@@ -17,6 +17,7 @@ import { addOrRemoveStringArray } from "@/utils/add-or-remove-string-array";
 
 import DropdownAddTo from "./dropdown-add-to";
 import DropdownOption from "./dropdown-option";
+import RoleInfoCard from "./role-info-card";
 import SelectMenu from "./select-menu";
 import { InviteUserFormValues, inviteUserSchema } from "./validate-members";
 
@@ -57,6 +58,7 @@ const InviteUser = ({
 }: InviteUserProps) => {
   const [isOpenMenuRole, setIsOpenMenuRole] = useState(false);
   const [isOpenMenuAddTo, setIsOpenMenuAddTo] = useState(false);
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
   //const [selectedValueRole, setSelectedValueRole] = useState("Administrateur");
   const [selectedValueRole, setSelectedValueRole] = useState("ADMIN");
   const [selectedGlowaves, setSelectedGlowaves] = useState<string[]>([]);
@@ -216,7 +218,8 @@ const InviteUser = ({
                 src="/assets/question-mark-icon.svg#id"
                 width={12}
                 height={12}
-                className="mt-[1px]"
+                className="mt-[1px] cursor-pointer"
+                onClick={() => setIsPopupVisible(true)}
               />
             </div>
 
@@ -280,6 +283,20 @@ const InviteUser = ({
           </div>
         </form>
       </div>
+
+      {isPopupVisible && (
+        <div
+          className="fixed inset-0 z-50"
+          onClick={() => setIsPopupVisible(false)}
+        >
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <RoleInfoCard onClose={() => setIsPopupVisible(false)} />
+          </div>
+        </div>
+      )}
     </>
   );
 };
