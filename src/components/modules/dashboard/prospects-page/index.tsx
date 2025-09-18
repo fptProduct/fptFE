@@ -22,7 +22,9 @@ import { formatDateTime } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
-import SelectAttached from "../_components/select-attached";
+import SelectAttached, {
+  SelectAttachedType,
+} from "../_components/select-attached";
 
 import TableData from "./table-data";
 
@@ -35,10 +37,10 @@ export interface Item {
   date: string;
 }
 
-const attached = [
-  { name: "Formation" },
-  { name: "Support" },
-  { name: "Vente" },
+const attached: SelectAttachedType[] = [
+  { name: "Formation", value: "1" },
+  { name: "Support", value: "2" },
+  { name: "Vente", value: "3" },
 ];
 
 const columns = [
@@ -80,6 +82,7 @@ const ProspectsPage = () => {
     from: fromDefault,
     to: toDefault,
   });
+  const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
 
   const debouncedSearchHandler = useMemo(
@@ -232,6 +235,9 @@ const ProspectsPage = () => {
               />
               <SelectAttached
                 attached={attached}
+                isOpen={openSelect}
+                initialSelectedIds={selectedAttached}
+                setSelectedAttached={setSelectedAttached}
                 className={cn(
                   "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
                   openSelect
