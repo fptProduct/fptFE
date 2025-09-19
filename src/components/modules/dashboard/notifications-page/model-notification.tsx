@@ -10,7 +10,7 @@ const modelCards: NotificationItem[] = [
     title: "Titre exemple notification push",
     description:
       "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    _id: "GW-846964268-NM",
+    _id: "123",
     glowaves: [
       {
         _id: "123",
@@ -19,6 +19,7 @@ const modelCards: NotificationItem[] = [
       },
     ],
     status: NOTIFICATION_STATUS.MODEL,
+    notificationId: "GW-846964268-NM",
     sendAt: "2025-09-17T10:45:00.034Z",
   },
 ];

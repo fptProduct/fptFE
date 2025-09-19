@@ -24,7 +24,7 @@ export type CreateNotificationRequest = {
   title: string;
   description: string;
   status: NotificationStatus;
-  sendAt?: string;
+  sendAt?: string | null;
 };
 
 export type CreateNotificationResponse = {
@@ -48,6 +48,7 @@ export type GetNotificationRequest = {
 
 export type NotificationItem = {
   _id: string;
+  notificationId: string;
   glowaves: Glowave[];
   title: string;
   description: string;
@@ -83,4 +84,30 @@ export type GetNotificationDetailResponse = {
   status: number;
   message: string;
   payload: PayloadGetNotificationDetail;
+};
+
+// update notification
+export type PayloadUpdateNotification = {
+  glowaves: string[];
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt?: string;
+};
+export type UpdateNotificationRequest = CreateNotificationRequest;
+
+export type PlayloadUpdateNotificationResponse = {
+  _id: string;
+  team: string;
+  glowaves: GlowaveDetail[];
+  sender: Sender;
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+export type UpdateNotificationResponse = {
+  status: number;
+  message: string;
+  payload: PlayloadUpdateNotificationResponse;
 };

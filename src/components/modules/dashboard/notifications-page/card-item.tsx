@@ -105,8 +105,7 @@ const CardItem = ({
       {role !== USER_ROLES.SUPER_ADMIN && (
         <div className="mt-[10px] flex items-center justify-end gap-[2px]">
           <span className="text-xs font-medium text-lavenderGray">
-            {/* {card.code} */}
-            GW-846964268-N
+            {card.notificationId}
           </span>
           <img src="/assets/list-icon.svg#id" width={12} height={12} />
         </div>
