@@ -9,6 +9,7 @@ import {
   GetNotificationDetailResponse,
   GetNotificationRequest,
   GetNotificationResponse,
+  UpdateNotificationResponse,
 } from "./types";
 
 export const NotificationActions = {
@@ -39,6 +40,18 @@ export const NotificationActions = {
         ":id",
         user!.team,
       ).replace(":notificationId", id),
+    );
+    return res.data;
+  },
+
+  UpdateNotification: async (id: string, data: CreateNotificationRequest) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.put<UpdateNotificationResponse>(
+      NotificationEndPoints.UpdateNotification.replace(
+        ":id",
+        user!.team,
+      ).replace(":notificationId", id),
+      data,
     );
     return res.data;
   },

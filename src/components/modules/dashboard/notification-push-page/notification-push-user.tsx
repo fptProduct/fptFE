@@ -54,7 +54,7 @@ const NotificationPushUser = () => {
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
 
-  const idNotification = location.state?.id || "";
+  const notificationId = location.state?.id || "";
   const isSchedulingActive =
     openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
 
@@ -76,15 +76,47 @@ const NotificationPushUser = () => {
   const onSubmit =
     (buttonName: string, status: NotificationStatus, isDate: boolean) =>
     async (data: NotificationPushFormValues) => {
-      const dataRequest: CreateNotificationRequest = {
+      const dataRequestCreate: CreateNotificationRequest = {
         ...data,
         glowaves: selectedAttached,
         status: status,
         sendAt: isDate ? scheduledDate : undefined,
       };
+
+      const dataRequestUpdate: CreateNotificationRequest = {
+        ...data,
+        glowaves: selectedAttached,
+        status: status,
+        sendAt: isDate ? scheduledDate : null,
+      };
+
+      if (notificationId) {
+        try {
+          setActiveButton(buttonName);
+          await NotificationActions.UpdateNotification(
+            notificationId,
+            dataRequestUpdate,
+          );
+
+          if (status === NOTIFICATION_STATUS.SENT) {
+            toast.success("Notification envoyé");
+          } else {
+            toast.success("Notification mis à jour");
+          }
+
+          navigate(RouteNames.Notifications);
+        } catch (error) {
+          handleError(error);
+        } finally {
+          setActiveButton(null);
+        }
+        return;
+      }
+
       try {
         setActiveButton(buttonName);
-        const res = await NotificationActions.CreateNotification(dataRequest);
+        const res =
+          await NotificationActions.CreateNotification(dataRequestCreate);
 
         if (res.payload.status === NOTIFICATION_STATUS.SENT) {
           toast.success("Notification envoyé");
@@ -141,12 +173,8 @@ const NotificationPushUser = () => {
     const fetchNotificationDetail = async () => {
       try {
         const res =
-          await NotificationActions.GetNotificationDetail(idNotification);
-        const dataAttached = res.payload.glowaves.map((item) => ({
-          name: item.name,
-          value: item._id,
-        }));
-        setSelectedAttached(dataAttached.map((item) => item.value));
+          await NotificationActions.GetNotificationDetail(notificationId);
+        setSelectedAttached(res.payload.glowaves.map((item) => item._id));
         reset({
           title: res.payload.title,
           description: res.payload.description,
@@ -161,7 +189,7 @@ const NotificationPushUser = () => {
     };
 
     fetchAttached();
-    if (idNotification) fetchNotificationDetail();
+    if (notificationId) fetchNotificationDetail();
   }, []);
 
   return (
@@ -280,7 +308,7 @@ const NotificationPushUser = () => {
             className="h-[38px]"
             isLoading={isLoading && activeButton === "draft"}
             onClick={handleSubmit(
-              onSubmit("draft", NOTIFICATION_STATUS.DRAFT, openOptionCalendar),
+              onSubmit("draft", NOTIFICATION_STATUS.DRAFT, isSchedulingActive),
             )}
           >
             <div className="text-quaternary flex items-center gap-1">
@@ -299,10 +327,10 @@ const NotificationPushUser = () => {
             onClick={handleSubmit(
               onSubmit(
                 "sent",
-                openOptionCalendar
+                isSchedulingActive && scheduledDate
                   ? NOTIFICATION_STATUS.SCHEDULED
                   : NOTIFICATION_STATUS.SENT,
-                !!openOptionCalendar,
+                !!isSchedulingActive,
               ),
             )}
           >
@@ -317,7 +345,7 @@ const NotificationPushUser = () => {
             </div>
           </CommonButton>
         </div>
-        {location.state?.id && (
+        {notificationId && (
           <CommonButton
             variant="destructive"
             type="button"
