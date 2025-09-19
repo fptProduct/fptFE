@@ -15,7 +15,7 @@ export interface TeamCardProps {
   name: string;
   count: number;
   id: string;
-  slug: string;
+
   glowaveTemplateIdFormat: string;
   // Selection props (controlled by parent)
   isSelected?: boolean;
@@ -27,7 +27,6 @@ const TeamCard = ({
   name,
   count,
   id,
-  slug,
   glowaveTemplateIdFormat,
   isSelected,
   onToggleSelect,
@@ -38,23 +37,22 @@ const TeamCard = ({
     const queryParams = new URLSearchParams({
       mode: "model",
       edit: "true",
-      team_id: slug,
+      glowave_template_id: id,
     });
 
     navigate(
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
-      {
-        state: {
-          glowaveTemplateId: id,
-          glowaveId: glowaveTemplateIdFormat,
-        },
-      },
     );
   };
 
   const onUse = () => {
+    const queryParams = new URLSearchParams({
+      mode: "glowave",
+      use_template: "true",
+      glowave_template_id: id,
+    });
     navigate(
-      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=glowave`,
+      `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
       {
         state: {
           glowaveTemplateId: id,

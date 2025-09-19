@@ -46,7 +46,6 @@ const ListGlowave = ({
             selectionMode={selectionMode}
             onToggleSelect={onToggleSelect}
             isOnline={item.isPublished}
-            slug={item.slug}
             glowaveIdFormat={item.glowaveId}
           />
         ))}
