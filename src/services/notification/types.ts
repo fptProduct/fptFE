@@ -111,3 +111,10 @@ export type UpdateNotificationResponse = {
   message: string;
   payload: PlayloadUpdateNotificationResponse;
 };
+
+// delete notification
+export type DeleteNotificationResponse = {
+  status: number;
+  message: string;
+  payload: string;
+};

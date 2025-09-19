@@ -132,21 +132,21 @@ const NotificationPushUser = () => {
       }
     };
 
-  const handleCloseCalendar = () => {
+  const onCloseCalendar = () => {
     setOpenCalendar(false);
   };
 
-  const handleCloseDeleteCard = () => {
+  const onCloseDeleteCard = () => {
     setIsOpenDeleteCard(false);
   };
 
   const handleDelete = async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await NotificationActions.DeleteNotification(notificationId);
       toast.success("Le notification a été supprimé");
+      navigate(RouteNames.Notifications);
     } catch (error) {
-      console.log(error);
-      toast.error("Impossible de supprimer la notification");
+      handleError(error);
     }
   };
 
@@ -361,11 +361,11 @@ const NotificationPushUser = () => {
       {openCalendar && (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
-          onClick={handleCloseCalendar}
+          onClick={onCloseCalendar}
         >
           <div onClick={(e) => e.stopPropagation()}>
             <CalendarModal
-              onClose={handleCloseCalendar}
+              onClose={onCloseCalendar}
               onConfirm={(date) => {
                 setScheduledDate(date.toISOString());
                 setOpenCalendar(false);
@@ -376,14 +376,14 @@ const NotificationPushUser = () => {
         </div>
       )}
 
-      <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
+      <Overlay isOpen={isOpenDeleteCard} onClose={onCloseDeleteCard} />
       <DeleteCard
         className={cn(
           "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
           isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
         )}
         title="Supprimer la notification"
-        onClose={handleCloseDeleteCard}
+        onClose={onCloseDeleteCard}
         handleDelete={handleDelete}
       />
     </div>
