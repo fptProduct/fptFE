@@ -6,13 +6,13 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
-import { optionalEmpty } from "@/components/modules/dashboard/create-glowave/_components/contact";
 
 import {
   companyNameValidate,
   firstNameValidate,
   lastNameValidate,
 } from "@/services/app/validate";
+import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 const basicProfileSchema = z.object({
   firstName: firstNameValidate,

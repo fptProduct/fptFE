@@ -1,7 +1,5 @@
 import z from "zod";
 
-import { optionalEmpty } from "@/components/modules/dashboard/create-glowave/_components/contact";
-
 import {
   additionalAddressValidate,
   addressValidate,
@@ -13,6 +11,7 @@ import {
   lastNameValidate,
   postalCodeValidate,
 } from "@/services/app/validate";
+import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 export const profileSchema = z.object({
   firstName: firstNameValidate,

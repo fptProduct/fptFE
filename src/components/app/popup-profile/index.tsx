@@ -7,7 +7,6 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
-import { optionalEmpty } from "@/components/modules/dashboard/create-glowave/_components/contact";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
@@ -20,6 +19,7 @@ import {
 } from "@/services/app/validate";
 import { UserActions } from "@/services/user/actions";
 import { IUserUpdate } from "@/services/user/types";
+import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 interface PopupProfileProps {
   isOpen: boolean;
