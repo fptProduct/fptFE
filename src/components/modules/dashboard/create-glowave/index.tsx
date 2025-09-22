@@ -54,6 +54,7 @@ const CreateGlowave = () => {
   const handleError = useHandleError();
   const { setGlowaves } = useMembershipStore();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
 
   const [showConfirmPopup, setShowConfirmPopup] = useState(false);
   const [contactEnabled, setContactEnabled] = useState<boolean>(false);
@@ -64,18 +65,20 @@ const CreateGlowave = () => {
   const [isEditingModelName, setIsEditingModelName] = useState<boolean>(false);
   const [modelName, setModelName] = useState<string>(location.state?.modelName);
   const [showPreview, setShowPreview] = useState(false);
+  const [glowaveIdFormat, setGlowaveIdFormat] = useState("");
 
   // glowave id
-  const id = location.state?.id || "";
-
-  // glowave id format
-  const glowaveIdFormat = location.state?.glowaveId || "";
+  const id = searchParams.get("glowave_id") || "";
 
   // glowave template id
-  const glowaveTemplateId = location.state?.glowaveTemplateId || undefined;
+  const glowaveTemplateId =
+    searchParams.get("glowave_template_id") || undefined;
 
   // data glowave
   const dataGlowave = location.state?.dataGlowave;
+
+  // mode use
+  const isUseTemplate = searchParams.get("use_template") === "true";
 
   useLockScroll(showPreview);
 
@@ -103,7 +106,7 @@ const CreateGlowave = () => {
   const [showOptionsPopup, setShowOptionsPopup] = useState(false);
 
   const { isCollapsed, setIsCollapsed } = useDashboard();
-  const [searchParams] = useSearchParams();
+
   const [activeTab, setActiveTab] = useState<TabType>("profil");
   const [previewPwa, setPreviewPwa] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | undefined>(undefined);
@@ -213,6 +216,9 @@ const CreateGlowave = () => {
 
           // glowave template name
           setModelName(glowaveData.glowavesTemplate?.templateName);
+
+          // glowave id format
+          setGlowaveIdFormat(glowaveData.glowaveId);
         } catch (err) {
           handleError(err);
         }
@@ -306,6 +312,9 @@ const CreateGlowave = () => {
             designTitle: glowaveTemplatesData.config.value.name.isLocked,
             designPreview: glowaveTemplatesData.config.value.logo.isLocked,
           });
+
+          // glowave id format
+          setGlowaveIdFormat(glowaveTemplatesData.glowaveTemplateId);
         } catch (err) {
           handleError(err);
         }
@@ -314,7 +323,8 @@ const CreateGlowave = () => {
       return;
     }
 
-    if (profileMode === "glowave" && !isEditMode && glowaveTemplateId) {
+    // use glowave template
+    if (profileMode === "glowave" && isUseTemplate && glowaveTemplateId) {
       const fetchGlowaveTemplatesDetail = async () => {
         try {
           const res =
@@ -616,6 +626,17 @@ const CreateGlowave = () => {
       return;
     }
 
+    // validate don't allow svg
+    const isSvg =
+      file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
+    if (isSvg) {
+      toast.error(
+        "Le format SVG n'est pas pris en charge, veuillez choisir une image en JPG, JPEG, PNG ou WEBP",
+      );
+
+      return;
+    }
+
     setIsUploadingAvatar(true);
     try {
       const res = await UploadActions.UploadFile(file);
@@ -879,7 +900,7 @@ const CreateGlowave = () => {
                 onOptionSelect={handleOptionSelect}
                 onSaveDraft={onSubmit}
                 glowaveId={id}
-                glowaveTemplateId={glowaveTemplateId}
+                glowaveTemplateId={glowaveTemplateId || ""}
                 glowaveIdFormat={glowaveIdFormat}
                 className="hidden md:block"
               />
@@ -930,7 +951,7 @@ const CreateGlowave = () => {
           onOptionSelect={handleOptionSelect}
           onSaveDraft={onSubmit}
           glowaveId={id}
-          glowaveTemplateId={glowaveTemplateId}
+          glowaveTemplateId={glowaveTemplateId || ""}
           glowaveIdFormat={glowaveIdFormat}
           className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
         />

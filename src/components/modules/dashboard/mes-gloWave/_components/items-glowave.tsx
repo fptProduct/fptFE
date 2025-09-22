@@ -35,7 +35,6 @@ export interface GloWaveItemProps {
   isSelected?: boolean;
   selectionMode?: boolean;
   onToggleSelect?: (id: string) => void;
-  slug: string;
   glowaveIdFormat: string;
 }
 
@@ -61,7 +60,6 @@ const GloWaveItem = ({
   type,
   isSelected,
   onToggleSelect,
-  slug,
   glowaveIdFormat,
   utilisateurs,
 }: GloWaveItemProps) => {
@@ -78,17 +76,11 @@ const GloWaveItem = ({
     const queryParams = new URLSearchParams({
       mode: "glowave",
       edit: "true",
-      glowave_id: slug,
+      glowave_id: id,
     });
 
     navigate(
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
-      {
-        state: {
-          id: id,
-          glowaveId: glowaveIdFormat,
-        },
-      },
     );
   };
 
