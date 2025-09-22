@@ -67,14 +67,14 @@ const UpdateProfile = ({
 
   const onSubmit = async (data: ProfileFormValues) => {
     const dataRequest: IUserUpdate = {
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      companyName: data.companyName.trim(),
-      address: data.address.trim(),
-      additionalAddress: data.additionalAddress.trim(),
-      country: data.country.trim(),
-      city: data.city.trim(),
-      postalCode: data.postalCode.trim(),
+      firstName: data.firstName,
+      lastName: data.lastName,
+      companyName: data.companyName ? data.companyName : null,
+      address: data.address ? data.address : null,
+      additionalAddress: data.additionalAddress ? data.additionalAddress : null,
+      country: data.country ? data.country : null,
+      city: data.city ? data.city : null,
+      postalCode: data.postalCode ? data.postalCode : null,
     };
 
     try {

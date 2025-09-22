@@ -1,5 +1,7 @@
 import z from "zod";
 
+import { optionalEmpty } from "@/components/modules/dashboard/create-glowave/_components/contact";
+
 import {
   additionalAddressValidate,
   addressValidate,
@@ -15,12 +17,12 @@ import {
 export const profileSchema = z.object({
   firstName: firstNameValidate,
   lastName: lastNameValidate,
-  companyName: companyNameValidate,
-  address: addressValidate,
-  additionalAddress: additionalAddressValidate,
-  country: countryValidate,
-  city: cityValidate,
-  postalCode: postalCodeValidate,
+  companyName: optionalEmpty(companyNameValidate),
+  address: optionalEmpty(addressValidate),
+  additionalAddress: optionalEmpty(additionalAddressValidate),
+  country: optionalEmpty(countryValidate),
+  city: optionalEmpty(cityValidate),
+  postalCode: optionalEmpty(postalCodeValidate),
 });
 
 export const passwordSchema = z

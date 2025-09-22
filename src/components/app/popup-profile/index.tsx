@@ -7,6 +7,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
+import { optionalEmpty } from "@/components/modules/dashboard/create-glowave/_components/contact";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
@@ -28,11 +29,11 @@ interface PopupProfileProps {
 }
 
 export const profileSchema = z.object({
-  address: addressValidate,
-  additionalAddress: additionalAddressValidate,
-  country: countryValidate,
-  city: cityValidate,
-  postalCode: postalCodeValidate,
+  address: optionalEmpty(addressValidate),
+  additionalAddress: optionalEmpty(additionalAddressValidate),
+  country: optionalEmpty(countryValidate),
+  city: optionalEmpty(cityValidate),
+  postalCode: optionalEmpty(postalCodeValidate),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
@@ -64,11 +65,11 @@ const PopupProfile = ({
   const onSubmit = async (data: Profile) => {
     const dataRequest: IUserUpdate = {
       ...basicProfile,
-      address: data.address.trim(),
-      additionalAddress: data.additionalAddress.trim(),
-      country: data.country.trim(),
-      city: data.city.trim(),
-      postalCode: data.postalCode.trim(),
+      address: data.address,
+      additionalAddress: data.additionalAddress,
+      country: data.country,
+      city: data.city,
+      postalCode: data.postalCode,
     };
 
     try {

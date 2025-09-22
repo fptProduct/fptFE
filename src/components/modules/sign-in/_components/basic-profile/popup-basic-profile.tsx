@@ -6,6 +6,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
+import { optionalEmpty } from "@/components/modules/dashboard/create-glowave/_components/contact";
 
 import {
   companyNameValidate,
@@ -16,8 +17,8 @@ import {
 const basicProfileSchema = z.object({
   firstName: firstNameValidate,
   lastName: lastNameValidate,
-  companyName: companyNameValidate,
-  referralParent: z.string().optional().or(z.literal("")),
+  companyName: optionalEmpty(companyNameValidate),
+  referralParent: optionalEmpty(z.string().trim()),
 });
 
 export type BasicProfileFormValues = z.infer<typeof basicProfileSchema>;
@@ -47,9 +48,9 @@ const PopupBasicProfile = ({
 
   const onSubmit = async (data: BasicProfileFormValues) => {
     setBasicProfile({
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      companyName: data.companyName.trim(),
+      firstName: data.firstName,
+      lastName: data.lastName,
+      companyName: data.companyName,
     });
     onComplete();
   };
