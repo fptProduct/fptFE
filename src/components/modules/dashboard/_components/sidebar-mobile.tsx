@@ -72,7 +72,10 @@ const SidebarIphone = () => {
     if (itemId === "menu") {
       e.preventDefault();
       setIsMenuOpen(!isMenuOpen);
+      return;
     }
+
+    if (isMenuOpen) setIsMenuOpen(false);
   };
 
   // filter the navigation items based on role
@@ -88,29 +91,45 @@ const SidebarIphone = () => {
           className="fixed inset-0 z-50 lg:hidden"
           onClick={() => setIsMenuOpen(false)}
         >
-          <MenuItems isOpen={isMenuOpen} />
+          <div onClick={(e) => e.stopPropagation()}>
+            <MenuItems
+              isOpen={isMenuOpen}
+              onRequestClose={() => setIsMenuOpen(false)}
+            />
+          </div>
         </div>
       )}
 
       {/* Bottom nav */}
       <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-GunmetalGray bg-black px-4 py-2 pb-4 lg:hidden">
         <nav className="flex items-center justify-between">
-          {filteredNavItems.map((item) => (
-            <Link
-              key={item.id}
-              to={item.to}
-              className={cn(
-                "flex flex-1 flex-col items-center gap-1",
-                location.pathname === item.to
-                  ? "text-white"
-                  : "text-lavenderGray",
-              )}
-              onClick={(e) => handleMenuClick(e, item.id)}
-            >
-              <img src={item.icon} alt={item.label} className="size-5" />
-              <span className="text-[10px]">{item.label}</span>
-            </Link>
-          ))}
+          {filteredNavItems.map((item) => {
+            const active =
+              location.pathname === item.to ||
+              (item.id === "menu" && isMenuOpen);
+
+            return (
+              <Link
+                key={item.id}
+                to={item.to}
+                onClick={(e) => handleMenuClick(e, item.id)}
+                className={cn(
+                  "flex flex-1 flex-col items-center gap-1",
+                  active ? "text-white" : "text-lavenderGray",
+                )}
+              >
+                <img
+                  src={item.icon}
+                  alt={item.label}
+                  className={cn(
+                    "size-5",
+                    active ? "brightness-0 invert filter" : "opacity-70",
+                  )}
+                />
+                <span className="text-[10px]">{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </>

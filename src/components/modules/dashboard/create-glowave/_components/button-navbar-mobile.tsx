@@ -41,7 +41,7 @@ const ButtonNavbarMobile = ({
   ];
 
   return (
-    <div className="fixed left-0 right-0 top-[72px] z-50 flex justify-center border-b border-boderSidebar bg-darkButton p-4 md:hidden">
+    <div className="fixed left-0 right-0 top-[72px] z-40 flex justify-center border-b border-boderSidebar bg-darkButton p-4 md:hidden">
       <div className="flex w-full gap-4">
         {navButtons.map((button) => (
           <CommonButton
