@@ -55,4 +55,15 @@ export const NotificationActions = {
     );
     return res.data;
   },
+
+  DeleteNotification: async (id: string) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.delete(
+      NotificationEndPoints.DeleteNotification.replace(
+        ":id",
+        user!.team,
+      ).replace(":notificationId", id),
+    );
+    return res.data;
+  },
 };

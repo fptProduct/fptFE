@@ -41,7 +41,7 @@ const PackProgress = ({
 
       <Progress
         value={percentage}
-        className="h-[3px] w-full rounded-full bg-[#FFFFFF26] md:mb-[10px] lg:mb-3"
+        className="mb-[10px] h-[3px] w-full rounded-full bg-[#FFFFFF26] lg:mb-3"
       />
 
       <button

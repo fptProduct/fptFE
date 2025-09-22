@@ -322,7 +322,11 @@ const MesGloWare = () => {
         </div>
       </NavBar>
       <div className="sticky left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
-        <PackProgress current={usedGlowaves} total={totalGlowaves} />
+        <PackProgress
+          current={usedGlowaves}
+          total={totalGlowaves}
+          onManage={() => setIsShowSubscription(true)}
+        />
       </div>
 
       <SelectPopup

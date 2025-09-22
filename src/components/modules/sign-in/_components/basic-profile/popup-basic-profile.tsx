@@ -12,12 +12,13 @@ import {
   firstNameValidate,
   lastNameValidate,
 } from "@/services/app/validate";
+import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 const basicProfileSchema = z.object({
   firstName: firstNameValidate,
   lastName: lastNameValidate,
-  companyName: companyNameValidate,
-  referralParent: z.string().optional().or(z.literal("")),
+  companyName: optionalEmpty(companyNameValidate),
+  referralParent: optionalEmpty(z.string().trim()),
 });
 
 export type BasicProfileFormValues = z.infer<typeof basicProfileSchema>;
@@ -47,9 +48,9 @@ const PopupBasicProfile = ({
 
   const onSubmit = async (data: BasicProfileFormValues) => {
     setBasicProfile({
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      companyName: data.companyName.trim(),
+      firstName: data.firstName,
+      lastName: data.lastName,
+      companyName: data.companyName,
     });
     onComplete();
   };

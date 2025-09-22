@@ -3,4 +3,5 @@ export const NotificationEndPoints = {
   GetNotification: "/client/teams/:id/notifications",
   GetNotificationDetail: "/client/teams/:id/notifications/:notificationId",
   UpdateNotification: "/client/teams/:id/notifications/:notificationId",
+  DeleteNotification: "/client/teams/:id/notifications/:notificationId",
 };

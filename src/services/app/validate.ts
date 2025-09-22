@@ -53,8 +53,7 @@ export const companyNameValidate = z
   .string()
   .trim()
   .min(2, "Le nom de l'entreprise doit comporter au moins 2 caractères")
-  .max(100, "Le nom de l'entreprise doit comporter moins de 100 caractères")
-  .or(z.literal(""));
+  .max(100, "Le nom de l'entreprise doit comporter moins de 100 caractères");
 
 export const addressValidate = z
   .string()
@@ -79,8 +78,7 @@ export const cityValidate = z
 export const postalCodeValidate = z
   .string()
   .trim()
-  .regex(POSTAL_CODE_REGEX, "Code postal invalide.")
-  .or(z.literal(""));
+  .regex(POSTAL_CODE_REGEX, "Code postal invalide");
 
 export const phoneNumberValidate = z
   .string()
