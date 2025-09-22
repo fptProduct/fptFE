@@ -1,6 +1,7 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
+// import { getAnalytics } from "firebase/analytics";
+import { getMessaging } from "firebase/messaging";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -13,10 +14,10 @@ const firebaseConfig = {
   storageBucket: "bigfive-7319d.firebasestorage.app",
   messagingSenderId: "1043421277290",
   appId: "1:1043421277290:web:e611a6a609e28478942e13",
-  measurementId: "G-QM6S2PN8V9"
+  measurementId: "G-QM6S2PN8V9",
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-    
+// const analytics = getAnalytics(app);
+export const messaging = getMessaging(app);

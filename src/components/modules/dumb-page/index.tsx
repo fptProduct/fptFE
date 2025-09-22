@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { removeFcmToken } from "@/fcm";
 import { createEchoWebSocket } from "@/services/websocket";
 
 const DumbPage = () => {
@@ -84,6 +85,13 @@ const DumbPage = () => {
         <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-black/10 p-2">
           {messages.join("\n")}
         </pre>
+
+        <button
+          className="rounded bg-gray-600 px-3 py-1 text-white"
+          onClick={removeFcmToken}
+        >
+          Close
+        </button>
       </div>
     </div>
   );

@@ -12,6 +12,9 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
+    headers: {
+      "Service-Worker-Allowed": "/",
+    },
   },
   plugins: [
     react(),
@@ -41,13 +44,13 @@ export default defineConfig({
         name: "GloWave",
         short_name: "GloWave",
         description: "Custom PWA with dynamic icon",
-        start_url: "/dashboard",
-        scope: "/dashboard",
+        start_url: "/",
+        scope: "/",
         display: "standalone",
         orientation: "any",
         background_color: "#FFFF00",
         theme_color: "#000",
-        id: "/dashboard",
+        id: "/",
         categories: ["productivity", "utilities"],
         lang: "fr",
         icons: [
