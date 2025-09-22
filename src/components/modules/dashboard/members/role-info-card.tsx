@@ -1,4 +1,4 @@
-import AppIcon from "@/components/app/app-icon";
+import CloseButton from "@/components/common/close-button";
 
 interface RoleInfoCardProps {
   onClose: () => void;
@@ -13,13 +13,8 @@ const RoleInfoCard = ({ onClose }: RoleInfoCardProps) => {
     <div className="background-calendar card-border-3 h-max w-[460px] rounded-xl p-3 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-medium text-white">Admin</h3>
-        <AppIcon
-          src="/assets/close-icon.svg#id"
-          width={18}
-          height={18}
-          onClick={handleClose}
-          className="cursor-pointer"
-        />
+
+        <CloseButton onClose={handleClose} className="card-social" />
       </div>
       <p className="mt-[2px] text-sm font-medium text-lavenderGray">
         Accès complet à l'application

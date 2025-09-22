@@ -98,9 +98,10 @@ const MENU_ITEMS_SUPPORT = [
 
 interface MenuItemsProps {
   isOpen: boolean;
+  onRequestClose: () => void;
 }
 
-function MenuItems({ isOpen = true }: MenuItemsProps) {
+function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   const { usedGlowaves, totalGlowaves, fetchMembership } = useMembershipStore();
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
@@ -114,6 +115,7 @@ function MenuItems({ isOpen = true }: MenuItemsProps) {
   const handleLogout = () => {
     UserActions.Logout();
     navigate(RouteNames.SignIn);
+    onRequestClose();
   };
 
   useEffect(() => {
@@ -145,7 +147,10 @@ function MenuItems({ isOpen = true }: MenuItemsProps) {
                 icon={item.icon}
                 title={item.label}
                 desc={`Accédez à ${item.label}`}
-                onClick={() => navigate(item.to)}
+                onClick={() => {
+                  navigate(item.to);
+                  onRequestClose();
+                }}
               />
             ))}
           </div>
@@ -163,6 +168,7 @@ function MenuItems({ isOpen = true }: MenuItemsProps) {
                 icon={item.icon}
                 title={item.label}
                 to={item.to}
+                onClick={() => onRequestClose()}
               />
             ))}
           </div>
@@ -180,6 +186,7 @@ function MenuItems({ isOpen = true }: MenuItemsProps) {
                 icon={item.icon}
                 title={item.label}
                 to={item.to}
+                onClick={() => onRequestClose()}
               />
             ))}
           </div>

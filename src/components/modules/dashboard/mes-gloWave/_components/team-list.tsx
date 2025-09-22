@@ -42,7 +42,6 @@ export const TeamList = ({
           count={team.glowavesCount}
           id={team._id}
           glowaveTemplateIdFormat={team.glowaveTemplateId}
-          slug={team.slug}
           selectionMode={selectionMode}
           isSelected={selectedIds.includes(team._id)}
           onToggleSelect={onToggleSelect}
