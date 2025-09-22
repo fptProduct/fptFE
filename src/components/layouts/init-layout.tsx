@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
+import { listenForegroundMessages, requestPermission } from "@/fcm";
 import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
@@ -20,6 +21,17 @@ function InitLayout({ children }: { children: React.ReactNode }) {
       const accessToken = AppActions.getAccessToken();
 
       await delay(1000);
+
+      // create FCM
+      try {
+        const fcmToken = await requestPermission();
+        if (fcmToken) {
+          console.log("FCM initialized successfully");
+        }
+        listenForegroundMessages();
+      } catch (error) {
+        console.error("FCM initialization failed:", error);
+      }
 
       if (accessToken) {
         setAxiosToken(accessToken);
