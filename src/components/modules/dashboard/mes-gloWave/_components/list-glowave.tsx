@@ -39,14 +39,13 @@ const ListGlowave = ({
             avatar={item.avatar}
             name={item.name}
             totalViews={item.totalViews}
-            followersCount={item.followersCount}
+            totalFollowers={item.totalFollowers}
             id={item._id}
             utilisateurs={item.members}
             isSelected={selectedIds.includes(item._id)}
             selectionMode={selectionMode}
             onToggleSelect={onToggleSelect}
             isOnline={item.isPublished}
-            slug={item.slug}
             glowaveIdFormat={item.glowaveId}
           />
         ))}

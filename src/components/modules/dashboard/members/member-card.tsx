@@ -44,6 +44,7 @@ const MemberCard = ({
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [selectedValue, setSelectedValue] = useState(role);
   const [openOption, setOpenOption] = useState(false);
+  const [isUpdatingRole, setIsUpdatingRole] = useState(false);
 
   // Get role of user from API response
   const { user } = useUserStores();
@@ -102,9 +103,19 @@ const MemberCard = ({
       handleError(error);
     }
   };
-  const handleSelect = (value: string) => {
-    setSelectedValue(value);
+  const handleSelect = async (value: string) => {
     setOpenOption(false);
+    if (value === selectedValue) return;
+    try {
+      setIsUpdatingRole(true);
+      await TeamActions.UpdateMember(memberId, { role: value, glowaves: [] });
+      setSelectedValue(value);
+      toast.success("Rôle mis à jour avec succès.");
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsUpdatingRole(false);
+    }
   };
 
   return (
@@ -144,7 +155,7 @@ const MemberCard = ({
             handleSelect={handleSelect}
             className="w-full md:w-[145px]"
             classNameContent="w-[var(--radix-popover-trigger-width)] md:w-[232px]"
-            disabled={!canChangeRole()}
+            disabled={!canChangeRole() || isUpdatingRole}
           />
         </div>
         <ButtonAction

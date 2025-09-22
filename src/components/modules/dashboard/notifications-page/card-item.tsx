@@ -6,9 +6,14 @@ import CardGradient from "@/components/common/card-gradient";
 
 // import CardNotification from "@/components/common/card-notification";
 import { RouteNames } from "@/services/app/route-names";
+import {
+  NOTIFICATION_STATUS,
+  NotificationItem,
+  NotificationStatus,
+} from "@/services/notification/types";
+import { formatDateTime } from "@/utils/format-date-time";
 import { USER_ROLES } from "@/utils/get-role";
 
-import type { Card } from ".";
 import Statistic from "./statistic";
 import TabSuperAdmin from "./tab-super-admin";
 import TabUser from "./tab-user";
@@ -17,32 +22,32 @@ import Tag from "./tag";
 export type CardType = "scheduled" | "draft" | "sent" | "model";
 
 interface CardItemProps {
-  card: Card;
-  type: CardType;
+  card: NotificationItem;
+  type: NotificationStatus;
   tab?: string;
   role?: string;
 }
 
 const cardTypeConfig = {
-  scheduled: {
+  SCHEDULED: {
     icon: "/assets/calendar-icon.svg#id",
     borderColor: "#FF9D0A",
     textColor: "#FF9D0A",
     label: "Programmée",
   },
-  draft: {
+  DRAFT: {
     icon: "/assets/sheet-icon.svg#id",
     borderColor: "#C2A6FF",
     textColor: "#C2A6FF",
     label: "Brouillon",
   },
-  sent: {
+  SENT: {
     icon: "/assets/share-icon.svg#id",
     borderColor: "#10B981",
     textColor: "#10B981",
     label: "Envoyée",
   },
-  model: {
+  MODEL: {
     icon: "/assets/sheet-icon.svg#id",
     borderColor: "#C2A6FF",
     textColor: "#C2A6FF",
@@ -62,17 +67,17 @@ const CardItem = ({
   const handleModifier = (typeModifier: string) => () => {
     if (typeModifier === "push") {
       navigate(`${RouteNames.NotificationPush}?tab=${tab}`, {
-        state: { id: "1", title: card.title, content: card.desc },
+        state: { id: card._id },
       });
     } else {
       navigate(`${RouteNames.NotificationModel}?tab=${tab}`, {
-        state: { id: "1", title: card.title, content: card.desc },
+        state: { id: "1", title: card.title, description: card.description },
       });
     }
   };
 
   return (
-    <CardGradient className="p-3" isDark={type === "sent"}>
+    <CardGradient className="p-3" isDark={type === NOTIFICATION_STATUS.SENT}>
       <div className="flex items-center justify-between">
         <div
           className="flex h-[24px] w-max items-center justify-center gap-x-1 rounded-full border bg-transparent px-2 py-1"
@@ -86,18 +91,21 @@ const CardItem = ({
             {config.label}
           </span>
         </div>
-        {type !== "draft" && (
-          <p className="text-xs font-medium text-lavenderGray">{card.date}</p>
-        )}
+
+        <p className="text-xs font-medium text-lavenderGray">
+          {card.sendAt ? `Propgrammé le ${formatDateTime(card.sendAt)} ` : ""}
+        </p>
       </div>
       <div className="mt-[6px]">
         <h4 className="text-lg font-semibold">{card.title}</h4>
-        <p className="text-sm font-medium text-lavenderGray">{card.desc}</p>
+        <p className="text-sm font-medium text-lavenderGray">
+          {card.description}
+        </p>
       </div>
       {role !== USER_ROLES.SUPER_ADMIN && (
         <div className="mt-[10px] flex items-center justify-end gap-[2px]">
           <span className="text-xs font-medium text-lavenderGray">
-            {card.code}
+            {card.notificationId}
           </span>
           <img src="/assets/list-icon.svg#id" width={12} height={12} />
         </div>
@@ -112,41 +120,38 @@ const CardItem = ({
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <Tag quantity={card.quantity} />
+          <Tag quantity={card.glowaves.length} />
           <div className="text-lavenderGray">
             <Statistic
               icon="/assets/user-icon.svg#id"
-              quantity={card.subscribers}
+              quantity={card.glowaves
+                .map((g) => g.totalFollowers)
+                .reduce((a, b) => a + b, 0)}
             />
           </div>
-          {type == "sent" && (
+          {type == NOTIFICATION_STATUS.SENT && (
             <>
-              <Statistic
-                icon="/assets/arrow-icon.svg#id"
-                quantity={card.shipments || 0}
-              />
-              <Statistic
-                icon="/assets/eye-icon.svg#id"
-                quantity={card.clicks || 0}
-              />
+              <Statistic icon="/assets/arrow-icon.svg#id" quantity={0} />
+              <Statistic icon="/assets/eye-icon.svg#id" quantity={0} />
             </>
           )}
         </div>
       )}
 
-      {type !== "sent" && type !== "model" && (
-        <CommonButton
-          variant="secondary"
-          className="mt-3 w-full"
-          classNameContent="gap-1"
-          onClick={handleModifier("push")}
-        >
-          <AppIcon src="/assets/edit-icon.svg#id" width={18} height={18} />
-          <span className="text-base font-normal">Modifier</span>
-        </CommonButton>
-      )}
+      {type !== NOTIFICATION_STATUS.SENT &&
+        type !== NOTIFICATION_STATUS.MODEL && (
+          <CommonButton
+            variant="secondary"
+            className="mt-3 w-full"
+            classNameContent="gap-1"
+            onClick={handleModifier("push")}
+          >
+            <AppIcon src="/assets/edit-icon.svg#id" width={18} height={18} />
+            <span className="text-base font-normal">Modifier</span>
+          </CommonButton>
+        )}
 
-      {type === "model" && (
+      {type === NOTIFICATION_STATUS.MODEL && (
         <div className="mt-3 flex flex-col gap-3 md:flex-row">
           <CommonButton
             variant="quaternary"

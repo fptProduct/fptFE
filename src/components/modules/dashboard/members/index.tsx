@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
+import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
@@ -15,6 +17,7 @@ import NavBar from "../_components/navbar";
 
 import InviteUser from "./invite-user";
 import MemberCard from "./member-card";
+import RoleInfoCard from "./role-info-card";
 
 interface MemberItem {
   avatar: string;
@@ -35,18 +38,32 @@ const options = [
 ];
 
 const Members = () => {
-  const { control } = useForm();
+  const { control } = useForm<{ search: string }>({
+    defaultValues: { search: "" },
+  });
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const [isOpenInvite, setIsOpenInvite] = useState(false);
   const [members, setMembers] = useState<MemberItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
+
   const handleError = useHandleError();
 
-  useLockScroll(isOpenInvite);
+  const handleIconClick = () => {
+    setIsPopupVisible(true);
+  };
+
+  useLockScroll(isOpenInvite || isPopupVisible);
 
   // fetch members
-  const fetchMembers = async () => {
+  const fetchMembers = async (q?: string) => {
     try {
-      const res = await TeamActions.GetTeamMembers();
+      setIsLoading(true);
+      const res = await TeamActions.GetTeamMembers({
+        glowave: undefined,
+        purpose: undefined,
+        q: q,
+      });
       const mapped: MemberItem[] = (res?.payload || []).map((m) => ({
         avatar: "/assets/avatar.png",
         name: `${m.user.firstName} ${m.user.lastName}`.trim(),
@@ -58,6 +75,8 @@ const Members = () => {
       setMembers(mapped);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -65,6 +84,15 @@ const Members = () => {
     fetchMembers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // debounce search
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value: string) => {
+        fetchMembers(value);
+      }, 400),
+    [],
+  );
 
   return (
     <div className="">
@@ -94,7 +122,8 @@ const Members = () => {
               src="/assets/question-mark-icon.svg#id"
               width={12}
               height={12}
-              className="mt-[1px]"
+              className="mt-[1px] cursor-pointer"
+              onClick={handleIconClick}
             />
           </div>
           <div className="flex flex-1 items-center gap-2">
@@ -106,6 +135,10 @@ const Members = () => {
                   {...field}
                   className="h-[33px] w-full rounded-xl lg:w-[129px]"
                   placeholder="Rechercher"
+                  onChange={(e) => {
+                    field.onChange(e);
+                    debouncedSearch(e.target.value);
+                  }}
                   icon={
                     <AppIcon
                       src="/assets/search-icon.svg#id"
@@ -129,14 +162,22 @@ const Members = () => {
         </div>
 
         <div className="mt-[30px] space-y-3 pb-16 lg:pb-0">
-          {members.map((member) => (
-            <MemberCard
-              key={member.code}
-              {...member}
-              options={options}
-              onDeleteSuccess={fetchMembers}
-            />
-          ))}
+          {isLoading ? (
+            <Loading className="py-6" />
+          ) : members.length === 0 ? (
+            <p className="py-6 text-center text-gray-500">
+              Aucun membre trouvé
+            </p>
+          ) : (
+            members.map((member) => (
+              <MemberCard
+                key={member.code}
+                {...member}
+                options={options}
+                onDeleteSuccess={fetchMembers}
+              />
+            ))
+          )}
         </div>
       </div>
       <Overlay
@@ -150,6 +191,20 @@ const Members = () => {
         onClose={() => setIsOpenInvite(false)}
         onSuccess={fetchMembers}
       />
+
+      {isPopupVisible && (
+        <div
+          className="z-4 fixed inset-0"
+          onClick={() => setIsPopupVisible(false)}
+        >
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <RoleInfoCard onClose={() => setIsPopupVisible(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

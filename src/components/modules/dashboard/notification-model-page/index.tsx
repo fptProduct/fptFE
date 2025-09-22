@@ -16,7 +16,7 @@ import { RouteNames } from "@/services/app/route-names";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
-import SelectAttached from "../_components/select-attached";
+// import SelectAttached from "../_components/select-attached";
 import SelectButton from "../_components/select-button";
 
 import {
@@ -24,11 +24,11 @@ import {
   notificationModelSchema,
 } from "./validate-form-model";
 
-const attached = [
-  { name: "Formation" },
-  { name: "Support" },
-  { name: "Vente" },
-];
+// const attached = [
+//   { name: "Formation" },
+//   { name: "Support" },
+//   { name: "Vente" },
+// ];
 const NotificationModelPage = () => {
   const location = useLocation();
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -181,7 +181,7 @@ const NotificationModelPage = () => {
               }}
               className={cn(openSelect && "pointer-events-none")}
             />
-            <SelectAttached
+            {/* <SelectAttached
               attached={attached}
               className={cn(
                 "absolute top-6 z-50 transition-all duration-300 ease-in-out",
@@ -190,7 +190,7 @@ const NotificationModelPage = () => {
                   : "pointer-events-none opacity-0",
               )}
               onClose={() => setOpenSelect(false)}
-            />
+            /> */}
           </div>
 
           <div className="mt-[25px] flex flex-col space-y-3">

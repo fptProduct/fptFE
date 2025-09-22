@@ -1,0 +1,120 @@
+export const NOTIFICATION_STATUS = {
+  SCHEDULED: "SCHEDULED",
+  DRAFT: "DRAFT",
+  SENT: "SENT",
+  MODEL: "MODEL",
+} as const;
+
+export type NotificationStatus =
+  (typeof NOTIFICATION_STATUS)[keyof typeof NOTIFICATION_STATUS];
+
+export type Sender = "GLOWAVE" | "SYSTEM";
+export type Notification = {
+  _id: string;
+  team: string;
+  glowaves: string[];
+  sender: Sender;
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+export type CreateNotificationRequest = {
+  glowaves: string[];
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt?: string | null;
+};
+
+export type CreateNotificationResponse = {
+  status: number;
+  message: string;
+  payload: Notification;
+};
+
+// get notification
+
+export type Glowave = {
+  _id: string;
+  glowaveId: string;
+  totalFollowers: number;
+};
+
+export type GetNotificationRequest = {
+  q?: string;
+  status: NotificationStatus;
+};
+
+export type NotificationItem = {
+  _id: string;
+  notificationId: string;
+  glowaves: Glowave[];
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+
+export type GetNotificationResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: NotificationItem[];
+    total: number;
+  };
+};
+
+// get notification detail
+export type GlowaveDetail = {
+  _id: string;
+  glowaveId: string;
+  name: string;
+};
+export type PayloadGetNotificationDetail = {
+  _id: string;
+  glowaves: GlowaveDetail[];
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+
+export type GetNotificationDetailResponse = {
+  status: number;
+  message: string;
+  payload: PayloadGetNotificationDetail;
+};
+
+// update notification
+export type PayloadUpdateNotification = {
+  glowaves: string[];
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt?: string;
+};
+export type UpdateNotificationRequest = CreateNotificationRequest;
+
+export type PlayloadUpdateNotificationResponse = {
+  _id: string;
+  team: string;
+  glowaves: GlowaveDetail[];
+  sender: Sender;
+  title: string;
+  description: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+export type UpdateNotificationResponse = {
+  status: number;
+  message: string;
+  payload: PlayloadUpdateNotificationResponse;
+};
+
+// delete notification
+export type DeleteNotificationResponse = {
+  status: number;
+  message: string;
+  payload: string;
+};

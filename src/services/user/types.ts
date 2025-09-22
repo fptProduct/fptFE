@@ -27,12 +27,12 @@ export type IUser = {
 export type IUserUpdate = {
   firstName: string;
   lastName: string;
-  companyName?: string;
-  address?: string;
-  additionalAddress?: string;
-  country?: string;
-  city?: string;
-  postalCode?: string;
+  companyName?: string | null;
+  address?: string | null;
+  additionalAddress?: string | null;
+  country?: string | null;
+  city?: string | null;
+  postalCode?: string | null;
 };
 
 export type BuyMemberShipRequest = {
@@ -69,3 +69,17 @@ export type UpdateEmailResponse = {
   message: string;
   payload: string;
 };
+
+export type NotificationSettingRequest = {
+  glowaveEmail: boolean;
+  glowaveFCM: boolean;
+  adsEmail: boolean;
+  adsFCM: boolean;
+  exchangeEmail: boolean;
+  exchangeFCM: boolean;
+};
+
+export type NotificationSettingResponse = ISuccessApi<{
+  notificationSetting: NotificationSettingRequest;
+  _id: string;
+}>;

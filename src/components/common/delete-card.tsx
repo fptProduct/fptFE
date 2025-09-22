@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 interface DeleteCardProps {
   className?: string;
   onClose?: () => void;
-  handleDelete?: () => void;
+  handleDelete: () => void;
   title: string;
   isCloseButton?: boolean;
 }
@@ -23,10 +23,8 @@ const DeleteCard = ({
   const onDelete = async () => {
     try {
       setIsLoading(true);
-      await handleDelete?.();
+      await handleDelete();
       onClose?.();
-    } catch (error) {
-      console.log(error);
     } finally {
       setIsLoading(false);
     }

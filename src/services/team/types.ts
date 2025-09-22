@@ -20,8 +20,9 @@ export type TeamMember = {
 };
 
 export type TeamMembersRequest = {
-  glowave: string;
-  purpose: string;
+  glowave?: string;
+  purpose?: string;
+  q?: string;
 };
 
 export type TeamMembersResponse = {
@@ -63,6 +64,32 @@ export type InviteMembersResponse = {
   code: number;
   message: string;
   payload: InviteMembersPayload;
+};
+
+// update team members types
+export type UserMember = {
+  _id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  userId: string;
+};
+
+export type UpdateTeamMembersRequest = {
+  role: string;
+  glowaves: string[];
+};
+
+export type UpdateTeamMembersResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: {
+    _id: string;
+    user: UserMember;
+    glowaves: string[];
+    role: string;
+  };
 };
 
 // delete team members types

@@ -1,6 +1,56 @@
+import { useEffect, useRef, useState } from "react";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { UserActions } from "@/services/user/actions";
+import type { NotificationSettingRequest } from "@/services/user/types";
+
 import CardManageNotification from "./card-manage-notification";
 
 const ManageNotificationsPage = () => {
+  const debounceTimerRef = useRef<number | null>(null);
+  const DEBOUNCE_MS = 500;
+  const [settings, setSettings] = useState<NotificationSettingRequest>({
+    glowaveEmail: false,
+    glowaveFCM: false,
+    adsEmail: false,
+    adsFCM: false,
+    exchangeEmail: false,
+    exchangeFCM: false,
+  });
+
+  const handleError = useHandleError();
+
+  const flushSave = async (payload: NotificationSettingRequest) => {
+    try {
+      const res = await UserActions.NotificationSetting(payload);
+      setSettings(res.payload.notificationSetting);
+    } catch (err) {
+      handleError(err);
+    }
+  };
+
+  const scheduleSave = (payload: NotificationSettingRequest) => {
+    if (debounceTimerRef.current) window.clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = window.setTimeout(() => {
+      flushSave(payload);
+    }, DEBOUNCE_MS);
+  };
+
+  const updateSetting = (partial: Partial<NotificationSettingRequest>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...partial };
+      scheduleSave(next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current)
+        window.clearTimeout(debounceTimerRef.current);
+    };
+  }, []);
+
   return (
     <div className="mx-auto mt-8 max-w-[560px]">
       <h4 className="text-xl font-semibold">Notifications</h4>
@@ -13,14 +63,20 @@ const ManageNotificationsPage = () => {
           <CardManageNotification
             title="GloWave News"
             desc="Restez informés des nouveautés et actualités de  GloWave."
+            checked={settings.glowaveEmail}
+            onChange={(v) => updateSetting({ glowaveEmail: v })}
           />
           <CardManageNotification
             title="Parrainage"
             desc="Suivez vos gains et les statuts de vos filleuls."
+            checked={settings.exchangeEmail}
+            onChange={(v) => updateSetting({ exchangeEmail: v })}
           />
           <CardManageNotification
             title="Prospect"
             desc="Soyez immédiatement informé lorsqu’un prospect transmet ses coordonnées."
+            checked={settings.adsEmail}
+            onChange={(v) => updateSetting({ adsEmail: v })}
           />
         </div>
       </div>
@@ -33,18 +89,26 @@ const ManageNotificationsPage = () => {
           <CardManageNotification
             title="GloWave News"
             desc="Restez informés des nouveautés et actualités de  GloWave."
+            checked={settings.glowaveFCM}
+            onChange={(v) => updateSetting({ glowaveFCM: v })}
           />
           <CardManageNotification
             title="Parrainage"
             desc="Suivez vos gains et les statuts de vos filleuls."
+            checked={settings.exchangeFCM}
+            onChange={(v) => updateSetting({ exchangeFCM: v })}
           />
           <CardManageNotification
             title="Prospect"
             desc="Soyez immédiatement informé lorsqu’un prospect transmet ses coordonnées."
+            checked={settings.adsFCM}
+            onChange={(v) => updateSetting({ adsFCM: v })}
           />
           <CardManageNotification
             title="Activité utilisateur"
             desc="Soyez alertés des activités importantes liées à votre compte."
+            checked={settings.exchangeFCM}
+            onChange={(v) => updateSetting({ exchangeFCM: v })}
           />
         </div>
       </div>

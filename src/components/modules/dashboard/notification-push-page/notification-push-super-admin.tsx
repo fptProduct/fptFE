@@ -54,7 +54,7 @@ const NotificationPushSuperAdmin = () => {
     resolver: zodResolver(notificationPushSchema),
     defaultValues: {
       title: location.state?.title || "",
-      content: location.state?.content || "",
+      description: location.state?.content || "",
     },
   });
 
@@ -144,7 +144,7 @@ const NotificationPushSuperAdmin = () => {
           />
 
           <Controller
-            name="content"
+            name="description"
             control={control}
             render={({ field, fieldState: { error } }) => (
               <>
