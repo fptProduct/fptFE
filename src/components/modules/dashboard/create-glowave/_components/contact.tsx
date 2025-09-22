@@ -9,6 +9,7 @@ import LockIcon from "@/assets/lock-red.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 import { NAME_REGEX, PHONE_NUMBER_REGEX } from "@/services/app/regex";
+import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 import { ContactType } from "..";
 
@@ -22,12 +23,6 @@ interface ContactProps {
   };
   onLockToggle?: () => void;
 }
-
-export const optionalEmpty = (schema: z.ZodString) =>
-  z
-    .union([schema, z.literal("")])
-    .transform((v) => (v === "" ? undefined : v))
-    .optional();
 
 export const contactSchema = z.object({
   firstName: optionalEmpty(

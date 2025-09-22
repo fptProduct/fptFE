@@ -19,6 +19,7 @@ import {
 } from "@/services/app/validate";
 import { UserActions } from "@/services/user/actions";
 import { IUserUpdate } from "@/services/user/types";
+import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 interface PopupProfileProps {
   isOpen: boolean;
@@ -28,11 +29,11 @@ interface PopupProfileProps {
 }
 
 export const profileSchema = z.object({
-  address: addressValidate,
-  additionalAddress: additionalAddressValidate,
-  country: countryValidate,
-  city: cityValidate,
-  postalCode: postalCodeValidate,
+  address: optionalEmpty(addressValidate),
+  additionalAddress: optionalEmpty(additionalAddressValidate),
+  country: optionalEmpty(countryValidate),
+  city: optionalEmpty(cityValidate),
+  postalCode: optionalEmpty(postalCodeValidate),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
@@ -64,11 +65,11 @@ const PopupProfile = ({
   const onSubmit = async (data: Profile) => {
     const dataRequest: IUserUpdate = {
       ...basicProfile,
-      address: data.address.trim(),
-      additionalAddress: data.additionalAddress.trim(),
-      country: data.country.trim(),
-      city: data.city.trim(),
-      postalCode: data.postalCode.trim(),
+      address: data.address,
+      additionalAddress: data.additionalAddress,
+      country: data.country,
+      city: data.city,
+      postalCode: data.postalCode,
     };
 
     try {

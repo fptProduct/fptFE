@@ -11,16 +11,17 @@ import {
   lastNameValidate,
   postalCodeValidate,
 } from "@/services/app/validate";
+import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 export const profileSchema = z.object({
   firstName: firstNameValidate,
   lastName: lastNameValidate,
-  companyName: companyNameValidate,
-  address: addressValidate,
-  additionalAddress: additionalAddressValidate,
-  country: countryValidate,
-  city: cityValidate,
-  postalCode: postalCodeValidate,
+  companyName: optionalEmpty(companyNameValidate),
+  address: optionalEmpty(addressValidate),
+  additionalAddress: optionalEmpty(additionalAddressValidate),
+  country: optionalEmpty(countryValidate),
+  city: optionalEmpty(cityValidate),
+  postalCode: optionalEmpty(postalCodeValidate),
 });
 
 export const passwordSchema = z
