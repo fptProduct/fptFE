@@ -10,6 +10,8 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
 import logo from "@/assets/Logo.svg";
+import { requestPermission } from "@/fcm";
+import useHandleError from "@/hooks/use-handle-error";
 import useHandleFormError from "@/hooks/use-handle-form-error";
 import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
@@ -17,6 +19,7 @@ import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { emailValidate } from "@/services/app/validate";
 import { AuthActions } from "@/services/auth/actions";
+import { MessageTopicActions } from "@/services/message-topic/actions";
 import { UserActions } from "@/services/user/actions";
 
 const emailSchema = z.object({
@@ -32,8 +35,9 @@ interface FormEmailProps {
 }
 
 const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
-  const handleError = useHandleFormError();
+  const handleFormError = useHandleFormError();
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const handleError = useHandleError();
 
   const {
     control,
@@ -67,7 +71,7 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
         form.setValue("email", getValues("email").trim());
         setIsVerification(true);
       } catch (error: any) {
-        handleError(form as any, error);
+        handleFormError(form as any, error);
       }
     }
   };
@@ -90,8 +94,18 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       } else {
         navigate(RouteNames.DashBoard, { replace: true });
       }
+
+      const fcmToken = await requestPermission();
+
+      if (fcmToken) {
+        try {
+          await MessageTopicActions.SubscribeMessageTopic(fcmToken);
+        } catch (error) {
+          handleError(error);
+        }
+      }
     } catch (error: any) {
-      handleError(form as any, error);
+      handleFormError(form as any, error);
     }
   };
 
