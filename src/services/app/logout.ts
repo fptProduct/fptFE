@@ -1,12 +1,16 @@
+import { requestPermission } from "@/fcm";
 import { setAxiosToken } from "@/lib/axios";
 
+import { MessageTopicActions } from "../message-topic/actions";
 import { UserActions } from "../user/actions";
 
-import { AppActions } from "./actions";
+export const Logout = async () => {
+  const fcmToken = await requestPermission();
 
-export const Logout = () => {
+  if (fcmToken) {
+    await MessageTopicActions.UnSubscribeMessageTopic(fcmToken);
+  }
+
   setAxiosToken("");
-
-  AppActions.logout();
   UserActions.Logout();
 };

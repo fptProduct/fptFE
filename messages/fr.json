@@ -142,5 +142,6 @@
   "AUTHORIZATION_REQUIRED": "Veuillez vous connecter pour continuer",
   "USER_ALREADY_JOIN_TEAM": "L'utilisateur a déjà rejoint l'équipe",
   "USER_ALREADY_TEAM_MEMBER_OTHER_TEAM": "L'utilisateur est déjà membre d'une autre équipe",
-  "CANNOT_DELETE_YOURSELF": "Vous ne pouvez pas vous supprimer"
+  "CANNOT_DELETE_YOURSELF": "Vous ne pouvez pas vous supprimer",
+  "NOT_PERMISSION_TO_DELETE_LEAD": "Vous n’avez pas l’autorisation de supprimer ce prospect"
 }

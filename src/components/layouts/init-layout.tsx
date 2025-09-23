@@ -1,15 +1,19 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
+import { listenForegroundMessages, requestPermission } from "@/fcm";
+import useHandleError from "@/hooks/use-handle-error";
 import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
 import { useAppStore } from "@/services/app/stores";
+import { MessageTopicActions } from "@/services/message-topic/actions";
 import { UserActions } from "@/services/user/actions";
 import { delay } from "@/utils";
 
 function InitLayout({ children }: { children: React.ReactNode }) {
   const [searchParams] = useSearchParams();
+  const handleError = useHandleError();
 
   const { status } = useAppStore();
 
@@ -21,8 +25,20 @@ function InitLayout({ children }: { children: React.ReactNode }) {
 
       await delay(1000);
 
+      // create FCM
+
       if (accessToken) {
         setAxiosToken(accessToken);
+        const fcmToken = await requestPermission();
+
+        if (fcmToken) {
+          try {
+            await MessageTopicActions.SubscribeMessageTopic(fcmToken);
+          } catch (error) {
+            handleError(error);
+          }
+        }
+        listenForegroundMessages();
 
         UserActions.GetMe()
           .then((r) => UserActions.setState({ user: r.payload }))
