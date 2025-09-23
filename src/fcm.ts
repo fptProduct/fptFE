@@ -1,6 +1,5 @@
 import { deleteToken, getToken } from "firebase/messaging";
 
-// import { MessageTopicActions } from "./services/message-topic/actions";
 import { messaging } from "./firebase";
 
 export async function requestPermission() {
@@ -17,7 +16,6 @@ export async function requestPermission() {
       serviceWorkerRegistration: registration,
     });
 
-    console.log("FCM Token:", token);
     return token;
   } else {
     console.warn("Notification permission not granted.");

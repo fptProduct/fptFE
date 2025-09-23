@@ -8,9 +8,9 @@ import CloseButton from "@/components/common/close-button";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
+import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
-import { UserActions } from "@/services/user/actions";
 
 import PackProgress from "./pack-progress";
 import ProfileChoice from "./profile-choice";
@@ -113,7 +113,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   useLockScroll(isOpen || isShowSubscription);
 
   const handleLogout = () => {
-    UserActions.Logout();
+    Logout();
     navigate(RouteNames.SignIn);
     onRequestClose();
   };

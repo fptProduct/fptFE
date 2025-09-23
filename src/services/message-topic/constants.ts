@@ -1,3 +1,4 @@
 export const MesageTopicEndPoints = {
-  GetMessageTopic: "/client/message-topic",
+  SubscribeMessageTopic: "/client/message-topic/subscribe",
+  UnSubscribeMessageTopic: "/client/message-topic/unsubscribe",
 };

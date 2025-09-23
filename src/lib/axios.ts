@@ -8,6 +8,11 @@ const axios = Axios.create({
   baseURL: import.meta.env.VITE_PUBLIC_API_URL,
 });
 
+// Separate Axios instance WITHOUT 401 interceptor for logout to avoid infinite loop
+export const axiosWithoutInterceptor = Axios.create({
+  baseURL: import.meta.env.VITE_PUBLIC_API_URL,
+});
+
 axios.interceptors.response.use(
   (response) => response,
   (error) => {
