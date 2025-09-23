@@ -19,6 +19,7 @@ import { getColorScheme } from "@/utils/colorScheme";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
+import NotificationPopup from "../dashboard/create-glowave/_components/notification-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
 
@@ -37,6 +38,7 @@ const InfoPage = () => {
   const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isNotificationPopup, setIsNotificationPopup] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -159,9 +161,28 @@ const InfoPage = () => {
             textMain,
           )}
         >
-          <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
-            <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
-          </button>
+          <div className="relative">
+            <button
+              className={cn(
+                "rounded-full border p-2",
+                btnBg,
+                borderDark,
+                isNotificationPopup && "pointer-events-none",
+              )}
+              onClick={() => setIsNotificationPopup(true)}
+            >
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+            </button>
+
+            {isNotificationPopup && (
+              <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
+                <NotificationPopup
+                  onClose={() => setIsNotificationPopup(false)}
+                />
+              </div>
+            )}
+          </div>
+
           <div className="relative">
             <button
               className={cn(
