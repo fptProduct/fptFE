@@ -15,11 +15,14 @@ import {
   SocialNetworkDetail,
   WidgetDetail,
 } from "@/services/glowave/types";
+import { UserActions } from "@/services/user/actions";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
-import NotificationPopup from "../dashboard/create-glowave/_components/notification-popup";
+import NotificationPopup, {
+  NotificationItemFormat,
+} from "../dashboard/create-glowave/_components/notification-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
 
@@ -64,6 +67,10 @@ const InfoPage = () => {
   const [appName, setAppName] = useState("");
   const [isFollowing, setIsFollowing] = useState<boolean | undefined>(false);
   const [contact, setContact] = useState<Contact | null>(null);
+  const [notifications, setNotifications] = useState<NotificationItemFormat[]>(
+    [],
+  );
+  const [totalNotification, setTotalNotification] = useState(0);
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -95,6 +102,26 @@ const InfoPage = () => {
       }
     };
 
+    const fetchGetNotification = async () => {
+      try {
+        const res = await UserActions.GetNotifications(id as string);
+        setNotifications(
+          res.payload.data.map((item) => ({
+            id: item._id,
+            title: item.notification.title,
+            description: item.notification.description,
+            timestamp: item.notification.sentAt,
+            isRead: item.isRead,
+          })),
+        );
+        setTotalNotification(res.payload.total);
+      } catch (error: any) {
+        handleError(error);
+      }
+    };
+
+    fetchGetNotification();
+
     fetchGlowaveDetail();
   }, []);
 
@@ -105,16 +132,11 @@ const InfoPage = () => {
     const queryParams = new URLSearchParams({
       mode: "glowave",
       edit: "true",
-      glowave_id: basicInfo.slug,
+      glowave_id: basicInfo._id,
     });
 
     navigate(
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
-      {
-        state: {
-          glowaveId: basicInfo._id,
-        },
-      },
     );
   };
 
@@ -174,9 +196,21 @@ const InfoPage = () => {
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
             </button>
 
+            {totalNotification > 0 && (
+              <div
+                className={cn(
+                  "bg-crimsonBloom absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full text-xs text-white",
+                  totalNotification > 9 && "-right-2 -top-2 size-5",
+                )}
+              >
+                {totalNotification > 9 ? "9+" : totalNotification}
+              </div>
+            )}
+
             {isNotificationPopup && (
               <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
                 <NotificationPopup
+                  notifications={notifications}
                   onClose={() => setIsNotificationPopup(false)}
                 />
               </div>

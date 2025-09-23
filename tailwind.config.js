@@ -74,6 +74,7 @@ export default {
         glassWhite: "#FFFFFF0D",
         borderImg: "#FFFFFF26",
         plachorderBackground: "#FFFFFF73",
+        crimsonBloom: "#E11D48",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

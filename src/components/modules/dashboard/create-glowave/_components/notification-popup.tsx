@@ -5,51 +5,27 @@ import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
 
+export type NotificationItemFormat = {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  isRead: boolean;
+};
+
 interface NotificationPopupProps {
+  notifications: NotificationItemFormat[];
   onClose: () => void;
 }
 
-interface NotificationItem {
-  id: string;
-  title: string;
-  content: string;
-  timestamp: string;
-  isRead: boolean;
-}
-
-const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
+const NotificationPopup = ({
+  onClose,
+  notifications,
+}: NotificationPopupProps) => {
   const notificationRef = useRef<HTMLDivElement>(null);
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
   }>({});
-
-  // Mock notification data matching the image
-  const notifications: NotificationItem[] = [
-    {
-      id: "1",
-      title: "Titre notification 1",
-      content:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-      timestamp: "il y a 10 minutes",
-      isRead: false,
-    },
-    {
-      id: "2",
-      title: "Titre notification 2",
-      content:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-      timestamp: "il y a 1 heure",
-      isRead: true,
-    },
-    {
-      id: "3",
-      title: "Titre notification 3",
-      content:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-      timestamp: "il y a 2 heures",
-      isRead: false,
-    },
-  ];
 
   useClickOutside(notificationRef, onClose);
 
@@ -122,7 +98,7 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
                     }}
                   >
                     <p className="text-sm text-white/30">
-                      {notification.content}
+                      {notification.description}
                     </p>
                     <p className="text-[10px] font-medium text-white/30">
                       {notification.timestamp}
@@ -138,7 +114,11 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
       {/* Fixed Footer */}
       <div className="border-t border-white/10 p-3">
         <button
-          onClick={handleDisableNotifications}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDisableNotifications();
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
           className="text-sm font-medium text-white/30 underline"
         >
           Désactiver les notifications

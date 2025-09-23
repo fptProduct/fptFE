@@ -1,4 +1,5 @@
 import type { ISuccessApi } from "../app/types";
+import { Sender } from "../notification/types";
 
 export type IUserResponse = ISuccessApi<IUser>;
 
@@ -83,3 +84,32 @@ export type NotificationSettingResponse = ISuccessApi<{
   notificationSetting: NotificationSettingRequest;
   _id: string;
 }>;
+
+// get Notication
+
+export type NotificationItem = {
+  _id: string;
+  notification: {
+    _id: string;
+    glowaves: string[];
+    sender: Sender;
+    title: string;
+    description: string;
+    sentAt: string;
+  };
+  isRead: boolean;
+};
+
+// export type GetNotificationRequest = {
+//   limit: number;
+//   page: number;
+//   glowave: string;
+// };
+export type GetNotificationResponse = {
+  status: boolean;
+  message: string;
+  payload: {
+    data: NotificationItem[];
+    total: number;
+  };
+};
