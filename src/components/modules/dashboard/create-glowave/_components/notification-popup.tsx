@@ -66,12 +66,12 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
   };
 
   return (
-    <div
-      className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md"
-      onClick={(e) => e.stopPropagation()}
-    >
+    <div className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md">
       {/* Header */}
-      <div className="flex items-center justify-between p-3">
+      <div
+        className="flex items-center justify-between p-3"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         <p className="text-base font-medium text-white">Notifications</p>
         <CloseButton
           onClose={onClose}
