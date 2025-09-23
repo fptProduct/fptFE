@@ -8,6 +8,7 @@ import {
   BuyMemberShipRequest,
   BuyMemberShipResponse,
   DeleteUserResponse,
+  GetNotificationResponse,
   IUserResponse,
   IUserUpdate,
   NotificationSettingRequest,
@@ -65,6 +66,20 @@ export const UserActions = {
     const res = await axios.put<NotificationSettingResponse>(
       UserEndPoints.NotificationSetting,
       data,
+    );
+    return res.data;
+  },
+
+  GetNotifications: async (glowaveId: string) => {
+    const res = await axios.get<GetNotificationResponse>(
+      UserEndPoints.GetNotifications,
+      {
+        params: {
+          limit: 40,
+          page: 1,
+          glowave: glowaveId,
+        },
+      },
     );
     return res.data;
   },
