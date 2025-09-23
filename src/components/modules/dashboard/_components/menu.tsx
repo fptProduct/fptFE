@@ -18,7 +18,7 @@ import ProfileChoice from "./profile-choice";
 const MENU_ITEMS = [
   {
     to: RouteNames.Prospects,
-    icon: "/assets/prospects-icon.svg",
+    icon: "/assets/prospects-icon.svg#id",
     label: "Prospects",
     alt: "Prospects",
   },
@@ -130,7 +130,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
 
       <div className="border"></div>
 
-      <div className="p-4">
+      <div className="mb-16 p-4">
         <PackProgress
           current={usedGlowaves}
           total={totalGlowaves}
@@ -159,7 +159,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
         <div className="border"></div>
 
         <div className="py-4">
-          <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
+          <h5 className="text-sm font-medium text-lavenderGray">Compte</h5>
 
           <div className="flex flex-col gap-2 pt-2">
             {MENU_ITEMS_ACCOUNT.map((item) => (
@@ -177,7 +177,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
         <div className="border"></div>
 
         <div className="py-4">
-          <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
+          <h5 className="text-sm font-medium text-lavenderGray">Support</h5>
 
           <div className="flex flex-col gap-2 pt-2">
             {MENU_ITEMS_SUPPORT.map((item) => (

@@ -2,6 +2,7 @@ import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import PushTestPage from "../../push-test";
 import NavBar from "../_components/navbar";
 
 import Historical from "./historical";
@@ -77,6 +78,7 @@ const Sponsorship = () => {
           <p className="text-sm font-medium text-lavenderGray">
             Gérer vos parrainages et votre cagnotte
           </p>
+          <PushTestPage />
         </div>
 
         <WalletCard />
