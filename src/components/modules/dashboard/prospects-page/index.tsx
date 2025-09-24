@@ -397,7 +397,12 @@ const ProspectsPage = () => {
         </Table>
       </div>
 
-      <div className="mt-[58px] bg-blackViolet pb-14 xl:mt-[103px] xl:pb-0">
+      <div
+        className={cn(
+          "mt-[58px] bg-blackViolet lg:pb-0 xl:mt-[103px]",
+          data.length === 20 && "pb-14",
+        )}
+      >
         <TableData
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}
