@@ -1,3 +1,5 @@
+import Pagination from "@/components/common/pagination";
+
 import type { Glowave } from "@/services/glowave/types";
 
 import ListGlowave from "./list-glowave";
@@ -10,6 +12,13 @@ interface MesGlowavesProps {
   glowaveOffline: Glowave[] | null;
   isLoadingOnline: boolean;
   isLoadingOffline: boolean;
+  // Pagination props
+  currentPageOnline: number;
+  currentPageOffline: number;
+  totalPagesOnline: number;
+  totalPagesOffline: number;
+  onPageChangeOnline: (page: number) => void;
+  onPageChangeOffline: (page: number) => void;
 }
 
 const MesGlowaves = ({
@@ -20,6 +29,12 @@ const MesGlowaves = ({
   glowaveOffline,
   isLoadingOnline,
   isLoadingOffline,
+  currentPageOnline,
+  currentPageOffline,
+  totalPagesOnline,
+  totalPagesOffline,
+  onPageChangeOnline,
+  onPageChangeOffline,
 }: MesGlowavesProps) => {
   return (
     <div className="flex w-full flex-col gap-6 lg:mt-9">
@@ -34,6 +49,16 @@ const MesGlowaves = ({
           selectedIds={selectedIds}
           onToggleSelect={onToggleSelect}
         />
+        {/* Online Pagination */}
+        {totalPagesOnline > 0 && (
+          <div className="flex items-center justify-center px-4 py-2">
+            <Pagination
+              currentPage={currentPageOnline}
+              totalPages={totalPagesOnline}
+              onPageChange={onPageChangeOnline}
+            />
+          </div>
+        )}
       </div>
 
       {/* Offline*/}
@@ -47,6 +72,16 @@ const MesGlowaves = ({
           selectedIds={selectedIds}
           onToggleSelect={onToggleSelect}
         />
+        {/* Offline Pagination */}
+        {totalPagesOffline > 0 && (
+          <div className="flex items-center justify-center px-4 py-2">
+            <Pagination
+              currentPage={currentPageOffline}
+              totalPages={totalPagesOffline}
+              onPageChange={onPageChangeOffline}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

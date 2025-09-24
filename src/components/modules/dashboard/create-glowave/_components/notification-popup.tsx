@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
+import useHandleError from "@/hooks/use-handle-error";
+import { UserActions } from "@/services/user/actions";
 
 export type NotificationItemFormat = {
   id: string;
@@ -14,19 +16,47 @@ export type NotificationItemFormat = {
 };
 
 interface NotificationPopupProps {
-  notifications: NotificationItemFormat[];
+  id: string;
   onClose: () => void;
 }
 
-const NotificationPopup = ({
-  onClose,
-  notifications,
-}: NotificationPopupProps) => {
+// Mock notification data matching the image
+const notificationsData: NotificationItemFormat[] = [
+  {
+    id: "1",
+    title: "Titre notification 1",
+    description:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
+    timestamp: "il y a 10 minutes",
+    isRead: false,
+  },
+  {
+    id: "2",
+    title: "Titre notification 2",
+    description:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
+    timestamp: "il y a 1 heure",
+    isRead: true,
+  },
+  {
+    id: "3",
+    title: "Titre notification 3",
+    description:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
+    timestamp: "il y a 2 heures",
+    isRead: false,
+  },
+];
+
+const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
+  const handleError = useHandleError();
   const notificationRef = useRef<HTMLDivElement>(null);
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
   }>({});
-
+  const [notifications, setNotifications] = useState<NotificationItemFormat[]>(
+    [],
+  );
   useClickOutside(notificationRef, onClose);
 
   const handleDisableNotifications = () => {
@@ -40,6 +70,31 @@ const NotificationPopup = ({
       [notificationId]: !prev[notificationId],
     }));
   };
+
+  useEffect(() => {
+    const fetchGetNotification = async () => {
+      try {
+        const res = await UserActions.GetNotifications(id as string);
+        setNotifications(
+          res.payload.data.map((item) => ({
+            id: item._id,
+            title: item.notification.title,
+            description: item.notification.description,
+            timestamp: item.notification.sentAt,
+            isRead: item.isRead,
+          })),
+        );
+      } catch (error: any) {
+        handleError(error);
+      }
+    };
+
+    if (id) {
+      fetchGetNotification();
+    } else {
+      setNotifications(notificationsData);
+    }
+  }, []);
 
   return (
     <div className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md">

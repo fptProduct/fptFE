@@ -60,7 +60,7 @@ const tabs = [
   { id: "model" as TabType, label: "Mes modèles" },
 ];
 
-const LIMIT = 40;
+const LIMIT = 9;
 const IS_ONLINE = true;
 const IS_OFFLINE = false;
 const IS_PUBLISHED = true;
@@ -70,15 +70,29 @@ const MesGloWare = () => {
   const { setGlowaves } = useMembershipStore();
   const handleError = useHandleError();
 
-  const [glowaveOnline, setGlowaveOnline] = useState<Glowave[] | null>(null);
-  const [glowaveOffline, setGlowaveOffline] = useState<Glowave[] | null>(null);
+  const [glowaveOnline, setGlowaveOnline] = useState({
+    data: [] as Glowave[],
+    totalPages: 0,
+  });
+  const [glowaveOffline, setGlowaveOffline] = useState({
+    data: [] as Glowave[],
+    totalPages: 0,
+  });
   const [isLoadingOnline, setIsLoadingOnline] = useState(false);
   const [isLoadingOffline, setIsLoadingOffline] = useState(false);
+
+  // Pagination states
+  const [currentPageOnline, setCurrentPageOnline] = useState(1);
+  const [currentPageOffline, setCurrentPageOffline] = useState(1);
 
   const [glowaveTemplates, setGlowaveTemplates] = useState<GlowaveTemplates[]>(
     [],
   );
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
+
+  // Template pagination states
+  const [currentPageTemplates, setCurrentPageTemplates] = useState(1);
+  const [totalPagesTemplates, setTotalPagesTemplates] = useState(0);
 
   const { usedGlowaves, totalGlowaves } = useMembershipStore();
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -107,10 +121,8 @@ const MesGloWare = () => {
     },
   });
 
-  const page = 1;
-
   // Fetch glowaves (online/offline/templates)
-  const fetchGlowaveOnline = async (q: string) => {
+  const fetchGlowaveOnline = async (q: string, page: number = 1) => {
     const dataRequest: GetGlowaveRequest = {
       limit: LIMIT,
       page,
@@ -120,7 +132,10 @@ const MesGloWare = () => {
     try {
       setIsLoadingOnline(true);
       const res = await GlowaveActions.GetGlowave(dataRequest);
-      setGlowaveOnline(res.payload.data);
+      setGlowaveOnline({
+        data: res.payload.data,
+        totalPages: Math.ceil(res.payload.total / LIMIT),
+      });
     } catch (error) {
       handleError(error);
     } finally {
@@ -128,7 +143,7 @@ const MesGloWare = () => {
     }
   };
 
-  const fetchGlowaveOffline = async (q: string) => {
+  const fetchGlowaveOffline = async (q: string, page: number = 1) => {
     const dataRequest: GetGlowaveRequest = {
       limit: LIMIT,
       page,
@@ -138,7 +153,10 @@ const MesGloWare = () => {
     try {
       setIsLoadingOffline(true);
       const res = await GlowaveActions.GetGlowave(dataRequest);
-      setGlowaveOffline(res.payload.data);
+      setGlowaveOffline({
+        data: res.payload.data,
+        totalPages: Math.ceil(res.payload.total / LIMIT),
+      });
     } catch (error) {
       handleError(error);
     } finally {
@@ -146,7 +164,7 @@ const MesGloWare = () => {
     }
   };
 
-  const fetchGlowaveTemplates = async (q: string) => {
+  const fetchGlowaveTemplates = async (q: string, page: number = 1) => {
     const dataRequest: GetGlowaveRequest = {
       limit: LIMIT,
       page,
@@ -157,6 +175,7 @@ const MesGloWare = () => {
       setIsLoadingTemplates(true);
       const res = await GlowaveActions.GetGlowaveTemplates(dataRequest);
       setGlowaveTemplates(res.payload.data);
+      setTotalPagesTemplates(Math.ceil(res.payload.total / LIMIT));
     } catch (error) {
       handleError(error);
     } finally {
@@ -169,10 +188,13 @@ const MesGloWare = () => {
     () =>
       debounce((value: string) => {
         if (activeTab === "glowave") {
-          fetchGlowaveOnline(value);
-          fetchGlowaveOffline(value);
+          setCurrentPageOnline(1);
+          setCurrentPageOffline(1);
+          fetchGlowaveOnline(value, 1);
+          fetchGlowaveOffline(value, 1);
         } else {
-          fetchGlowaveTemplates(value);
+          setCurrentPageTemplates(1);
+          fetchGlowaveTemplates(value, 1);
         }
       }, 400),
     [activeTab],
@@ -181,10 +203,13 @@ const MesGloWare = () => {
   // Initial fetch on mount
   React.useEffect(() => {
     if (activeTab === "glowave") {
-      fetchGlowaveOnline("");
-      fetchGlowaveOffline("");
+      setCurrentPageOnline(1);
+      setCurrentPageOffline(1);
+      fetchGlowaveOnline("", 1);
+      fetchGlowaveOffline("", 1);
     } else {
-      fetchGlowaveTemplates("");
+      setCurrentPageTemplates(1);
+      fetchGlowaveTemplates("", 1);
     }
   }, [activeTab]);
 
@@ -200,8 +225,8 @@ const MesGloWare = () => {
         toast.success("Suppression réussie");
         setSelectedItems([]);
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        fetchGlowaveOnline("");
-        fetchGlowaveOffline("");
+        fetchGlowaveOnline("", currentPageOnline);
+        fetchGlowaveOffline("", currentPageOffline);
       } catch (error) {
         handleError(error);
       }
@@ -230,8 +255,8 @@ const MesGloWare = () => {
         });
         toast.success("Duplication réussie");
         setSelectedItems([]);
-        fetchGlowaveOnline("");
-        fetchGlowaveOffline("");
+        fetchGlowaveOnline("", currentPageOnline);
+        fetchGlowaveOffline("", currentPageOffline);
       } catch (error) {
         handleError(error);
       }
@@ -243,7 +268,7 @@ const MesGloWare = () => {
         });
         toast.success("Modèle dupliqué avec succès");
         setSelectedItems([]);
-        fetchGlowaveTemplates("");
+        fetchGlowaveTemplates("", currentPageTemplates);
       } catch (error) {
         handleError(error);
       }
@@ -265,8 +290,8 @@ const MesGloWare = () => {
   const handleSelectAll = () => {
     if (activeTab === "glowave") {
       const allIds = [
-        ...(glowaveOnline || []).map((g) => g._id),
-        ...(glowaveOffline || []).map((g) => g._id),
+        ...(glowaveOnline.data || []).map((g) => g._id),
+        ...(glowaveOffline.data || []).map((g) => g._id),
       ];
       setSelectedItems((prev) => (prev.length === allIds.length ? [] : allIds));
     } else {
@@ -280,6 +305,28 @@ const MesGloWare = () => {
     setSelectedItems((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
+  };
+
+  // Pagination handlers
+  const onPageChangeOnline = (page: number) => {
+    setCurrentPageOnline(page);
+    // Get current search value from form
+    const searchValue = control._formValues?.search || "";
+    fetchGlowaveOnline(searchValue, page);
+  };
+
+  const onPageChangeOffline = (page: number) => {
+    setCurrentPageOffline(page);
+    // Get current search value from form
+    const searchValue = control._formValues?.search || "";
+    fetchGlowaveOffline(searchValue, page);
+  };
+
+  const onPageChangeTemplates = (page: number) => {
+    setCurrentPageTemplates(page);
+    // Get current search value from form
+    const searchValue = control._formValues?.search || "";
+    fetchGlowaveTemplates(searchValue, page);
   };
 
   useLockScroll(isSelectPopupOpen || isShowSubscription);
@@ -478,20 +525,31 @@ const MesGloWare = () => {
             selectionMode={showSelectionBar}
             selectedIds={selectedItems}
             onToggleSelect={toggleSelect}
-            glowaveOnline={glowaveOnline}
-            glowaveOffline={glowaveOffline}
+            glowaveOnline={glowaveOnline.data}
+            glowaveOffline={glowaveOffline.data}
             isLoadingOnline={isLoadingOnline}
             isLoadingOffline={isLoadingOffline}
+            currentPageOnline={currentPageOnline}
+            currentPageOffline={currentPageOffline}
+            totalPagesOnline={glowaveOnline.totalPages}
+            totalPagesOffline={glowaveOffline.totalPages}
+            onPageChangeOnline={onPageChangeOnline}
+            onPageChangeOffline={onPageChangeOffline}
           />
         ) : (
           <div className="mt-9">
             <TeamList
               glowaveTemplates={glowaveTemplates}
-              fetchGlowaveTemplates={() => fetchGlowaveTemplates("")}
+              fetchGlowaveTemplates={() =>
+                fetchGlowaveTemplates("", currentPageTemplates)
+              }
               isLoadingTemplates={isLoadingTemplates}
               selectionMode={showSelectionBar}
               selectedIds={selectedItems}
               onToggleSelect={toggleSelect}
+              currentPage={currentPageTemplates}
+              totalPages={totalPagesTemplates}
+              onPageChange={onPageChangeTemplates}
             />
           </div>
         )}
