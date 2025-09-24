@@ -8,6 +8,7 @@ import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
@@ -16,6 +17,7 @@ import {
   WidgetDetail,
 } from "@/services/glowave/types";
 import { UserActions } from "@/services/user/actions";
+import { disconnectSocket, initSocket } from "@/socket";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
@@ -121,8 +123,19 @@ const InfoPage = () => {
     };
 
     fetchGetNotification();
-
     fetchGlowaveDetail();
+
+    const token = AppActions.getAccessToken();
+
+    const socket = initSocket();
+
+    socket.emit("subscribe", {
+      token: token,
+    });
+
+    return () => {
+      disconnectSocket();
+    };
   }, []);
 
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
@@ -199,7 +212,7 @@ const InfoPage = () => {
             {totalNotification > 0 && (
               <div
                 className={cn(
-                  "bg-crimsonBloom absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full text-xs text-white",
+                  "absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white",
                   totalNotification > 9 && "-right-2 -top-2 size-5",
                 )}
               >
@@ -276,9 +289,8 @@ const InfoPage = () => {
               )}
             >
               {socialNetworks.slice(0, 5).map((item) => (
-                <a href={item.value} target="_blank">
+                <a href={item.value} target="_blank" key={item.icon.name}>
                   <img
-                    key={item.icon.name}
                     src={item.icon.image}
                     alt={item.icon.name}
                     className="size-5"
