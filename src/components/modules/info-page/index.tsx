@@ -133,6 +133,10 @@ const InfoPage = () => {
       token: token,
     });
 
+    socket.on("unread_notification", (newCount: number) => {
+      setTotalNotification(newCount);
+    });
+
     return () => {
       disconnectSocket();
     };
