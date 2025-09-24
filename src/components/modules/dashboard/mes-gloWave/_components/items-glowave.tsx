@@ -97,11 +97,11 @@ const GloWaveItem = ({
           {/* avatar infor */}
           <div className="flex-col gap-3 md:flex md:flex-row md:gap-4">
             {/* avatar */}
-            <div className="w-full md:size-20">
+            <div className="h-[459px] w-full shrink-0 sm:h-[250px] md:size-20">
               <img
                 src={avatar || IMAGE_DEFAULT}
                 alt={name}
-                className="size-full rounded-[14px] border border-solid border-borderImg object-cover md:size-full"
+                className="size-full rounded-[14px] border border-solid border-borderImg object-cover"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = IMAGE_DEFAULT;
