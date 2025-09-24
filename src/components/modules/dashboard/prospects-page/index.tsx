@@ -58,7 +58,7 @@ const fromDefault = new Date(
 
 const toDefault = new Date().toISOString();
 
-const PAGE_SIZE = 3;
+const PAGE_SIZE = 20;
 
 const ProspectsPage = () => {
   const { control } = useForm();
