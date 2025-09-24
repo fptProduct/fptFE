@@ -11,9 +11,7 @@ import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
-import NotificationPopup, {
-  NotificationItemFormat,
-} from "./notification-popup";
+import NotificationPopup from "./notification-popup";
 import QrPopup from "./qr-popup";
 
 interface IphoneLayoutProps {
@@ -37,34 +35,6 @@ interface IphoneLayoutProps {
   widgetTextColor?: string;
   id: string;
 }
-
-// Mock notification data matching the image
-const notifications: NotificationItemFormat[] = [
-  {
-    id: "1",
-    title: "Titre notification 1",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 10 minutes",
-    isRead: false,
-  },
-  {
-    id: "2",
-    title: "Titre notification 2",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 1 heure",
-    isRead: true,
-  },
-  {
-    id: "3",
-    title: "Titre notification 3",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 2 heures",
-    isRead: false,
-  },
-];
 
 const IphoneLayout = ({
   name = "Votre titre de l'application",
@@ -130,7 +100,7 @@ const IphoneLayout = ({
             >
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
 
-              <div className="bg-crimsonBloom absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full text-xs text-white">
+              <div className="absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white">
                 3
               </div>
             </button>
@@ -324,7 +294,7 @@ const IphoneLayout = ({
         {isNotificationPopup && (
           <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
             <NotificationPopup
-              notifications={notifications}
+              id={""}
               onClose={() => setIsNotificationPopup(false)}
             />
           </div>
