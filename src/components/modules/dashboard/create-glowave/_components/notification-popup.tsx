@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
 import useHandleError from "@/hooks/use-handle-error";
+import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
+import { timeAgo } from "@/utils/format-date-time";
 
 export type NotificationItemFormat = {
   id: string;
@@ -50,6 +53,7 @@ const notificationsData: NotificationItemFormat[] = [
 
 const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const handleError = useHandleError();
+  const navigate = useNavigate();
   const notificationRef = useRef<HTMLDivElement>(null);
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
@@ -60,8 +64,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   useClickOutside(notificationRef, onClose);
 
   const handleDisableNotifications = () => {
-    // Handle disable notifications action
-    console.log("Disable notifications");
+    navigate(RouteNames.ManageNotifications);
   };
 
   const handleToggle = (notificationId: string) => {
@@ -80,7 +83,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
             id: item._id,
             title: item.notification.title,
             description: item.notification.description,
-            timestamp: item.notification.sentAt,
+            timestamp: item.notification.sendAt,
             isRead: item.isRead,
           })),
         );
@@ -156,7 +159,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
                       {notification.description}
                     </p>
                     <p className="text-[10px] font-medium text-white/30">
-                      {notification.timestamp}
+                      {timeAgo(notification.timestamp)}
                     </p>
                   </motion.div>
                 )}

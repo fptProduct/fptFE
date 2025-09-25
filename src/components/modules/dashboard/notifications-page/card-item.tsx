@@ -66,9 +66,11 @@ const CardItem = ({
 
   const handleModifier = (typeModifier: string) => () => {
     if (typeModifier === "push") {
-      navigate(`${RouteNames.NotificationPush}?tab=${tab}`, {
-        state: { id: card._id },
+      const queryParams = new URLSearchParams({
+        tab: tab || "notification",
+        notification_id: card._id,
       });
+      navigate(`${RouteNames.NotificationPush}?${queryParams.toString()}`);
     } else {
       navigate(`${RouteNames.NotificationModel}?tab=${tab}`, {
         state: { id: "1", title: card.title, description: card.description },
