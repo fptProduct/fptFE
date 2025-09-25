@@ -23,6 +23,10 @@ export type IUser = {
   team: string;
   userId: string;
   role: string;
+  totalGlowaveCreated: number;
+  notificationCreated: number;
+  totalGlowaveTemplateCreated: number;
+  notificationUnreadCount: number;
 };
 
 export type IUserUpdate = {
