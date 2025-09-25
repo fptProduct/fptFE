@@ -70,7 +70,7 @@ export const UserActions = {
     return res.data;
   },
 
-  GetNotifications: async (glowaveId: string) => {
+  GetNotifications: async (glowaveId?: string) => {
     const res = await axios.get<GetNotificationResponse>(
       UserEndPoints.GetNotifications,
       {
