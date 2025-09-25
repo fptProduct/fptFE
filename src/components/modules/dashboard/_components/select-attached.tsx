@@ -80,7 +80,7 @@ const SelectAttached = ({
       <div className="input-border border-b px-[18px] pb-3 text-sm font-medium text-[#787580]">
         Rechercher
       </div>
-      <div className="px-[10px]">
+      <div className="h-max max-h-[200px] overflow-y-auto px-[10px]">
         <Check title="Tout" checked={allSelected} onCheckedChange={toggleAll} />
         {attached.map((item) => (
           <Check

@@ -44,6 +44,8 @@ export type Glowave = {
 export type GetNotificationRequest = {
   q?: string;
   status: NotificationStatus;
+  limit?: number;
+  page?: number;
 };
 
 export type NotificationItem = {
