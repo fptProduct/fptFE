@@ -16,6 +16,7 @@ import {
   SocialNetworkDetail,
   WidgetDetail,
 } from "@/services/glowave/types";
+import { useUserStores } from "@/services/user/stores";
 import { disconnectSocket, initSocket } from "@/socket";
 import { getColorScheme } from "@/utils/colorScheme";
 
@@ -37,6 +38,7 @@ export type BasicInfo = {
 
 const InfoPage = () => {
   const handleError = useHandleError();
+  const { user } = useUserStores.getState();
   const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -101,8 +103,9 @@ const InfoPage = () => {
 
     fetchGlowaveDetail();
 
-    const token = AppActions.getAccessToken();
+    setTotalNotification(user!.notificationUnreadCount);
 
+    const token = AppActions.getAccessToken();
     const socket = initSocket();
 
     socket.emit("subscribe", {
