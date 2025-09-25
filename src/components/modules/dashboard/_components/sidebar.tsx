@@ -6,10 +6,7 @@ import CloseButton from "@/components/common/close-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -33,6 +30,7 @@ import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
+import NotificationSidebar from "./notification-sidebar";
 import PackProgress from "./pack-progress";
 import UserDropdown from "./user-dropdown";
 
@@ -178,7 +176,6 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   const { usedGlowaves, totalGlowaves, fetchMembership } = useMembershipStore();
   const role = getValidatedUserRole();
 
-  const [open, setOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
@@ -287,7 +284,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             />
             <div className="flex items-center gap-3">
               <DropdownMenu modal={false}>
-                <DropdownMenuTrigger className="transition-transform duration-200 hover:scale-110">
+                <DropdownMenuTrigger>
                   <img src={Question} alt="question" className="size-[18px]" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -308,44 +305,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <button className="transition-transform duration-200 hover:scale-110">
-                    <img
-                      src={Notification}
-                      alt="notification"
-                      className="size-[18px]"
-                    />
-                  </button>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent
-                  side="bottom"
-                  align="end"
-                  sideOffset={10}
-                  alignOffset={-350}
-                  className="border-color background-calendar left-10 h-[185px] w-[370px] rounded-xl p-0 backdrop-blur-[60px] backdrop-filter"
-                >
-                  <DropdownMenuLabel className="p-0">
-                    <div className="mx-[10px] mb-3 mt-[10px] flex items-center justify-between">
-                      <p className="text-sm font-medium text-lavenderGray">
-                        Notification
-                      </p>
-                      <CloseButton
-                        className="card-social"
-                        onClose={() => setOpen(false)}
-                      />
-                    </div>
-                  </DropdownMenuLabel>
-
-                  <DropdownMenuSeparator className="border-color h-[1px]" />
-                  <DropdownMenuGroup>
-                    <p className="mx-[10px] my-1 text-sm text-white">
-                      Aucune notification
-                    </p>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <NotificationSidebar />
             </div>
           </div>
         </div>

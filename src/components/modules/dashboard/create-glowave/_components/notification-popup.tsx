@@ -77,7 +77,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   useEffect(() => {
     const fetchGetNotification = async () => {
       try {
-        const res = await UserActions.GetNotifications(id as string);
+        const res = await UserActions.GetNotifications(id);
         setNotifications(
           res.payload.data.map((item) => ({
             id: item._id,
