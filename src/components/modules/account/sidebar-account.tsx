@@ -53,7 +53,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
   };
 
   const handleRedirect = () => {
-    navigate(RouteNames.DashBoard);
+    navigate(-1);
   };
 
   return (

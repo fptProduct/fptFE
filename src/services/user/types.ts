@@ -95,7 +95,7 @@ export type NotificationItem = {
     sender: Sender;
     title: string;
     description: string;
-    sentAt: string;
+    sendAt: string;
   };
   isRead: boolean;
 };

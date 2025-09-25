@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
@@ -39,8 +38,8 @@ import {
 } from "./validate-form";
 
 const NotificationPushUser = () => {
-  const location = useLocation();
   const handleError = useHandleError();
+  const [searchParams] = useSearchParams();
 
   const [openOptionCalendar, setOpenOptionCalendar] = useState(false);
   const [openCalendar, setOpenCalendar] = useState(false);
@@ -54,7 +53,7 @@ const NotificationPushUser = () => {
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
 
-  const notificationId = location.state?.id || "";
+  const notificationId = searchParams.get("notification_id") || "";
   const isSchedulingActive =
     openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
 
