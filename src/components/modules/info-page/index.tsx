@@ -17,7 +17,7 @@ import {
   WidgetDetail,
 } from "@/services/glowave/types";
 import { useUserStores } from "@/services/user/stores";
-import { disconnectSocket, initSocket } from "@/socket";
+import { getSocket } from "@/socket";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
@@ -72,6 +72,10 @@ const InfoPage = () => {
 
   const [totalNotification, setTotalNotification] = useState(0);
 
+  const handleNotification = (newCount: number) => {
+    setTotalNotification(newCount);
+  };
+
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
       try {
@@ -107,18 +111,21 @@ const InfoPage = () => {
     setTotalNotification(user!.notificationUnreadCount);
 
     const token = AppActions.getAccessToken();
-    const socket = initSocket();
+
+    const socket = getSocket();
+
+    if (!socket) {
+      return;
+    }
 
     socket.emit("subscribe", {
       token: token,
     });
 
-    socket.on("unread_notification", (newCount: number) => {
-      setTotalNotification(newCount);
-    });
+    socket.on("unread_notification", handleNotification);
 
     return () => {
-      disconnectSocket();
+      socket.off("unread_notification", handleNotification);
     };
   }, []);
 

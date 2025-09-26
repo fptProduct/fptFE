@@ -29,7 +29,7 @@ import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
-import { disconnectSocket, initSocket } from "@/socket";
+import { getSocket } from "@/socket";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import NotificationSidebar from "./notification-sidebar";
@@ -198,24 +198,31 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     }
   }, [role]);
 
+  const handleNotification = (newCount: number) => {
+    setTotalNotification(newCount);
+  };
+
   useEffect(() => {
     fetchMembership();
 
     setTotalNotification(user!.notificationUnreadCount);
 
     const token = AppActions.getAccessToken();
-    const socket = initSocket();
+
+    const socket = getSocket();
+
+    if (!socket) {
+      return;
+    }
 
     socket.emit("subscribe", {
       token: token,
     });
 
-    socket.on("unread_notification", (newCount: number) => {
-      setTotalNotification(newCount);
-    });
+    socket.on("unread_notification", handleNotification);
 
     return () => {
-      disconnectSocket();
+      socket.off("unread_notification", handleNotification);
     };
   }, []);
 
