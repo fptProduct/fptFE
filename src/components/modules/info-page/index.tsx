@@ -22,9 +22,10 @@ import { getColorScheme } from "@/utils/colorScheme";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
-import NotificationPopup from "../dashboard/create-glowave/_components/notification-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
+
+import NotificationPopup from "./notification-popup";
 
 const IMAGE_DEFAULT = "/assets/picture-icon.svg#id";
 
@@ -204,7 +205,7 @@ const InfoPage = () => {
             )}
 
             {isNotificationPopup && (
-              <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
+              <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
                 <NotificationPopup
                   id={id || ""}
                   onClose={() => setIsNotificationPopup(false)}

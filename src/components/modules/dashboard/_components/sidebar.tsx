@@ -24,10 +24,12 @@ import Seller from "@/assets/seller-icon.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
+import { disconnectSocket, initSocket } from "@/socket";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import NotificationSidebar from "./notification-sidebar";
@@ -177,9 +179,11 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   const role = getValidatedUserRole();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
+  const [totalNotification, setTotalNotification] = useState(0);
 
   const currentNavigationLinks = useMemo(() => {
     switch (role) {
@@ -196,6 +200,23 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
 
   useEffect(() => {
     fetchMembership();
+
+    setTotalNotification(user!.notificationUnreadCount);
+
+    const token = AppActions.getAccessToken();
+    const socket = initSocket();
+
+    socket.emit("subscribe", {
+      token: token,
+    });
+
+    socket.on("unread_notification", (newCount: number) => {
+      setTotalNotification(newCount);
+    });
+
+    return () => {
+      disconnectSocket();
+    };
   }, []);
 
   return (
@@ -305,7 +326,30 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <NotificationSidebar />
+              <DropdownMenu
+                open={isNotificationOpen}
+                onOpenChange={setIsNotificationOpen}
+                modal={false}
+              >
+                <DropdownMenuTrigger>
+                  <div className="relative">
+                    <img
+                      src={Notification}
+                      alt="notification"
+                      className="size-[18px]"
+                    />
+                    {totalNotification > 0 && (
+                      <div className="absolute right-0 top-0 flex size-[8px] items-center justify-center rounded-full bg-crimsonBloom"></div>
+                    )}
+                  </div>
+                </DropdownMenuTrigger>
+
+                {isNotificationOpen && (
+                  <NotificationSidebar
+                    onClose={() => setIsNotificationOpen(false)}
+                  />
+                )}
+              </DropdownMenu>
             </div>
           </div>
         </div>

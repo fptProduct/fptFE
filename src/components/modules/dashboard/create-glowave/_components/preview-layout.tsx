@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
-import NotificationPopup from "./notification-popup";
+import NotificationPreview from "./notification-preview";
 import QrPopup from "./qr-popup";
 interface PreviewLayoutProps {
   name?: string;
@@ -47,7 +47,7 @@ const PreviewLayout = ({
 
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
-  const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [isNotificationPreview, setIsNotificationPreview] = useState(false);
   // const [showPwaPopup, setShowPwaPopup] = useState(false);
 
   return (
@@ -77,8 +77,13 @@ const PreviewLayout = ({
         >
           <div className="relative">
             <button
-              className={cn("rounded-full border p-2", btnBg, borderDark)}
-              onClick={() => setIsNotificationPopup(true)}
+              className={cn(
+                "rounded-full border p-2",
+                btnBg,
+                borderDark,
+                isNotificationPreview && "pointer-events-none cursor-default",
+              )}
+              onClick={() => setIsNotificationPreview(true)}
             >
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
             </button>
@@ -87,11 +92,10 @@ const PreviewLayout = ({
               3
             </div>
 
-            {isNotificationPopup && (
+            {isNotificationPreview && (
               <div className="absolute inset-0 top-[30px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
-                <NotificationPopup
-                  id={""}
-                  onClose={() => setIsNotificationPopup(false)}
+                <NotificationPreview
+                  onClose={() => setIsNotificationPreview(false)}
                 />
               </div>
             )}

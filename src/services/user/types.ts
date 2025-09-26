@@ -104,11 +104,11 @@ export type NotificationItem = {
   isRead: boolean;
 };
 
-// export type GetNotificationRequest = {
-//   limit: number;
-//   page: number;
-//   glowave: string;
-// };
+export type GetNotificationRequest = {
+  limit: number;
+  page: number;
+  glowave?: string;
+};
 export type GetNotificationResponse = {
   status: boolean;
   message: string;
