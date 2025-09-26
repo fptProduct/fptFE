@@ -3,11 +3,13 @@ import { useNavigate } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 
 import CloseButton from "@/components/common/close-button";
+import { Spinner } from "@/components/common/loading";
 
 import useClickOutside from "@/hooks/use-click-outside";
 import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
+import { GetNotificationRequest } from "@/services/user/types";
 import { timeAgo } from "@/utils/format-date-time";
 
 export type NotificationItemFormat = {
@@ -51,16 +53,25 @@ const notificationsData: NotificationItemFormat[] = [
   },
 ];
 
+const PAGE_SIZE = 5;
+
 const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const handleError = useHandleError();
   const navigate = useNavigate();
   const notificationRef = useRef<HTMLDivElement>(null);
+  const loaderRef = useRef<HTMLDivElement | null>(null);
+  const hasInitializedRef = useRef(false);
+
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
   }>({});
   const [notifications, setNotifications] = useState<NotificationItemFormat[]>(
     [],
   );
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isReady, setIsReady] = useState(false);
+
   useClickOutside(notificationRef, onClose);
 
   const handleDisableNotifications = () => {
@@ -76,17 +87,30 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
 
   useEffect(() => {
     const fetchGetNotification = async () => {
+      const dataRequest: GetNotificationRequest = {
+        page: page,
+        limit: PAGE_SIZE,
+        glowave: id,
+      };
+
       try {
-        const res = await UserActions.GetNotifications(id);
-        setNotifications(
-          res.payload.data.map((item) => ({
+        const res = await UserActions.GetNotifications(dataRequest);
+
+        if (res.payload.data.length < PAGE_SIZE) {
+          setHasMore(false);
+        }
+
+        setNotifications((prev) => [
+          ...prev,
+          ...res.payload.data.map((item) => ({
             id: item._id,
             title: item.notification.title,
             description: item.notification.description,
             timestamp: item.notification.sendAt,
             isRead: item.isRead,
           })),
-        );
+        ]);
+        setIsReady(true);
       } catch (error: any) {
         handleError(error);
       }
@@ -97,7 +121,24 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
     } else {
       setNotifications(notificationsData);
     }
-  }, []);
+  }, [page]);
+
+  useEffect(() => {
+    if (!loaderRef.current) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!hasInitializedRef.current) {
+        hasInitializedRef.current = true;
+        return;
+      }
+      if (entries[0].isIntersecting && hasMore) {
+        setPage((prev) => prev + 1);
+      }
+    });
+
+    observer.observe(loaderRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, isReady]);
 
   return (
     <div className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md">
@@ -117,12 +158,12 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
       {/* Scrollable Notification Items */}
       <div
         ref={notificationRef}
-        className="flex-1 overflow-y-auto px-3 scrollbar-hide"
+        className="max-h-[420px] flex-1 overflow-y-auto px-3 scrollbar-hide"
       >
         <div className="flex flex-col gap-3 pb-3">
-          {notifications.map((notification) => (
+          {notifications.map((notification, index) => (
             <motion.div
-              key={notification.id}
+              key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
@@ -167,6 +208,11 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
             </motion.div>
           ))}
         </div>
+        {hasMore && isReady && (
+          <div ref={loaderRef} className="flex justify-center py-3">
+            <Spinner className="text-white/30" />
+          </div>
+        )}
       </div>
 
       {/* Fixed Footer */}
