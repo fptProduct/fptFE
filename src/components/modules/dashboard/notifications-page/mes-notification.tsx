@@ -19,8 +19,9 @@ interface MesNotificationProps {
   search: string;
 }
 
+const LIMIT = 6;
+
 const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
-  const LIMIT = 6;
   const handleError = useHandleError();
 
   // Notification states pagination

@@ -166,7 +166,10 @@ const NotificationsPage = () => {
             {activeTab === "notification" ? (
               <MesNotification activeTab={activeTab} search={debouncedSearch} />
             ) : (
-              <ModelNotification activeTab={activeTab} />
+              <ModelNotification
+                activeTab={activeTab}
+                search={debouncedSearch}
+              />
             )}
           </div>
         )}
