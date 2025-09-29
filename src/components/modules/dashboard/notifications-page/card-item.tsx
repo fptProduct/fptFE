@@ -72,9 +72,11 @@ const CardItem = ({
       });
       navigate(`${RouteNames.NotificationPush}?${queryParams.toString()}`);
     } else {
-      navigate(`${RouteNames.NotificationModel}?tab=${tab}`, {
-        state: { id: "1", title: card.title, description: card.description },
+      const queryParams = new URLSearchParams({
+        tab: tab || "model",
+        notification_template_id: card._id,
       });
+      navigate(`${RouteNames.NotificationModel}?${queryParams.toString()}`);
     }
   };
 
