@@ -27,6 +27,14 @@ export type IUser = {
   notificationCreated: number;
   totalGlowaveTemplateCreated: number;
   notificationUnreadCount: number;
+  notificationSetting: {
+    adsEmail: boolean;
+    adsFCM: boolean;
+    exchangeEmail: boolean;
+    exchangeFCM: boolean;
+    glowaveEmail: boolean;
+    glowaveFCM: boolean;
+  };
 };
 
 export type IUserUpdate = {
