@@ -35,6 +35,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchGetAllNotification = async () => {
@@ -45,6 +46,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
       };
 
       try {
+        setIsLoading(true);
         const res = await UserActions.GetNotifications(dataRequest);
 
         if (res.payload.data.length < PAGE_SIZE) {
@@ -64,6 +66,8 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
         setIsReady(true);
       } catch (error: any) {
         handleError(error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -113,8 +117,21 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
 
       <DropdownMenuGroup>
         <div className="h-[362px] overflow-y-auto" ref={containerRef}>
+          {isLoading && (
+            <div className="flex justify-center py-3">
+              <Spinner className="text-white" />
+            </div>
+          )}
+          {notifications.length === 0 && !isLoading && (
+            <p className="px-3 py-2 text-sm font-medium text-white">
+              Aucune notification.
+            </p>
+          )}
           {notifications.map((item) => (
-            <DropdownMenuItem className="hover:bg-lavenderGray/10">
+            <DropdownMenuItem
+              className="hover:bg-lavenderGray/10"
+              key={item.id}
+            >
               <div className="flex flex-col">
                 <h4 className="text-sm font-medium text-white">{item.title}</h4>
                 <p className="text-sm text-lavenderGray">{item.description}</p>

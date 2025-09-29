@@ -42,12 +42,13 @@ interface Preset {
 }
 
 const PRESETS: Preset[] = [
+  { name: "all", label: "Toutes les dates" },
   { name: "today", label: "Aujourd’hui" },
   { name: "yesterday", label: "Hier" },
   { name: "last7", label: "Les 7 derniers jours" },
   { name: "last14", label: "Les 14 derniers jours" },
   { name: "last30", label: "Les 30 derniers jour" },
-  { name: "thisWeek", label: "Cette semaine" },
+  // { name: "thisWeek", label: "Cette semaine" },
   { name: "lastWeek", label: "La semaine dernière" },
   // { name: "thisMonth", label: "Ce mois-ci" },
   // { name: "lastMonth", label: "Mois dernier" },
@@ -63,7 +64,7 @@ export interface DateTimeRangePickerProps {
 }
 
 const formatDateTime = (date: Date | undefined, locale: Locale): string => {
-  if (!date || !isValid(date)) return "Select date";
+  if (!date || !isValid(date)) return "Toutes les dates";
   const formatted = format(date, "dd MMMM", { locale });
   const [day, month] = formatted.split(" ");
   return `${day} ${month.charAt(0).toUpperCase() + month.slice(1)}`;
@@ -89,12 +90,16 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
   className,
 }) => {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [committedRange, setCommittedRange] = React.useState<DateTimeRange>({
+    from: getDateAdjustedForTimezone(initialDateFrom),
+    to: getDateAdjustedForTimezone(initialDateTo),
+  });
   const [range, setRange] = React.useState<DateTimeRange>({
     from: getDateAdjustedForTimezone(initialDateFrom),
     to: getDateAdjustedForTimezone(initialDateTo),
   });
 
-  const openedRangeRef = React.useRef<DateTimeRange>(range);
+  const openedRangeRef = React.useRef<DateTimeRange>(committedRange);
   const [selectedPreset, setSelectedPreset] = React.useState<
     string | undefined
   >(undefined);
@@ -110,6 +115,8 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
       const endToday = endOfDay(now);
 
       switch (presetName) {
+        case "all":
+          return { from: undefined, to: undefined };
         case "today":
           return { from: today, to: endToday };
         case "yesterday": {
@@ -162,12 +169,26 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
     setSelectedPreset(preset);
     if (newRange.from) {
       setCalendarMonths([newRange.from, addMonths(newRange.from, 1)]);
+    } else {
+      // For "all" preset, keep current calendar months or reset to current date
+      setCalendarMonths([new Date(), addMonths(new Date(), 1)]);
     }
   };
 
   const checkPreset = React.useCallback(() => {
-    if (!range.from || !range.to) return;
+    // If both dates are undefined, it's "all" preset
+    if (!range.from && !range.to) {
+      setSelectedPreset("all");
+      return;
+    }
 
+    // If only one date is set, don't match any preset
+    if (!range.from || !range.to) {
+      setSelectedPreset(undefined);
+      return;
+    }
+
+    // Check if current range matches any preset
     for (const preset of PRESETS) {
       const presetRange = getPresetRange(preset.name);
       if (
@@ -181,22 +202,41 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
     setSelectedPreset(undefined);
   }, [range, getPresetRange]);
 
-  const resetValues = (): void => {
-    setRange(openedRangeRef.current);
-    setSelectedPreset(undefined);
-    if (openedRangeRef.current.from) {
-      setCalendarMonths([
-        openedRangeRef.current.from,
-        addMonths(openedRangeRef.current.from, 1),
-      ]);
-    } else {
-      setCalendarMonths([new Date(), addMonths(new Date(), 1)]);
-    }
-  };
+  const getMatchingPresetName = React.useCallback(
+    (r: DateTimeRange): string | undefined => {
+      if (!r.from && !r.to) return "all";
+      if (!r.from || !r.to) return undefined;
+      for (const preset of PRESETS) {
+        const presetRange = getPresetRange(preset.name);
+        if (
+          isEqual(startOfDay(r.from), startOfDay(presetRange.from!)) &&
+          isEqual(endOfDay(r.to), endOfDay(presetRange.to!))
+        ) {
+          return preset.name;
+        }
+      }
+      return undefined;
+    },
+    [getPresetRange],
+  );
 
   React.useEffect(() => {
     checkPreset();
   }, [checkPreset]);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      // When opening, start editing from the committed value
+      setRange(committedRange);
+      openedRangeRef.current = committedRange;
+      if (committedRange.from) {
+        setCalendarMonths([
+          committedRange.from,
+          addMonths(committedRange.from, 1),
+        ]);
+      }
+    }
+  }, [isOpen, committedRange]);
 
   const PresetButton = ({
     preset,
@@ -235,10 +275,14 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
 
   const handleFromDateTimeChange = (date: Date) => {
     setRange((prev) => ({ ...prev, from: date }));
+    // When manually entering dates, clear preset selection
+    setSelectedPreset(undefined);
   };
 
   const handleToDateTimeChange = (date: Date) => {
     setRange((prev) => ({ ...prev, to: date }));
+    // When manually entering dates, clear preset selection
+    setSelectedPreset(undefined);
   };
 
   return (
@@ -254,10 +298,12 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
               )}
             >
               <span className="text-sm font-medium text-lavenderGray">
-                {selectedPreset
-                  ? PRESETS.find((p) => p.name === selectedPreset)?.label ||
-                    selectedPreset
-                  : "Sélectionner une période"}
+                {(() => {
+                  const name = getMatchingPresetName(committedRange);
+                  return name
+                    ? PRESETS.find((p) => p.name === name)?.label || name
+                    : "Date sélectionnée";
+                })()}
               </span>
               <img
                 src="/assets/chevron-down-icon.svg#id"
@@ -280,9 +326,17 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
                 />
               </div>
               <div className="flex items-center text-lavenderGray">
-                <span> {formatDateTime(range.from, locale)}</span>
-                <span className="mx-2">-</span>
-                {range.to && <span>{formatDateTime(range.to, locale)}</span>}
+                {committedRange.from && committedRange.to ? (
+                  <>
+                    <span> {formatDateTime(committedRange.from, locale)}</span>
+                    <span className="mx-2">-</span>
+                    {committedRange.to && (
+                      <span>{formatDateTime(committedRange.to, locale)}</span>
+                    )}
+                  </>
+                ) : (
+                  <span>Toutes les dates</span>
+                )}
               </div>
             </Button>
           </div>
@@ -306,7 +360,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
         align={align}
         sideOffset={4}
       >
-        <div className="background-calendar scrollbar-hide flex max-h-[700px] flex-col overflow-y-auto rounded-[18px] pb-1 md:flex-row md:overflow-hidden md:pb-0">
+        <div className="background-calendar flex max-h-[700px] flex-col overflow-y-auto rounded-[18px] pb-1 scrollbar-hide md:flex-row md:overflow-hidden md:pb-0">
           <div className="flex flex-col gap-3 border-b border-r px-4 pb-5 pt-4 md:border-b-0">
             {PRESETS.map((preset) => (
               <PresetButton
@@ -462,32 +516,45 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
             {/* Footer Actions */}
             <div className="flex flex-col p-4 md:flex-row">
               <div className="flex flex-1 flex-col items-start justify-between gap-2 md:flex-row md:items-center">
-                <div className="flex w-full items-center justify-between md:w-max">
-                  <p className="block text-sm font-medium text-lavenderGray md:hidden">
-                    Date de début
-                  </p>
-                  <DateInput
-                    value={range.from}
-                    onChange={handleFromDateTimeChange}
-                  />
-                </div>
-                <div className="hidden h-[1px] w-[12px] bg-lavenderGray md:block"></div>
-                <div className="flex w-full justify-between">
-                  <p className="block text-sm font-medium text-lavenderGray md:hidden">
-                    Date de fin
-                  </p>
-                  <DateInput
-                    value={range.to}
-                    onChange={handleToDateTimeChange}
-                  />
-                </div>
+                {selectedPreset !== "all" && (
+                  <>
+                    <div className="flex w-full items-center justify-between md:w-max">
+                      <p className="block text-sm font-medium text-lavenderGray md:hidden">
+                        Date de début
+                      </p>
+                      <DateInput
+                        value={range.from}
+                        onChange={handleFromDateTimeChange}
+                      />
+                    </div>
+                    <div className="hidden h-[1px] w-[12px] bg-lavenderGray md:block"></div>
+                    <div className="flex w-full justify-between">
+                      <p className="block text-sm font-medium text-lavenderGray md:hidden">
+                        Date de fin
+                      </p>
+                      <DateInput
+                        value={range.to}
+                        onChange={handleToDateTimeChange}
+                      />
+                    </div>
+                  </>
+                )}
+                {selectedPreset === "all" && (
+                  <div className="flex w-full items-center justify-center">
+                    <p className="text-sm font-medium text-lavenderGray">
+                      Toutes les dates sélectionnées
+                    </p>
+                  </div>
+                )}
               </div>
               <div className="mt-8 flex flex-1 items-center justify-end gap-2 md:mt-0">
                 <CommonButton
                   variant="quaternary"
                   onClick={() => {
                     setIsOpen(false);
-                    resetValues();
+                    // Revert working selection to last committed values
+                    setRange(committedRange);
+                    setSelectedPreset(getMatchingPresetName(committedRange));
                   }}
                   className="h-[31px] flex-1 md:w-[92px] md:flex-none"
                   classNameContent="text-sm font-medium text-quaternary"
@@ -498,7 +565,8 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
                   variant="primary"
                   onClick={() => {
                     setIsOpen(false);
-                    if (!areRangesEqual(range, openedRangeRef.current)) {
+                    if (!areRangesEqual(range, committedRange)) {
+                      setCommittedRange(range);
                       onUpdate?.({ range });
                     }
                   }}

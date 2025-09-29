@@ -120,3 +120,50 @@ export type DeleteNotificationResponse = {
   message: string;
   payload: string;
 };
+
+// create notification template
+export type CreateNotificationTemplateRequest = {
+  glowaves: string[];
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type PayloadCreateNotificationTemplate = {
+  _id: string;
+  glowaves: string[];
+  notificationTemplateId: string;
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type CreateNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: PayloadCreateNotificationTemplate;
+};
+
+// get notification template
+export type NotificationTemplateItem = {
+  _id: string;
+  glowaves: Glowave[];
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type GetNotificationTemplateRequest = {
+  q?: string;
+  limit: number;
+  page: number;
+};
+
+export type GetNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: NotificationTemplateItem[];
+    total: number;
+  };
+};

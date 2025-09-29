@@ -40,7 +40,7 @@ const SubscriptionPricingCopy = ({
   const handleSelectPlan = (plan: PlanType) => {
     onSelectPlan(plan);
   };
-  // Price is computed and rendered by the parent; this component is presentational only.
+
   return (
     <div className="mx-auto max-w-[1100px] px-6">
       <div className="py-[30px]">
