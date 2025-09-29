@@ -101,7 +101,6 @@ const ProspectsPage = () => {
     };
   }, [debouncedSearchHandler]);
 
-
   const isAllSelected = () => {
     return data.every((item) => selectedItems.includes(item.id));
   };

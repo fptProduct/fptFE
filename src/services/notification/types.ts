@@ -143,3 +143,27 @@ export type CreateNotificationTemplateResponse = {
   message: string;
   payload: PayloadCreateNotificationTemplate;
 };
+
+// get notification template
+export type NotificationTemplateItem = {
+  _id: string;
+  glowaves: Glowave[];
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type GetNotificationTemplateRequest = {
+  q?: string;
+  limit: number;
+  page: number;
+};
+
+export type GetNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: NotificationTemplateItem[];
+    total: number;
+  };
+};
