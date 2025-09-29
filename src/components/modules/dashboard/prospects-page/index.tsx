@@ -17,6 +17,8 @@ import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
 import { TeamActions } from "@/services/team/actions";
 import { formatDateTime, toYearMonthDay } from "@/utils/format-date-time";
 
@@ -36,12 +38,6 @@ export interface Item {
   telephone: string;
   date: string;
 }
-
-const attached: SelectAttachedType[] = [
-  { name: "Formation", value: "1" },
-  { name: "Support", value: "2" },
-  { name: "Vente", value: "3" },
-];
 
 const columns = [
   { key: "nom", label: "Nom" },
@@ -83,8 +79,21 @@ const ProspectsPage = () => {
     from: fromDefault,
     to: toDefault,
   });
+  const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+  const getSelectedAttachedDisplayText = () => {
+    if (selectedAttached.length === 0) {
+      return "Aucun";
+    }
+
+    if (selectedAttached.length === attached.length && attached.length > 0) {
+      return "Tout";
+    }
+
+    return `${selectedAttached.length} GloWave sélectionnées`;
+  };
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -100,7 +109,6 @@ const ProspectsPage = () => {
       debouncedSearchHandler.cancel();
     };
   }, [debouncedSearchHandler]);
-
 
   const isAllSelected = () => {
     return data.every((item) => selectedItems.includes(item.id));
@@ -189,6 +197,31 @@ const ProspectsPage = () => {
     fetchGetLeads(currentPage);
   }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
 
+  useEffect(() => {
+    const fetchAttached = async () => {
+      const dataRequest: GetGlowaveRequest = {
+        limit: 40,
+        page: 1,
+        isPublished: true,
+        q: "",
+      };
+      try {
+        const res = await GlowaveActions.GetGlowave(dataRequest);
+        const dataAttached = res.payload.data.map((item: Glowave) => ({
+          name: item.name,
+          value: item._id,
+        }));
+        setAttached(dataAttached);
+        // Set all GloWaves as selected by default
+        setSelectedAttached(dataAttached.map((item) => item.value));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    fetchAttached();
+  }, []);
+
   return (
     <div className="bg-black">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
@@ -225,7 +258,9 @@ const ProspectsPage = () => {
               <ButtonAction
                 icon={
                   <div className="flex cursor-pointer items-center gap-[6px]">
-                    <span className="text-sm font-medium">Tout</span>
+                    <span className="text-sm font-medium">
+                      {getSelectedAttachedDisplayText()}
+                    </span>
                     <AppIcon
                       src="/assets/select-icon.svg#id"
                       width={10}
@@ -237,18 +272,16 @@ const ProspectsPage = () => {
               />
               <SelectAttached
                 attached={attached}
-                isOpen={openSelect}
                 initialSelectedIds={selectedAttached}
+                isOpen={openSelect}
                 setSelectedAttached={setSelectedAttached}
                 className={cn(
-                  "absolute -right-[55px] top-[37px] z-50 transition-all duration-300 ease-in-out md:left-0",
+                  "absolute top-[37px] z-50 transition-all duration-300 ease-in-out",
                   openSelect
                     ? "pointer-events-auto opacity-100"
                     : "pointer-events-none opacity-0",
                 )}
-                onClose={() => {
-                  setOpenSelect(false);
-                }}
+                onClose={() => setOpenSelect(false)}
               />
             </div>
 

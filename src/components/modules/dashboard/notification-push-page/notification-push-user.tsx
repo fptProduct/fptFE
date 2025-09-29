@@ -131,6 +131,18 @@ const NotificationPushUser = () => {
       }
     };
 
+  const getSelectedAttachedDisplayText = () => {
+    if (selectedAttached.length === 0) {
+      return "Aucun";
+    }
+
+    if (selectedAttached.length === attached.length && attached.length > 0) {
+      return "Tout";
+    }
+
+    return `${selectedAttached.length} GloWave sélectionnées`;
+  };
+
   const onCloseCalendar = () => {
     setOpenCalendar(false);
   };
@@ -164,6 +176,7 @@ const NotificationPushUser = () => {
           value: item._id,
         }));
         setAttached(dataAttached);
+        setSelectedAttached(dataAttached.map((item) => item.value));
       } catch (error) {
         handleError(error);
       }
@@ -241,11 +254,7 @@ const NotificationPushUser = () => {
         <div className="relative mt-[27px] space-y-1">
           <BaseLabel title="GloWave rattachée(s)" />
           <SelectButton
-            title={
-              selectedAttached.length > 0
-                ? `${selectedAttached.length} GloWave sélectionnées`
-                : "Aucun"
-            }
+            title={getSelectedAttachedDisplayText()}
             onClick={() => {
               setOpenSelect(true);
             }}
