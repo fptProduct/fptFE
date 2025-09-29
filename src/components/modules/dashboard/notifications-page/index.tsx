@@ -43,7 +43,7 @@ const tabsAdmin = [
   { id: "marketing" as TabType, label: "Marketing" },
 ];
 const NotificationsPage = () => {
-  const { handleSubmit, control } = useForm();
+  const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const role = getValidatedUserRole();
@@ -80,11 +80,11 @@ const NotificationsPage = () => {
   };
 
   const handleRedirect = (tab: TabType) => () => {
-    navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
-  };
-
-  const onSubmit = (data: any) => {
-    console.log(data);
+    if (tab === "notification") {
+      navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
+    } else {
+      navigate(`${RouteNames.NotificationModel}?tab=${tab}`);
+    }
   };
 
   return (
@@ -117,10 +117,7 @@ const NotificationsPage = () => {
             </ButtonNavigate>
           ))}
         </div>
-        <form
-          className="mt-[30px] flex justify-center gap-[10px]"
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <form className="mt-[30px] flex justify-center gap-[10px]">
           <Controller
             control={control}
             name="search"

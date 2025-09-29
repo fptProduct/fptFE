@@ -25,34 +25,6 @@ interface NotificationPopupProps {
   onClose: () => void;
 }
 
-// Mock notification data matching the image
-const notificationsData: NotificationItemFormat[] = [
-  {
-    id: "1",
-    title: "Titre notification 1",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 10 minutes",
-    isRead: false,
-  },
-  {
-    id: "2",
-    title: "Titre notification 2",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 1 heure",
-    isRead: true,
-  },
-  {
-    id: "3",
-    title: "Titre notification 3",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 2 heures",
-    isRead: false,
-  },
-];
-
 const PAGE_SIZE = 5;
 
 const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
@@ -71,6 +43,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useClickOutside(notificationRef, onClose);
 
@@ -94,6 +67,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
       };
 
       try {
+        setIsLoading(true);
         const res = await UserActions.GetNotifications(dataRequest);
 
         if (res.payload.data.length < PAGE_SIZE) {
@@ -113,14 +87,12 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
         setIsReady(true);
       } catch (error: any) {
         handleError(error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    if (id) {
-      fetchGetNotification();
-    } else {
-      setNotifications(notificationsData);
-    }
+    fetchGetNotification();
   }, [page]);
 
   useEffect(() => {
@@ -161,6 +133,16 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
         className="max-h-[420px] flex-1 overflow-y-auto px-3 scrollbar-hide"
       >
         <div className="flex flex-col gap-3 pb-3">
+          {isLoading && (
+            <div className="flex justify-center py-3">
+              <Spinner className="text-white/30" />
+            </div>
+          )}
+          {notifications.length === 0 && !isLoading && (
+            <p className="py-2 text-sm font-medium text-white">
+              Aucune notification.
+            </p>
+          )}
           {notifications.map((notification, index) => (
             <motion.div
               key={index}
