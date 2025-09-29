@@ -13,7 +13,8 @@ interface PackagesProps {
   features: string[];
   className?: string;
   badge?: string;
-  type?: string;
+  type?: Packages;
+  onSelect?: (type: Packages) => void;
 }
 
 const Packages = ({
@@ -26,6 +27,7 @@ const Packages = ({
   className = "",
   badge,
   type = "free",
+  onSelect,
 }: PackagesProps) => {
   return (
     <div
@@ -36,11 +38,13 @@ const Packages = ({
     >
       <div className="p-6">
         <div className="flex items-center justify-between">
-          <h3 className="text-3xl font-bold text-white">{title}</h3>
+          <h3 className="text-[28px] font-bold text-white xl:text-3xl">
+            {title}
+          </h3>
           {badge && (
-            <button className="flex items-center gap-[2px] rounded-full border-2 border-lightPurple bg-shadowPurple px-3 py-1 text-sm font-normal">
+            <button className="flex items-center gap-[2px] rounded-full border-2 border-lightPurple bg-shadowPurple px-2 py-[6px] text-sm font-normal">
               <img src="/assets/check-percent-icon.svg" alt="percent-icon" />
-              <span className="gradient-text text-sm font-normal">{badge}</span>
+              <span className="gradient-text text-sm font-medium">{badge}</span>
             </button>
           )}
         </div>
@@ -58,11 +62,18 @@ const Packages = ({
         {!subDescription && <div className="min-h-10"></div>}
 
         {type === "premium" ? (
-          <CommonButton className="w-full py-1" variant="primary">
+          <CommonButton
+            className="w-full py-1"
+            variant="primary"
+            onClick={() => onSelect?.(type)}
+          >
             {buttonText}
           </CommonButton>
         ) : (
-          <button className="background-iphone card-border-8 w-full rounded-xl py-2">
+          <button
+            className="background-iphone card-border-8 w-full rounded-xl py-2"
+            onClick={() => onSelect?.(type)}
+          >
             {buttonText}
           </button>
         )}

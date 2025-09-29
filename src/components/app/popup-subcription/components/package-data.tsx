@@ -205,6 +205,37 @@ export const packagesData: PackageColumn[] = [
   },
 ];
 
+export const FEATURES_FREE = [
+  "1 GloWave publiée",
+  "Application PWA",
+  "1 utilisateur",
+  "Personnalisation de l'application",
+  "2 liens en bio + 3 widgets",
+  "50 prospects",
+  "Cagnotte parrainage",
+];
+
+export const FEATURES_BASIC = [
+  "Toutes les fonctionnalitées de Free +",
+  "GloWave publiées illimitées",
+  "Utilisateurs illimités",
+  "5 liens en bio + 5 widgets",
+  "Prospects illimités",
+  "Création d'un modèle",
+  "Personnalisation de l'icône de l'application",
+  "Statistiques",
+  "Gestion d'équipe",
+];
+
+export const FEATURES_PREMIUM = [
+  "Toutes les fonctionnalitées de Basic +",
+  "Lien en bio illimités",
+  "Widgets illimités",
+  "Création de modèle illimités",
+  "Notification illimités",
+  "Programmé l'envoi de la notification",
+];
+
 export const freeData: PackageColumn | undefined = packagesData.find(
   (p) => p.name === "Free",
 );

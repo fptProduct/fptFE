@@ -318,7 +318,6 @@ button:focus-visible {
   overflow-x: hidden;
 }
 
-
 @media (min-width: 640px) {
   .custom-scrollbar-sm {
     overflow: visible;
@@ -505,11 +504,38 @@ button:focus-visible {
 
 .fading-line {
   height: 1px;
-  background: linear-gradient(to right, rgba(157, 150, 176, 0) 0%, rgba(157, 150, 176, 1) 50%, rgba(157, 150, 176, 0) 100%);
+  background: linear-gradient(
+    to right,
+    rgba(157, 150, 176, 0) 0%,
+    rgba(157, 150, 176, 1) 50%,
+    rgba(157, 150, 176, 0) 100%
+  );
 }
 
 .banner-gradient {
-  background: linear-gradient(90deg, #7700FF 0%, #320077 100%);
+  background: linear-gradient(90deg, #7700ff 0%, #320077 100%);
 }
 
+.background-quantity {
+  background: linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
 
+/* Hidden spin button  */
+.no-arrow::-webkit-inner-spin-button,
+.no-arrow::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-arrow {
+  -moz-appearance: textfield;
+}
+
+.color-darkviolet {
+  background: rgba(50, 0, 119, 0.7);
+
+}
