@@ -127,6 +127,8 @@ export type GetLeadsRequest = {
   page: number;
   limit: number;
   q: string;
+  startAt?: string;
+  endAt?: string;
 };
 
 export type GetLeadsResponse = {

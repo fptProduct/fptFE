@@ -18,7 +18,7 @@ import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { TeamActions } from "@/services/team/actions";
-import { formatDateTime } from "@/utils/format-date-time";
+import { formatDateTime, toYearMonthDay } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -52,11 +52,9 @@ const columns = [
 
 const dateColumn = { key: "date", label: "Date de rencontre" };
 
-const fromDefault = new Date(
-  new Date().setDate(new Date().getDate() - 7),
-).toISOString();
+const fromDefault: string | undefined = undefined;
 
-const toDefault = new Date().toISOString();
+const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
 
@@ -78,7 +76,10 @@ const ProspectsPage = () => {
   const [totalItems, setTotalItems] = useState(0);
   const currentPage = getCurrentPage();
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
-  const [selectedDateRange, setSelectedDateRange] = useState({
+  const [selectedDateRange, setSelectedDateRange] = useState<{
+    from: string | undefined;
+    to: string | undefined;
+  }>({
     from: fromDefault,
     to: toDefault,
   });
@@ -100,10 +101,6 @@ const ProspectsPage = () => {
     };
   }, [debouncedSearchHandler]);
 
-  console.log("selectedDateRange", {
-    fromFormatted: new Date(selectedDateRange.from).toLocaleDateString("fr-FR"),
-    toFormatted: new Date(selectedDateRange.to).toLocaleDateString("fr-FR"),
-  });
 
   const isAllSelected = () => {
     return data.every((item) => selectedItems.includes(item.id));
@@ -137,6 +134,12 @@ const ProspectsPage = () => {
       page: currentPage,
       limit: PAGE_SIZE,
       q: debouncedSearch,
+      startAt: selectedDateRange.from
+        ? toYearMonthDay(selectedDateRange.from)
+        : undefined,
+      endAt: selectedDateRange.to
+        ? toYearMonthDay(selectedDateRange.to)
+        : undefined,
     });
     const data = res.payload.data.map((item) => ({
       id: item._id,
@@ -173,19 +176,18 @@ const ProspectsPage = () => {
     from: Date | undefined,
     to: Date | undefined,
   ) => {
+    if (!from && !to) {
+      setSelectedDateRange({ from: undefined, to: undefined });
+      return;
+    }
     if (from && to) {
-      const newDateRange = {
-        from: from.toISOString(),
-        to: to.toISOString(),
-      };
-
-      setSelectedDateRange(newDateRange);
+      setSelectedDateRange({ from: from.toISOString(), to: to.toISOString() });
     }
   };
 
   useEffect(() => {
     fetchGetLeads(currentPage);
-  }, [currentPage, PAGE_SIZE, debouncedSearch]);
+  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
 
   return (
     <div className="bg-black">
@@ -317,6 +319,7 @@ const ProspectsPage = () => {
             <DateRangePicker
               onUpdate={(values) => {
                 handleDateRangeChange(values.range.from, values.range.to);
+                setSearchParams({ page: "1" });
               }}
               initialDateFrom={fromDefault}
               initialDateTo={toDefault}

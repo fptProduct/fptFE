@@ -114,7 +114,10 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
       <DropdownMenuGroup>
         <div className="h-[362px] overflow-y-auto" ref={containerRef}>
           {notifications.map((item) => (
-            <DropdownMenuItem className="hover:bg-lavenderGray/10">
+            <DropdownMenuItem
+              className="hover:bg-lavenderGray/10"
+              key={item.id}
+            >
               <div className="flex flex-col">
                 <h4 className="text-sm font-medium text-white">{item.title}</h4>
                 <p className="text-sm text-lavenderGray">{item.description}</p>
