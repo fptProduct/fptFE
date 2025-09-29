@@ -167,3 +167,18 @@ export type GetNotificationTemplateResponse = {
     total: number;
   };
 };
+
+// get notification template detail
+export type PayloadGetNotificationTemplateDetail = {
+  _id: string;
+  glowaves: GlowaveDetail[];
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type GetNotificationTemplateDetailResponse = {
+  status: number;
+  message: string;
+  payload: PayloadGetNotificationTemplateDetail;
+};

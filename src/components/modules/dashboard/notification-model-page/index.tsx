@@ -51,6 +51,7 @@ const NotificationModelPage = () => {
   const {
     handleSubmit,
     control,
+    reset,
     formState: { isSubmitting: isLoading },
   } = useForm<NotificationModelFormValues>({
     resolver: zodResolver(notificationModelSchema),
@@ -100,6 +101,22 @@ const NotificationModelPage = () => {
       }
     };
 
+    const fetchNotificationTemplateDetail = async () => {
+      try {
+        const res = await NotificationActions.GetNotificationTemplateDetail(
+          notificationTemplateId,
+        );
+        setSelectedAttached(res.payload.glowaves.map((item) => item._id));
+        reset({
+          title: res.payload.title,
+          description: res.payload.description,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    fetchNotificationTemplateDetail();
     fetchAttached();
   }, []);
 
