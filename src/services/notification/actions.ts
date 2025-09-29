@@ -105,4 +105,19 @@ export const NotificationActions = {
     );
     return res.data;
   },
+
+  UpdateNotificationTemplate: async (
+    id: string,
+    data: CreateNotificationTemplateRequest,
+  ) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.put(
+      NotificationEndPoints.UpdateNotificationTemplate.replace(
+        ":id",
+        user!.team,
+      ).replace(":templateId", id),
+      data,
+    );
+    return res.data;
+  },
 };
