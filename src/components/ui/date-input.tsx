@@ -12,9 +12,9 @@ interface DateInputProps {
 }
 
 interface DateParts {
-  day: number;
-  month: number;
-  year: number;
+  day: number | "";
+  month: number | "";
+  year: number | "";
 }
 
 const DateInput: React.FC<DateInputProps> = ({
@@ -24,7 +24,10 @@ const DateInput: React.FC<DateInputProps> = ({
   className,
 }) => {
   const [date, setDate] = React.useState<DateParts>(() => {
-    const d = value ? new Date(value) : new Date();
+    if (!value) {
+      return { day: "", month: "", year: "" };
+    }
+    const d = new Date(value);
     return {
       day: d.getDate(),
       month: d.getMonth() + 1,
@@ -37,12 +40,20 @@ const DateInput: React.FC<DateInputProps> = ({
   const yearRef = React.useRef<HTMLInputElement | null>(null);
 
   React.useEffect(() => {
-    const d = value ? new Date(value) : new Date();
-    setDate({
+    if (!value) {
+      const emptyDate: DateParts = { day: "", month: "", year: "" };
+      setDate(emptyDate);
+      initialDate.current = emptyDate;
+      return;
+    }
+    const d = new Date(value);
+    const newDate: DateParts = {
       day: d.getDate(),
       month: d.getMonth() + 1,
       year: d.getFullYear(),
-    });
+    };
+    setDate(newDate);
+    initialDate.current = newDate;
   }, [value]);
 
   const validateDate = (field: keyof DateParts, value: number): boolean => {
@@ -55,11 +66,18 @@ const DateInput: React.FC<DateInputProps> = ({
     }
 
     const newDate = { ...date, [field]: value };
-    const d = new Date(newDate.year, newDate.month - 1, newDate.day);
+    if (newDate.day === "" || newDate.month === "" || newDate.year === "") {
+      return false;
+    }
+    const d = new Date(
+      newDate.year as number,
+      (newDate.month as number) - 1,
+      newDate.day as number,
+    );
     return (
       d.getFullYear() === newDate.year &&
-      d.getMonth() + 1 === newDate.month &&
-      d.getDate() === newDate.day
+      d.getMonth() + 1 === (newDate.month as number) &&
+      d.getDate() === (newDate.day as number)
     );
   };
 
@@ -75,11 +93,31 @@ const DateInput: React.FC<DateInputProps> = ({
       setDate(newDate);
 
       if (isValid) {
-        onChange(new Date(newDate.year, newDate.month - 1, newDate.day));
+        // Update initialDate.current when it has a valid value
+        initialDate.current = newDate;
+        onChange(
+          new Date(
+            newDate.year as number,
+            (newDate.month as number) - 1,
+            newDate.day as number,
+          ),
+        );
       }
     };
 
-  const initialDate = React.useRef<DateParts>(date);
+  const initialDate = React.useRef<DateParts>(
+    (() => {
+      if (!value) {
+        return { day: "", month: "", year: "" };
+      }
+      const d = new Date(value);
+      return {
+        day: d.getDate(),
+        month: d.getMonth() + 1,
+        year: d.getFullYear(),
+      };
+    })(),
+  );
 
   const handleBlur =
     (field: keyof DateParts) =>
@@ -87,7 +125,9 @@ const DateInput: React.FC<DateInputProps> = ({
       if (disabled) return;
 
       if (!e.target.value) {
-        setDate(initialDate.current);
+        // If user deletes value, restore to original value of that field
+        const restoredDate = { ...date, [field]: initialDate.current[field] };
+        setDate(restoredDate);
         return;
       }
 
@@ -95,8 +135,11 @@ const DateInput: React.FC<DateInputProps> = ({
       const isValid = validateDate(field, newValue);
 
       if (!isValid) {
-        setDate(initialDate.current);
+        // If the value is invalid, restore the field to its original value
+        const restoredDate = { ...date, [field]: initialDate.current[field] };
+        setDate(restoredDate);
       } else {
+        // If the value is valid, update initialDate.current
         initialDate.current = { ...date, [field]: newValue };
       }
     };
@@ -127,63 +170,106 @@ const DateInput: React.FC<DateInputProps> = ({
       }
 
       if (e.key === "ArrowUp") {
+        if (date.day === "" || date.month === "" || date.year === "") return;
         e.preventDefault();
         let newDate = { ...date };
 
         if (field === "day") {
-          if (date[field] === new Date(date.year, date.month, 0).getDate()) {
-            newDate = { ...newDate, day: 1, month: (date.month % 12) + 1 };
-            if (newDate.month === 1) newDate.year += 1;
+          const currentDay = date.day as number;
+          const currentMonth = date.month as number;
+          const currentYear = date.year as number;
+          if (currentDay === new Date(currentYear, currentMonth, 0).getDate()) {
+            newDate = {
+              ...newDate,
+              day: 1,
+              month: ((currentMonth % 12) + 1) as number,
+            };
+            if (newDate.month === 1) newDate.year = (currentYear + 1) as number;
           } else {
-            newDate.day += 1;
+            newDate.day = (currentDay + 1) as number;
           }
         }
 
         if (field === "month") {
-          if (date[field] === 12) {
-            newDate = { ...newDate, month: 1, year: date.year + 1 };
+          const currentMonth = date.month as number;
+          const currentYear = date.year as number;
+          if (currentMonth === 12) {
+            newDate = {
+              ...newDate,
+              month: 1,
+              year: (currentYear + 1) as number,
+            };
           } else {
-            newDate.month += 1;
+            newDate.month = (currentMonth + 1) as number;
           }
         }
 
         if (field === "year") {
-          newDate.year += 1;
+          const currentYear = date.year as number;
+          newDate.year = (currentYear + 1) as number;
         }
 
         setDate(newDate);
-        onChange(new Date(newDate.year, newDate.month - 1, newDate.day));
+        onChange(
+          new Date(
+            newDate.year as number,
+            (newDate.month as number) - 1,
+            newDate.day as number,
+          ),
+        );
       } else if (e.key === "ArrowDown") {
+        if (date.day === "" || date.month === "" || date.year === "") return;
         e.preventDefault();
         let newDate = { ...date };
 
         if (field === "day") {
-          if (date[field] === 1) {
-            newDate.month -= 1;
-            if (newDate.month === 0) {
-              newDate.month = 12;
-              newDate.year -= 1;
+          const currentDay = date.day as number;
+          let currentMonth = date.month as number;
+          let currentYear = date.year as number;
+          if (currentDay === 1) {
+            currentMonth -= 1;
+            if (currentMonth === 0) {
+              currentMonth = 12;
+              currentYear -= 1;
             }
-            newDate.day = new Date(newDate.year, newDate.month, 0).getDate();
+            newDate = {
+              ...newDate,
+              month: currentMonth as number,
+              year: currentYear as number,
+              day: new Date(currentYear, currentMonth, 0).getDate(),
+            };
           } else {
-            newDate.day -= 1;
+            newDate.day = (currentDay - 1) as number;
           }
         }
 
         if (field === "month") {
-          if (date[field] === 1) {
-            newDate = { ...newDate, month: 12, year: date.year - 1 };
+          const currentMonth = date.month as number;
+          const currentYear = date.year as number;
+          if (currentMonth === 1) {
+            newDate = {
+              ...newDate,
+              month: 12,
+              year: (currentYear - 1) as number,
+            };
           } else {
-            newDate.month -= 1;
+            newDate.month = (currentMonth - 1) as number;
           }
         }
 
         if (field === "year") {
-          newDate.year -= 1;
+          const currentYear = date.year as number;
+          newDate.year = (currentYear - 1) as number;
         }
 
         setDate(newDate);
-        onChange(new Date(newDate.year, newDate.month - 1, newDate.day));
+        onChange(
+          new Date(
+            newDate.year as number,
+            (newDate.month as number) - 1,
+            newDate.day as number,
+          ),
+        );
       }
 
       if (e.key === "ArrowRight") {
@@ -193,8 +279,8 @@ const DateInput: React.FC<DateInputProps> = ({
             e.currentTarget.selectionEnd === e.currentTarget.value.length)
         ) {
           e.preventDefault();
-          if (field === "month") dayRef.current?.focus();
-          if (field === "day") yearRef.current?.focus();
+          if (field === "day") monthRef.current?.focus();
+          if (field === "month") yearRef.current?.focus();
         }
       } else if (e.key === "ArrowLeft") {
         if (
@@ -203,8 +289,8 @@ const DateInput: React.FC<DateInputProps> = ({
             e.currentTarget.selectionEnd === e.currentTarget.value.length)
         ) {
           e.preventDefault();
-          if (field === "day") monthRef.current?.focus();
-          if (field === "year") dayRef.current?.focus();
+          if (field === "month") dayRef.current?.focus();
+          if (field === "year") monthRef.current?.focus();
         }
       }
     };
@@ -221,7 +307,7 @@ const DateInput: React.FC<DateInputProps> = ({
         ref={dayRef}
         max={31}
         maxLength={2}
-        value={date.day.toString()}
+        value={date.day === "" ? "" : String(date.day)}
         onChange={handleInputChange("day")}
         onKeyDown={handleKeyDown("day")}
         onFocus={(e) => {
@@ -240,7 +326,7 @@ const DateInput: React.FC<DateInputProps> = ({
         ref={monthRef}
         max={12}
         maxLength={2}
-        value={date.month.toString()}
+        value={date.month === "" ? "" : String(date.month)}
         onChange={handleInputChange("month")}
         onKeyDown={handleKeyDown("month")}
         onFocus={(e) => {
@@ -259,7 +345,7 @@ const DateInput: React.FC<DateInputProps> = ({
         ref={yearRef}
         max={9999}
         maxLength={4}
-        value={date.year.toString()}
+        value={date.year === "" ? "" : String(date.year)}
         onChange={handleInputChange("year")}
         onKeyDown={handleKeyDown("year")}
         onFocus={(e) => {
