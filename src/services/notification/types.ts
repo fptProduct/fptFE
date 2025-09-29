@@ -120,3 +120,26 @@ export type DeleteNotificationResponse = {
   message: string;
   payload: string;
 };
+
+// create notification template
+export type CreateNotificationTemplateRequest = {
+  glowaves: string[];
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type PayloadCreateNotificationTemplate = {
+  _id: string;
+  glowaves: string[];
+  notificationTemplateId: string;
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type CreateNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: PayloadCreateNotificationTemplate;
+};
