@@ -6,6 +6,8 @@ import { NotificationEndPoints } from "./constants";
 import {
   CreateNotificationRequest,
   CreateNotificationResponse,
+  CreateNotificationTemplateRequest,
+  CreateNotificationTemplateResponse,
   GetNotificationDetailResponse,
   GetNotificationRequest,
   GetNotificationResponse,
@@ -63,6 +65,20 @@ export const NotificationActions = {
         ":id",
         user!.team,
       ).replace(":notificationId", id),
+    );
+    return res.data;
+  },
+
+  CreateNotificationTemplate: async (
+    data: CreateNotificationTemplateRequest,
+  ) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.post<CreateNotificationTemplateResponse>(
+      NotificationEndPoints.CreateNotificationTemplate.replace(
+        ":id",
+        user!.team,
+      ),
+      data,
     );
     return res.data;
   },

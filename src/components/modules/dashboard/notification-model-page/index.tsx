@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
+import { NotificationActions } from "@/services/notification/actions";
+import { CreateNotificationTemplateRequest } from "@/services/notification/types";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
@@ -53,7 +56,7 @@ const NotificationModelPage = () => {
     resolver: zodResolver(notificationModelSchema),
     defaultValues: {
       title: "",
-      content: "",
+      description: "",
     },
   });
 
@@ -62,9 +65,19 @@ const NotificationModelPage = () => {
   };
 
   const onSubmit = async (data: any) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log(data);
-    navigate(`${RouteNames.Notifications}?tab=${tab}`);
+    const dataRequest: CreateNotificationTemplateRequest = {
+      glowaves: selectedAttached,
+      title: data.title,
+      description: data.description,
+      isPublished: true,
+    };
+    try {
+      await NotificationActions.CreateNotificationTemplate(dataRequest);
+      toast.success("Modèle de notification créé avec succès");
+      navigate(`${RouteNames.Notifications}?tab=${tab}`);
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   useEffect(() => {
@@ -135,7 +148,7 @@ const NotificationModelPage = () => {
           <div className="relative mt-[27px] flex flex-col">
             <BaseLabel title="Contenu de la notification" />
             <Controller
-              name="content"
+              name="description"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <>
