@@ -11,6 +11,7 @@ import {
   GetNotificationDetailResponse,
   GetNotificationRequest,
   GetNotificationResponse,
+  GetNotificationTemplateDetailResponse,
   GetNotificationTemplateRequest,
   GetNotificationTemplateResponse,
   UpdateNotificationResponse,
@@ -90,6 +91,17 @@ export const NotificationActions = {
     const res = await axios.get<GetNotificationTemplateResponse>(
       NotificationEndPoints.GetNotificationTemplate.replace(":id", user!.team),
       { params: data },
+    );
+    return res.data;
+  },
+
+  GetNotificationTemplateDetail: async (id: string) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.get<GetNotificationTemplateDetailResponse>(
+      NotificationEndPoints.GetNotificationTemplateDetail.replace(
+        ":id",
+        user!.team,
+      ).replace(":templateId", id),
     );
     return res.data;
   },

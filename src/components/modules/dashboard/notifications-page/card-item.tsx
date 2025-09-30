@@ -77,7 +77,7 @@ const CardItem = ({
     } else {
       const queryParams = new URLSearchParams({
         tab: tab || "model",
-        notification_template_id: card?._id || "",
+        notification_template_id: cardTemplate?._id || "",
       });
       navigate(`${RouteNames.NotificationModel}?${queryParams.toString()}`);
     }
