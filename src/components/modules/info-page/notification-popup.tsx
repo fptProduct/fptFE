@@ -32,7 +32,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const navigate = useNavigate();
   const notificationRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement | null>(null);
-  const hasInitializedRef = useRef(false);
+  const isPagingRef = useRef(false);
 
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
@@ -43,7 +43,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useClickOutside(notificationRef, onClose);
 
@@ -89,6 +89,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
         handleError(error);
       } finally {
         setIsLoading(false);
+        isPagingRef.current = false;
       }
     };
 
@@ -96,21 +97,23 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   }, [page]);
 
   useEffect(() => {
-    if (!loaderRef.current) return;
+    if (!isReady) return;
+    const el = notificationRef.current;
+    if (!el) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      if (!hasInitializedRef.current) {
-        hasInitializedRef.current = true;
-        return;
-      }
-      if (entries[0].isIntersecting && hasMore) {
+    const handleScroll = () => {
+      if (isLoading || !hasMore || isPagingRef.current) return;
+      const nearBottom =
+        el.scrollTop + el.clientHeight >= el.scrollHeight - 100;
+      if (nearBottom) {
+        isPagingRef.current = true;
         setPage((prev) => prev + 1);
       }
-    });
+    };
 
-    observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [hasMore, isReady]);
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [isReady, isLoading, hasMore]);
 
   return (
     <div className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md">
