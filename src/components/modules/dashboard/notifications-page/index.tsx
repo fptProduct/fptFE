@@ -105,7 +105,7 @@ const NotificationsPage = () => {
       </NavBar>
 
       <div className="mx-auto max-w-[393px] px-4 pb-20 pt-8 sm:max-w-[560px] md:px-0 lg:pb-5">
-        <div className="input-gradient mx-auto flex h-[42px] w-max items-center rounded-full border border-lightGray p-1">
+        <div className="input-gradient mx-auto flex h-[42px] w-max items-center gap-1 rounded-full border border-lightGray p-1">
           {currentTab.map((tab) => (
             <ButtonNavigate
               key={tab.id}

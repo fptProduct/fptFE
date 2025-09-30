@@ -201,3 +201,10 @@ export type UpdateNotificationTemplateResponse = {
   message: string;
   payload: PayloadUpdateNotificationTemplate;
 };
+
+// delete notification template
+export type DeleteNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: string;
+};

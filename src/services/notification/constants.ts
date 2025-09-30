@@ -10,4 +10,6 @@ export const NotificationEndPoints = {
     "/client/teams/:id/notification-templates/:templateId",
   UpdateNotificationTemplate:
     "/client/teams/:id/notification-templates/:templateId",
+  DeleteNotificationTemplate:
+    "/client/teams/:id/notification-templates/:templateId",
 };
