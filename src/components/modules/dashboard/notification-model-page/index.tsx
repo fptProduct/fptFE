@@ -72,12 +72,29 @@ const NotificationModelPage = () => {
       description: data.description,
       isPublished: true,
     };
-    try {
-      await NotificationActions.CreateNotificationTemplate(dataRequest);
-      toast.success("Modèle de notification créé avec succès");
-      navigate(`${RouteNames.Notifications}?tab=${tab}`);
-    } catch (error) {
-      handleError(error);
+    if (tab === "model" && !notificationTemplateId) {
+      try {
+        await NotificationActions.CreateNotificationTemplate(dataRequest);
+        toast.success("Modèle de notification créé avec succès");
+        navigate(`${RouteNames.Notifications}?tab=${tab}`);
+      } catch (error) {
+        handleError(error);
+      }
+      return;
+    }
+
+    if (tab === "model" && notificationTemplateId) {
+      try {
+        await NotificationActions.UpdateNotificationTemplate(
+          notificationTemplateId,
+          dataRequest,
+        );
+        toast.success("Modèle de notification modifié avec succès");
+        navigate(`${RouteNames.Notifications}?tab=${tab}`);
+      } catch (error) {
+        handleError(error);
+      }
+      return;
     }
   };
 
@@ -116,7 +133,10 @@ const NotificationModelPage = () => {
       }
     };
 
-    fetchNotificationTemplateDetail();
+    if (notificationTemplateId) {
+      fetchNotificationTemplateDetail();
+    }
+
     fetchAttached();
   }, []);
 
