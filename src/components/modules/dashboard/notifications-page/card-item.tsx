@@ -146,12 +146,21 @@ const CardItem = ({
                   .reduce((a, b) => a + b, 0) ||
                 0
               }
+              unit="abonnés"
             />
           </div>
           {type == NOTIFICATION_STATUS.SENT && (
             <>
-              <Statistic icon="/assets/arrow-icon.svg#id" quantity={0} />
-              <Statistic icon="/assets/eye-icon.svg#id" quantity={0} />
+              <Statistic
+                icon="/assets/arrow-icon.svg#id"
+                quantity={0}
+                unit="envois"
+              />
+              <Statistic
+                icon="/assets/eye-icon.svg#id"
+                quantity={0}
+                unit="clics"
+              />
             </>
           )}
         </div>

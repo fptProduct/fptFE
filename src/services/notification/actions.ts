@@ -8,6 +8,7 @@ import {
   CreateNotificationResponse,
   CreateNotificationTemplateRequest,
   CreateNotificationTemplateResponse,
+  DeleteNotificationTemplateResponse,
   GetNotificationDetailResponse,
   GetNotificationRequest,
   GetNotificationResponse,
@@ -15,6 +16,7 @@ import {
   GetNotificationTemplateRequest,
   GetNotificationTemplateResponse,
   UpdateNotificationResponse,
+  UpdateNotificationTemplateResponse,
 } from "./types";
 
 export const NotificationActions = {
@@ -111,12 +113,23 @@ export const NotificationActions = {
     data: CreateNotificationTemplateRequest,
   ) => {
     const { user } = useUserStores.getState();
-    const res = await axios.put(
+    const res = await axios.put<UpdateNotificationTemplateResponse>(
       NotificationEndPoints.UpdateNotificationTemplate.replace(
         ":id",
         user!.team,
       ).replace(":templateId", id),
       data,
+    );
+    return res.data;
+  },
+
+  DeleteNotificationTemplate: async (id: string) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.delete<DeleteNotificationTemplateResponse>(
+      NotificationEndPoints.DeleteNotificationTemplate.replace(
+        ":id",
+        user!.team,
+      ).replace(":templateId", id),
     );
     return res.data;
   },
