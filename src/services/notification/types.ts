@@ -38,7 +38,6 @@ export type CreateNotificationResponse = {
 export type Glowave = {
   _id: string;
   glowaveId: string;
-  totalFollowers: number;
 };
 
 export type GetNotificationRequest = {
@@ -52,6 +51,7 @@ export type NotificationItem = {
   _id: string;
   notificationId: string;
   glowaves: Glowave[];
+  totalFollowers: number;
   title: string;
   description: string;
   status: NotificationStatus;
@@ -147,10 +147,12 @@ export type CreateNotificationTemplateResponse = {
 // get notification template
 export type NotificationTemplateItem = {
   _id: string;
-  glowaves: Glowave[];
+  glowaves: GlowaveDetail[];
   title: string;
   description: string;
   isPublished: boolean;
+  notificationTemplateId: string;
+  totalFollowers: number;
 };
 
 export type GetNotificationTemplateRequest = {
@@ -174,6 +176,7 @@ export type PayloadGetNotificationTemplateDetail = {
   glowaves: GlowaveDetail[];
   title: string;
   description: string;
+  notificationTemplateId: string;
   isPublished: boolean;
 };
 
