@@ -9,6 +9,7 @@ import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
 import { useAppStore } from "@/services/app/stores";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { UserActions } from "@/services/user/actions";
+import { disconnectSocket, initSocket } from "@/socket";
 import { delay } from "@/utils";
 
 function InitLayout({ children }: { children: React.ReactNode }) {
@@ -57,6 +58,11 @@ function InitLayout({ children }: { children: React.ReactNode }) {
     };
 
     init();
+    initSocket();
+
+    return () => {
+      disconnectSocket();
+    };
   }, []);
 
   useEffect(() => {

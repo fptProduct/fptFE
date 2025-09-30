@@ -8,6 +8,7 @@ import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
@@ -15,12 +16,16 @@ import {
   SocialNetworkDetail,
   WidgetDetail,
 } from "@/services/glowave/types";
+import { useUserStores } from "@/services/user/stores";
+import { getSocket } from "@/socket";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
+
+import NotificationPopup from "./notification-popup";
 
 const IMAGE_DEFAULT = "/assets/picture-icon.svg#id";
 
@@ -34,9 +39,11 @@ export type BasicInfo = {
 
 const InfoPage = () => {
   const handleError = useHandleError();
+  const { user } = useUserStores.getState();
   const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isNotificationPopup, setIsNotificationPopup] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -62,6 +69,12 @@ const InfoPage = () => {
   const [appName, setAppName] = useState("");
   const [isFollowing, setIsFollowing] = useState<boolean | undefined>(false);
   const [contact, setContact] = useState<Contact | null>(null);
+
+  const [totalNotification, setTotalNotification] = useState(0);
+
+  const handleNotification = (newCount: number) => {
+    setTotalNotification(newCount);
+  };
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -94,6 +107,26 @@ const InfoPage = () => {
     };
 
     fetchGlowaveDetail();
+
+    setTotalNotification(user!.notificationUnreadCount);
+
+    const token = AppActions.getAccessToken();
+
+    const socket = getSocket();
+
+    if (!socket) {
+      return;
+    }
+
+    socket.emit("subscribe", {
+      token: token,
+    });
+
+    socket.on("unread_notification", handleNotification);
+
+    return () => {
+      socket.off("unread_notification", handleNotification);
+    };
   }, []);
 
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
@@ -103,16 +136,11 @@ const InfoPage = () => {
     const queryParams = new URLSearchParams({
       mode: "glowave",
       edit: "true",
-      glowave_id: basicInfo.slug,
+      glowave_id: basicInfo._id,
     });
 
     navigate(
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
-      {
-        state: {
-          glowaveId: basicInfo._id,
-        },
-      },
     );
   };
 
@@ -159,9 +187,40 @@ const InfoPage = () => {
             textMain,
           )}
         >
-          <button className={cn("rounded-full border p-2", btnBg, borderDark)}>
-            <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
-          </button>
+          <div className="relative">
+            <button
+              className={cn(
+                "rounded-full border p-2",
+                btnBg,
+                borderDark,
+                isNotificationPopup && "pointer-events-none",
+              )}
+              onClick={() => setIsNotificationPopup(true)}
+            >
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+            </button>
+
+            {totalNotification > 0 && (
+              <div
+                className={cn(
+                  "absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white",
+                  totalNotification > 9 && "-right-2 -top-2 size-5",
+                )}
+              >
+                {totalNotification > 9 ? "9+" : totalNotification}
+              </div>
+            )}
+
+            {isNotificationPopup && (
+              <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
+                <NotificationPopup
+                  id={id || ""}
+                  onClose={() => setIsNotificationPopup(false)}
+                />
+              </div>
+            )}
+          </div>
+
           <div className="relative">
             <button
               className={cn(
@@ -221,9 +280,8 @@ const InfoPage = () => {
               )}
             >
               {socialNetworks.slice(0, 5).map((item) => (
-                <a href={item.value} target="_blank">
+                <a href={item.value} target="_blank" key={item.icon.name}>
                   <img
-                    key={item.icon.name}
                     src={item.icon.image}
                     alt={item.icon.name}
                     className="size-5"

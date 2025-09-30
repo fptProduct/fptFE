@@ -20,3 +20,42 @@ export function formatDateTime(isoString: string): string {
 
   return `${formattedDate} à ${formattedTime}`;
 }
+
+export function timeAgo(isoString: string) {
+  const past = new Date(isoString);
+
+  if (isNaN(past.getTime())) {
+    return "";
+  }
+
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - past.getTime()) / 1000);
+
+  const rtf = new Intl.RelativeTimeFormat("fr", { numeric: "always" });
+
+  const divisions: { amount: number; name: Intl.RelativeTimeFormatUnit }[] = [
+    { amount: 60, name: "second" },
+    { amount: 60, name: "minute" },
+    { amount: 24, name: "hour" },
+    { amount: 30, name: "day" },
+    { amount: 12, name: "month" },
+  ];
+
+  let duration = diffInSeconds;
+  for (let i = 0; i < divisions.length; i++) {
+    if (Math.abs(duration) < divisions[i].amount) {
+      return rtf.format(-duration, divisions[i].name);
+    }
+    duration = Math.floor(duration / divisions[i].amount);
+  }
+
+  return rtf.format(-duration, "year");
+}
+
+export function toYearMonthDay(isoString: string): string {
+  const date = new Date(isoString);
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}

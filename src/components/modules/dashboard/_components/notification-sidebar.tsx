@@ -1,0 +1,155 @@
+import { useEffect, useRef, useState } from "react";
+
+import CloseButton from "@/components/common/close-button";
+import { Spinner } from "@/components/common/loading";
+import {
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { UserActions } from "@/services/user/actions";
+import { GetNotificationRequest } from "@/services/user/types";
+import { timeAgo } from "@/utils/format-date-time";
+
+import { NotificationItemFormat } from "../../info-page/notification-popup";
+
+interface NotificationSidebarProps {
+  onClose?: () => void;
+}
+
+const PAGE_SIZE = 5;
+
+const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
+  const handleError = useHandleError();
+  const loaderRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const hasInitializedRef = useRef(false);
+
+  const [notifications, setNotifications] = useState<NotificationItemFormat[]>(
+    [],
+  );
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isReady, setIsReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchGetAllNotification = async () => {
+      const dataRequest: GetNotificationRequest = {
+        page: page,
+        limit: PAGE_SIZE,
+        glowave: undefined,
+      };
+
+      try {
+        setIsLoading(true);
+        const res = await UserActions.GetNotifications(dataRequest);
+
+        if (res.payload.data.length < PAGE_SIZE) {
+          setHasMore(false);
+        }
+
+        setNotifications((prev) => [
+          ...prev,
+          ...res.payload.data.map((item) => ({
+            id: item._id,
+            title: item.notification.title,
+            description: item.notification.description,
+            timestamp: item.notification.sendAt,
+            isRead: item.isRead,
+          })),
+        ]);
+        setIsReady(true);
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchGetAllNotification();
+  }, [page]);
+
+  useEffect(() => {
+    if (!loaderRef.current || !containerRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!hasInitializedRef.current) {
+          hasInitializedRef.current = true;
+          return;
+        }
+        if (entries[0].isIntersecting && hasMore) {
+          setPage((prev) => prev + 1);
+        }
+      },
+      {
+        root: containerRef.current,
+        rootMargin: "0px 0px 100px 0px",
+        threshold: 0,
+      },
+    );
+
+    observer.observe(loaderRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, isReady]);
+
+  return (
+    <DropdownMenuContent
+      side="bottom"
+      align="end"
+      sideOffset={10}
+      alignOffset={-350}
+      className="border-color background-calendar left-10 w-[370px] rounded-xl p-0 backdrop-blur-[60px] backdrop-filter"
+    >
+      <DropdownMenuLabel className="p-0">
+        <div className="mx-[10px] mb-3 mt-[10px] flex items-center justify-between">
+          <p className="text-sm font-medium text-lavenderGray">Notification</p>
+          <CloseButton className="card-social" onClose={onClose} />
+        </div>
+      </DropdownMenuLabel>
+
+      <DropdownMenuSeparator className="border-color h-[1px]" />
+
+      <DropdownMenuGroup>
+        <div className="h-[362px] overflow-y-auto" ref={containerRef}>
+          {isLoading && (
+            <div className="flex justify-center py-3">
+              <Spinner className="text-white" />
+            </div>
+          )}
+          {notifications.length === 0 && !isLoading && (
+            <p className="px-3 py-2 text-sm font-medium text-white">
+              Aucune notification.
+            </p>
+          )}
+          {notifications.map((item) => (
+            <DropdownMenuItem
+              className="hover:bg-lavenderGray/10"
+              key={item.id}
+            >
+              <div className="flex flex-col">
+                <h4 className="text-sm font-medium text-white">{item.title}</h4>
+                <p className="text-sm text-lavenderGray">{item.description}</p>
+                <span className="text-[10px] text-white/30">
+                  {timeAgo(item.timestamp)}
+                </span>
+              </div>
+            </DropdownMenuItem>
+          ))}
+          {hasMore && isReady && (
+            <div ref={loaderRef} className="flex justify-center py-3">
+              <Spinner className="text-white" />
+            </div>
+          )}
+        </div>
+      </DropdownMenuGroup>
+    </DropdownMenuContent>
+  );
+};
+
+export default NotificationSidebar;

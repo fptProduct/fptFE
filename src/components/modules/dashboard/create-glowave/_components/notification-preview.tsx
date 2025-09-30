@@ -4,59 +4,56 @@ import { AnimatePresence, motion } from "framer-motion";
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
+import { timeAgo } from "@/utils/format-date-time";
 
-interface NotificationPopupProps {
+export type NotificationItemFormat = {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  isRead: boolean;
+};
+
+interface NotificationPreviewProps {
   onClose: () => void;
 }
 
-interface NotificationItem {
-  id: string;
-  title: string;
-  content: string;
-  timestamp: string;
-  isRead: boolean;
-}
+// Mock notification data matching the image
+const notificationsData: NotificationItemFormat[] = [
+  {
+    id: "1",
+    title: "Titre notification 1",
+    description:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
+    timestamp: "il y a 10 minutes",
+    isRead: false,
+  },
+  {
+    id: "2",
+    title: "Titre notification 2",
+    description:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
+    timestamp: "il y a 1 heure",
+    isRead: true,
+  },
+  {
+    id: "3",
+    title: "Titre notification 3",
+    description:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
+    timestamp: "il y a 2 heures",
+    isRead: false,
+  },
+];
 
-const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
+const NotificationPreview = ({ onClose }: NotificationPreviewProps) => {
   const notificationRef = useRef<HTMLDivElement>(null);
+
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
   }>({});
 
-  // Mock notification data matching the image
-  const notifications: NotificationItem[] = [
-    {
-      id: "1",
-      title: "Titre notification 1",
-      content:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-      timestamp: "il y a 10 minutes",
-      isRead: false,
-    },
-    {
-      id: "2",
-      title: "Titre notification 2",
-      content:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-      timestamp: "il y a 1 heure",
-      isRead: true,
-    },
-    {
-      id: "3",
-      title: "Titre notification 3",
-      content:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-      timestamp: "il y a 2 heures",
-      isRead: false,
-    },
-  ];
-
   useClickOutside(notificationRef, onClose);
-
-  const handleDisableNotifications = () => {
-    // Handle disable notifications action
-    console.log("Disable notifications");
-  };
 
   const handleToggle = (notificationId: string) => {
     setVisibleStates((prev) => ({
@@ -66,12 +63,12 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
   };
 
   return (
-    <div
-      className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md"
-      onClick={(e) => e.stopPropagation()}
-    >
+    <div className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md">
       {/* Header */}
-      <div className="flex items-center justify-between p-3">
+      <div
+        className="flex items-center justify-between p-3"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         <p className="text-base font-medium text-white">Notifications</p>
         <CloseButton
           onClose={onClose}
@@ -86,9 +83,9 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
         className="flex-1 overflow-y-auto px-3 scrollbar-hide"
       >
         <div className="flex flex-col gap-3 pb-3">
-          {notifications.map((notification) => (
+          {notificationsData.map((notification, index) => (
             <motion.div
-              key={notification.id}
+              key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
@@ -122,10 +119,10 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
                     }}
                   >
                     <p className="text-sm text-white/30">
-                      {notification.content}
+                      {notification.description}
                     </p>
                     <p className="text-[10px] font-medium text-white/30">
-                      {notification.timestamp}
+                      {timeAgo(notification.timestamp)}
                     </p>
                   </motion.div>
                 )}
@@ -138,8 +135,11 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
       {/* Fixed Footer */}
       <div className="border-t border-white/10 p-3">
         <button
-          onClick={handleDisableNotifications}
-          className="text-sm font-medium text-white/30 underline"
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          className="cursor-not-allowed text-sm font-medium text-white/30 underline"
         >
           Désactiver les notifications
         </button>
@@ -148,4 +148,4 @@ const NotificationPopup = ({ onClose }: NotificationPopupProps) => {
   );
 };
 
-export default NotificationPopup;
+export default NotificationPreview;

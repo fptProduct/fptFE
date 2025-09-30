@@ -8,6 +8,8 @@ import {
   BuyMemberShipRequest,
   BuyMemberShipResponse,
   DeleteUserResponse,
+  GetNotificationRequest,
+  GetNotificationResponse,
   IUserResponse,
   IUserUpdate,
   NotificationSettingRequest,
@@ -65,6 +67,16 @@ export const UserActions = {
     const res = await axios.put<NotificationSettingResponse>(
       UserEndPoints.NotificationSetting,
       data,
+    );
+    return res.data;
+  },
+
+  GetNotifications: async (data: GetNotificationRequest) => {
+    const res = await axios.get<GetNotificationResponse>(
+      UserEndPoints.GetNotifications,
+      {
+        params: data,
+      },
     );
     return res.data;
   },

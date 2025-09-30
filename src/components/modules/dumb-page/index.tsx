@@ -1,98 +1,59 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { removeFcmToken } from "@/fcm";
-import { createEchoWebSocket } from "@/services/websocket";
+import SubscriptionCheckout from "@/components/app/popup-subcription/components/subscriptionCheckout copy";
+import SubscriptionPricingCopy, {
+  PlanType,
+  TabType,
+} from "@/components/app/popup-subcription/components/subscriptionPricing copy";
+
+import { RouteNames } from "@/services/app/route-names";
 
 const DumbPage = () => {
-  const [status, setStatus] = useState<"connecting" | "open" | "closed">(
-    "connecting",
-  );
-  const [messages, setMessages] = useState<string[]>([]);
-  const wsRef = useRef<ReturnType<typeof createEchoWebSocket> | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>("Monthly");
+  const [check, setCheck] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<PlanType>("premium");
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const connect = () => {
-      wsRef.current = createEchoWebSocket({
-        onOpen: () => {
-          setStatus("open");
-          setMessages((m) => [...m, "Opened - sending probe..."]);
-          wsRef.current?.send("Hello Echo!");
-        },
-        onMessage: (data) => {
-          setMessages((m) => [...m, `Received: ${data}`]);
-        },
-        onClose: (e) => {
-          setStatus("closed");
-          setMessages((m) => [
-            ...m,
-            `Closed (code=${e.code}, reason=${e.reason || ""})`,
-          ]);
-        },
-        onError: (e) => {
-          setMessages((m) => [
-            ...m,
-            `Error: ${String((e as any)?.message || e)}`,
-          ]);
-        },
-        autoReconnect: true,
-        reconnectDelayMs: 1000,
-        maxReconnectAttempts: 5,
-      });
-    };
-
-    connect();
-
-    return () => {
-      wsRef.current?.close();
-      wsRef.current = null;
-    };
-  }, []);
-
-  const sendPing = () => wsRef.current?.send("Hello Echo!");
-  const closeWs = () => wsRef.current?.close();
-  const reconnect = () => {
-    wsRef.current?.close();
+  const getMonthlyPrice = (plan: PlanType) => {
+    if (plan === "free") return 0;
+    if (plan === "basic") return 4.95;
+    return 8.95;
   };
 
-  return (
-    <div className="space-y-4 p-6">
-      <h1 className="text-xl font-semibold">DumbPage</h1>
-      <div className="space-y-3 rounded border p-4">
-        <div>
-          WebSocket status: <b>{status}</b>
-        </div>
-        <div className="flex gap-2">
-          <button
-            className="rounded bg-green-600 px-3 py-1 text-white disabled:opacity-50"
-            onClick={sendPing}
-            disabled={status !== "open"}
-          >
-            Send "Hello Echo!"
-          </button>
-          <button
-            className="rounded bg-gray-600 px-3 py-1 text-white"
-            onClick={closeWs}
-          >
-            Close
-          </button>
-          <button
-            className="rounded bg-blue-600 px-3 py-1 text-white"
-            onClick={reconnect}
-          >
-            Reconnect
-          </button>
-        </div>
-        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-black/10 p-2">
-          {messages.join("\n")}
-        </pre>
+  const getAnnualTotal = (plan: PlanType) => {
+    if (plan === "free") return 0;
+    if (plan === "basic") return 49.5;
+    return 89.5;
+  };
 
-        <button
-          className="rounded bg-gray-600 px-3 py-1 text-white"
-          onClick={removeFcmToken}
-        >
-          Close
-        </button>
-      </div>
+  const currentPrice =
+    activeTab === "Annually"
+      ? getAnnualTotal(selectedPlan)
+      : getMonthlyPrice(selectedPlan);
+
+  return (
+    <div>
+      {!check ? (
+        <SubscriptionPricingCopy
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          onSelectPlan={(plan) => {
+            if (plan === "free") {
+              navigate(RouteNames.DashBoard);
+              return;
+            }
+            setSelectedPlan(plan);
+            setCheck(true);
+          }}
+        />
+      ) : (
+        <SubscriptionCheckout
+          pricingPlan={activeTab === "Annually"}
+          currentPrice={currentPrice}
+          selectedPlan={selectedPlan}
+        />
+      )}
     </div>
   );
 };

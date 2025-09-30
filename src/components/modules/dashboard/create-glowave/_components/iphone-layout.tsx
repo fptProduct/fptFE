@@ -11,7 +11,7 @@ import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
-import NotificationPopup from "./notification-popup";
+import NotificationPreview from "./notification-preview";
 import QrPopup from "./qr-popup";
 
 interface IphoneLayoutProps {
@@ -51,7 +51,7 @@ const IphoneLayout = ({
     getColorScheme(backgroundColor);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
-  const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [isNotificationPreview, setIsNotificationPreview] = useState(false);
   // const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
@@ -89,16 +89,20 @@ const IphoneLayout = ({
           >
             <button
               className={cn(
-                "rounded-full border p-2",
-                isNotificationPopup && "pointer-events-none cursor-default",
+                "relative rounded-full border p-2",
+                isNotificationPreview && "pointer-events-none cursor-default",
                 btnBg,
                 borderDark,
               )}
               onClick={() => {
-                setIsNotificationPopup(true);
+                setIsNotificationPreview(true);
               }}
             >
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+
+              <div className="absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white">
+                3
+              </div>
             </button>
             <button
               className={cn(
@@ -174,7 +178,7 @@ const IphoneLayout = ({
             <div className="mt-6 flex w-full flex-col space-y-3 px-4">
               <button
                 className={cn(
-                  "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                   "px-4 py-2",
@@ -287,9 +291,11 @@ const IphoneLayout = ({
         )}
 
         {/* Notification Popup - Positioned over the entire iPhone frame */}
-        {isNotificationPopup && (
+        {isNotificationPreview && (
           <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
-            <NotificationPopup onClose={() => setIsNotificationPopup(false)} />
+            <NotificationPreview
+              onClose={() => setIsNotificationPreview(false)}
+            />
           </div>
         )}
 

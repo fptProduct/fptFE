@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -9,13 +10,23 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
 import CommonButton from "@/components/common/button";
+import DeleteCard from "@/components/common/delete-card";
+import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
+import { NotificationActions } from "@/services/notification/actions";
+import { CreateNotificationTemplateRequest } from "@/services/notification/types";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
+import SelectAttached, {
+  SelectAttachedType,
+} from "../_components/select-attached";
 // import SelectAttached from "../_components/select-attached";
 import SelectButton from "../_components/select-button";
 
@@ -24,29 +35,32 @@ import {
   notificationModelSchema,
 } from "./validate-form-model";
 
-// const attached = [
-//   { name: "Formation" },
-//   { name: "Support" },
-//   { name: "Vente" },
-// ];
 const NotificationModelPage = () => {
   const location = useLocation();
+  const handleError = useHandleError();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const [openSelect, setOpenSelect] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [attached, setAttached] = useState<SelectAttachedType[]>([]);
+  const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
+  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
 
   const navigate = useNavigate();
   const queryParams = new URLSearchParams(location.search);
   const tab = queryParams.get("tab") || "notification";
+  const notificationTemplateId =
+    searchParams.get("notification_template_id") || "";
 
   const {
     handleSubmit,
     control,
+    reset,
     formState: { isSubmitting: isLoading },
   } = useForm<NotificationModelFormValues>({
     resolver: zodResolver(notificationModelSchema),
     defaultValues: {
-      title: location.state?.title || "",
-      content: location.state?.content || "",
+      title: "",
+      description: "",
     },
   });
 
@@ -55,10 +69,91 @@ const NotificationModelPage = () => {
   };
 
   const onSubmit = async (data: any) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log(data);
-    navigate(`${RouteNames.Notifications}?tab=${tab}`);
+    const dataRequest: CreateNotificationTemplateRequest = {
+      glowaves: selectedAttached,
+      title: data.title,
+      description: data.description,
+      isPublished: true,
+    };
+    if (tab === "model" && !notificationTemplateId) {
+      try {
+        await NotificationActions.CreateNotificationTemplate(dataRequest);
+        toast.success("Modèle de notification créé avec succès");
+        navigate(`${RouteNames.Notifications}?tab=${tab}`);
+      } catch (error) {
+        handleError(error);
+      }
+      return;
+    }
+
+    if (tab === "model" && notificationTemplateId) {
+      try {
+        await NotificationActions.UpdateNotificationTemplate(
+          notificationTemplateId,
+          dataRequest,
+        );
+        toast.success("Modèle de notification modifié avec succès");
+        navigate(`${RouteNames.Notifications}?tab=${tab}`);
+      } catch (error) {
+        handleError(error);
+      }
+      return;
+    }
   };
+
+  const handleDelete = async () => {
+    try {
+      await NotificationActions.DeleteNotificationTemplate(
+        notificationTemplateId,
+      );
+      toast.success("Le modèle de notification a été supprimé");
+      navigate(`${RouteNames.Notifications}?tab=${tab}`);
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
+  useEffect(() => {
+    const fetchAttached = async () => {
+      const dataRequest: GetGlowaveRequest = {
+        limit: 40,
+        page: 1,
+        isPublished: true,
+        q: "",
+      };
+      try {
+        const res = await GlowaveActions.GetGlowave(dataRequest);
+        const dataAttached = res.payload.data.map((item: Glowave) => ({
+          name: item.name,
+          value: item._id,
+        }));
+        setAttached(dataAttached);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    const fetchNotificationTemplateDetail = async () => {
+      try {
+        const res = await NotificationActions.GetNotificationTemplateDetail(
+          notificationTemplateId,
+        );
+        setSelectedAttached(res.payload.glowaves.map((item) => item._id));
+        reset({
+          title: res.payload.title,
+          description: res.payload.description,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    if (notificationTemplateId) {
+      fetchNotificationTemplateDetail();
+    }
+
+    fetchAttached();
+  }, []);
 
   return (
     <div>
@@ -105,7 +200,7 @@ const NotificationModelPage = () => {
           <div className="relative mt-[27px] flex flex-col">
             <BaseLabel title="Contenu de la notification" />
             <Controller
-              name="content"
+              name="description"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <>
@@ -123,66 +218,24 @@ const NotificationModelPage = () => {
             />
           </div>
 
-          {/* <div className="relative mt-[27px] flex flex-col">
-            <BaseLabel title="GloWave rattachée(s)" />
-            <Controller
-              name="attached"
-              control={control}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <BaseInput
-                    {...field}
-                    icon={
-                      <AppIcon
-                        src="/assets/select-icon.svg"
-                        width={10}
-                        height={10}
-                        className="cursor-pointer"
-                      />
-                    }
-                    className="mt-1"
-                    classNameInput="cursor-pointer"
-                    value={"Aucun"}
-                    isShowClear={false}
-                    error={error?.message}
-                    readOnly
-                    onClick={() => {
-                      setOpenSelect(true);
-                    }}
-                  />
-                </>
-              )}
-            />
-
-            <>
-              <div
-                className={cn(
-                  "fixed inset-0 z-40 flex items-center justify-center bg-transparent",
-                  openSelect ? "flex" : "hidden",
-                )}
-                onClick={() => setOpenSelect(false)}
-              ></div>
-              <Select
-                className={cn(
-                  "absolute top-6 z-50 transition-all duration-300 ease-in-out",
-                  openSelect ? "opacity-100" : "pointer-events-none opacity-0",
-                )}
-                onClose={() => setOpenSelect(false)}
-              />
-            </>
-          </div> */}
-
           <div className="relative mt-[27px] space-y-1">
             <BaseLabel title="GloWave rattachée(s)" />
             <SelectButton
-              title="Stéphane Miralles"
+              title={
+                selectedAttached.length > 0
+                  ? `${selectedAttached.length} GloWave sélectionnées`
+                  : "Aucun"
+              }
               onClick={() => {
                 setOpenSelect(true);
               }}
               className={cn(openSelect && "pointer-events-none")}
             />
-            {/* <SelectAttached
+            <SelectAttached
               attached={attached}
+              initialSelectedIds={selectedAttached}
+              isOpen={openSelect}
+              setSelectedAttached={setSelectedAttached}
               className={cn(
                 "absolute top-6 z-50 transition-all duration-300 ease-in-out",
                 openSelect
@@ -190,25 +243,28 @@ const NotificationModelPage = () => {
                   : "pointer-events-none opacity-0",
               )}
               onClose={() => setOpenSelect(false)}
-            /> */}
+            />
           </div>
 
           <div className="mt-[25px] flex flex-col space-y-3">
-            <CommonButton
-              variant="quaternary"
-              type="button"
-              name="draft"
-              className="h-[38px]"
-            >
-              <div className="text-quaternary flex items-center gap-1">
-                <AppIcon
-                  src="/assets/delete-icon.svg#id"
-                  width={18}
-                  height={18}
-                />
-                <span className="mt-[2px] text-base">Supprimer</span>
-              </div>
-            </CommonButton>
+            {notificationTemplateId && (
+              <CommonButton
+                variant="quaternary"
+                type="button"
+                name="draft"
+                className="h-[38px]"
+                onClick={() => setIsOpenDeleteCard(true)}
+              >
+                <div className="text-quaternary flex items-center gap-1">
+                  <AppIcon
+                    src="/assets/delete-icon.svg#id"
+                    width={18}
+                    height={18}
+                  />
+                  <span className="mt-[2px] text-base">Supprimer</span>
+                </div>
+              </CommonButton>
+            )}
 
             <CommonButton
               variant="secondary"
@@ -230,6 +286,20 @@ const NotificationModelPage = () => {
           </div>
         </form>
       </div>
+
+      <Overlay
+        isOpen={isOpenDeleteCard}
+        onClose={() => setIsOpenDeleteCard(false)}
+      />
+      <DeleteCard
+        className={cn(
+          "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
+          isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+        title="Supprimer le modèle de notification"
+        onClose={() => setIsOpenDeleteCard(false)}
+        handleDelete={handleDelete}
+      />
     </div>
   );
 };

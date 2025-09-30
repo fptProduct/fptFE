@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Loading } from "@/components/common/loading";
+import Pagination from "@/components/common/pagination";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { NotificationActions } from "@/services/notification/actions";
@@ -18,17 +19,29 @@ interface MesNotificationProps {
   search: string;
 }
 
+const LIMIT = 6;
+
 const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
   const handleError = useHandleError();
-  const [notificationsScheduled, setNotificationsScheduled] = useState<
-    NotificationItem[]
-  >([]);
-  const [notificationsDraft, setNotificationsDraft] = useState<
-    NotificationItem[]
-  >([]);
-  const [notificationsSent, setNotificationsSent] = useState<
-    NotificationItem[]
-  >([]);
+
+  // Notification states pagination
+  const [NotificationsScheduled, setNotificationsScheduled] = useState<{
+    data: NotificationItem[];
+    page: number;
+    totalPages: number;
+  }>({ data: [], page: 1, totalPages: 0 });
+
+  const [NotificationsDraft, setNotificationsDraft] = useState<{
+    data: NotificationItem[];
+    page: number;
+    totalPages: number;
+  }>({ data: [], page: 1, totalPages: 0 });
+
+  const [NotificationsSent, setNotificationsSent] = useState<{
+    data: NotificationItem[];
+    page: number;
+    totalPages: number;
+  }>({ data: [], page: 1, totalPages: 0 });
 
   const [isLoadingScheduled, setIsLoadingScheduled] = useState(false);
   const [isLoadingDraft, setIsLoadingDraft] = useState(false);
@@ -39,11 +52,17 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
       const dataRequest: GetNotificationRequest = {
         q: search,
         status: NOTIFICATION_STATUS.SCHEDULED,
+        limit: LIMIT,
+        page: NotificationsScheduled.page,
       };
       try {
         setIsLoadingScheduled(true);
         const res = await NotificationActions.GetNotification(dataRequest);
-        setNotificationsScheduled(res.payload.data);
+        setNotificationsScheduled((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
       } catch (error) {
         handleError(error);
       } finally {
@@ -54,11 +73,17 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
       const dataRequest: GetNotificationRequest = {
         q: search,
         status: NOTIFICATION_STATUS.DRAFT,
+        limit: LIMIT,
+        page: NotificationsDraft.page,
       };
       try {
         setIsLoadingDraft(true);
         const res = await NotificationActions.GetNotification(dataRequest);
-        setNotificationsDraft(res.payload.data);
+        setNotificationsDraft((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
       } catch (error) {
         handleError(error);
       } finally {
@@ -69,11 +94,17 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
       const dataRequest: GetNotificationRequest = {
         q: search,
         status: NOTIFICATION_STATUS.SENT,
+        limit: LIMIT,
+        page: NotificationsSent.page,
       };
       try {
         setIsLoadingSent(true);
         const res = await NotificationActions.GetNotification(dataRequest);
-        setNotificationsSent(res.payload.data);
+        setNotificationsSent((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
       } catch (error) {
         handleError(error);
       } finally {
@@ -84,18 +115,29 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
     fetchNotificationsScheduled();
     fetchNotificationsDraft();
     fetchNotificationsSent();
+  }, [
+    search,
+    NotificationsScheduled.page,
+    NotificationsDraft.page,
+    NotificationsSent.page,
+  ]);
+
+  useEffect(() => {
+    setNotificationsScheduled((prev) => ({ ...prev, page: 1 }));
+    setNotificationsDraft((prev) => ({ ...prev, page: 1 }));
+    setNotificationsSent((prev) => ({ ...prev, page: 1 }));
   }, [search]);
 
   return (
     <div>
       <SectionCard title="Programmée" className="mt-[30px]">
         {isLoadingScheduled && <Loading className="mx-auto" />}
-        {notificationsScheduled.length === 0 && (
+        {NotificationsScheduled.data.length === 0 && (
           <p className="text-center text-sm font-medium text-lavenderGray">
             Aucune notification.
           </p>
         )}
-        {notificationsScheduled.map((card) => (
+        {NotificationsScheduled.data.map((card) => (
           <CardItem
             key={card._id}
             card={card}
@@ -103,16 +145,27 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
             tab={activeTab}
           />
         ))}
+        {NotificationsScheduled.totalPages > 0 && (
+          <div className="mt-3 flex justify-center">
+            <Pagination
+              currentPage={NotificationsScheduled.page}
+              totalPages={NotificationsScheduled.totalPages}
+              onPageChange={(p) =>
+                setNotificationsScheduled((prev) => ({ ...prev, page: p }))
+              }
+            />
+          </div>
+        )}
       </SectionCard>
 
       <SectionCard title="Brouillon" className="mt-[30px]">
         {isLoadingDraft && <Loading className="mx-auto" />}
-        {notificationsDraft.length === 0 && (
+        {NotificationsDraft.data.length === 0 && (
           <p className="text-center text-sm font-medium text-lavenderGray">
             Aucune notification.
           </p>
         )}
-        {notificationsDraft.map((card) => (
+        {NotificationsDraft.data.map((card) => (
           <CardItem
             key={card._id}
             card={card}
@@ -120,22 +173,44 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
             tab={activeTab}
           />
         ))}
+        {NotificationsDraft.totalPages > 0 && (
+          <div className="mt-3 flex justify-center">
+            <Pagination
+              currentPage={NotificationsDraft.page}
+              totalPages={NotificationsDraft.totalPages}
+              onPageChange={(p) =>
+                setNotificationsDraft((prev) => ({ ...prev, page: p }))
+              }
+            />
+          </div>
+        )}
       </SectionCard>
 
       <SectionCard title="Historique" className="mt-[30px]">
         {isLoadingSent && <Loading className="mx-auto" />}
-        {notificationsSent.length === 0 && (
+        {NotificationsSent.data.length === 0 && (
           <p className="text-center text-sm font-medium text-lavenderGray">
             Aucune notification.
           </p>
         )}
-        {notificationsSent.map((card) => (
+        {NotificationsSent.data.map((card) => (
           <CardItem
             key={card._id}
             card={card}
             type={NOTIFICATION_STATUS.SENT}
           />
         ))}
+        {NotificationsSent.totalPages > 0 && (
+          <div className="mt-3 flex justify-center">
+            <Pagination
+              currentPage={NotificationsSent.page}
+              totalPages={NotificationsSent.totalPages}
+              onPageChange={(p) =>
+                setNotificationsSent((prev) => ({ ...prev, page: p }))
+              }
+            />
+          </div>
+        )}
       </SectionCard>
     </div>
   );

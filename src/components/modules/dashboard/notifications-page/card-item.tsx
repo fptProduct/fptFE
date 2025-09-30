@@ -10,6 +10,7 @@ import {
   NOTIFICATION_STATUS,
   NotificationItem,
   NotificationStatus,
+  NotificationTemplateItem,
 } from "@/services/notification/types";
 import { formatDateTime } from "@/utils/format-date-time";
 import { USER_ROLES } from "@/utils/get-role";
@@ -22,7 +23,8 @@ import Tag from "./tag";
 export type CardType = "scheduled" | "draft" | "sent" | "model";
 
 interface CardItemProps {
-  card: NotificationItem;
+  card?: NotificationItem;
+  cardTemplate?: NotificationTemplateItem;
   type: NotificationStatus;
   tab?: string;
   role?: string;
@@ -57,6 +59,7 @@ const cardTypeConfig = {
 
 const CardItem = ({
   card,
+  cardTemplate,
   type,
   tab,
   role = USER_ROLES.USER,
@@ -66,14 +69,26 @@ const CardItem = ({
 
   const handleModifier = (typeModifier: string) => () => {
     if (typeModifier === "push") {
-      navigate(`${RouteNames.NotificationPush}?tab=${tab}`, {
-        state: { id: card._id },
+      const queryParams = new URLSearchParams({
+        tab: tab || "notification",
+        notification_id: card?._id || "",
       });
+      navigate(`${RouteNames.NotificationPush}?${queryParams.toString()}`);
     } else {
-      navigate(`${RouteNames.NotificationModel}?tab=${tab}`, {
-        state: { id: "1", title: card.title, description: card.description },
+      const queryParams = new URLSearchParams({
+        tab: tab || "model",
+        notification_template_id: cardTemplate?._id || "",
       });
+      navigate(`${RouteNames.NotificationModel}?${queryParams.toString()}`);
     }
+  };
+
+  const handleUseTemplate = () => {
+    const queryParams = new URLSearchParams({
+      tab: "notification",
+      notification_template_id: cardTemplate?._id || "",
+    });
+    navigate(`${RouteNames.NotificationPush}?${queryParams.toString()}`);
   };
 
   return (
@@ -93,19 +108,21 @@ const CardItem = ({
         </div>
 
         <p className="text-xs font-medium text-lavenderGray">
-          {card.sendAt ? `Propgrammé le ${formatDateTime(card.sendAt)} ` : ""}
+          {card?.sendAt ? `Propgrammé le ${formatDateTime(card?.sendAt)} ` : ""}
         </p>
       </div>
       <div className="mt-[6px]">
-        <h4 className="text-lg font-semibold">{card.title}</h4>
+        <h4 className="text-lg font-semibold">
+          {card?.title || cardTemplate?.title}
+        </h4>
         <p className="text-sm font-medium text-lavenderGray">
-          {card.description}
+          {card?.description || cardTemplate?.description}
         </p>
       </div>
       {role !== USER_ROLES.SUPER_ADMIN && (
         <div className="mt-[10px] flex items-center justify-end gap-[2px]">
           <span className="text-xs font-medium text-lavenderGray">
-            {card.notificationId}
+            {card?.notificationId || cardTemplate?.notificationTemplateId}
           </span>
           <img src="/assets/list-icon.svg#id" width={12} height={12} />
         </div>
@@ -120,19 +137,32 @@ const CardItem = ({
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <Tag quantity={card.glowaves.length} />
+          <Tag
+            quantity={
+              card?.glowaves.length || cardTemplate?.glowaves.length || 0
+            }
+          />
           <div className="text-lavenderGray">
             <Statistic
               icon="/assets/user-icon.svg#id"
-              quantity={card.glowaves
-                .map((g) => g.totalFollowers)
-                .reduce((a, b) => a + b, 0)}
+              quantity={
+                card?.totalFollowers || cardTemplate?.totalFollowers || 0
+              }
+              unit="abonnés"
             />
           </div>
           {type == NOTIFICATION_STATUS.SENT && (
             <>
-              <Statistic icon="/assets/arrow-icon.svg#id" quantity={0} />
-              <Statistic icon="/assets/eye-icon.svg#id" quantity={0} />
+              <Statistic
+                icon="/assets/arrow-icon.svg#id"
+                quantity={0}
+                unit="envois"
+              />
+              <Statistic
+                icon="/assets/eye-icon.svg#id"
+                quantity={0}
+                unit="clics"
+              />
             </>
           )}
         </div>
@@ -166,7 +196,7 @@ const CardItem = ({
           </CommonButton>
           <CommonButton
             variant="secondary"
-            onClick={handleModifier("push")}
+            onClick={handleUseTemplate}
             className="flex-1"
           >
             <AppIcon

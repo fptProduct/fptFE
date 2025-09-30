@@ -6,10 +6,7 @@ import CloseButton from "@/components/common/close-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -27,12 +24,15 @@ import Seller from "@/assets/seller-icon.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
 import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
+import { getSocket } from "@/socket";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
+import NotificationSidebar from "./notification-sidebar";
 import PackProgress from "./pack-progress";
 import UserDropdown from "./user-dropdown";
 
@@ -178,11 +178,12 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   const { usedGlowaves, totalGlowaves, fetchMembership } = useMembershipStore();
   const role = getValidatedUserRole();
 
-  const [open, setOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
+  const [totalNotification, setTotalNotification] = useState(0);
 
   const currentNavigationLinks = useMemo(() => {
     switch (role) {
@@ -197,8 +198,32 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     }
   }, [role]);
 
+  const handleNotification = (newCount: number) => {
+    setTotalNotification(newCount);
+  };
+
   useEffect(() => {
     fetchMembership();
+
+    setTotalNotification(user!.notificationUnreadCount);
+
+    const token = AppActions.getAccessToken();
+
+    const socket = getSocket();
+
+    if (!socket) {
+      return;
+    }
+
+    socket.emit("subscribe", {
+      token: token,
+    });
+
+    socket.on("unread_notification", handleNotification);
+
+    return () => {
+      socket.off("unread_notification", handleNotification);
+    };
   }, []);
 
   return (
@@ -287,7 +312,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             />
             <div className="flex items-center gap-3">
               <DropdownMenu modal={false}>
-                <DropdownMenuTrigger className="transition-transform duration-200 hover:scale-110">
+                <DropdownMenuTrigger>
                   <img src={Question} alt="question" className="size-[18px]" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -308,43 +333,29 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <button className="transition-transform duration-200 hover:scale-110">
+              <DropdownMenu
+                open={isNotificationOpen}
+                onOpenChange={setIsNotificationOpen}
+                modal={false}
+              >
+                <DropdownMenuTrigger>
+                  <div className="relative">
                     <img
                       src={Notification}
                       alt="notification"
                       className="size-[18px]"
                     />
-                  </button>
+                    {totalNotification > 0 && (
+                      <div className="absolute right-0 top-0 flex size-[8px] items-center justify-center rounded-full bg-crimsonBloom"></div>
+                    )}
+                  </div>
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent
-                  side="bottom"
-                  align="end"
-                  sideOffset={10}
-                  alignOffset={-350}
-                  className="border-color background-calendar left-10 h-[185px] w-[370px] rounded-xl p-0 backdrop-blur-[60px] backdrop-filter"
-                >
-                  <DropdownMenuLabel className="p-0">
-                    <div className="mx-[10px] mb-3 mt-[10px] flex items-center justify-between">
-                      <p className="text-sm font-medium text-lavenderGray">
-                        Notification
-                      </p>
-                      <CloseButton
-                        className="card-social"
-                        onClose={() => setOpen(false)}
-                      />
-                    </div>
-                  </DropdownMenuLabel>
-
-                  <DropdownMenuSeparator className="border-color h-[1px]" />
-                  <DropdownMenuGroup>
-                    <p className="mx-[10px] my-1 text-sm text-white">
-                      Aucune notification
-                    </p>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
+                {isNotificationOpen && (
+                  <NotificationSidebar
+                    onClose={() => setIsNotificationOpen(false)}
+                  />
+                )}
               </DropdownMenu>
             </div>
           </div>

@@ -43,7 +43,7 @@ const tabsAdmin = [
   { id: "marketing" as TabType, label: "Marketing" },
 ];
 const NotificationsPage = () => {
-  const { handleSubmit, control } = useForm();
+  const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const role = getValidatedUserRole();
@@ -80,11 +80,11 @@ const NotificationsPage = () => {
   };
 
   const handleRedirect = (tab: TabType) => () => {
-    navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
-  };
-
-  const onSubmit = (data: any) => {
-    console.log(data);
+    if (tab === "notification") {
+      navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
+    } else {
+      navigate(`${RouteNames.NotificationModel}?tab=${tab}`);
+    }
   };
 
   return (
@@ -92,26 +92,20 @@ const NotificationsPage = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <p className="text-lg font-semibold">Notification</p>
-          <CommonButton variant="primary" className="z-40">
+          <CommonButton
+            variant="primary"
+            className="z-40"
+            onClick={handleRedirect(activeTab)}
+          >
             <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
-            <div
-              onClick={handleRedirect(activeTab)}
-              className="hidden text-base md:block"
-            >
-              Créer une notification
-            </div>
-            <div
-              onClick={handleRedirect(activeTab)}
-              className="block text-base md:hidden"
-            >
-              Créer
-            </div>
+            <p className="hidden text-base md:block">Créer une notification</p>
+            <p className="block text-base md:hidden">Créer</p>
           </CommonButton>
         </div>
       </NavBar>
 
       <div className="mx-auto max-w-[393px] px-4 pb-20 pt-8 sm:max-w-[560px] md:px-0 lg:pb-5">
-        <div className="input-gradient mx-auto flex h-[42px] w-max items-center rounded-full border border-lightGray p-1">
+        <div className="input-gradient mx-auto flex h-[42px] w-max items-center gap-1 rounded-full border border-lightGray p-1">
           {currentTab.map((tab) => (
             <ButtonNavigate
               key={tab.id}
@@ -123,10 +117,7 @@ const NotificationsPage = () => {
             </ButtonNavigate>
           ))}
         </div>
-        <form
-          className="mt-[30px] flex justify-center gap-[10px]"
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <form className="mt-[30px] flex justify-center gap-[10px]">
           <Controller
             control={control}
             name="search"
@@ -175,7 +166,10 @@ const NotificationsPage = () => {
             {activeTab === "notification" ? (
               <MesNotification activeTab={activeTab} search={debouncedSearch} />
             ) : (
-              <ModelNotification activeTab={activeTab} />
+              <ModelNotification
+                activeTab={activeTab}
+                search={debouncedSearch}
+              />
             )}
           </div>
         )}

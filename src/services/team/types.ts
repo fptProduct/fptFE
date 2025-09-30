@@ -23,12 +23,17 @@ export type TeamMembersRequest = {
   glowave?: string;
   purpose?: string;
   q?: string;
+  page?: number;
+  limit?: number;
 };
 
 export type TeamMembersResponse = {
   status: number;
   message: string;
-  payload: TeamMember[];
+  payload: {
+    data: TeamMember[];
+    total: number;
+  };
 };
 
 // team glowaves types
@@ -127,6 +132,8 @@ export type GetLeadsRequest = {
   page: number;
   limit: number;
   q: string;
+  startAt?: string;
+  endAt?: string;
 };
 
 export type GetLeadsResponse = {
