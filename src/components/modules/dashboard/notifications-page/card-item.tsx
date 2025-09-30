@@ -83,6 +83,14 @@ const CardItem = ({
     }
   };
 
+  const handleUseTemplate = () => {
+    const queryParams = new URLSearchParams({
+      tab: "notification",
+      notification_template_id: cardTemplate?._id || "",
+    });
+    navigate(`${RouteNames.NotificationPush}?${queryParams.toString()}`);
+  };
+
   return (
     <CardGradient className="p-3" isDark={type === NOTIFICATION_STATUS.SENT}>
       <div className="flex items-center justify-between">
@@ -114,7 +122,7 @@ const CardItem = ({
       {role !== USER_ROLES.SUPER_ADMIN && (
         <div className="mt-[10px] flex items-center justify-end gap-[2px]">
           <span className="text-xs font-medium text-lavenderGray">
-            {card?.notificationId}
+            {card?.notificationId || cardTemplate?.notificationTemplateId}
           </span>
           <img src="/assets/list-icon.svg#id" width={12} height={12} />
         </div>
@@ -138,13 +146,7 @@ const CardItem = ({
             <Statistic
               icon="/assets/user-icon.svg#id"
               quantity={
-                card?.glowaves
-                  .map((g) => g.totalFollowers)
-                  .reduce((a, b) => a + b, 0) ||
-                cardTemplate?.glowaves
-                  .map((g) => g.totalFollowers)
-                  .reduce((a, b) => a + b, 0) ||
-                0
+                card?.totalFollowers || cardTemplate?.totalFollowers || 0
               }
               unit="abonnés"
             />
@@ -194,7 +196,7 @@ const CardItem = ({
           </CommonButton>
           <CommonButton
             variant="secondary"
-            onClick={handleModifier("push")}
+            onClick={handleUseTemplate}
             className="flex-1"
           >
             <AppIcon
