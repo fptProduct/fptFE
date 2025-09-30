@@ -46,7 +46,7 @@ const InviteUser = ({
       const res = await TeamActions.GetTeamMembers(dataRequest);
       const membersOptions = [
         { value: "None", label: "Aucun" },
-        ...(res?.payload || []).map((item) => ({
+        ...(res?.payload.data || []).map((item) => ({
           value: item._id,
           label: item.user.firstName + " " + item.user.lastName,
         })),
@@ -64,7 +64,7 @@ const InviteUser = ({
     };
     try {
       const res = await TeamActions.GetTeamMembers(dataRequest);
-      setMembersInclude(res.payload);
+      setMembersInclude(res.payload.data);
     } catch (error) {
       handleError(error);
     }

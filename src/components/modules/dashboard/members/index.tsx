@@ -7,6 +7,7 @@ import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
+import Pagination from "@/components/common/pagination";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import useHandleError from "@/hooks/use-handle-error";
@@ -28,6 +29,8 @@ interface MemberItem {
   role: string;
 }
 
+const LIMIT = 6;
+
 const options = [
   { value: "ADMIN", label: "Administrateur - Accès complet" },
   {
@@ -47,6 +50,13 @@ const Members = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
 
+  // Pagination states
+  const [paginationState, setPaginationState] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    searchQuery: "",
+  });
+
   const handleError = useHandleError();
 
   const handleIconClick = () => {
@@ -56,15 +66,18 @@ const Members = () => {
   useLockScroll(isOpenInvite || isPopupVisible);
 
   // fetch members
-  const fetchMembers = async (q?: string) => {
+  const fetchMembers = async (q?: string, page: number = 1) => {
     try {
       setIsLoading(true);
       const res = await TeamActions.GetTeamMembers({
         glowave: undefined,
         purpose: undefined,
         q: q,
+        page: page,
+        limit: LIMIT,
       });
-      const mapped: MemberItem[] = (res?.payload || []).map((m) => ({
+
+      const mapped: MemberItem[] = (res?.payload.data || []).map((m) => ({
         avatar: "/assets/avatar.png",
         name: `${m.user.firstName} ${m.user.lastName}`.trim(),
         email: m.user.email,
@@ -72,7 +85,12 @@ const Members = () => {
         memberId: m._id,
         role: m.role,
       }));
+
       setMembers(mapped);
+      setPaginationState((prev) => ({
+        ...prev,
+        totalPages: Math.ceil((res?.payload.total || 0) / LIMIT),
+      }));
     } catch (error) {
       handleError(error);
     } finally {
@@ -81,18 +99,27 @@ const Members = () => {
   };
 
   useEffect(() => {
-    fetchMembers();
+    fetchMembers(paginationState.searchQuery, paginationState.currentPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [paginationState.currentPage, paginationState.searchQuery]);
 
   // debounce search
   const debouncedSearch = useMemo(
     () =>
       debounce((value: string) => {
-        fetchMembers(value);
+        setPaginationState((prev) => ({
+          ...prev,
+          searchQuery: value,
+          currentPage: 1,
+        }));
       }, 400),
     [],
   );
+
+  // Handle page change
+  const handlePageChange = (page: number) => {
+    setPaginationState((prev) => ({ ...prev, currentPage: page }));
+  };
 
   return (
     <div className="">
@@ -169,14 +196,32 @@ const Members = () => {
               Aucun membre trouvé
             </p>
           ) : (
-            members.map((member) => (
-              <MemberCard
-                key={member.code}
-                {...member}
-                options={options}
-                onDeleteSuccess={fetchMembers}
-              />
-            ))
+            <>
+              {members.map((member) => (
+                <MemberCard
+                  key={member.code}
+                  {...member}
+                  options={options}
+                  onDeleteSuccess={() =>
+                    fetchMembers(
+                      paginationState.searchQuery,
+                      paginationState.currentPage,
+                    )
+                  }
+                />
+              ))}
+
+              {/* Pagination */}
+              {paginationState.totalPages > 0 && (
+                <div className="mt-6 flex flex-col items-center gap-4">
+                  <Pagination
+                    currentPage={paginationState.currentPage}
+                    totalPages={paginationState.totalPages}
+                    onPageChange={handlePageChange}
+                  />
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -189,7 +234,9 @@ const Members = () => {
         className="fixed left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out"
         isOpen={isOpenInvite}
         onClose={() => setIsOpenInvite(false)}
-        onSuccess={fetchMembers}
+        onSuccess={() =>
+          fetchMembers(paginationState.searchQuery, paginationState.currentPage)
+        }
       />
 
       {isPopupVisible && (
