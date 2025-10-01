@@ -30,6 +30,7 @@ import BillingPage from "./components/modules/account/billing-page/index.tsx";
 import ManageNotificationsPage from "./components/modules/account/manage-notifications-page/index.tsx";
 import ProfilePage from "./components/modules/account/profile-page/index.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
+import CustomerAccountsPage from "./components/modules/dashboard/customer-accounts-page/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import Members from "./components/modules/dashboard/members/index.tsx";
 import MesClients from "./components/modules/dashboard/mes-clients/index.tsx";
@@ -193,6 +194,10 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Statistiques,
             element: <Statistics />,
+          },
+          {
+            path: RouteNames.CustomerAccounts,
+            element: <CustomerAccountsPage />,
           },
         ],
       },
