@@ -26,5 +26,6 @@ export const RouteNames = {
   ContactSupport: "/contact-support",
   Conditions: "/conditions",
   CustomerAccounts: "/customer-accounts",
+  Resellers: "/resellers",
   NotFound: "*",
 };
