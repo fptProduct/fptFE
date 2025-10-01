@@ -136,7 +136,7 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
     alt: "Dashboard",
   },
   {
-    to: "#",
+    to: RouteNames.CustomerAccounts,
     icon: User,
     label: "Comptes clients",
     alt: "Comptes clients",
