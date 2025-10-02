@@ -17,6 +17,7 @@ import {
 interface AddSocialProps {
   selectedSocialMedia?: { icon: string; name: string; image: string } | null;
   initialUrl?: string;
+  editingIndex?: number;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: {
@@ -25,14 +26,19 @@ interface AddSocialProps {
     image: string;
     url: string;
   }) => void;
+  onDeleteSocialNetwork?: (index: number) => void;
+  isEditMode?: boolean;
 }
 
 const InformationSocialPopup = ({
   selectedSocialMedia,
   initialUrl,
+  editingIndex,
   onBackToCard,
   onBackToRoot,
   onWidgetAdded,
+  onDeleteSocialNetwork,
+  isEditMode = false,
 }: AddSocialProps) => {
   const {
     control,
@@ -67,6 +73,13 @@ const InformationSocialPopup = ({
     setTimeout(() => {
       onBackToRoot?.();
     }, 300);
+  };
+
+  const handleDelete = () => {
+    if (editingIndex !== undefined && onDeleteSocialNetwork) {
+      onDeleteSocialNetwork(editingIndex);
+      onBackToRoot?.();
+    }
   };
 
   const onSubmit = (data: AddSocialFormValues) => {
@@ -142,12 +155,32 @@ const InformationSocialPopup = ({
           </div>
           <CommonButton
             variant="primary"
-            className="w-full"
+            className="mb-3 w-full"
             onClick={handleSubmit(onSubmit)}
             type="button"
           >
             <span className="text-base font-normal">Ajouter</span>
           </CommonButton>
+
+          {isEditMode && (
+            <CommonButton
+              variant="quaternary"
+              className="w-full"
+              onClick={handleDelete}
+              type="button"
+            >
+              <div className="text-lavenderGray">
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
+              </div>
+              <span className="text-quaternary text-base font-normal">
+                Supprimer
+              </span>
+            </CommonButton>
+          )}
         </div>
       </div>
     </>
