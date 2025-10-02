@@ -1004,7 +1004,7 @@ const CreateGlowave = () => {
               )}
             </div>
             <div className="mb-[30px] flex items-center justify-center">
-              <div className="flex items-center rounded-full border-2 border-lightGray p-1">
+              <div className="flex items-center gap-1 rounded-full border-2 border-lightGray p-1">
                 {tabs.map((tab) => (
                   <ButtonNavigate
                     key={tab.id}
@@ -1012,7 +1012,7 @@ const CreateGlowave = () => {
                     isActive={activeTab === tab.id}
                     icon={tab.icon}
                     iconClassName="size-5"
-                    className="text-sm md:text-base"
+                    className="text-sm text-lavenderGray md:text-base"
                   >
                     {tab.label}
                   </ButtonNavigate>

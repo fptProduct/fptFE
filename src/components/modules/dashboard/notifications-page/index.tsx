@@ -111,7 +111,7 @@ const NotificationsPage = () => {
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
               isActive={activeTab === tab.id}
-              className="h-[34px] border"
+              className="h-[34px] border text-lavenderGray"
             >
               {tab.label}
             </ButtonNavigate>
