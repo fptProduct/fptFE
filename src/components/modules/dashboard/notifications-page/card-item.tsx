@@ -155,12 +155,12 @@ const CardItem = ({
             <>
               <Statistic
                 icon="/assets/arrow-icon.svg#id"
-                quantity={0}
+                quantity={card?.totalProgress || 0}
                 unit="envois"
               />
               <Statistic
                 icon="/assets/eye-icon.svg#id"
-                quantity={0}
+                quantity={card?.totalViewed || 0}
                 unit="clics"
               />
             </>
