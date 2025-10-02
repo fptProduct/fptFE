@@ -13,16 +13,14 @@ const TitleCommon = ({
   className,
 }: TitleCommonProps) => {
   return (
-    <div className="font-bold">
-      <p
-        className={cn(
-          "title-gradient text-center font-bold leading-[52px]",
-          className,
-        )}
-      >
-        {title}
-      </p>
-    </div>
+    <p
+      className={cn(
+        "title-gradient text-center font-bold leading-[52px]",
+        className,
+      )}
+    >
+      {title}
+    </p>
   );
 };
 

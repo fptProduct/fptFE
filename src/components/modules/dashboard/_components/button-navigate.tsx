@@ -1,5 +1,7 @@
 import React from "react";
 
+import AppIcon from "@/components/app/app-icon";
+
 import { cn } from "@/lib/utils";
 
 interface ButtonNavigateProps {
@@ -7,18 +9,22 @@ interface ButtonNavigateProps {
   isActive?: boolean;
   children: React.ReactNode;
   className?: string;
+  classNameContent?: string;
   icon?: string;
-  iconClassName?: string;
+  widthIcon?: number;
+  heightIcon?: number;
 }
 
-const ButtonNavigate: React.FC<ButtonNavigateProps> = ({
+const ButtonNavigate = ({
   onClick,
   isActive = false,
   children,
   className,
+  classNameContent,
   icon,
-  iconClassName,
-}) => {
+  widthIcon = 18,
+  heightIcon = 18,
+}: ButtonNavigateProps) => {
   return (
     <button
       onClick={onClick}
@@ -30,16 +36,21 @@ const ButtonNavigate: React.FC<ButtonNavigateProps> = ({
           : "border-transparent bg-transparent hover:bg-lightGray hover:text-white",
       )}
     >
-      <div className="flex items-center gap-1 sm:gap-2">
+      <div
+        className={cn(
+          "flex items-center gap-1 hover:text-white sm:gap-2",
+          classNameContent,
+        )}
+      >
         {icon && (
-          <img
+          <AppIcon
             src={icon}
-            alt="icon"
             className={cn(
-              "size-3.5 transition-all duration-200 sm:size-4",
-              iconClassName,
-              isActive ? "brightness-125 contrast-125" : "opacity-50",
+              "transition-all duration-200",
+              isActive && "brightness-125 contrast-125",
             )}
+            width={widthIcon}
+            height={heightIcon}
           />
         )}
         <span className="whitespace-nowrap">{children}</span>
