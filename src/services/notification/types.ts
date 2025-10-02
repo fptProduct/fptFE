@@ -52,6 +52,8 @@ export type NotificationItem = {
   notificationId: string;
   glowaves: Glowave[];
   totalFollowers: number;
+  totalProgress: number;
+  totalViewed: number;
   title: string;
   description: string;
   status: NotificationStatus;
