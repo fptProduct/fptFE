@@ -5,11 +5,13 @@ import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
 
 import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
+import AddAccountPopup from "./add-account-popup";
 import Commission from "./commission";
 import Resellers from "./resellers";
 
@@ -28,6 +30,9 @@ const ResellersPage = () => {
 
   const initialTab = (queryParams.get("tab") as TabType) || tabs[0].id;
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+  const [isAddAccountPopupOpen, setIsAddAccountPopupOpen] = useState(false);
+
+  useLockScroll(isAddAccountPopupOpen);
 
   const handleTabChange = (tab: TabType) => {
     const queryParams = new URLSearchParams(location.search);
@@ -74,7 +79,7 @@ const ResellersPage = () => {
           </div>
 
           <div className="flex flex-1 justify-end">
-            <CommonButton>
+            <CommonButton onClick={() => setIsAddAccountPopupOpen(true)}>
               <AppIcon src="/assets/user-icon.svg#id" width={18} height={18} />
               <span className="text-base">Créer un compte</span>
             </CommonButton>
@@ -83,6 +88,9 @@ const ResellersPage = () => {
       </NavBar>
 
       {renderContent()}
+      {isAddAccountPopupOpen && (
+        <AddAccountPopup onClose={() => setIsAddAccountPopupOpen(false)} />
+      )}
     </div>
   );
 };

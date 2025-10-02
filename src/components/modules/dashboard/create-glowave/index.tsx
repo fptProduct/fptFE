@@ -10,12 +10,8 @@ import PopupActionConfirm from "@/components/common/popup-action-confirm";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
-import Contact from "@/assets/contact.svg";
-import Design from "@/assets/design-icon.png";
 import Pen from "@/assets/pen-icon.svg";
 import Share from "@/assets/share.svg";
-import Sheet from "@/assets/sheet.svg";
-import Widget from "@/assets/widget.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
@@ -43,6 +39,29 @@ import QrPopup from "./_components/qr-popup";
 import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
+
+const tabs = [
+  {
+    id: "profil" as TabType,
+    label: "Profil",
+    icon: "/assets/sheet-icon.svg#id",
+  },
+  {
+    id: "design" as TabType,
+    label: "Design",
+    icon: "/assets/design-icon.svg#id",
+  },
+  {
+    id: "widgets" as TabType,
+    label: "Widgets",
+    icon: "/assets/widget.svg#id",
+  },
+  {
+    id: "contact" as TabType,
+    label: "Contact",
+    icon: "/assets/contact-icon.svg#id",
+  },
+];
 
 export type ContactType = {
   firstName?: string;
@@ -764,13 +783,6 @@ const CreateGlowave = () => {
     }));
   };
 
-  const tabs = [
-    { id: "profil" as TabType, label: "Profil", icon: Sheet },
-    { id: "design" as TabType, label: "Design", icon: Design },
-    { id: "widgets" as TabType, label: "Widgets", icon: Widget },
-    { id: "contact" as TabType, label: "Contact", icon: Contact },
-  ];
-
   const renderContent = () => {
     switch (activeTab) {
       case "profil":
@@ -1016,7 +1028,8 @@ const CreateGlowave = () => {
                     onClick={() => handleTabChange(tab.id)}
                     isActive={activeTab === tab.id}
                     icon={tab.icon}
-                    iconClassName="size-5"
+                    widthIcon={tab.id === "design" ? 22 : 18}
+                    heightIcon={tab.id === "design" ? 22 : 18}
                     className="text-sm text-lavenderGray md:text-base"
                   >
                     {tab.label}

@@ -1,3 +1,4 @@
+// buy membership
 export type MembershipRequest = {
   priceId: string;
   totalGlowaves: number;
@@ -28,4 +29,14 @@ export type PlanConfig = {
   priceId: PriceId;
   price: number;
   displayPrice: string;
+};
+
+// get membership
+export type MembershipOverviewResponse = {
+  status: number;
+  message: string;
+  payload: {
+    totalGlowaves: number;
+    usedGlowaves: number;
+  };
 };
