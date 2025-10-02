@@ -894,7 +894,9 @@ const CreateGlowave = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="ml-[10px] flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
-          <p className="text-lg font-semibold text-white">Ma GloWave</p>
+          <p className="text-lg font-semibold text-white">
+            {profileMode === "glowave" ? "Ma GloWave" : "Modèle"}
+          </p>
 
           <div className="flex justify-center gap-[10px]">
             <div className="relative hidden md:block">
@@ -922,15 +924,17 @@ const CreateGlowave = () => {
                 className="hidden md:block"
               />
             </div>
-            <CommonButton
-              variant="secondary"
-              onClick={() => setShowQrPopup(true)}
-              className="hidden md:flex"
-            >
-              <img src={Share} alt="Share" className="size-[18px]" />
+            {profileMode === "glowave" && (
+              <CommonButton
+                variant="secondary"
+                onClick={() => setShowQrPopup(true)}
+                className="hidden md:flex"
+              >
+                <img src={Share} alt="Share" className="size-[18px]" />
 
-              <p className="text-base font-normal">Partager</p>
-            </CommonButton>
+                <p className="text-base font-normal">Partager</p>
+              </CommonButton>
+            )}
 
             {profileMode === "glowave" && (
               <CommonButton
@@ -951,7 +955,9 @@ const CreateGlowave = () => {
               }}
               disabled={isSubmitting}
             >
-              <p className="text-base font-normal">Publier</p>
+              <p className="text-base font-normal">
+                {profileMode === "glowave" ? "Publier" : "Mettre à jour"}
+              </p>
             </CommonButton>
           </div>
         </div>
@@ -985,10 +991,11 @@ const CreateGlowave = () => {
                     <input
                       type="text"
                       value={modelName}
+                      placeholder="Team exemple"
                       onChange={handleModelNameChange}
                       onBlur={handleModelNameBlur}
                       onKeyPress={handleModelNameKeyPress}
-                      className="border-b border-gray-300 bg-transparent text-center outline-none focus:border-white"
+                      className="border-b border-gray-300 bg-transparent text-center text-white outline-none placeholder:text-textMeglowave focus:border-white"
                       autoFocus
                     />
                     <img src={Pen} alt="Pen" />
