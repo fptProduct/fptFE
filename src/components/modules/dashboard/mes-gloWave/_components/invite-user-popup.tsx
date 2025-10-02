@@ -10,6 +10,7 @@ import { GlowaveActions } from "@/services/glowave/actions";
 import { InviteMemberGlowaveRequest, Members } from "@/services/glowave/types";
 import { TeamActions } from "@/services/team/actions";
 import { TeamMember, TeamMembersRequest } from "@/services/team/types";
+import { useUserStores } from "@/services/user/stores";
 import { addOrRemoveStringArray } from "@/utils/add-or-remove-string-array";
 
 import DropdownAddTo from "../../members/dropdown-add-to";
@@ -36,6 +37,10 @@ const InviteUser = ({
   const [membersExclude, setMembersExclude] = useState([
     { value: "None", label: "Aucun" },
   ]);
+
+  // get role from store
+  const { user } = useUserStores();
+  const currentUserRole = user?.role || "USER";
 
   const fetchGetMembersExclude = async () => {
     const dataRequest: TeamMembersRequest = {
@@ -153,7 +158,9 @@ const InviteUser = ({
                 }
                 onOpen={handleOpenMenu}
                 className="input-border input-gradient w-full border"
+                disabled={currentUserRole === "USER"}
               />
+
               <Overlay
                 isOpen={isOpenMenu}
                 onClose={() => setIsOpenMenu(false)}
@@ -182,7 +189,9 @@ const InviteUser = ({
               variant="primary"
               onClick={handleAdd}
               className="flex-1"
-              disabled={selectedMembers.length === 0}
+              disabled={
+                selectedMembers.length === 0 || currentUserRole === "USER"
+              }
             >
               Ajouter
             </CommonButton>

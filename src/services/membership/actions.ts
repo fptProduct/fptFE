@@ -1,12 +1,13 @@
 import axios from "@/lib/axios";
 
 import { MembershipEndPoints } from "./constants";
-import { MembershipResponse } from "./types";
+import { MembershipRequest, MembershipResponse } from "./types";
 
 export const MembershipActions = {
-  GetMembership: async () => {
-    const res = await axios.get<MembershipResponse>(
-      MembershipEndPoints.GetMembership,
+  BuyMembership: async (data: MembershipRequest) => {
+    const res = await axios.post<MembershipResponse>(
+      MembershipEndPoints.BuyMembership,
+      data,
     );
     return res.data;
   },

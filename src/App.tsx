@@ -7,6 +7,8 @@ import {
   Outlet,
   RouterProvider,
 } from "react-router-dom";
+import { Elements } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
 import { IntlProvider } from "use-intl";
@@ -56,6 +58,11 @@ import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
 
 import "./App.css";
+
+// Stripe public key
+const stripePromise = loadStripe(
+  "pk_test_51SA1pOBqUyG9ERI1ABMYtDRvctGsG8X3SUgn5oggMJzZgcu2b7dyaWBtf2PPJYnjeFJ5qnnYWVuuFzTkPSYEWTwa00pBQ9UxEj",
+);
 
 const router = createBrowserRouter([
   {
@@ -403,7 +410,14 @@ function App() {
               messages={messages}
             >
               <ThemeProvider>
-                <RouterProvider router={router} />
+                <Elements
+                  stripe={stripePromise}
+                  options={{
+                    locale: "fr",
+                  }}
+                >
+                  <RouterProvider router={router} />
+                </Elements>
               </ThemeProvider>
             </IntlProvider>
           </NuqsAdapter>

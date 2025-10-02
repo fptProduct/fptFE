@@ -714,6 +714,10 @@ const CreateGlowave = () => {
     );
   };
 
+  const handleSocialNetworkDelete = (index: number) => {
+    setSelectedSocialNetworks((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleOptionSelect = (optionId: string) => {
     // Handle different options here
     switch (optionId) {
@@ -778,6 +782,7 @@ const CreateGlowave = () => {
             profileMode={profileMode}
             onSocialNetworkAdd={handleSocialNetworkAdd}
             onSocialNetworkUpdate={handleSocialNetworkUpdate}
+            onSocialNetworkDelete={handleSocialNetworkDelete}
             //save state
             nameValue={formValues.name}
             bioValue={formValues.bio}

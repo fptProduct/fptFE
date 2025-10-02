@@ -2,7 +2,6 @@ import { createContext, useContext, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
-import PopupSubscription from "@/components/app/popup-subcription";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
@@ -13,6 +12,7 @@ import PopupProfile from "../app/popup-profile";
 import PopupRecommended from "../app/popup-recommended";
 import SideBar from "../modules/dashboard/_components/sidebar";
 import SidebarIphone from "../modules/dashboard/_components/sidebar-mobile";
+import DumbPage from "../modules/dumb-page";
 import HeaderSignIn from "../modules/sign-in/_components/basic-profile/header-sign-in";
 import PopupBasicProfile, {
   BasicProfileFormValues,
@@ -143,7 +143,7 @@ const DashboardLayout = () => {
                   user.isUpdatedProfile &&
                   !user.isMembership)) && (
                 <div className="h-full py-16">
-                  <PopupSubscription onComplete={handleSubscriptionComplete} />
+                  <DumbPage onComplete={handleSubscriptionComplete} />
                 </div>
               )}
 

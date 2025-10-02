@@ -82,7 +82,7 @@ export type UserMember = {
 
 export type UpdateTeamMembersRequest = {
   role: string;
-  glowaves: string[];
+  // glowaves: string[];
 };
 
 export type UpdateTeamMembersResponse = {

@@ -1,9 +1,31 @@
-export type PayloadMembership = {
+export type MembershipRequest = {
+  priceId: string;
   totalGlowaves: number;
-  usedGlowaves: number;
+  paymentMethodType: "card" | "sepa_debit";
 };
 
 export type MembershipResponse = {
-  status: boolean;
-  payload: PayloadMembership;
+  status: number;
+  message: string;
+  payload: {
+    subscriptionId: string;
+    clientSecret: string;
+  };
+};
+
+export type PriceId =
+  | "price_1SDHDzBqUyG9ERI1WUXLJGjq" // Glowave Basic Monthly
+  | "price_1SDHEdBqUyG9ERI1GheObSUh" // Glowave Premium Monthly
+  | "price_1SDH2ABqUyG9ERI1sq01lrLT" // Glowave Basic Yearly
+  | "price_1SDHAaBqUyG9ERI1m32ES89g"; // Glowave Premium Yearly
+
+export type PlanType = "basic" | "premium";
+export type BillingType = "monthly" | "yearly";
+
+export type PlanConfig = {
+  planType: PlanType;
+  billingType: BillingType;
+  priceId: PriceId;
+  price: number;
+  displayPrice: string;
 };
