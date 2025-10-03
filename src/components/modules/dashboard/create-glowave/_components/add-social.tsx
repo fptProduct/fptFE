@@ -7,6 +7,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
+import useSocialMediaUrl from "@/hooks/use-social-media-url";
 import { cn } from "@/lib/utils";
 
 import {
@@ -30,29 +31,24 @@ const AddSocial = ({
   onBackToRoot,
   onWidgetAdded,
 }: AddSocialProps) => {
-  const { control, handleSubmit } = useForm<AddSocialFormValues>({
+  const form = useForm<AddSocialFormValues>({
     resolver: zodResolver(createAddSocialSchema(selectedSocialMedia?.name)),
     defaultValues: {
       name: selectedSocialMedia?.name || "",
       url: "",
     },
   });
+
+  const { control, handleSubmit } = form;
   const [isClosing, setIsClosing] = useState(false);
 
-  // Get placeholder based on selected social media
-  const getPlaceholder = () => {
-    if (selectedSocialMedia?.name === "WhatsApp") {
-      return "+84912345678";
-    }
-    if (selectedSocialMedia?.name === "Téléphone") {
-      return "+84912345678";
-    }
-    if (selectedSocialMedia?.name === "Mail") {
-      return "email@example.com";
-    }
-    // Default placeholder for other social media
-    return "https://linkedin.com/in/username";
-  };
+  // Use the custom hook for URL handling
+  const { handleUrlChange, getPlaceholderText } = useSocialMediaUrl({
+    selectedSocialMedia,
+    initialUrl: "",
+    form,
+    isMultiple: false,
+  });
 
   const handleClose = () => {
     setIsClosing(true);
@@ -128,7 +124,8 @@ const AddSocial = ({
             <BaseInput
               {...field}
               className="h-[38px]"
-              placeholder={getPlaceholder()}
+              placeholder={getPlaceholderText()}
+              onChange={handleUrlChange()}
               error={error?.message}
             />
           )}

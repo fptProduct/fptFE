@@ -284,7 +284,10 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             <img
               src={link.icon}
               alt={link.alt}
-              className="size-[18px] transition-transform duration-200 group-hover:scale-110"
+              className={cn(
+                "size-[18px] transition-all duration-200 group-hover:scale-110",
+                location.pathname.startsWith(link.to) && "brightness-0 invert",
+              )}
             />
             {!isCollapsed && (
               <span className="whitespace-nowrap text-sm">{link.label}</span>
