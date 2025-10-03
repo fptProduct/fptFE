@@ -42,7 +42,7 @@ const SubscriptionPricingCopy = ({
   };
 
   return (
-    <div className="mx-auto max-w-[1100px] px-6">
+    <>
       <div className="py-[30px]">
         <TitleCommon
           title="Choisir un abonnement"
@@ -122,7 +122,7 @@ const SubscriptionPricingCopy = ({
                 description="/mois"
                 buttonText="Essai gratuit"
                 features={FEATURES_PREMIUM}
-                className="flex-1 !bg-black"
+                className="!bg-DarkBurgundy flex-1"
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
               />
@@ -135,7 +135,7 @@ const SubscriptionPricingCopy = ({
                 subDescription="Prélèvement annuel de 89,50€"
                 buttonText="Essai gratuit"
                 features={FEATURES_PREMIUM}
-                className="flex-1 !bg-black"
+                className="!bg-DarkBurgundy flex-1"
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
               />
@@ -166,7 +166,7 @@ const SubscriptionPricingCopy = ({
       <div className="flex justify-center">
         <button
           onClick={scrollToSection}
-          className="background-iphone card-border-8 group relative mb-[30px] mt-[75px] flex w-[190px] rounded-xl px-[18px] py-2 transition-transform duration-300 hover:w-[180px] hover:scale-90"
+          className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[190px] rounded-xl px-[18px] py-2 transition-transform duration-300 hover:w-[180px] hover:scale-90"
         >
           <span>Comparer les plans</span>
 
@@ -181,7 +181,7 @@ const SubscriptionPricingCopy = ({
       <div id="benefitPackages">
         <TableBenefitPackages />
       </div>
-    </div>
+    </>
   );
 };
 

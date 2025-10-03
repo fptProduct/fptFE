@@ -75,6 +75,7 @@ export default {
         borderImg: "#FFFFFF26",
         plachorderBackground: "#FFFFFF73",
         crimsonBloom: "#E11D48",
+        DarkBurgundy: "#16101B",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
