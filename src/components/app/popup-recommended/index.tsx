@@ -12,12 +12,12 @@ const PopupRecommended = ({ onRecommended }: PopupRecommendedProps) => {
   const [isChecked, setIsChecked] = useState<boolean | "indeterminate">(false);
 
   return (
-    <div className="max-w-[460px] px-[11px] py-[30px]">
+    <div className="mx-auto max-w-[460px] px-[11px] py-[30px]">
       <TitleCommon
         title="Recommandé pour un usage optimal"
         className="h-[111px] text-5xl font-bold leading-[52px]"
       />
-      <div className="input-border mx-auto mt-[30px] flex w-[400px] gap-3 rounded-[18px] border bg-glassWhite p-3">
+      <div className="input-border mx-auto mt-[30px] flex w-full gap-3 rounded-[18px] border bg-glassWhite p-3 sm:w-[400px]">
         <Checkbox
           className="mt-1 border-lavenderGray"
           checked={isChecked}
@@ -40,7 +40,7 @@ const PopupRecommended = ({ onRecommended }: PopupRecommendedProps) => {
       </div>
       <CommonButton
         variant="primary"
-        className="mx-auto mt-[30px] block w-[400px]"
+        className="mx-auto mt-[30px] block w-full sm:w-[400px]"
         disabled={!isChecked}
         onClick={onRecommended}
       >
