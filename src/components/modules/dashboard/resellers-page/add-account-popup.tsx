@@ -1,9 +1,16 @@
+import { useState } from "react";
+
+import ChooseCreationMode from "./choose-creation-mode";
 import ResellerAccount from "./reseller-account";
+import { TabType } from ".";
 
 interface AddAccountPopupProps {
   onClose: () => void;
+  setActiveTab: (tab: TabType) => void;
 }
-const AddAccountPopup = ({ onClose }: AddAccountPopupProps) => {
+const AddAccountPopup = ({ onClose, setActiveTab }: AddAccountPopupProps) => {
+  const [isChoosingCreationMode, setIsChoosingCreationMode] = useState(false);
+
   return (
     <div className="fixed inset-0 z-50 h-screen bg-blackViolet">
       <div className="flex justify-between px-[15px] py-[18px]">
@@ -19,8 +26,14 @@ const AddAccountPopup = ({ onClose }: AddAccountPopupProps) => {
           Retour
         </button>
       </div>
-      <div className="flex h-[calc(100vh-70px)] w-full justify-center overflow-auto">
-        <ResellerAccount />
+      <div className="flex h-[calc(100vh-60px)] w-full items-center justify-center overflow-auto">
+        {!isChoosingCreationMode ? (
+          <ResellerAccount
+            setIsChoosingCreationMode={setIsChoosingCreationMode}
+          />
+        ) : (
+          <ChooseCreationMode onClose={onClose} setActiveTab={setActiveTab} />
+        )}
       </div>
     </div>
   );

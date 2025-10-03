@@ -52,7 +52,12 @@ const accountSchema = z.object({
 
 export type accountFormValues = z.infer<typeof accountSchema>;
 
-const ResellerAccount = () => {
+interface ResellerAccountProps {
+  setIsChoosingCreationMode: React.Dispatch<React.SetStateAction<boolean>>;
+}
+const ResellerAccount = ({
+  setIsChoosingCreationMode,
+}: ResellerAccountProps) => {
   const {
     control,
     handleSubmit,
@@ -80,10 +85,11 @@ const ResellerAccount = () => {
 
   const onSubmit = async (data: accountFormValues) => {
     console.log(data);
+    setIsChoosingCreationMode(true);
   };
 
   return (
-    <div className="w-[460px] py-[30px]">
+    <div className="h-max max-h-full w-[460px] py-[30px]">
       <TitleCommon
         title="Compte Revendeur"
         className="mx-auto w-[251px] text-center text-[48px] leading-[52px]"
@@ -324,7 +330,7 @@ const ResellerAccount = () => {
       <CommonButton
         type="button"
         isLoading={isLoading}
-        className="mt-[30px] h-[38px] w-full"
+        className="mb-10 mt-[30px] h-[38px] w-full"
         onClick={handleSubmit(onSubmit)}
       >
         <span className="text-base">Continuer</span>

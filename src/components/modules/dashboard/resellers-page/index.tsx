@@ -89,7 +89,10 @@ const ResellersPage = () => {
 
       {renderContent()}
       {isAddAccountPopupOpen && (
-        <AddAccountPopup onClose={() => setIsAddAccountPopupOpen(false)} />
+        <AddAccountPopup
+          onClose={() => setIsAddAccountPopupOpen(false)}
+          setActiveTab={setActiveTab}
+        />
       )}
     </div>
   );

@@ -1021,7 +1021,7 @@ const CreateGlowave = () => {
                   ) : (
                     <GlowaveType
                       title="GloWave sans modèle"
-                      content="Votre application est autonomne et ne dépends d’aucun modèle."
+                      content="Votre application est autonomne et ne dépends d'aucun modèle."
                     />
                   )}
                 </div>
