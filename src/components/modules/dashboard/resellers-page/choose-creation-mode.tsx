@@ -19,10 +19,10 @@ const ChooseCreationMode = ({
   const navigate = useNavigate();
 
   return (
-    <div className="h-max max-h-full w-[500px]">
+    <div className="h-max max-h-full w-[500px] px-5 sm:px-0">
       <TitleCommon
         title="Choisir votre mode de création !"
-        className="mx-auto w-[441px] text-center text-[48px] leading-[52px]"
+        className="mx-auto max-w-[441px] text-center text-[48px] leading-[52px]"
       />
       <p className="mt-[10px] text-center text-sm font-medium text-lavenderGray">
         Choisissez une des trois options ci-dessous.

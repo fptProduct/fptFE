@@ -404,7 +404,7 @@ const Resellers = () => {
     <div className="bg-black">
       <div
         className={cn(
-          "fixed left-0 right-0 top-[72px] z-30",
+          "fixed left-0 right-0 top-[144px] z-30 md:top-[72px]",
           isCollapsed
             ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
             : "lg:ml-[var(--sidebar-full-width)]",
@@ -516,7 +516,7 @@ const Resellers = () => {
 
       <div
         className={cn(
-          "mt-[58px] bg-blackViolet lg:pb-0",
+          "mt-[130px] bg-blackViolet md:mt-[58px] lg:pb-0",
           data.length === 20 && "pb-14",
         )}
       >

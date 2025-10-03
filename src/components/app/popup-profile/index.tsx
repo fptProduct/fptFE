@@ -88,7 +88,7 @@ const PopupProfile = ({
   if (!isOpen) return null;
 
   return (
-    <div className="relative flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
+    <div className="relative flex w-full max-w-md flex-col items-center px-4 pt-20 sm:pt-0 md:w-[400px] md:px-0">
       {/* Close Button */}
 
       <div className="mb-5 text-center">

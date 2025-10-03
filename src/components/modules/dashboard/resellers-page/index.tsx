@@ -6,6 +6,7 @@ import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 
 import ButtonNavigate from "../_components/button-navigate";
@@ -61,7 +62,7 @@ const ResellersPage = () => {
         <div className="flex w-full items-center justify-between">
           <p className="flex-1 text-lg font-semibold">Revendeurs</p>
 
-          <div className="flex flex-1 justify-center">
+          <div className="hidden flex-1 justify-center md:flex">
             <div className="filter-blur w-max bg-almostTransparentWhite">
               <div className="mx-auto flex h-[42px] w-max items-center gap-1 rounded-full border border-lightGray bg-deepPurple p-1">
                 {tabs.map((tab) => (
@@ -81,11 +82,36 @@ const ResellersPage = () => {
           <div className="flex flex-1 justify-end">
             <CommonButton onClick={() => setIsAddAccountPopupOpen(true)}>
               <AppIcon src="/assets/user-icon.svg#id" width={18} height={18} />
-              <span className="text-base">Créer un compte</span>
+              <span className="hidden text-base md:block">Créer un compte</span>
+              <span className="text-base md:hidden">Créer</span>
             </CommonButton>
           </div>
         </div>
       </NavBar>
+
+      <div
+        className={cn(
+          "fixed left-0 right-0 top-[72px] z-30 flex h-[72px] items-center justify-center bg-black md:hidden",
+          isCollapsed
+            ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+            : "lg:ml-[var(--sidebar-full-width)]",
+        )}
+      >
+        <div className="filter-blur w-max bg-almostTransparentWhite">
+          <div className="mx-auto flex h-[42px] w-max items-center gap-1 rounded-full border border-lightGray bg-deepPurple p-1">
+            {tabs.map((tab) => (
+              <ButtonNavigate
+                key={tab.id}
+                onClick={() => handleTabChange(tab.id)}
+                isActive={activeTab === tab.id}
+                className="h-[34px] border text-boderSidebar"
+              >
+                {tab.label}
+              </ButtonNavigate>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {renderContent()}
       {isAddAccountPopupOpen && (
