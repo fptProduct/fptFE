@@ -38,7 +38,8 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
       setValue(name, "");
     }
     props.onChange?.({
-      target: { value: "" },
+      target: { value: "", name: name || "" },
+      currentTarget: { value: "", name: name || "" },
     } as ChangeEvent<HTMLInputElement>);
   };
 

@@ -25,7 +25,7 @@ interface NotificationPopupProps {
   onClose: () => void;
 }
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 
 const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const handleError = useHandleError();

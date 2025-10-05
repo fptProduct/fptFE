@@ -466,10 +466,10 @@ const CreateGlowave = () => {
       // contact
 
       contact: {
-        firstName: contact.firstName?.trim(),
-        lastName: contact.lastName?.trim(),
-        phoneNumber: contact.phoneNumber?.trim(),
-        email: contact.email?.trim(),
+        firstName: contact.firstName?.trim() || undefined,
+        lastName: contact.lastName?.trim() || undefined,
+        phoneNumber: contact.phoneNumber?.trim() || undefined,
+        email: contact.email?.trim() || undefined,
         isPublished: contactEnabled,
       },
 
@@ -550,10 +550,10 @@ const CreateGlowave = () => {
 
       contact: {
         value: {
-          firstName: contact.firstName?.trim(),
-          lastName: contact.lastName?.trim(),
-          phoneNumber: contact.phoneNumber?.trim(),
-          email: contact.email?.trim(),
+          firstName: contact.firstName?.trim() || undefined,
+          lastName: contact.lastName?.trim() || undefined,
+          phoneNumber: contact.phoneNumber?.trim() || undefined,
+          email: contact.email?.trim() || undefined,
           isPublished: contactEnabled,
         },
         isLocked: lockStates.contact,

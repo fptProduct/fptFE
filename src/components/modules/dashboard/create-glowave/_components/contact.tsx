@@ -8,7 +8,12 @@ import BaseLabel from "@/components/common/base-label";
 import LockIcon from "@/assets/lock-red.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
-import { NAME_REGEX, PHONE_NUMBER_REGEX } from "@/services/app/regex";
+import {
+  emailValidate,
+  firstNameValidate,
+  lastNameValidate,
+  phoneNumberValidate,
+} from "@/services/app/validate";
 import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 import { ContactType } from "..";
@@ -25,54 +30,13 @@ interface ContactProps {
 }
 
 export const contactSchema = z.object({
-  firstName: optionalEmpty(
-    z
-      .string()
-      .trim()
-      .min(2, "Le prénom doit comporter au moins 2 caractères")
-      .max(25, "Le prénom doit comporter moins de 25 caractères")
-      .regex(
-        NAME_REGEX,
-        "Le prénom ne peut pas contenir de chiffres ni de caractères spéciaux",
-      ),
-  ),
+  firstName: optionalEmpty(firstNameValidate),
 
-  lastName: optionalEmpty(
-    z
-      .string()
-      .trim()
-      .min(2, "Le nom doit comporter au moins 2 caractères")
-      .max(25, "Le nom doit comporter moins de 25 caractères")
-      .regex(
-        NAME_REGEX,
-        "Le nom ne peut pas contenir de chiffres ni de caractères spéciaux",
-      ),
-  ),
+  lastName: optionalEmpty(lastNameValidate),
 
-  phoneNumber: optionalEmpty(
-    z
-      .string()
-      .trim()
-      .max(25, "Le numéro de téléphone ne doit pas dépasser 25 chiffres")
-      .regex(PHONE_NUMBER_REGEX, "Numéro de téléphone invalide"),
-  ),
+  phoneNumber: optionalEmpty(phoneNumberValidate),
 
-  email: optionalEmpty(
-    z
-      .string()
-      .trim()
-      .max(100, "L'email doit comporter moins de 100 caractères")
-      .email("Adresse email invalide")
-      .refine(
-        (val) => {
-          const [local] = val.split("@");
-          return local.length <= 64;
-        },
-        {
-          message: "Adresse email invalide",
-        },
-      ),
-  ),
+  email: optionalEmpty(emailValidate),
 });
 
 type ContactFormValues = z.output<typeof contactSchema>;
@@ -98,21 +62,16 @@ const ContactPage = ({
     onToggleEnabled();
   };
 
-  const { control, handleSubmit } = useForm<ContactFormValues>({
+  const { control, handleSubmit, setValue } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
-      firstName: contact?.firstName,
-      lastName: contact?.lastName,
-      phoneNumber: contact?.phoneNumber,
-      email: contact?.email,
+      firstName: contact?.firstName || "",
+      lastName: contact?.lastName || "",
+      phoneNumber: contact?.phoneNumber || "",
+      email: contact?.email || "",
     },
     mode: "onChange",
   });
-
-  const onSubmit = (data: ContactFormValues) => {
-    console.log(data);
-    // setContact(data);
-  };
 
   const onFieldChange = (
     field: ControllerRenderProps<ContactFormValues>,
@@ -120,8 +79,12 @@ const ContactPage = ({
   ) => {
     const { name, value } = e.target;
     field.onChange(value);
-    const normalized = value.trim() === "" ? undefined : value;
-    setContact((prev) => ({ ...prev, [name]: normalized }));
+    setContact((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const onSubmit = (data: ContactFormValues) => {
+    console.log(data);
+    // setContact(data);
   };
 
   return (
@@ -188,6 +151,9 @@ const ContactPage = ({
                 placeholder="Entrez votre nom"
                 error={error?.message}
                 onChange={(e) => onFieldChange(field, e)}
+                setValue={(name, value) =>
+                  setValue(name as keyof ContactFormValues, value)
+                }
               />
             )}
           />
@@ -205,6 +171,9 @@ const ContactPage = ({
                 placeholder="Entrez votre prénom"
                 error={error?.message}
                 onChange={(e) => onFieldChange(field, e)}
+                setValue={(name, value) =>
+                  setValue(name as keyof ContactFormValues, value)
+                }
               />
             )}
           />
@@ -222,6 +191,9 @@ const ContactPage = ({
                 placeholder="Entrez votre téléphone"
                 error={error?.message}
                 onChange={(e) => onFieldChange(field, e)}
+                setValue={(name, value) =>
+                  setValue(name as keyof ContactFormValues, value)
+                }
               />
             )}
           />
@@ -239,6 +211,9 @@ const ContactPage = ({
                 placeholder="Entrez votre adresse email"
                 error={error?.message}
                 onChange={(e) => onFieldChange(field, e)}
+                setValue={(name, value) =>
+                  setValue(name as keyof ContactFormValues, value)
+                }
               />
             )}
           />
