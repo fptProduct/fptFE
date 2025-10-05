@@ -21,7 +21,7 @@ interface NotificationSidebarProps {
   onClose?: () => void;
 }
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 
 const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
   const handleError = useHandleError();

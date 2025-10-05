@@ -9,6 +9,7 @@ import Logo from "@/assets/Logo.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
+import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
@@ -36,6 +37,8 @@ export type BasicInfo = {
   name: string;
   bio: string;
 };
+
+const currentPath = `${location.pathname}${location.search}${location.hash}`;
 
 const InfoPage = () => {
   const handleError = useHandleError();
@@ -108,7 +111,11 @@ const InfoPage = () => {
 
     fetchGlowaveDetail();
 
-    setTotalNotification(user!.notificationUnreadCount);
+    if (user) {
+      setTotalNotification(user.notificationUnreadCount);
+    } else {
+      setTotalNotification(0);
+    }
 
     const token = AppActions.getAccessToken();
 
@@ -132,6 +139,24 @@ const InfoPage = () => {
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
     getColorScheme(selectedBgColor);
 
+  const openNotificationPopup = () => {
+    if (user) {
+      setIsNotificationPopup(true);
+    } else {
+      localStorage.setItem(CURRENT_PATH, currentPath);
+      navigate(RouteNames.SignIn);
+    }
+  };
+
+  const openExchangePopup = () => {
+    if (user) {
+      setIsExchangePopupOpen(true);
+    } else {
+      localStorage.setItem(CURRENT_PATH, currentPath);
+      navigate(RouteNames.SignIn);
+    }
+  };
+
   const onEdit = () => {
     const queryParams = new URLSearchParams({
       mode: "glowave",
@@ -145,11 +170,16 @@ const InfoPage = () => {
   };
 
   const onFollowing = async () => {
-    try {
-      const res = await GlowaveActions.FollowGlowave(id as string);
-      setIsFollowing(res.payload.isFollowing);
-    } catch (error: any) {
-      handleError(error);
+    if (user) {
+      try {
+        const res = await GlowaveActions.FollowGlowave(id as string);
+        setIsFollowing(res.payload.isFollowing);
+      } catch (error: any) {
+        handleError(error);
+      }
+    } else {
+      localStorage.setItem(CURRENT_PATH, currentPath);
+      navigate(RouteNames.SignIn);
     }
   };
 
@@ -195,7 +225,7 @@ const InfoPage = () => {
                 borderDark,
                 isNotificationPopup && "pointer-events-none",
               )}
-              onClick={() => setIsNotificationPopup(true)}
+              onClick={openNotificationPopup}
             >
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
             </button>
@@ -348,10 +378,12 @@ const InfoPage = () => {
               "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
+              contact?.isPublished === false && "opacity-50",
             )}
             onClick={() => {
               setIsContactPopupOpen(true);
             }}
+            disabled={contact?.isPublished === false}
           >
             <AppIcon src="/assets/contact-icon.svg#id" width={18} height={18} />
             Contact
@@ -362,9 +394,7 @@ const InfoPage = () => {
               btnLightBg,
               textMain,
             )}
-            onClick={() => {
-              setIsExchangePopupOpen(true);
-            }}
+            onClick={openExchangePopup}
           >
             <AppIcon
               src="/assets/exchange-icon.svg#id"

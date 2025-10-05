@@ -205,7 +205,11 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   useEffect(() => {
     fetchMembership();
 
-    setTotalNotification(user!.notificationUnreadCount);
+    if (user) {
+      setTotalNotification(user.notificationUnreadCount);
+    } else {
+      setTotalNotification(0);
+    }
 
     const token = AppActions.getAccessToken();
 
