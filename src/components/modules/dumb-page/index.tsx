@@ -37,7 +37,7 @@ const DumbPage = ({ onComplete }: DumbPageProps) => {
       : getMonthlyPrice(selectedPlan);
 
   return (
-    <div>
+    <>
       {!check ? (
         <SubscriptionPricingCopy
           activeTab={activeTab}
@@ -63,7 +63,7 @@ const DumbPage = ({ onComplete }: DumbPageProps) => {
           }}
         />
       )}
-    </div>
+    </>
   );
 };
 
