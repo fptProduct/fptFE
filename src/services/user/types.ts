@@ -19,6 +19,7 @@ export type IUser = {
   lastName: string;
   postalCode: string;
   isMembership: false;
+  isInMembershipTeam: false;
   isVerified: false;
   team: string;
   userId: string;

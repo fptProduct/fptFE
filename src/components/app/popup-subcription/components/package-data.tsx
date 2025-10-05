@@ -17,9 +17,9 @@ export const packagesData: PackageColumn[] = [
           { text: "Ajout de répertoire", icon: "check" },
           { text: "Échange de coordonnées", icon: "check" },
           { text: "Partage illimité", icon: "check" },
-          { text: "1 GloWave publiée", icon: "check" },
-          { text: "2 liens dans la Bio", icon: "check" },
-          { text: "3 widgets", icon: "check" },
+          { text: "1 GloWave publiée", icon: "whiteCheck" },
+          { text: "2 liens dans la Bio", icon: "whiteCheck" },
+          { text: "3 widgets", icon: "whiteCheck" },
           { text: "Personnalisation icône application", icon: "cancel" },
           { text: "Création de modèle", icon: "cancel" },
         ],
@@ -27,29 +27,29 @@ export const packagesData: PackageColumn[] = [
       {
         category: "Notification",
         features: [
-          { text: "Historique", icon: "check" },
-          { text: "Création de modèle(s)", icon: "check" },
-          { text: "Envoi groupé", icon: "check" },
-          { text: "Envoi de notifications push", icon: "check" },
-          { text: "Programmer l'envoi d'une notification", icon: "check" },
+          { text: "Historique", icon: "cancel" },
+          { text: "Création de modèle(s)", icon: "cancel" },
+          { text: "Envoi groupé", icon: "cancel" },
+          { text: "Envoi de notifications push", icon: "cancel" },
+          { text: "Programmer l'envoi d'une notification", icon: "cancel" },
         ],
       },
       {
         category: "Prospect",
         features: [
           { text: "Enrichissement fiche prospects", icon: "check" },
-          { text: "50 prospects", icon: "check" },
+          { text: "50 prospects", icon: "whiteCheck" },
           { text: "Export des données", icon: "cancel" },
         ],
       },
       {
         category: "Shop",
-        features: [{ text: "Carte NFC 49,90€", icon: "check" }],
+        features: [{ text: "Carte NFC 49,90€", icon: "whiteCheck" }],
       },
       {
         category: "Management",
         features: [
-          { text: "1 utilisateurs", icon: "check" },
+          { text: "1 utilisateurs", icon: "whiteCheck" },
           { text: "Gestion d’équipe", icon: "cancel" },
           { text: "Gestion de rôles", icon: "cancel" },
         ],
@@ -57,8 +57,8 @@ export const packagesData: PackageColumn[] = [
       {
         category: "Statistiques",
         features: [
-          { text: "Audience", icon: "check" },
-          { text: "Économie d’eau", icon: "check" },
+          { text: "Audience", icon: "cancel" },
+          { text: "Économie d’eau", icon: "cancel" },
           { text: "Notification Push", icon: "cancel" },
           { text: "Échange de coordonnées", icon: "cancel" },
           { text: "Parrainage", icon: "cancel" },
@@ -84,10 +84,10 @@ export const packagesData: PackageColumn[] = [
           { text: "Échange de coordonnées", icon: "check" },
           { text: "Partage illimité", icon: "check" },
           { text: "GloWave publiées illimitées", icon: "check" },
-          { text: "5 liens dans la Bio", icon: "check" },
-          { text: "5 widgets", icon: "check" },
+          { text: "5 liens dans la Bio", icon: "whiteCheck" },
+          { text: "5 widgets", icon: "whiteCheck" },
           { text: "Personnalisation icône application", icon: "check" },
-          { text: "1 modèle", icon: "check" },
+          { text: "1 modèle", icon: "whiteCheck" },
         ],
       },
       {
@@ -96,7 +96,7 @@ export const packagesData: PackageColumn[] = [
           { text: "Historique", icon: "check" },
           { text: "Création de modèle(s)", icon: "check" },
           { text: "Envoi groupé", icon: "check" },
-          { text: "1 notification push / GloWave / mois", icon: "check" },
+          { text: "1 notification push / GloWave / mois", icon: "whiteCheck" },
           { text: "Programmer l'envoi d'une notification", icon: "cancel" },
         ],
       },
@@ -110,7 +110,7 @@ export const packagesData: PackageColumn[] = [
       },
       {
         category: "Shop",
-        features: [{ text: "Carte NFC 39,90€", icon: "check" }],
+        features: [{ text: "Carte NFC 39,90€", icon: "whiteCheck" }],
       },
       {
         category: "Management",

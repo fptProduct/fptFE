@@ -256,7 +256,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 alt="left"
                 className={cn(
                   "transition-transform duration-200",
-                  isDropdownOpen ? "rotate-90" : "hover:translate-x-1",
+                  isDropdownOpen && "rotate-90",
                 )}
               />
             </>
