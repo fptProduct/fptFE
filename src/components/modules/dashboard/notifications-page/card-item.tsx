@@ -112,10 +112,10 @@ const CardItem = ({
         </p>
       </div>
       <div className="mt-[6px]">
-        <h4 className="text-lg font-semibold">
+        <h4 className="break-words text-lg font-semibold">
           {card?.title || cardTemplate?.title}
         </h4>
-        <p className="text-sm font-medium text-lavenderGray">
+        <p className="break-words text-sm font-medium text-lavenderGray">
           {card?.description || cardTemplate?.description}
         </p>
       </div>

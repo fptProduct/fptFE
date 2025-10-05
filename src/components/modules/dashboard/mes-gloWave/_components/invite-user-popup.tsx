@@ -21,7 +21,7 @@ import ListMemberInvite from "./list-member-invite";
 interface InviteUserPopupProps {
   id: string;
   onClose: () => void;
-  setListUtilisateur: React.Dispatch<React.SetStateAction<Members[]>>;
+  setListUtilisateur?: React.Dispatch<React.SetStateAction<Members[]>>;
 }
 
 const InviteUser = ({
@@ -103,7 +103,7 @@ const InviteUser = ({
       const res = await GlowaveActions.InviteMemberGlowave(id, dataRequest);
       toast.success("Membres invités à Glowave avec succès");
 
-      setListUtilisateur(res.payload.slice(0, 3));
+      setListUtilisateur?.(res.payload.slice(0, 3));
       setSelectedMembers([]);
       setSelectedMemberNames([]);
 
