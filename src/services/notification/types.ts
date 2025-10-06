@@ -38,7 +38,6 @@ export type CreateNotificationResponse = {
 export type Glowave = {
   _id: string;
   glowaveId: string;
-  totalFollowers: number;
 };
 
 export type GetNotificationRequest = {
@@ -52,6 +51,9 @@ export type NotificationItem = {
   _id: string;
   notificationId: string;
   glowaves: Glowave[];
+  totalFollowers: number;
+  totalProgress: number;
+  totalViewed: number;
   title: string;
   description: string;
   status: NotificationStatus;
@@ -116,6 +118,97 @@ export type UpdateNotificationResponse = {
 
 // delete notification
 export type DeleteNotificationResponse = {
+  status: number;
+  message: string;
+  payload: string;
+};
+
+// create notification template
+export type CreateNotificationTemplateRequest = {
+  glowaves: string[];
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type PayloadCreateNotificationTemplate = {
+  _id: string;
+  glowaves: string[];
+  notificationTemplateId: string;
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+
+export type CreateNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: PayloadCreateNotificationTemplate;
+};
+
+// get notification template
+export type NotificationTemplateItem = {
+  _id: string;
+  glowaves: GlowaveDetail[];
+  title: string;
+  description: string;
+  isPublished: boolean;
+  notificationTemplateId: string;
+  totalFollowers: number;
+};
+
+export type GetNotificationTemplateRequest = {
+  q?: string;
+  limit: number;
+  page: number;
+};
+
+export type GetNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: NotificationTemplateItem[];
+    total: number;
+  };
+};
+
+// get notification template detail
+export type PayloadGetNotificationTemplateDetail = {
+  _id: string;
+  glowaves: GlowaveDetail[];
+  title: string;
+  description: string;
+  notificationTemplateId: string;
+  isPublished: boolean;
+};
+
+export type GetNotificationTemplateDetailResponse = {
+  status: number;
+  message: string;
+  payload: PayloadGetNotificationTemplateDetail;
+};
+
+// update notification template
+
+export type PayloadUpdateNotificationTemplate = {
+  _id: string;
+  glowaves: GlowaveDetail[];
+  notificationTemplateId: string;
+  title: string;
+  description: string;
+  isPublished: boolean;
+};
+export type UpdateNotificationTemplateRequest =
+  CreateNotificationTemplateRequest;
+
+export type UpdateNotificationTemplateResponse = {
+  status: number;
+  message: string;
+  payload: PayloadUpdateNotificationTemplate;
+};
+
+// delete notification template
+export type DeleteNotificationTemplateResponse = {
   status: number;
   message: string;
   payload: string;

@@ -54,6 +54,8 @@ const NotificationPushUser = () => {
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
 
   const notificationId = searchParams.get("notification_id") || "";
+  const notificationTemplateId =
+    searchParams.get("notification_template_id") || "";
   const isSchedulingActive =
     openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
 
@@ -200,8 +202,32 @@ const NotificationPushUser = () => {
       }
     };
 
+    const fetchNotificationTemplateDetail = async () => {
+      try {
+        const res = await NotificationActions.GetNotificationTemplateDetail(
+          notificationTemplateId,
+        );
+        setSelectedAttached(res.payload.glowaves.map((item) => item._id));
+        reset({
+          title: res.payload.title,
+          description: res.payload.description,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     fetchAttached();
-    if (notificationId) fetchNotificationDetail();
+
+    if (notificationId) {
+      fetchNotificationDetail();
+      return;
+    }
+
+    if (notificationTemplateId) {
+      fetchNotificationTemplateDetail();
+      return;
+    }
   }, []);
 
   return (

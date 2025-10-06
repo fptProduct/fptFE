@@ -6,7 +6,7 @@ import MemberInvite from "./member-invite";
 interface ListMemberInviteProps {
   members: TeamMember[];
   id: string;
-  setListUtilisateur: React.Dispatch<React.SetStateAction<Members[]>>;
+  setListUtilisateur?: React.Dispatch<React.SetStateAction<Members[]>>;
   fetchGetMembersInclude: () => Promise<void>;
   fetchGetMembersExclude: () => Promise<void>;
 }

@@ -10,6 +10,7 @@ import { GlowaveActions } from "@/services/glowave/actions";
 import { InviteMemberGlowaveRequest, Members } from "@/services/glowave/types";
 import { TeamActions } from "@/services/team/actions";
 import { TeamMember, TeamMembersRequest } from "@/services/team/types";
+import { useUserStores } from "@/services/user/stores";
 import { addOrRemoveStringArray } from "@/utils/add-or-remove-string-array";
 
 import DropdownAddTo from "../../members/dropdown-add-to";
@@ -20,7 +21,7 @@ import ListMemberInvite from "./list-member-invite";
 interface InviteUserPopupProps {
   id: string;
   onClose: () => void;
-  setListUtilisateur: React.Dispatch<React.SetStateAction<Members[]>>;
+  setListUtilisateur?: React.Dispatch<React.SetStateAction<Members[]>>;
 }
 
 const InviteUser = ({
@@ -37,6 +38,10 @@ const InviteUser = ({
     { value: "None", label: "Aucun" },
   ]);
 
+  // get role from store
+  const { user } = useUserStores();
+  const currentUserRole = user?.role || "USER";
+
   const fetchGetMembersExclude = async () => {
     const dataRequest: TeamMembersRequest = {
       glowave: id,
@@ -46,7 +51,7 @@ const InviteUser = ({
       const res = await TeamActions.GetTeamMembers(dataRequest);
       const membersOptions = [
         { value: "None", label: "Aucun" },
-        ...(res?.payload || []).map((item) => ({
+        ...(res?.payload.data || []).map((item) => ({
           value: item._id,
           label: item.user.firstName + " " + item.user.lastName,
         })),
@@ -64,7 +69,7 @@ const InviteUser = ({
     };
     try {
       const res = await TeamActions.GetTeamMembers(dataRequest);
-      setMembersInclude(res.payload);
+      setMembersInclude(res.payload.data);
     } catch (error) {
       handleError(error);
     }
@@ -98,7 +103,7 @@ const InviteUser = ({
       const res = await GlowaveActions.InviteMemberGlowave(id, dataRequest);
       toast.success("Membres invités à Glowave avec succès");
 
-      setListUtilisateur(res.payload.slice(0, 3));
+      setListUtilisateur?.(res.payload.slice(0, 3));
       setSelectedMembers([]);
       setSelectedMemberNames([]);
 
@@ -153,7 +158,9 @@ const InviteUser = ({
                 }
                 onOpen={handleOpenMenu}
                 className="input-border input-gradient w-full border"
+                disabled={currentUserRole === "USER"}
               />
+
               <Overlay
                 isOpen={isOpenMenu}
                 onClose={() => setIsOpenMenu(false)}
@@ -182,7 +189,9 @@ const InviteUser = ({
               variant="primary"
               onClick={handleAdd}
               className="flex-1"
-              disabled={selectedMembers.length === 0}
+              disabled={
+                selectedMembers.length === 0 || currentUserRole === "USER"
+              }
             >
               Ajouter
             </CommonButton>

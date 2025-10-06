@@ -25,42 +25,14 @@ interface NotificationPopupProps {
   onClose: () => void;
 }
 
-// Mock notification data matching the image
-const notificationsData: NotificationItemFormat[] = [
-  {
-    id: "1",
-    title: "Titre notification 1",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 10 minutes",
-    isRead: false,
-  },
-  {
-    id: "2",
-    title: "Titre notification 2",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 1 heure",
-    isRead: true,
-  },
-  {
-    id: "3",
-    title: "Titre notification 3",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec efficitur sollicitudin dui nec mollis. Etiam convallis ornare turpis, vel consequat lacus gravida a. Etiam elementum rutrum erat. Suspendisse euismod lacus eget hendrerit commodo.",
-    timestamp: "il y a 2 heures",
-    isRead: false,
-  },
-];
-
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 
 const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const handleError = useHandleError();
   const navigate = useNavigate();
   const notificationRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement | null>(null);
-  const hasInitializedRef = useRef(false);
+  const isPagingRef = useRef(false);
 
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
@@ -71,6 +43,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useClickOutside(notificationRef, onClose);
 
@@ -94,6 +67,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
       };
 
       try {
+        setIsLoading(true);
         const res = await UserActions.GetNotifications(dataRequest);
 
         if (res.payload.data.length < PAGE_SIZE) {
@@ -113,32 +87,33 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
         setIsReady(true);
       } catch (error: any) {
         handleError(error);
+      } finally {
+        setIsLoading(false);
+        isPagingRef.current = false;
       }
     };
 
-    if (id) {
-      fetchGetNotification();
-    } else {
-      setNotifications(notificationsData);
-    }
+    fetchGetNotification();
   }, [page]);
 
   useEffect(() => {
-    if (!loaderRef.current) return;
+    if (!isReady) return;
+    const el = notificationRef.current;
+    if (!el) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      if (!hasInitializedRef.current) {
-        hasInitializedRef.current = true;
-        return;
-      }
-      if (entries[0].isIntersecting && hasMore) {
+    const handleScroll = () => {
+      if (isLoading || !hasMore || isPagingRef.current) return;
+      const nearBottom =
+        el.scrollTop + el.clientHeight >= el.scrollHeight - 100;
+      if (nearBottom) {
+        isPagingRef.current = true;
         setPage((prev) => prev + 1);
       }
-    });
+    };
 
-    observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [hasMore, isReady]);
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [isReady, isLoading, hasMore]);
 
   return (
     <div className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md">
@@ -161,6 +136,16 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
         className="max-h-[420px] flex-1 overflow-y-auto px-3 scrollbar-hide"
       >
         <div className="flex flex-col gap-3 pb-3">
+          {isLoading && (
+            <div className="flex justify-center py-3">
+              <Spinner className="text-white/30" />
+            </div>
+          )}
+          {notifications.length === 0 && !isLoading && (
+            <p className="py-2 text-sm font-medium text-white">
+              Aucune notification.
+            </p>
+          )}
           {notifications.map((notification, index) => (
             <motion.div
               key={index}

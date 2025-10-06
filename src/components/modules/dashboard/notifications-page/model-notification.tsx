@@ -1,43 +1,97 @@
+import { useEffect, useState } from "react";
+
+import { Loading } from "@/components/common/loading";
+import Pagination from "@/components/common/pagination";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { NotificationActions } from "@/services/notification/actions";
 import {
+  GetNotificationTemplateRequest,
   NOTIFICATION_STATUS,
-  NotificationItem,
+  NotificationTemplateItem,
 } from "@/services/notification/types";
 
 import CardItem from "./card-item";
 
-const modelCards: NotificationItem[] = [
-  {
-    title: "Titre exemple notification push",
-    description:
-      "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    _id: "123",
-    glowaves: [
-      {
-        _id: "123",
-        glowaveId: "GW-846964268-N",
-        totalFollowers: 20,
-      },
-    ],
-    status: NOTIFICATION_STATUS.MODEL,
-    notificationId: "GW-846964268-NM",
-    sendAt: "2025-09-17T10:45:00.034Z",
-  },
-];
-
 interface ModelNotificationProps {
   activeTab?: string;
+  search: string;
 }
-const ModelNotification = ({ activeTab }: ModelNotificationProps) => {
+
+const LIMIT = 6;
+const ModelNotification = ({ activeTab, search }: ModelNotificationProps) => {
+  const handleError = useHandleError();
+  const [notificationTemplate, setNotificationTemplate] = useState<{
+    data: NotificationTemplateItem[];
+    page: number;
+    totalPages: number;
+  }>({
+    data: [],
+    page: 1,
+    totalPages: 0,
+  });
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchNotificationTemplate = async () => {
+      const dataRequest: GetNotificationTemplateRequest = {
+        q: search,
+        limit: LIMIT,
+        page: notificationTemplate.page,
+      };
+      try {
+        setIsLoading(true);
+        const res =
+          await NotificationActions.GetNotificationTemplate(dataRequest);
+        setNotificationTemplate((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchNotificationTemplate();
+  }, [search, notificationTemplate.page]);
+
+  useEffect(() => {
+    setNotificationTemplate((prev) => ({
+      ...prev,
+      page: 1,
+    }));
+  }, [search]);
+
   return (
     <div className="space-y-[18px] pb-12 md:pb-0">
-      {modelCards.map((card, index) => (
+      {isLoading && <Loading className="mx-auto" />}
+      {notificationTemplate.data.length === 0 && (
+        <p className="text-center text-sm font-medium text-lavenderGray">
+          Aucun modèle de notification.
+        </p>
+      )}
+      {notificationTemplate.data.map((cardTemplate, index) => (
         <CardItem
           key={index}
-          card={card}
+          cardTemplate={cardTemplate}
           type={NOTIFICATION_STATUS.MODEL}
           tab={activeTab}
         />
       ))}
+      {notificationTemplate.totalPages > 0 && (
+        <div className="mt-3 flex justify-center">
+          <Pagination
+            currentPage={notificationTemplate.page}
+            totalPages={notificationTemplate.totalPages}
+            onPageChange={(p) =>
+              setNotificationTemplate((prev) => ({ ...prev, page: p }))
+            }
+          />
+        </div>
+      )}
     </div>
   );
 };

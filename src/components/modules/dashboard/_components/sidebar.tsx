@@ -136,13 +136,13 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
     alt: "Dashboard",
   },
   {
-    to: "#",
+    to: RouteNames.CustomerAccounts,
     icon: User,
     label: "Comptes clients",
     alt: "Comptes clients",
   },
   {
-    to: "#",
+    to: RouteNames.Resellers,
     icon: Seller,
     label: "Revendeurs",
     alt: "Revendeurs",
@@ -205,7 +205,11 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   useEffect(() => {
     fetchMembership();
 
-    setTotalNotification(user!.notificationUnreadCount);
+    if (user) {
+      setTotalNotification(user.notificationUnreadCount);
+    } else {
+      setTotalNotification(0);
+    }
 
     const token = AppActions.getAccessToken();
 
@@ -256,7 +260,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 alt="left"
                 className={cn(
                   "transition-transform duration-200",
-                  isDropdownOpen ? "rotate-90" : "hover:translate-x-1",
+                  isDropdownOpen && "rotate-90",
                 )}
               />
             </>
@@ -284,7 +288,10 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             <img
               src={link.icon}
               alt={link.alt}
-              className="size-[18px] transition-transform duration-200 group-hover:scale-110"
+              className={cn(
+                "size-[18px] transition-all duration-200 group-hover:scale-110",
+                location.pathname.startsWith(link.to) && "brightness-0 invert",
+              )}
             />
             {!isCollapsed && (
               <span className="whitespace-nowrap text-sm">{link.label}</span>
@@ -365,7 +372,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
           src={LogoGloware}
           alt="logo Gloware"
           className={cn(
-            "mx-auto mb-3 mt-auto h-[25px] w-[100px]",
+            "mx-auto mt-auto h-[25px] w-[100px]",
             isCollapsed && "hidden",
           )}
         />

@@ -415,13 +415,13 @@ const MesGloWare = () => {
       <div className="mt-8 flex h-full max-w-[1000px] flex-col gap-6 px-4 pb-20 md:mx-3 lg:mx-5 lg:pb-4 xl:mx-auto">
         {/* header button */}
         <div className="flex items-center justify-center">
-          <div className="flex items-center rounded-full border border-lightGray p-1">
+          <div className="flex items-center gap-1 rounded-full border border-lightGray p-1">
             {tabs.map((tab) => (
               <ButtonNavigate
                 key={tab.id}
                 onClick={() => handleTabChange(tab.id)}
                 isActive={activeTab === tab.id}
-                className="w-full"
+                className="w-full border text-lavenderGray"
               >
                 {tab.label}
               </ButtonNavigate>

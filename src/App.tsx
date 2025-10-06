@@ -7,6 +7,8 @@ import {
   Outlet,
   RouterProvider,
 } from "react-router-dom";
+import { Elements } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
 import { IntlProvider } from "use-intl";
@@ -30,6 +32,7 @@ import BillingPage from "./components/modules/account/billing-page/index.tsx";
 import ManageNotificationsPage from "./components/modules/account/manage-notifications-page/index.tsx";
 import ProfilePage from "./components/modules/account/profile-page/index.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
+import CustomerAccountsPage from "./components/modules/dashboard/customer-accounts-page/index.tsx";
 import DashboardPage from "./components/modules/dashboard/dashboard-page/index.tsx";
 import Members from "./components/modules/dashboard/members/index.tsx";
 import MesClients from "./components/modules/dashboard/mes-clients/index.tsx";
@@ -38,6 +41,7 @@ import NotificationModelPage from "./components/modules/dashboard/notification-m
 import NotificationPushPage from "./components/modules/dashboard/notification-push-page/index.tsx";
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
+import ResellersPage from "./components/modules/dashboard/resellers-page/index.tsx";
 import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
 import Statistics from "./components/modules/dashboard/statistiques-page/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
@@ -54,6 +58,11 @@ import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
 
 import "./App.css";
+
+// Stripe public key
+const stripePromise = loadStripe(
+  "pk_test_51SA1pOBqUyG9ERI1ABMYtDRvctGsG8X3SUgn5oggMJzZgcu2b7dyaWBtf2PPJYnjeFJ5qnnYWVuuFzTkPSYEWTwa00pBQ9UxEj",
+);
 
 const router = createBrowserRouter([
   {
@@ -193,6 +202,14 @@ const router = createBrowserRouter([
           {
             path: RouteNames.Statistiques,
             element: <Statistics />,
+          },
+          {
+            path: RouteNames.CustomerAccounts,
+            element: <CustomerAccountsPage />,
+          },
+          {
+            path: RouteNames.Resellers,
+            element: <ResellersPage />,
           },
         ],
       },
@@ -393,7 +410,14 @@ function App() {
               messages={messages}
             >
               <ThemeProvider>
-                <RouterProvider router={router} />
+                <Elements
+                  stripe={stripePromise}
+                  options={{
+                    locale: "fr",
+                  }}
+                >
+                  <RouterProvider router={router} />
+                </Elements>
               </ThemeProvider>
             </IntlProvider>
           </NuqsAdapter>

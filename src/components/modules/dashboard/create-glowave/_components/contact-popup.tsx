@@ -47,7 +47,7 @@ const ContactPopup = ({ onClose, contactData }: ContactPopupProps) => {
         <div>
           <BaseLabel title="Prénom" className="text-white/40" />
           <BaseInput
-            placeholder="Votre Prénom"
+            placeholder="Aucune information"
             value={contactData?.firstName ?? ""}
             classNameInput="placeholder:text-white/40"
             disabled
@@ -57,7 +57,7 @@ const ContactPopup = ({ onClose, contactData }: ContactPopupProps) => {
         <div>
           <BaseLabel title="Nom" className="text-white/40" />
           <BaseInput
-            placeholder="Votre Nom"
+            placeholder="Aucune information"
             value={contactData?.lastName ?? ""}
             classNameInput="placeholder:text-white/40"
             disabled
@@ -67,7 +67,7 @@ const ContactPopup = ({ onClose, contactData }: ContactPopupProps) => {
         <div>
           <BaseLabel title="Email" className="text-white/40" />
           <BaseInput
-            placeholder="Votre adresse email"
+            placeholder="Aucune information"
             value={contactData?.email ?? ""}
             classNameInput="placeholder:text-white/40"
             disabled
@@ -77,7 +77,7 @@ const ContactPopup = ({ onClose, contactData }: ContactPopupProps) => {
         <div>
           <BaseLabel title="Téléphone" className="text-white/40" />
           <BaseInput
-            placeholder="Votre téléphone"
+            placeholder="Aucune information"
             value={contactData?.phoneNumber ?? ""}
             classNameInput="placeholder:text-white/40"
             disabled

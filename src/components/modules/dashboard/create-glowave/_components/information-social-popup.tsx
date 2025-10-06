@@ -7,6 +7,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
+import useSocialMediaUrl from "@/hooks/use-social-media-url";
 import { cn } from "@/lib/utils";
 
 import {
@@ -17,6 +18,7 @@ import {
 interface AddSocialProps {
   selectedSocialMedia?: { icon: string; name: string; image: string } | null;
   initialUrl?: string;
+  editingIndex?: number;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: {
@@ -25,48 +27,55 @@ interface AddSocialProps {
     image: string;
     url: string;
   }) => void;
+  onDeleteSocialNetwork?: (index: number) => void;
+  isEditMode?: boolean;
 }
 
 const InformationSocialPopup = ({
   selectedSocialMedia,
   initialUrl,
+  editingIndex,
   onBackToCard,
   onBackToRoot,
   onWidgetAdded,
+  onDeleteSocialNetwork,
+  isEditMode = false,
 }: AddSocialProps) => {
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<AddSocialFormValues>({
+  const form = useForm<AddSocialFormValues>({
     resolver: zodResolver(createAddSocialSchema(selectedSocialMedia?.name)),
     defaultValues: {
       url: initialUrl || "",
       name: selectedSocialMedia?.name || "",
     },
   });
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = form;
   const [isClosing, setIsClosing] = useState(false);
 
-  // Get placeholder based on selected social media
-  const getPlaceholder = () => {
-    if (selectedSocialMedia?.name === "WhatsApp") {
-      return "+84912345678";
-    }
-    if (selectedSocialMedia?.name === "Téléphone") {
-      return "++84912345678";
-    }
-    if (selectedSocialMedia?.name === "Mail") {
-      return "email@example.com";
-    }
-    // Default placeholder for other social media
-    return "https://linkedin.com/in/username";
-  };
+  // Use the custom hook for URL handling
+  const { handleUrlChange, getPlaceholderText } = useSocialMediaUrl({
+    selectedSocialMedia,
+    initialUrl,
+    form,
+    isMultiple: false,
+  });
 
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
       onBackToRoot?.();
     }, 300);
+  };
+
+  const handleDelete = () => {
+    if (editingIndex !== undefined && onDeleteSocialNetwork) {
+      onDeleteSocialNetwork(editingIndex);
+      onBackToRoot?.();
+    }
   };
 
   const onSubmit = (data: AddSocialFormValues) => {
@@ -132,7 +141,8 @@ const InformationSocialPopup = ({
                 <BaseInput
                   {...field}
                   className="h-[38px]"
-                  placeholder={getPlaceholder()}
+                  placeholder={getPlaceholderText()}
+                  onChange={handleUrlChange()}
                 />
               )}
             />
@@ -142,12 +152,32 @@ const InformationSocialPopup = ({
           </div>
           <CommonButton
             variant="primary"
-            className="w-full"
+            className="mb-3 w-full"
             onClick={handleSubmit(onSubmit)}
             type="button"
           >
             <span className="text-base font-normal">Ajouter</span>
           </CommonButton>
+
+          {isEditMode && (
+            <CommonButton
+              variant="quaternary"
+              className="w-full"
+              onClick={handleDelete}
+              type="button"
+            >
+              <div className="text-lavenderGray">
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
+              </div>
+              <span className="text-quaternary text-base font-normal">
+                Supprimer
+              </span>
+            </CommonButton>
+          )}
         </div>
       </div>
     </>

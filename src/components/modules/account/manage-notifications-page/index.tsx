@@ -2,20 +2,23 @@ import { useEffect, useRef, useState } from "react";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { UserActions } from "@/services/user/actions";
+import { useUserStores } from "@/services/user/stores";
 import type { NotificationSettingRequest } from "@/services/user/types";
 
 import CardManageNotification from "./card-manage-notification";
 
 const ManageNotificationsPage = () => {
   const debounceTimerRef = useRef<number | null>(null);
+  const { user } = useUserStores.getState();
+
   const DEBOUNCE_MS = 500;
   const [settings, setSettings] = useState<NotificationSettingRequest>({
-    glowaveEmail: false,
-    glowaveFCM: false,
-    adsEmail: false,
-    adsFCM: false,
-    exchangeEmail: false,
-    exchangeFCM: false,
+    glowaveEmail: user!.notificationSetting.glowaveEmail,
+    glowaveFCM: user!.notificationSetting.glowaveFCM,
+    adsEmail: user!.notificationSetting.adsEmail,
+    adsFCM: user!.notificationSetting.adsFCM,
+    exchangeEmail: user!.notificationSetting.exchangeEmail,
+    exchangeFCM: user!.notificationSetting.exchangeFCM,
   });
 
   const handleError = useHandleError();
@@ -24,6 +27,13 @@ const ManageNotificationsPage = () => {
     try {
       const res = await UserActions.NotificationSetting(payload);
       setSettings(res.payload.notificationSetting);
+
+      useUserStores.setState({
+        user: {
+          ...user!,
+          notificationSetting: res.payload.notificationSetting,
+        },
+      });
     } catch (err) {
       handleError(err);
     }

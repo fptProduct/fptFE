@@ -43,7 +43,7 @@ const tabsAdmin = [
   { id: "marketing" as TabType, label: "Marketing" },
 ];
 const NotificationsPage = () => {
-  const { handleSubmit, control } = useForm();
+  const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const role = getValidatedUserRole();
@@ -80,11 +80,11 @@ const NotificationsPage = () => {
   };
 
   const handleRedirect = (tab: TabType) => () => {
-    navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
-  };
-
-  const onSubmit = (data: any) => {
-    console.log(data);
+    if (tab === "notification") {
+      navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
+    } else {
+      navigate(`${RouteNames.NotificationModel}?tab=${tab}`);
+    }
   };
 
   return (
@@ -105,29 +105,26 @@ const NotificationsPage = () => {
       </NavBar>
 
       <div className="mx-auto max-w-[393px] px-4 pb-20 pt-8 sm:max-w-[560px] md:px-0 lg:pb-5">
-        <div className="input-gradient mx-auto flex h-[42px] w-max items-center rounded-full border border-lightGray p-1">
+        <div className="input-gradient mx-auto flex h-[42px] w-max items-center gap-1 rounded-full border border-lightGray p-1">
           {currentTab.map((tab) => (
             <ButtonNavigate
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
               isActive={activeTab === tab.id}
-              className="h-[34px] border"
+              className="h-[34px] border text-lavenderGray"
             >
               {tab.label}
             </ButtonNavigate>
           ))}
         </div>
-        <form
-          className="mt-[30px] flex justify-center gap-[10px]"
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <form className="mt-[30px] flex justify-center gap-[10px]">
           <Controller
             control={control}
             name="search"
             render={({ field }) => (
               <BaseInput
                 {...field}
-                className="h-[38px] w-full md:w-[459px]"
+                className="w-full md:w-[459px]"
                 placeholder="Rechercher"
                 icon={
                   <AppIcon
@@ -144,17 +141,16 @@ const NotificationsPage = () => {
             )}
           />
 
-          <button type="submit">
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/filter-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-            />
-          </button>
+          <ButtonAction
+            className="size-[38px]"
+            icon={
+              <AppIcon
+                src="/assets/filter-icon.svg#id"
+                width={14}
+                height={14}
+              />
+            }
+          />
         </form>
         {role === USER_ROLES.SUPER_ADMIN ? (
           <div className="mt-[30px] w-full">
@@ -169,7 +165,10 @@ const NotificationsPage = () => {
             {activeTab === "notification" ? (
               <MesNotification activeTab={activeTab} search={debouncedSearch} />
             ) : (
-              <ModelNotification activeTab={activeTab} />
+              <ModelNotification
+                activeTab={activeTab}
+                search={debouncedSearch}
+              />
             )}
           </div>
         )}

@@ -21,13 +21,13 @@ interface NotificationSidebarProps {
   onClose?: () => void;
 }
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 
 const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
   const handleError = useHandleError();
   const loaderRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const hasInitializedRef = useRef(false);
+  const isPagingRef = useRef(false);
 
   const [notifications, setNotifications] = useState<NotificationItemFormat[]>(
     [],
@@ -35,6 +35,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchGetAllNotification = async () => {
@@ -45,6 +46,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
       };
 
       try {
+        setIsLoading(true);
         const res = await UserActions.GetNotifications(dataRequest);
 
         if (res.payload.data.length < PAGE_SIZE) {
@@ -64,6 +66,9 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
         setIsReady(true);
       } catch (error: any) {
         handleError(error);
+      } finally {
+        setIsLoading(false);
+        isPagingRef.current = false;
       }
     };
 
@@ -71,28 +76,23 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
   }, [page]);
 
   useEffect(() => {
-    if (!loaderRef.current || !containerRef.current) return;
+    if (!isReady) return;
+    const el = containerRef.current;
+    if (!el) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!hasInitializedRef.current) {
-          hasInitializedRef.current = true;
-          return;
-        }
-        if (entries[0].isIntersecting && hasMore) {
-          setPage((prev) => prev + 1);
-        }
-      },
-      {
-        root: containerRef.current,
-        rootMargin: "0px",
-        threshold: 1.0,
-      },
-    );
+    const handleScroll = () => {
+      if (isLoading || !hasMore || isPagingRef.current) return;
+      const nearBottom =
+        el.scrollTop + el.clientHeight >= el.scrollHeight - 100;
+      if (nearBottom) {
+        isPagingRef.current = true;
+        setPage((prev) => prev + 1);
+      }
+    };
 
-    observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [hasMore, isReady]);
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [isReady, isLoading, hasMore]);
 
   return (
     <DropdownMenuContent
@@ -112,7 +112,17 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
       <DropdownMenuSeparator className="border-color h-[1px]" />
 
       <DropdownMenuGroup>
-        <div className="h-[362px] overflow-y-auto" ref={containerRef}>
+        <div className="max-h-[345px] overflow-y-auto" ref={containerRef}>
+          {isLoading && (
+            <div className="flex justify-center py-3">
+              <Spinner className="text-white" />
+            </div>
+          )}
+          {notifications.length === 0 && !isLoading && (
+            <p className="px-3 py-2 text-sm font-medium text-white">
+              Aucune notification.
+            </p>
+          )}
           {notifications.map((item) => (
             <DropdownMenuItem
               className="hover:bg-lavenderGray/10"

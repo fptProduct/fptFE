@@ -10,7 +10,7 @@ import {
 export const emailValidate = z
   .string()
   .trim()
-  .min(1, "Champs requis")
+  .min(1, "Champ requis")
   .max(100, "L'email doit comporter moins de 100 caractères")
   .email("Adresse email invalide")
   .refine(
@@ -27,7 +27,6 @@ export const firstNameValidate = z
   .string()
   .trim()
   .min(1, "Champ requis")
-  .min(2, "Le prénom doit comporter au moins 2 caractères")
   .max(25, "Le prénom doit comporter moins de 25 caractères")
 
   // handle first name cannot contain numbers or special characters
@@ -40,7 +39,6 @@ export const lastNameValidate = z
   .string()
   .trim()
   .min(1, "Champ requis")
-  .min(2, "Le nom doit comporter au moins 2 caractères")
   .max(25, "Le nom doit comporter moins de 25 caractères")
 
   // handle last name cannot contain numbers or special characters
@@ -83,14 +81,13 @@ export const postalCodeValidate = z
 export const phoneNumberValidate = z
   .string()
   .trim()
-  .min(1, "Champs requis")
   .max(25, "Le numéro de téléphone ne doit pas dépasser 25 chiffres")
   .regex(PHONE_NUMBER_REGEX, "Numéro de téléphone invalide");
 
 export const urlValidate = z
   .string()
   .trim()
-  .min(1, "Champs requis")
+  .min(1, "Champ requis")
   .max(100, "L'URL doit comporter moins de 100 caractères")
   .regex(URL_REGEX, "Veuillez saisir une URL valide (ex. https://example.com)");
 
