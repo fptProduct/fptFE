@@ -134,6 +134,7 @@ export type GetLeadsRequest = {
   q: string;
   startAt?: string;
   endAt?: string;
+  glowaves?: string;
 };
 
 export type GetLeadsResponse = {

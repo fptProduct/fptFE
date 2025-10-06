@@ -289,7 +289,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <div>
-          <div className="hidden md:flex">
+          <div className="hidden lg:flex">
             <Button
               variant="outline"
               className={cn(
@@ -351,7 +351,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
               </div>
             }
             onClick={() => setIsOpen(true)}
-            className="flex size-[33px] md:hidden"
+            className="flex size-[33px] lg:hidden"
           />
         </div>
       </PopoverTrigger>

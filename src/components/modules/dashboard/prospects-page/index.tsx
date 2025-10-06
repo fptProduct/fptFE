@@ -13,6 +13,11 @@ import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import useHandleError from "@/hooks/use-handle-error";
@@ -64,7 +69,6 @@ const ProspectsPage = () => {
     return Math.max(1, pageNum);
   };
 
-  const [openSearch, setOpenSearch] = useState(false);
   const [openSelect, setOpenSelect] = useState(false);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -92,7 +96,7 @@ const ProspectsPage = () => {
       return "Tout";
     }
 
-    return `${selectedAttached.length} GloWave sélectionnées`;
+    return `${selectedAttached.length} sélectionnées`;
   };
 
   const debouncedSearchHandler = useMemo(
@@ -148,6 +152,7 @@ const ProspectsPage = () => {
       endAt: selectedDateRange.to
         ? toYearMonthDay(selectedDateRange.to)
         : undefined,
+      glowaves: selectedAttached.join(","),
     });
     const data = res.payload.data.map((item) => ({
       id: item._id,
@@ -195,7 +200,13 @@ const ProspectsPage = () => {
 
   useEffect(() => {
     fetchGetLeads(currentPage);
-  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
+  }, [
+    currentPage,
+    PAGE_SIZE,
+    debouncedSearch,
+    selectedDateRange,
+    selectedAttached,
+  ]);
 
   useEffect(() => {
     const fetchAttached = async () => {
@@ -268,8 +279,9 @@ const ProspectsPage = () => {
                     />
                   </div>
                 }
-                className="h-full w-[67px] rounded-xl"
+                className="h-full w-max rounded-xl px-2"
               />
+
               <SelectAttached
                 attached={attached}
                 initialSelectedIds={selectedAttached}
@@ -285,45 +297,49 @@ const ProspectsPage = () => {
               />
             </div>
 
-            <div
-              className="block cursor-pointer md:hidden"
-              onClick={() => setOpenSearch(true)}
-            >
-              <Controller
-                control={control}
-                name="search"
-                render={({ field }) => (
-                  <BaseInput
-                    {...field}
-                    className={cn(
-                      openSearch
-                        ? "h-[33px] w-[200px] transition-all duration-300 ease-in-out"
-                        : "size-[33px] rounded-xl",
-                    )}
-                    classNameInput={cn(
-                      openSearch
-                        ? "cursor-text"
-                        : "flex justify-center gap-[10px] p-0 cursor-pointer",
-                    )}
-                    classNameIcon={cn(
-                      openSearch ? "" : "top-[17px] right-[7px]",
-                    )}
-                    placeholder={openSearch ? "Rechercher" : ""}
-                    onChange={(e) => {
-                      field.onChange(e);
-                      debouncedSearchHandler(e.target.value);
-                    }}
-                    icon={
-                      <AppIcon
-                        src="/assets/search-icon.svg#id"
-                        width={18}
-                        height={18}
+            <div className="block h-full md:hidden">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <div className="h-full w-max">
+                    <ButtonAction
+                      icon={
+                        <AppIcon
+                          src="/assets/search-icon.svg#id"
+                          width={18}
+                          height={18}
+                        />
+                      }
+                      className="h-full w-[33px] rounded-xl"
+                    />
+                  </div>
+                </PopoverTrigger>
+                <PopoverContent className="w-max p-4">
+                  <Controller
+                    control={control}
+                    name="search"
+                    render={({ field }) => (
+                      <BaseInput
+                        {...field}
+                        className="h-full w-[225px]"
+                        placeholder="Rechercher"
+                        onChange={(e) => {
+                          field.onChange(e);
+                          debouncedSearchHandler(e.target.value);
+                        }}
+                        icon={
+                          <AppIcon
+                            src="/assets/search-icon.svg#id"
+                            width={18}
+                            height={18}
+                          />
+                        }
                       />
-                    }
+                    )}
                   />
-                )}
-              />
+                </PopoverContent>
+              </Popover>
             </div>
+
             <div className="hidden md:block">
               <Controller
                 control={control}
