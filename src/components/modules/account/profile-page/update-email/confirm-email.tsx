@@ -110,6 +110,7 @@ const ConfirmEmail = ({
                   error={error?.message}
                   className="h-[35px]"
                   disabled={isVerificationCode}
+                  isShowClear={!isVerificationCode}
                 />
               </>
             )}
