@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
+import SvgIcon from "@/services/app/svg-icons";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
   Contact,
@@ -78,6 +79,26 @@ const InfoPage = () => {
   const handleNotification = (newCount: number) => {
     setTotalNotification(newCount);
   };
+
+  // const handleInstallClick = async () => {
+  //   const deferredPrompt = (window as any).deferredPrompt;
+  //   if (deferredPrompt) {
+  //     deferredPrompt.prompt();
+  //     const { outcome } = await deferredPrompt.userChoice;
+
+  //     if (outcome === "accepted") {
+  //       console.log("User accepted install prompt");
+  //     } else {
+  //       console.log("User dismissed install prompt");
+  //     }
+
+  //     (window as any).deferredPrompt = null;
+  //   } else {
+  //     alert(
+  //       "PWA Not available for installation (maybe you have already installed it or your browser does not support it).",
+  //     );
+  //   }
+  // };
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -336,6 +357,7 @@ const InfoPage = () => {
               textMain,
             )}
             onClick={() => setShowPwaPopup(true)}
+            // onClick={handleInstallClick}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
@@ -439,9 +461,11 @@ const InfoPage = () => {
                   color: selectedIconColor,
                 }}
               >
-                <img
-                  src={widget.icon.image}
-                  className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
+                <SvgIcon
+                  url={widget.icon.image}
+                  width="20"
+                  height="20"
+                  className="absolute left-4 top-1/2 -translate-y-1/2"
                 />
                 <span className="flex-1 text-sm">{widget.icon.name}</span>
               </a>

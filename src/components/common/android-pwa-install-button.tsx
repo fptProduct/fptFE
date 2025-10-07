@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import {
   deferredPrompt as globalDeferredPrompt,
+  setUserAcceptedInstall,
   showPWAInstallPrompt,
 } from "@/utils/pwaDetection";
 import { updateManifestWithIcon } from "@/utils/updateManifest";
@@ -79,7 +80,13 @@ const AndroidPwaInstallButton = ({
     // Prefer locally captured prompt if available
     if (localPrompt) {
       localPrompt.prompt();
-      await localPrompt.userChoice;
+      const choiceResult = await localPrompt.userChoice;
+      if (choiceResult.outcome === "accepted") {
+        console.log("User accepted PWA install via local prompt");
+        setUserAcceptedInstall();
+      } else {
+        console.log("User dismissed PWA install via local prompt");
+      }
       setLocalPrompt(null);
       setIsInstallReady(false);
       onClose();

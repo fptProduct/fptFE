@@ -113,7 +113,7 @@ const DashboardLayout = () => {
               className="fixed top-0 z-50 w-full"
               email={user?.email}
             />
-            <div className="flex min-h-full items-start justify-center py-6 md:py-10">
+            <div className="flex min-h-full items-center justify-center py-6 md:py-10">
               {/* Popup recommended */}
               {showRecommendedPopup && !user?.isUpdatedProfile && (
                 <div className="relative z-10 max-h-[99vh] w-full overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in scrollbar-hide">
