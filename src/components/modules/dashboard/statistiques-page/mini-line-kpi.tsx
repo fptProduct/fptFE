@@ -3,7 +3,7 @@ import { Area, AreaChart, ResponsiveContainer, YAxis } from "recharts";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  chartData: { month: string; value: number }[];
+  chartData: { date: string; value: number }[];
   color: string;
   index: number;
 };
