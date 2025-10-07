@@ -9,23 +9,19 @@ import useClickOutside from "@/hooks/use-click-outside";
 import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
-import { GetNotificationRequest } from "@/services/user/types";
+import {
+  GetNotificationRequest,
+  NotificationItem,
+  SendType,
+} from "@/services/user/types";
 import { timeAgo } from "@/utils/format-date-time";
-
-export type NotificationItemFormat = {
-  id: string;
-  title: string;
-  description: string;
-  timestamp: string;
-  isRead: boolean;
-};
 
 interface NotificationPopupProps {
   id: string;
   onClose: () => void;
 }
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 
 const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const handleError = useHandleError();
@@ -37,9 +33,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
   }>({});
-  const [notifications, setNotifications] = useState<NotificationItemFormat[]>(
-    [],
-  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
@@ -58,6 +52,33 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
     }));
   };
 
+  const onRedirectNotification = (type: SendType, glowaveId?: string) => {
+    switch (type) {
+      case "GLOWAVE_NEWS":
+        navigate(RouteNames.Info.replace(":id", glowaveId as string));
+        break;
+      case "SYSTEM_NEWS":
+        navigate(RouteNames.DashBoard);
+        break;
+      case "NEW_EXCHANGE":
+        navigate(
+          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
+        );
+        break;
+      case "NEW_FOLLOWER":
+        navigate(
+          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
+        );
+        break;
+      case "REFERAL_REWARD":
+        navigate(RouteNames.DashBoard);
+        break;
+      default:
+        navigate(RouteNames.DashBoard);
+        break;
+    }
+  };
+
   useEffect(() => {
     const fetchGetNotification = async () => {
       const dataRequest: GetNotificationRequest = {
@@ -74,16 +95,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
           setHasMore(false);
         }
 
-        setNotifications((prev) => [
-          ...prev,
-          ...res.payload.data.map((item) => ({
-            id: item._id,
-            title: item.notification.title,
-            description: item.notification.description,
-            timestamp: item.notification.sendAt,
-            isRead: item.isRead,
-          })),
-        ]);
+        setNotifications((prev) => [...prev, ...res.payload.data]);
         setIsReady(true);
       } catch (error: any) {
         handleError(error);
@@ -133,7 +145,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
       {/* Scrollable Notification Items */}
       <div
         ref={notificationRef}
-        className="max-h-[420px] flex-1 overflow-y-auto px-3 scrollbar-hide"
+        className="max-h-[420px] flex-1 overflow-y-auto scrollbar-hide"
       >
         <div className="flex flex-col gap-3 pb-3">
           {isLoading && (
@@ -146,25 +158,34 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
               Aucune notification.
             </p>
           )}
-          {notifications.map((notification, index) => (
+          {notifications.map((item, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="flex flex-col gap-1"
+              className="flex cursor-pointer flex-col px-3 transition-all duration-200 hover:bg-[#FFFFFF26]"
+              onClick={() =>
+                onRedirectNotification(
+                  item.notification.sendType,
+                  item.sendData.glowave,
+                )
+              }
             >
               <div className="flex items-center justify-between">
                 <h3 className="flex-1 text-sm font-medium text-white">
-                  {notification.title}
+                  {item.notification.title}
                 </h3>
                 <button
-                  onClick={() => handleToggle(notification.id)}
-                  className="flex-shrink-0 rounded-full p-2 text-white/30"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggle(item._id);
+                  }}
+                  className="flex-shrink-0 rounded-full text-white/30"
                 >
                   <img
                     src={
-                      visibleStates[notification.id]
+                      visibleStates[item._id]
                         ? "/assets/hide-eye-icon.svg#id"
                         : "/assets/eye-icon.svg#id"
                     }
@@ -172,7 +193,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
                 </button>
               </div>
               <AnimatePresence>
-                {!visibleStates[notification.id] && (
+                {!visibleStates[item._id] && (
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
@@ -181,11 +202,11 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
                       duration: 0.3,
                     }}
                   >
-                    <p className="text-sm text-white/30">
-                      {notification.description}
+                    <p className="mt-1 text-sm text-white/30">
+                      {item.notification.description}
                     </p>
-                    <p className="text-[10px] font-medium text-white/30">
-                      {timeAgo(notification.timestamp)}
+                    <p className="mt-[6px] text-[10px] font-medium text-white/30">
+                      {timeAgo(item.createdAt)}
                     </p>
                   </motion.div>
                 )}

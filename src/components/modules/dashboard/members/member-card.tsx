@@ -108,7 +108,7 @@ const MemberCard = ({
     if (value === selectedValue) return;
     try {
       setIsUpdatingRole(true);
-      await TeamActions.UpdateMember(memberId, { role: value, glowaves: [] });
+      await TeamActions.UpdateMember(memberId, { role: value });
       setSelectedValue(value);
       toast.success("Rôle mis à jour avec succès.");
     } catch (error) {

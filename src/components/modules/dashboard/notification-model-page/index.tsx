@@ -187,6 +187,7 @@ const NotificationModelPage = () => {
                     {...field}
                     placeholder="Votre titre de la notification"
                     className="mt-1 h-[35px]"
+                    maxLength={40}
                     error={error?.message}
                   />
                   <span className="absolute top-[65px] self-end text-[10px] font-medium opacity-40 md:top-[63px]">
@@ -208,6 +209,7 @@ const NotificationModelPage = () => {
                     {...field}
                     placeholder="Votre contenu de la notification"
                     className="mt-1 h-[84px]"
+                    maxLength={120}
                     error={error?.message}
                   />
                   <span className="absolute top-[113px] self-end text-[10px] font-medium opacity-40">

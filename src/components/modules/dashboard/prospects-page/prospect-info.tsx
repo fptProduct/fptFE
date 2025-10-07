@@ -39,7 +39,11 @@ const ProspectInfo = ({
             <span className="text-sm font-medium">{leadInfo?.email}</span>
           </div>
           <div className="flex items-center gap-1">
-            <AppIcon src="/assets/map-icon.svg#id" width={14} height={14} />
+            <AppIcon
+              src="/assets/address-house-icon.svg#id"
+              width={14}
+              height={14}
+            />
             <span className="text-sm font-medium">{leadInfo?.address}</span>
           </div>
 

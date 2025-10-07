@@ -289,7 +289,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <div>
-          <div className="hidden md:flex">
+          <div className="hidden lg:flex">
             <Button
               variant="outline"
               className={cn(
@@ -351,7 +351,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
               </div>
             }
             onClick={() => setIsOpen(true)}
-            className="flex size-[33px] md:hidden"
+            className="flex size-[33px] lg:hidden"
           />
         </div>
       </PopoverTrigger>
@@ -360,7 +360,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
         align={align}
         sideOffset={4}
       >
-        <div className="background-calendar flex max-h-[700px] flex-col overflow-y-auto rounded-[18px] pb-1 scrollbar-hide md:flex-row md:overflow-hidden md:pb-0">
+        <div className="background-calendar flex max-h-[550px] flex-col overflow-y-auto rounded-[18px] pb-1 scrollbar-hide sm:max-h-[700px] md:flex-row md:overflow-hidden md:pb-0">
           <div className="flex flex-col gap-3 border-b border-r px-4 pb-5 pt-4 md:border-b-0">
             {PRESETS.map((preset) => (
               <PresetButton

@@ -6,6 +6,7 @@ import BaseInput from "@/components/common/base-input";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import useSocialMediaUrl from "@/hooks/use-social-media-url";
 import {
   emailValidate,
   phoneNumberValidate,
@@ -84,28 +85,23 @@ const AddLink = ({
       return [item.name, { icon: item._id, value: existing?.value ?? "" }];
     }),
   );
-  const {
-    handleSubmit,
-    control,
-    formState: { isSubmitting: isLoading },
-  } = useForm<FormValues>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues,
   });
 
-  const getPlaceholder = (item: Icon) => {
-    if (item?.name === "WhatsApp") {
-      return "+84912345678";
-    }
-    if (item?.name === "Telephone") {
-      return "+84912345678";
-    }
-    if (item?.name === "Mail") {
-      return "email@example.com";
-    }
-    // Default placeholder for other social media
-    return "https://domain.com";
-  };
+  const {
+    handleSubmit,
+    control,
+    formState: { isSubmitting: isLoading },
+  } = form;
+
+  // Use the custom hook for URL handling
+  const { handleUrlChange, getPlaceholderText, autoFillBaseUrl } =
+    useSocialMediaUrl({
+      form,
+      isMultiple: true,
+    });
 
   const onSubmit = async (data: FormValues) => {
     const dataArray = listSocials.map((item) => ({
@@ -145,8 +141,24 @@ const AddLink = ({
                 render={({ field, fieldState: { error } }) => (
                   <BaseInput
                     {...field}
-                    placeholder={getPlaceholder(item)}
+                    placeholder={getPlaceholderText(item.name)}
                     className="h-[38px] w-full"
+                    onChange={(e) => {
+                      // Call the original field onChange
+                      field.onChange(e);
+                      // Call our custom URL change handler
+                      handleUrlChange(item.name, `${item.name}.value`)(e);
+                    }}
+                    onFocus={() => {
+                      // Auto-fill base URL when focusing on empty field
+                      if (!field.value) {
+                        autoFillBaseUrl(
+                          item.name,
+                          `${item.name}.value`,
+                          field.value,
+                        );
+                      }
+                    }}
                     error={error?.message}
                   />
                 )}

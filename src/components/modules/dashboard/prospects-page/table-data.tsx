@@ -87,20 +87,20 @@ const TableData = ({
               />
             </TableHead>
             {/* column option */}
-            <TableHead className="input-border min-w-[60px] border-y px-0 text-center text-sm text-lavenderGray">
+            <TableHead className="input-border min-w-[60px] border-y px-0 text-center text-sm font-medium text-lavenderGray">
               Option
             </TableHead>
             {/* column others */}
             {columns.map((col) => (
               <TableHead
                 key={col.key}
-                className="input-border border-y p-3 text-sm text-lavenderGray"
+                className="input-border border-y p-3 text-sm font-medium text-lavenderGray"
               >
                 {col.label}
               </TableHead>
             ))}
             {/* column date */}
-            <TableHead className="input-border border-y p-3 text-sm text-lavenderGray">
+            <TableHead className="input-border border-y p-3 text-sm font-medium text-lavenderGray">
               <div className="flex items-center justify-between">
                 <span>{dateColumn.label}</span>
                 <div className="flex flex-col">
@@ -157,17 +157,14 @@ const TableData = ({
               </TableCell>
               {/* cell others */}
               {columns.map((col) => (
-                <TableCell
-                  key={col.key}
-                  className="input-border border-y p-3 text-sm"
-                >
-                  <p className="min-w-[150px] break-word-table">
+                <TableCell key={col.key} className="input-border border-y p-3">
+                  <p className="min-w-[150px] text-sm font-medium break-word-table">
                     {row[col.key]}
                   </p>
                 </TableCell>
               ))}
               {/* cell date */}
-              <TableCell className="input-border border-y p-3 text-sm">
+              <TableCell className="input-border border-y p-3 text-sm font-medium">
                 {row[dateColumn.key]}
               </TableCell>
             </TableRow>

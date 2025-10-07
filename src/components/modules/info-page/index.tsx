@@ -9,7 +9,9 @@ import Logo from "@/assets/Logo.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
+import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
+import SvgIcon from "@/services/app/svg-icons";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
   Contact,
@@ -36,6 +38,8 @@ export type BasicInfo = {
   name: string;
   bio: string;
 };
+
+const currentPath = `${location.pathname}${location.search}${location.hash}`;
 
 const InfoPage = () => {
   const handleError = useHandleError();
@@ -76,6 +80,26 @@ const InfoPage = () => {
     setTotalNotification(newCount);
   };
 
+  // const handleInstallClick = async () => {
+  //   const deferredPrompt = (window as any).deferredPrompt;
+  //   if (deferredPrompt) {
+  //     deferredPrompt.prompt();
+  //     const { outcome } = await deferredPrompt.userChoice;
+
+  //     if (outcome === "accepted") {
+  //       console.log("User accepted install prompt");
+  //     } else {
+  //       console.log("User dismissed install prompt");
+  //     }
+
+  //     (window as any).deferredPrompt = null;
+  //   } else {
+  //     alert(
+  //       "PWA Not available for installation (maybe you have already installed it or your browser does not support it).",
+  //     );
+  //   }
+  // };
+
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
       try {
@@ -108,7 +132,11 @@ const InfoPage = () => {
 
     fetchGlowaveDetail();
 
-    setTotalNotification(user!.notificationUnreadCount);
+    if (user) {
+      setTotalNotification(user.notificationUnreadCount);
+    } else {
+      setTotalNotification(0);
+    }
 
     const token = AppActions.getAccessToken();
 
@@ -132,6 +160,24 @@ const InfoPage = () => {
   const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
     getColorScheme(selectedBgColor);
 
+  const openNotificationPopup = () => {
+    if (user) {
+      setIsNotificationPopup(true);
+    } else {
+      localStorage.setItem(CURRENT_PATH, currentPath);
+      navigate(RouteNames.SignIn);
+    }
+  };
+
+  const openExchangePopup = () => {
+    if (user) {
+      setIsExchangePopupOpen(true);
+    } else {
+      localStorage.setItem(CURRENT_PATH, currentPath);
+      navigate(RouteNames.SignIn);
+    }
+  };
+
   const onEdit = () => {
     const queryParams = new URLSearchParams({
       mode: "glowave",
@@ -145,11 +191,16 @@ const InfoPage = () => {
   };
 
   const onFollowing = async () => {
-    try {
-      const res = await GlowaveActions.FollowGlowave(id as string);
-      setIsFollowing(res.payload.isFollowing);
-    } catch (error: any) {
-      handleError(error);
+    if (user) {
+      try {
+        const res = await GlowaveActions.FollowGlowave(id as string);
+        setIsFollowing(res.payload.isFollowing);
+      } catch (error: any) {
+        handleError(error);
+      }
+    } else {
+      localStorage.setItem(CURRENT_PATH, currentPath);
+      navigate(RouteNames.SignIn);
     }
   };
 
@@ -195,7 +246,7 @@ const InfoPage = () => {
                 borderDark,
                 isNotificationPopup && "pointer-events-none",
               )}
-              onClick={() => setIsNotificationPopup(true)}
+              onClick={openNotificationPopup}
             >
               <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
             </button>
@@ -235,7 +286,7 @@ const InfoPage = () => {
             </button>
 
             {isPopupOpen && (
-              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-[550px] w-[276px] rounded-2xl">
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-max w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsPopupOpen(false)}
                   className="h-full w-full !bg-transparent"
@@ -306,6 +357,7 @@ const InfoPage = () => {
               textMain,
             )}
             onClick={() => setShowPwaPopup(true)}
+            // onClick={handleInstallClick}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
@@ -348,10 +400,12 @@ const InfoPage = () => {
               "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
+              contact?.isPublished === false && "opacity-50",
             )}
             onClick={() => {
               setIsContactPopupOpen(true);
             }}
+            disabled={contact?.isPublished === false}
           >
             <AppIcon src="/assets/contact-icon.svg#id" width={18} height={18} />
             Contact
@@ -362,9 +416,7 @@ const InfoPage = () => {
               btnLightBg,
               textMain,
             )}
-            onClick={() => {
-              setIsExchangePopupOpen(true);
-            }}
+            onClick={openExchangePopup}
           >
             <AppIcon
               src="/assets/exchange-icon.svg#id"
@@ -409,9 +461,11 @@ const InfoPage = () => {
                   color: selectedIconColor,
                 }}
               >
-                <img
-                  src={widget.icon.image}
-                  className="absolute left-4 top-1/2 size-5 -translate-y-1/2"
+                <SvgIcon
+                  url={widget.icon.image}
+                  width="20"
+                  height="20"
+                  className="absolute left-4 top-1/2 -translate-y-1/2"
                 />
                 <span className="flex-1 text-sm">{widget.icon.name}</span>
               </a>

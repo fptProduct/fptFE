@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
 
 import CloseButton from "@/components/common/close-button";
 import { Spinner } from "@/components/common/loading";
@@ -11,31 +12,61 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
-import { GetNotificationRequest } from "@/services/user/types";
+import {
+  GetNotificationRequest,
+  NotificationItem,
+  SendType,
+} from "@/services/user/types";
 import { timeAgo } from "@/utils/format-date-time";
-
-import { NotificationItemFormat } from "../../info-page/notification-popup";
 
 interface NotificationSidebarProps {
   onClose?: () => void;
 }
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 
 const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
   const handleError = useHandleError();
+  const navigate = useNavigate();
+
   const loaderRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isPagingRef = useRef(false);
 
-  const [notifications, setNotifications] = useState<NotificationItemFormat[]>(
-    [],
-  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  const onRedirectNotification = (type: SendType, glowaveId?: string) => {
+    switch (type) {
+      case "GLOWAVE_NEWS":
+        navigate(RouteNames.Info.replace(":id", glowaveId as string));
+        break;
+      case "SYSTEM_NEWS":
+        navigate(RouteNames.DashBoard);
+        break;
+      case "NEW_EXCHANGE":
+        navigate(
+          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
+        );
+        break;
+      case "NEW_FOLLOWER":
+        navigate(
+          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
+        );
+        break;
+      case "REFERAL_REWARD":
+        navigate(RouteNames.DashBoard);
+        break;
+      default:
+        navigate(RouteNames.DashBoard);
+        break;
+    }
+  };
 
   useEffect(() => {
     const fetchGetAllNotification = async () => {
@@ -53,16 +84,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
           setHasMore(false);
         }
 
-        setNotifications((prev) => [
-          ...prev,
-          ...res.payload.data.map((item) => ({
-            id: item._id,
-            title: item.notification.title,
-            description: item.notification.description,
-            timestamp: item.notification.sendAt,
-            isRead: item.isRead,
-          })),
-        ]);
+        setNotifications((prev) => [...prev, ...res.payload.data]);
         setIsReady(true);
       } catch (error: any) {
         handleError(error);
@@ -125,14 +147,24 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
           )}
           {notifications.map((item) => (
             <DropdownMenuItem
-              className="hover:bg-lavenderGray/10"
-              key={item.id}
+              className="cursor-pointer hover:bg-lavenderGray/10"
+              key={item._id}
+              onClick={() =>
+                onRedirectNotification(
+                  item.notification.sendType,
+                  item.sendData.glowave,
+                )
+              }
             >
               <div className="flex flex-col">
-                <h4 className="text-sm font-medium text-white">{item.title}</h4>
-                <p className="text-sm text-lavenderGray">{item.description}</p>
+                <h4 className="text-sm font-medium text-white">
+                  {item.notification.title}
+                </h4>
+                <p className="text-sm text-lavenderGray">
+                  {item.notification.description}
+                </p>
                 <span className="text-[10px] text-white/30">
-                  {timeAgo(item.timestamp)}
+                  {timeAgo(item.createdAt)}
                 </span>
               </div>
             </DropdownMenuItem>

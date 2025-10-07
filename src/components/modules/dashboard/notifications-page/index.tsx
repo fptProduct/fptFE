@@ -111,7 +111,7 @@ const NotificationsPage = () => {
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
               isActive={activeTab === tab.id}
-              className="h-[34px] border"
+              className="h-[34px] border text-lavenderGray"
             >
               {tab.label}
             </ButtonNavigate>
@@ -124,7 +124,7 @@ const NotificationsPage = () => {
             render={({ field }) => (
               <BaseInput
                 {...field}
-                className="h-[38px] w-full md:w-[459px]"
+                className="w-full md:w-[459px]"
                 placeholder="Rechercher"
                 icon={
                   <AppIcon
@@ -141,17 +141,16 @@ const NotificationsPage = () => {
             )}
           />
 
-          <button type="submit">
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/filter-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-            />
-          </button>
+          <ButtonAction
+            className="size-[38px]"
+            icon={
+              <AppIcon
+                src="/assets/filter-icon.svg#id"
+                width={14}
+                height={14}
+              />
+            }
+          />
         </form>
         {role === USER_ROLES.SUPER_ADMIN ? (
           <div className="mt-[30px] w-full">

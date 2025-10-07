@@ -10,12 +10,8 @@ import PopupActionConfirm from "@/components/common/popup-action-confirm";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
-import Contact from "@/assets/contact.svg";
-import Design from "@/assets/design-icon.png";
 import Pen from "@/assets/pen-icon.svg";
 import Share from "@/assets/share.svg";
-import Sheet from "@/assets/sheet.svg";
-import Widget from "@/assets/widget.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
@@ -43,6 +39,29 @@ import QrPopup from "./_components/qr-popup";
 import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
+
+const tabs = [
+  {
+    id: "profil" as TabType,
+    label: "Profil",
+    icon: "/assets/sheet-icon.svg#id",
+  },
+  {
+    id: "design" as TabType,
+    label: "Design",
+    icon: "/assets/design-icon.svg#id",
+  },
+  {
+    id: "widgets" as TabType,
+    label: "Widgets",
+    icon: "/assets/widget.svg#id",
+  },
+  {
+    id: "contact" as TabType,
+    label: "Contact",
+    icon: "/assets/contact-icon.svg#id",
+  },
+];
 
 export type ContactType = {
   firstName?: string;
@@ -447,10 +466,10 @@ const CreateGlowave = () => {
       // contact
 
       contact: {
-        firstName: contact.firstName?.trim(),
-        lastName: contact.lastName?.trim(),
-        phoneNumber: contact.phoneNumber?.trim(),
-        email: contact.email?.trim(),
+        firstName: contact.firstName?.trim() || undefined,
+        lastName: contact.lastName?.trim() || undefined,
+        phoneNumber: contact.phoneNumber?.trim() || undefined,
+        email: contact.email?.trim() || undefined,
         isPublished: contactEnabled,
       },
 
@@ -531,10 +550,10 @@ const CreateGlowave = () => {
 
       contact: {
         value: {
-          firstName: contact.firstName?.trim(),
-          lastName: contact.lastName?.trim(),
-          phoneNumber: contact.phoneNumber?.trim(),
-          email: contact.email?.trim(),
+          firstName: contact.firstName?.trim() || undefined,
+          lastName: contact.lastName?.trim() || undefined,
+          phoneNumber: contact.phoneNumber?.trim() || undefined,
+          email: contact.email?.trim() || undefined,
           isPublished: contactEnabled,
         },
         isLocked: lockStates.contact,
@@ -714,6 +733,10 @@ const CreateGlowave = () => {
     );
   };
 
+  const handleSocialNetworkDelete = (index: number) => {
+    setSelectedSocialNetworks((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleOptionSelect = (optionId: string) => {
     // Handle different options here
     switch (optionId) {
@@ -760,13 +783,6 @@ const CreateGlowave = () => {
     }));
   };
 
-  const tabs = [
-    { id: "profil" as TabType, label: "Profil", icon: Sheet },
-    { id: "design" as TabType, label: "Design", icon: Design },
-    { id: "widgets" as TabType, label: "Widgets", icon: Widget },
-    { id: "contact" as TabType, label: "Contact", icon: Contact },
-  ];
-
   const renderContent = () => {
     switch (activeTab) {
       case "profil":
@@ -778,6 +794,7 @@ const CreateGlowave = () => {
             profileMode={profileMode}
             onSocialNetworkAdd={handleSocialNetworkAdd}
             onSocialNetworkUpdate={handleSocialNetworkUpdate}
+            onSocialNetworkDelete={handleSocialNetworkDelete}
             //save state
             nameValue={formValues.name}
             bioValue={formValues.bio}
@@ -877,7 +894,9 @@ const CreateGlowave = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="ml-[10px] flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
-          <p className="text-lg font-semibold text-white">Ma GloWave</p>
+          <p className="text-lg font-semibold text-white">
+            {profileMode === "glowave" ? "Ma GloWave" : "Modèle"}
+          </p>
 
           <div className="flex justify-center gap-[10px]">
             <div className="relative hidden md:block">
@@ -905,15 +924,17 @@ const CreateGlowave = () => {
                 className="hidden md:block"
               />
             </div>
-            <CommonButton
-              variant="secondary"
-              onClick={() => setShowQrPopup(true)}
-              className="hidden md:flex"
-            >
-              <img src={Share} alt="Share" className="size-[18px]" />
+            {profileMode === "glowave" && (
+              <CommonButton
+                variant="secondary"
+                onClick={() => setShowQrPopup(true)}
+                className="hidden md:flex"
+              >
+                <img src={Share} alt="Share" className="size-[18px]" />
 
-              <p className="text-base font-normal">Partager</p>
-            </CommonButton>
+                <p className="text-base font-normal">Partager</p>
+              </CommonButton>
+            )}
 
             {profileMode === "glowave" && (
               <CommonButton
@@ -934,7 +955,9 @@ const CreateGlowave = () => {
               }}
               disabled={isSubmitting}
             >
-              <p className="text-base font-normal">Publier</p>
+              <p className="text-base font-normal">
+                {profileMode === "glowave" ? "Publier" : "Mettre à jour"}
+              </p>
             </CommonButton>
           </div>
         </div>
@@ -968,10 +991,11 @@ const CreateGlowave = () => {
                     <input
                       type="text"
                       value={modelName}
+                      placeholder="Team exemple"
                       onChange={handleModelNameChange}
                       onBlur={handleModelNameBlur}
                       onKeyPress={handleModelNameKeyPress}
-                      className="border-b border-gray-300 bg-transparent text-center outline-none focus:border-white"
+                      className="border-b border-gray-300 bg-transparent text-center text-white outline-none placeholder:text-textMeglowave focus:border-white"
                       autoFocus
                     />
                     <img src={Pen} alt="Pen" />
@@ -997,22 +1021,23 @@ const CreateGlowave = () => {
                   ) : (
                     <GlowaveType
                       title="GloWave sans modèle"
-                      content="Votre application est autonomne et ne dépends d’aucun modèle."
+                      content="Votre application est autonomne et ne dépends d'aucun modèle."
                     />
                   )}
                 </div>
               )}
             </div>
             <div className="mb-[30px] flex items-center justify-center">
-              <div className="flex items-center rounded-full border-2 border-lightGray p-1">
+              <div className="flex items-center gap-1 rounded-full border-2 border-lightGray p-1">
                 {tabs.map((tab) => (
                   <ButtonNavigate
                     key={tab.id}
                     onClick={() => handleTabChange(tab.id)}
                     isActive={activeTab === tab.id}
                     icon={tab.icon}
-                    iconClassName="size-5"
-                    className="text-sm md:text-base"
+                    widthIcon={tab.id === "design" ? 22 : 18}
+                    heightIcon={tab.id === "design" ? 22 : 18}
+                    className="text-sm text-lavenderGray md:text-base"
                   >
                     {tab.label}
                   </ButtonNavigate>

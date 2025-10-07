@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import SubscriptionCheckout from "@/components/app/popup-subcription/components/subscriptionCheckout copy";
+import SubscriptionCheckout from "@/components/app/popup-subcription/components/subscriptionCheckout copy 2";
 import SubscriptionPricingCopy, {
   PlanType,
   TabType,
@@ -9,7 +9,11 @@ import SubscriptionPricingCopy, {
 
 import { RouteNames } from "@/services/app/route-names";
 
-const DumbPage = () => {
+interface DumbPageProps {
+  onComplete?: () => void;
+}
+
+const DumbPage = ({ onComplete }: DumbPageProps) => {
   const [activeTab, setActiveTab] = useState<TabType>("Monthly");
   const [check, setCheck] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PlanType>("premium");
@@ -33,7 +37,7 @@ const DumbPage = () => {
       : getMonthlyPrice(selectedPlan);
 
   return (
-    <div>
+    <>
       {!check ? (
         <SubscriptionPricingCopy
           activeTab={activeTab}
@@ -41,6 +45,7 @@ const DumbPage = () => {
           onSelectPlan={(plan) => {
             if (plan === "free") {
               navigate(RouteNames.DashBoard);
+              onComplete?.();
               return;
             }
             setSelectedPlan(plan);
@@ -52,9 +57,13 @@ const DumbPage = () => {
           pricingPlan={activeTab === "Annually"}
           currentPrice={currentPrice}
           selectedPlan={selectedPlan}
+          onSuccess={() => {
+            navigate(RouteNames.DashBoard);
+            onComplete?.();
+          }}
         />
       )}
-    </div>
+    </>
   );
 };
 

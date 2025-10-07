@@ -292,7 +292,7 @@ const IphoneLayout = ({
 
         {/* Notification Popup - Positioned over the entire iPhone frame */}
         {isNotificationPreview && (
-          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
+          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[458px] w-[256px] items-center justify-center">
             <NotificationPreview
               onClose={() => setIsNotificationPreview(false)}
             />
@@ -301,7 +301,7 @@ const IphoneLayout = ({
 
         {/* QR Popup - Positioned over the entire iPhone frame */}
         {isQrPopup && (
-          <div className="background-calendar filter-blur absolute inset-0 top-[100px] z-50 mx-auto flex h-full w-[256px] rounded-2xl">
+          <div className="background-calendar filter-blur absolute inset-0 top-[100px] z-50 mx-auto flex h-max w-[256px] rounded-2xl">
             <QrPopup
               onClose={() => setIsQrPopup(false)}
               className="h-full w-full !bg-transparent"

@@ -38,7 +38,8 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
       setValue(name, "");
     }
     props.onChange?.({
-      target: { value: "" },
+      target: { value: "", name: name || "" },
+      currentTarget: { value: "", name: name || "" },
     } as ChangeEvent<HTMLInputElement>);
   };
 
@@ -46,7 +47,9 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
 
   return (
     <>
-      <div className={cn("input-gradient relative rounded-[14px]", className)}>
+      <div
+        className={cn("input-gradient relative h-[35px] rounded-xl", className)}
+      >
         {leftIcon && (
           <div className="absolute left-[10px] top-1/2 -translate-y-1/2">
             {leftIcon}

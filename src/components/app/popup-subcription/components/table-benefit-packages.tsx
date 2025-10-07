@@ -13,11 +13,11 @@ const TableBenefitPackages = () => {
   return (
     <>
       {/* <div className="bg-custom sticky top-0 z-10 mb-1 h-[58px]"></div> */}
-      <div className="w-full overflow-x-auto">
-        <div className="flex w-[1052px] pt-4">
+      <div className="w-full overflow-x-auto pt-[58px]">
+        <div className="flex w-[1052px]">
           {/* Column Free */}
           <div className="flex-1">
-            <div className="bg-custom sticky top-0 z-10">
+            <div className="sticky top-0 z-10">
               <h3 className="p-6 text-2xl font-bold">Free</h3>
               <div className="border"></div>
             </div>
@@ -59,7 +59,7 @@ const TableBenefitPackages = () => {
 
           {/* Column Basic */}
           <div className="flex-1">
-            <div className="bg-custom sticky top-0 z-10">
+            <div className="sticky top-0 z-10">
               <h3 className="p-6 text-2xl font-bold">Basic</h3>
               <div className="border"></div>
             </div>
@@ -101,9 +101,9 @@ const TableBenefitPackages = () => {
           </div>
 
           {/* Column Premium */}
-          <div className="banner-gradient flex flex-1 -translate-y-[2.1px] rounded-[26px] p-[2px]">
-            <div className="bg-custom flex-1 rounded-[26px]">
-              <div className="bg-custom sticky top-0 z-10 rounded-[26px]">
+          <div className="banner-gradient flex flex-1 -translate-y-[1.5px] rounded-[26px] p-[2px]">
+            <div className="flex-1 rounded-[26px] bg-black">
+              <div className="sticky top-0 z-10 rounded-[26px]">
                 <h3 className="p-6 text-2xl font-bold">Premium</h3>
                 <div className="border"></div>
               </div>

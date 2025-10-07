@@ -13,7 +13,7 @@ interface DeleteMemberProps {
 
 const DeleteMember = ({ isOpen, onClose, onDelete }: DeleteMemberProps) => {
   return createPortal(
-    <Overlay isOpen={isOpen} onClose={onClose} className="">
+    <Overlay isOpen={isOpen} onClose={onClose} className="z-[1000]">
       <DeleteCard
         className={cn(
           "background-calendar transition-all duration-300 ease-in-out",

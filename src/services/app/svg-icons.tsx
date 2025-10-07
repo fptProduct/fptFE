@@ -25,7 +25,7 @@ const SvgIcon = ({
   useEffect(() => {
     const fetchSvg = async () => {
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: "no-store" });
         const text = await res.text();
         setRawSvg(text);
       } catch {

@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AppIcon from "@/components/app/app-icon";
 import CloseButton from "@/components/common/close-button";
 import DeleteCard from "@/components/common/delete-card";
+import InviteUser from "@/components/modules/dashboard/mes-gloWave/_components/invite-user-popup";
 
 import Save from "@/assets/save.svg";
 import useClickOutside from "@/hooks/use-click-outside";
@@ -40,7 +41,9 @@ const OptionsPopup = ({
   const navigate = useNavigate();
   const handleError = useHandleError();
   const { setGlowaves } = useMembershipStore();
+
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const [openInvite, setOpenInvite] = useState(false);
 
   const onOpenDeleteCard = () => setIsOpenDeleteCard(true);
   const onCloseDeleteCard = () => setIsOpenDeleteCard(false);
@@ -109,11 +112,11 @@ const OptionsPopup = ({
       icon: "/assets/view-icon.svg#id",
       label: "Voir l'application",
     },
-    {
-      id: "user-management",
-      icon: "/assets/member-icon.svg#id",
-      label: "Gestion utilisateur",
-    },
+    // {
+    //   id: "user-management",
+    //   icon: "/assets/member-icon.svg#id",
+    //   label: "Gestion utilisateur",
+    // },
     // {
     //   id: "duplicate-glowave",
     //   icon: "/assets/dulicate-icon.svg#id",
@@ -165,8 +168,31 @@ const OptionsPopup = ({
     },
   ];
 
+  //setting edit glowave template
+  const editModeTemplateMenuItems = [
+    {
+      id: "view-app",
+      icon: "/assets/view-icon.svg#id",
+      label: "Voir l'application",
+    },
+    {
+      id: "duplicate-glowave",
+      icon: "/assets/dulicate-icon.svg#id",
+      label: "Dupliquer le modèle",
+    },
+    {
+      id: "delete-glowave",
+      icon: "/assets/delete-icon.svg#id",
+      label: "Supprimer le modèle",
+    },
+  ];
+
   // Choose menu settings
-  const menuItems = isEditMode ? editModeMenuItems : defaultMenuItems;
+  const menuItems = isEditMode
+    ? isTemplateMode
+      ? editModeTemplateMenuItems
+      : editModeMenuItems
+    : defaultMenuItems;
 
   if (!isOpen) return null;
 
@@ -195,15 +221,22 @@ const OptionsPopup = ({
               key={item.id}
               // Duplicate Glowaves api
               onClick={async () => {
-                if (item.id === "duplicate-glowave") {
-                  onDuplicateGlowave();
-                } else if (item.id === "delete-glowave") {
-                  onOpenDeleteCard();
-                } else if (item.id === "set-offline") {
-                  onSaveDraft(false);
-                } else {
-                  onOptionSelect?.(item.id);
-                  onClose();
+                switch (item.id) {
+                  case "duplicate-glowave":
+                    onDuplicateGlowave();
+                    break;
+                  case "delete-glowave":
+                    onOpenDeleteCard();
+                    break;
+                  case "set-offline":
+                    await onSaveDraft(false);
+                    break;
+                  case "user-management":
+                    setOpenInvite(true);
+                    break;
+                  default:
+                    onOptionSelect?.(item.id);
+                    onClose();
                 }
               }}
               className={cn(
@@ -250,6 +283,10 @@ const OptionsPopup = ({
           }}
         />
       </div>
+
+      {openInvite && (
+        <InviteUser onClose={() => setOpenInvite(false)} id={glowaveId} />
+      )}
     </div>
   );
 };

@@ -2,7 +2,6 @@ import { createContext, useContext, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
-import PopupSubscription from "@/components/app/popup-subcription";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
@@ -13,6 +12,7 @@ import PopupProfile from "../app/popup-profile";
 import PopupRecommended from "../app/popup-recommended";
 import SideBar from "../modules/dashboard/_components/sidebar";
 import SidebarIphone from "../modules/dashboard/_components/sidebar-mobile";
+import DumbPage from "../modules/dumb-page";
 import HeaderSignIn from "../modules/sign-in/_components/basic-profile/header-sign-in";
 import PopupBasicProfile, {
   BasicProfileFormValues,
@@ -52,7 +52,9 @@ const DashboardLayout = () => {
   });
 
   const hasPopup =
-    !isComplete && (!user.isUpdatedProfile || !user.isMembership);
+    !isComplete &&
+    (!user.isUpdatedProfile ||
+      (!user.isMembership && !user.isInMembershipTeam));
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
@@ -111,10 +113,10 @@ const DashboardLayout = () => {
               className="fixed top-0 z-50 w-full"
               email={user?.email}
             />
-            <div className="flex h-full items-center justify-center">
+            <div className="flex min-h-full items-center justify-center py-6 md:py-10">
               {/* Popup recommended */}
               {showRecommendedPopup && !user?.isUpdatedProfile && (
-                <div className="relative z-10 max-h-[99vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in scrollbar-hide">
+                <div className="relative z-10 max-h-[99vh] w-full overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in scrollbar-hide">
                   <PopupRecommended onRecommended={handleRecommendedComplete} />
                 </div>
               )}
@@ -141,9 +143,10 @@ const DashboardLayout = () => {
               {(showSubscriptionPopup ||
                 (!showProfilePopup &&
                   user.isUpdatedProfile &&
-                  !user.isMembership)) && (
-                <div className="h-full py-16">
-                  <PopupSubscription onComplete={handleSubscriptionComplete} />
+                  !user.isMembership &&
+                  !user.isInMembershipTeam)) && (
+                <div className="mx-auto w-full max-w-[1100px] px-6">
+                  <DumbPage onComplete={handleSubscriptionComplete} />
                 </div>
               )}
 

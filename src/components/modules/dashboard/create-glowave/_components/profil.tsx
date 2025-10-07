@@ -51,6 +51,7 @@ interface ProfilProps {
       url: string;
     },
   ) => void;
+  onSocialNetworkDelete?: (index: number) => void;
   isUploadingAvatar?: boolean;
   // Lock state props
   lockStates?: {
@@ -72,6 +73,7 @@ const Profil = ({
   bioValue,
   onSocialNetworkAdd,
   onSocialNetworkUpdate,
+  onSocialNetworkDelete,
   isUploadingAvatar = false,
   lockStates = {
     avatar: false,
@@ -156,6 +158,13 @@ const Profil = ({
         image: editingNetwork.image,
         url: widget.url,
       });
+    }
+    setEditingNetwork(null);
+  };
+
+  const handleSocialNetworkDelete = (index: number) => {
+    if (onSocialNetworkDelete) {
+      onSocialNetworkDelete(index);
     }
     setEditingNetwork(null);
   };
@@ -417,6 +426,8 @@ const Profil = ({
               image: editingNetwork.image,
             }}
             initialUrl={editingNetwork.url}
+            editingIndex={editingNetwork.index}
+            isEditMode={true}
             onBackToCard={() => {
               setEditingNetwork(null);
             }}
@@ -424,6 +435,7 @@ const Profil = ({
               setEditingNetwork(null);
             }}
             onWidgetAdded={handleSocialNetworkUpdate}
+            onDeleteSocialNetwork={handleSocialNetworkDelete}
           />
         )}
       </div>

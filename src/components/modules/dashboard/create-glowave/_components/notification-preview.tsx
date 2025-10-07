@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
-import { timeAgo } from "@/utils/format-date-time";
 
 export type NotificationItemFormat = {
   id: string;
@@ -89,7 +88,7 @@ const NotificationPreview = ({ onClose }: NotificationPreviewProps) => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="flex flex-col gap-1"
+              className="flex flex-col"
             >
               <div className="flex items-center justify-between">
                 <h3 className="flex-1 text-sm font-medium text-white">
@@ -97,7 +96,7 @@ const NotificationPreview = ({ onClose }: NotificationPreviewProps) => {
                 </h3>
                 <button
                   onClick={() => handleToggle(notification.id)}
-                  className="flex-shrink-0 rounded-full p-2 text-white/30"
+                  className="flex-shrink-0 rounded-full text-white/30"
                 >
                   <img
                     src={
@@ -118,11 +117,11 @@ const NotificationPreview = ({ onClose }: NotificationPreviewProps) => {
                       duration: 0.3,
                     }}
                   >
-                    <p className="text-sm text-white/30">
+                    <p className="mt-1 text-sm text-white/30">
                       {notification.description}
                     </p>
-                    <p className="text-[10px] font-medium text-white/30">
-                      {timeAgo(notification.timestamp)}
+                    <p className="mt-[6px] text-[10px] font-medium text-white/30">
+                      {notification.timestamp}
                     </p>
                   </motion.div>
                 )}

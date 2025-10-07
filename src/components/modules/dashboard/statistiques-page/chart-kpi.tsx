@@ -14,10 +14,10 @@ import MiniLineKpi from "./mini-line-kpi";
 type Props = {
   title: string;
   subtitle: string;
-  value: string;
-  change: string;
+  value: number;
+  change: number;
   color: string;
-  chartData: { month: string; value: number }[];
+  chartData: { date: string; value: number }[];
   index: number;
 };
 
@@ -76,7 +76,7 @@ const ChartKpi = ({
                 }
                 variant="flat"
               >
-                <span>{change}</span>
+                <span>{change}%</span>
               </Chip>
             </div>
           </div>

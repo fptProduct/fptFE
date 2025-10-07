@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,7 +24,7 @@ export interface InviteMember {
   userId: string;
   userIdFormat: string;
   id: string;
-  setListUtilisateur: React.Dispatch<React.SetStateAction<Members[]>>;
+  setListUtilisateur?: React.Dispatch<React.SetStateAction<Members[]>>;
   fetchGetMembersInclude: () => Promise<void>;
   fetchGetMembersExclude: () => Promise<void>;
 }
@@ -70,7 +71,7 @@ const MemberInvite = ({
       const res = await GlowaveActions.DeleteMemberGlowave(id, dataRequest);
       toast.success("Membre supprimé");
 
-      setListUtilisateur(res.payload.slice(0, 3));
+      setListUtilisateur?.(res.payload.slice(0, 3));
       fetchGetMembersInclude();
       fetchGetMembersExclude();
 
@@ -123,11 +124,15 @@ const MemberInvite = ({
         />
       </div>
 
-      <DeleteMember
-        isOpen={isOpenDeleteCard}
-        onClose={() => setIsOpenDeleteCard(false)}
-        onDelete={onDeleteMember}
-      />
+      {isOpenDeleteCard &&
+        createPortal(
+          <DeleteMember
+            isOpen={isOpenDeleteCard}
+            onClose={() => setIsOpenDeleteCard(false)}
+            onDelete={onDeleteMember}
+          />,
+          document.body,
+        )}
     </div>
   );
 };
