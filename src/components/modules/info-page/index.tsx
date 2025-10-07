@@ -131,7 +131,9 @@ const InfoPage = () => {
     };
 
     fetchGlowaveDetail();
+  }, [id]);
 
+  useEffect(() => {
     if (user) {
       setTotalNotification(user.notificationUnreadCount);
     } else {

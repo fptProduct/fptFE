@@ -52,7 +52,12 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
     }));
   };
 
-  const onRedirectNotification = (type: SendType, glowaveId?: string) => {
+  const onReadNotification = async (
+    isRead: boolean,
+    notificationId: string,
+    type: SendType,
+    glowaveId?: string,
+  ) => {
     switch (type) {
       case "GLOWAVE_NEWS":
         navigate(RouteNames.Info.replace(":id", glowaveId as string));
@@ -77,6 +82,16 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
         navigate(RouteNames.DashBoard);
         break;
     }
+
+    if (!isRead) {
+      try {
+        await UserActions.ReadNotifications(notificationId);
+      } catch (error: any) {
+        handleError(error);
+      }
+    }
+
+    onClose();
   };
 
   useEffect(() => {
@@ -166,7 +181,9 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
               transition={{ duration: 0.3 }}
               className="flex cursor-pointer flex-col px-3 transition-all duration-200 hover:bg-[#FFFFFF26]"
               onClick={() =>
-                onRedirectNotification(
+                onReadNotification(
+                  item.isRead,
+                  item._id,
                   item.notification.sendType,
                   item.sendData.glowave,
                 )
@@ -202,9 +219,17 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
                       duration: 0.3,
                     }}
                   >
-                    <p className="mt-1 text-sm text-white/30">
-                      {item.notification.description}
-                    </p>
+                    <div className="flex items-center">
+                      <p className="mt-1 flex-1 text-sm text-white/30">
+                        {item.notification.description}
+                      </p>
+
+                      {!item.isRead && (
+                        <div className="flex w-[18px] justify-center">
+                          <div className="size-[10px] rounded-full bg-blueViolet"></div>
+                        </div>
+                      )}
+                    </div>
                     <p className="mt-[6px] text-[10px] font-medium text-white/30">
                       {timeAgo(item.createdAt)}
                     </p>

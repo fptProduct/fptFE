@@ -14,6 +14,7 @@ import {
   IUserUpdate,
   NotificationSettingRequest,
   NotificationSettingResponse,
+  ReadNotificationResponse,
 } from "./types";
 
 export const UserActions = {
@@ -77,6 +78,13 @@ export const UserActions = {
       {
         params: data,
       },
+    );
+    return res.data;
+  },
+
+  ReadNotifications: async (id: string) => {
+    const res = await axios.put<ReadNotificationResponse>(
+      UserEndPoints.ReadNotifications.replace(":id", id),
     );
     return res.data;
   },

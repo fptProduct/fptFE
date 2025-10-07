@@ -135,3 +135,13 @@ export type GetNotificationResponse = {
     total: number;
   };
 };
+
+// read notification
+export type ReadNotificationResponse = {
+  status: boolean;
+  message: string;
+  payload: {
+    notificationId: string;
+    unreadCount: number;
+  };
+};
