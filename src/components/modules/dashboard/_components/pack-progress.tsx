@@ -34,9 +34,9 @@ const PackProgress = ({
           />
           <span className="text-xs text-white">Votre pack</span>
         </div>
-        <span className="text-xs text-lightPurple">
+        {/* <span className="text-xs text-lightPurple">
           {current}/{total}
-        </span>
+        </span> */}
       </div>
 
       <Progress

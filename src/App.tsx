@@ -398,6 +398,20 @@ function App() {
     return fr;
   }, [getLocale]);
 
+  // useEffect(() => {
+  //   const handleBeforeInstall = (e: any) => {
+  //     e.preventDefault();
+  //     (window as any).deferredPrompt = e;
+  //     console.log("beforeinstallprompt fired");
+  //   };
+
+  //   window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+
+  //   return () => {
+  //     window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+  //   };
+  // }, []);
+
   return (
     <>
       <QueryClientProvider client={queryClient}>
