@@ -24,8 +24,6 @@ import {
 
 import { StatItem } from "./analytics-types";
 
-type Props = { title: string; stats: StatItem[] };
-
 const formatValue = (value: number, type: "number" | "percentage") => {
   if (type === "number") {
     if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + "M";
@@ -35,31 +33,114 @@ const formatValue = (value: number, type: "number" | "percentage") => {
   return `${value}%`;
 };
 
-const formatMonth = (month: string) => {
-  const map: Record<string, number> = {
-    Jan: 0,
-    Feb: 1,
-    Mar: 2,
-    Apr: 3,
-    May: 4,
-    Jun: 5,
-    Jul: 6,
-    Aug: 7,
-    Sep: 8,
-    Oct: 9,
-    Nov: 10,
-    Dec: 11,
-  };
-  return new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(
-    new Date(2024, map[month] ?? 0, 1),
-  );
+const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
+  const date = new Date(label);
+
+  if (isNaN(date.getTime())) {
+    return label;
+  }
+
+  switch (type) {
+    case "day": {
+      return new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "numeric",
+        timeZone: "UTC",
+      }).format(date);
+    }
+
+    case "month": {
+      const monthShort = new Intl.DateTimeFormat("fr-FR", {
+        month: "short",
+        timeZone: "UTC",
+      }).format(date);
+      return (
+        monthShort.charAt(0).toUpperCase() +
+        monthShort.slice(1).replace(".", "")
+      );
+    }
+
+    case "hour": {
+      return new Intl.DateTimeFormat("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }).format(date);
+    }
+
+    default: {
+      return new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "numeric",
+        timeZone: "UTC",
+      }).format(date);
+    }
+  }
 };
 
-export default function ChartDashboard({ title, stats }: Props) {
+const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
+  const date = new Date(label);
+
+  if (isNaN(date.getTime())) {
+    return label;
+  }
+
+  switch (type) {
+    case "day": {
+      const dayLong = new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(date);
+
+      const parts = dayLong.split(" ");
+      if (parts.length >= 3) {
+        parts[1] = parts[1].charAt(0).toUpperCase() + parts[1].slice(1);
+        return parts.join(" ");
+      }
+      return dayLong;
+    }
+
+    case "month": {
+      const monthLong = new Intl.DateTimeFormat("fr-FR", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(date);
+
+      return monthLong.charAt(0).toUpperCase() + monthLong.slice(1);
+    }
+
+    case "hour": {
+      return new Intl.DateTimeFormat("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }).format(date);
+    }
+
+    default: {
+      return new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(date);
+    }
+  }
+};
+
+type ChartDashboardProps = {
+  title: string;
+  charts: StatItem[];
+};
+
+export default function ChartDashboard({ title, charts }: ChartDashboardProps) {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const gradientId = `colorGradient-${title.replace(/\s+/g, "-").toLowerCase()}`;
 
-  if (!stats?.length) {
+  if (!charts?.length) {
     return (
       <Card className="p-6">
         <div className="text-default-500 text-small">No data</div>
@@ -67,7 +148,7 @@ export default function ChartDashboard({ title, stats }: Props) {
     );
   }
 
-  const active = stats[activeIndex];
+  const active = charts[activeIndex];
   const color =
     active.changeType === "positive"
       ? "success"
@@ -95,47 +176,47 @@ export default function ChartDashboard({ title, stats }: Props) {
 
             <div className="mt-2 flex w-full items-center">
               <div className="custom-scrollbar-2 -my-3 flex items-center gap-x-3 overflow-x-auto py-3">
-                {stats.map((s, i) => (
+                {charts.map((chart, index) => (
                   <button
-                    key={`${s.name}-${i}`}
+                    key={`${chart.name}-${index}`}
                     className={cn(
                       "flex w-full flex-col gap-2 rounded-medium p-3 transition-colors",
-                      { "bg-default-100": activeIndex === i },
+                      { "bg-default-100": activeIndex === index },
                     )}
-                    onClick={() => setActiveIndex(i)}
+                    onClick={() => setActiveIndex(index)}
                   >
                     <span
                       className={cn(
                         "w-max text-sm font-medium text-default-500 transition-colors",
-                        { "text-primary": activeIndex === i },
+                        { "text-primary": activeIndex === index },
                       )}
                     >
-                      {s.name}
+                      {chart.name}
                     </span>
                     <div className="flex items-center gap-x-3">
                       <span className="text-3xl font-bold text-foreground">
-                        {formatValue(s.value, s.type)}
+                        {formatValue(chart.value, chart.type || "number")}
                       </span>
-                      {s.change && (
+                      {chart.change && (
                         <Chip
                           classNames={{ content: "font-medium" }}
                           color={
-                            s.changeType === "positive"
+                            chart.changeType === "positive"
                               ? "success"
-                              : s.changeType === "negative"
+                              : chart.changeType === "negative"
                                 ? "danger"
                                 : "default"
                           }
                           radius="sm"
                           size="sm"
                           startContent={
-                            s.changeType === "positive" ? (
+                            chart.changeType === "positive" ? (
                               <Icon
                                 height={16}
                                 width={16}
                                 icon="solar:arrow-right-up-linear"
                               />
-                            ) : s.changeType === "negative" ? (
+                            ) : chart.changeType === "negative" ? (
                               <Icon
                                 height={16}
                                 width={16}
@@ -151,7 +232,7 @@ export default function ChartDashboard({ title, stats }: Props) {
                           }
                           variant="flat"
                         >
-                          <span>{s.change}</span>
+                          <span>{chart.change}</span>
                         </Chip>
                       )}
                     </div>
@@ -197,8 +278,11 @@ export default function ChartDashboard({ title, stats }: Props) {
 
             <XAxis
               axisLine={false}
-              dataKey="month"
+              dataKey="date"
               tickLine={false}
+              tickFormatter={(value) =>
+                formatXAxisLabel(value, active.dateType)
+              }
               style={{
                 fontSize: "var(--heroui-font-size-tiny)",
                 transform: "translateX(-40px)",
@@ -217,14 +301,17 @@ export default function ChartDashboard({ title, stats }: Props) {
                       >
                         <div className="flex w-full items-center gap-x-1 text-background text-small">
                           <span>
-                            {formatValue(p.value as number, active.type)}
+                            {formatValue(
+                              p.value as number,
+                              active.type || "number",
+                            )}
                           </span>
                           {active.suffix ? <span>{active.suffix}</span> : null}
                         </div>
                       </div>
                     ))}
                     <span className="font-medium text-foreground-400 text-small">
-                      {formatMonth(label)} 25, 2024
+                      {formatDateLabel(label, active.dateType)}
                     </span>
                   </div>
                 </div>
