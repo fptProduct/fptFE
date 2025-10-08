@@ -102,7 +102,8 @@ interface MenuItemsProps {
 }
 
 function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
-  const { usedGlowaves, totalGlowaves, fetchMembership } = useMembershipStore();
+  const { totalGlowave, fetchMembership, getPlanDisplayName } =
+    useMembershipStore();
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
   const [memberCount, setMemberCount] = useState(1);
@@ -132,9 +133,9 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
 
       <div className="mb-16 p-4">
         <PackProgress
-          current={usedGlowaves}
-          total={totalGlowaves}
-          onManage={() => setIsShowSubscription(true)}
+          packageName={getPlanDisplayName()}
+          total={totalGlowave}
+          // onManage={() => setIsShowSubscription(true)}
         />
 
         <div className="py-4">

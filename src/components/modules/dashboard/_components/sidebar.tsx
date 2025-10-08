@@ -175,7 +175,8 @@ interface SideBarProps {
 const SideBar = ({ isCollapsed }: SideBarProps) => {
   const location = useLocation();
   const user = useUserStores((state) => state.user!);
-  const { usedGlowaves, totalGlowaves, fetchMembership } = useMembershipStore();
+  const { totalGlowave, fetchMembership, getPlanDisplayName } =
+    useMembershipStore();
   const role = getValidatedUserRole();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -305,9 +306,9 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
         <div className={cn("mt-auto", isCollapsed && "hidden")}>
           <div className="mb-[60px]">
             <PackProgress
-              current={usedGlowaves}
-              total={totalGlowaves}
-              onManage={() => setIsShowSubscription(true)}
+              packageName={getPlanDisplayName()}
+              total={totalGlowave}
+              // onManage={() => setIsShowSubscription(true)}
             />
           </div>
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import ButtonActive from "./button-active";
 import ModifyBilling from "./modify-billing";
@@ -11,10 +11,12 @@ const tabs = [
   { id: "subscription" as TabBillingType, label: "Abonnement" },
 ];
 const BillingPage = () => {
-  const [activeTab, setActiveTab] = useState<TabBillingType>("billing");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = ((searchParams.get("tab") as TabBillingType) ||
+    "billing") as TabBillingType;
 
   const handleChangeTab = (tab: TabBillingType) => {
-    setActiveTab(tab);
+    setSearchParams({ tab });
   };
   return (
     <div className="mx-auto mt-8 max-w-[560px]">
