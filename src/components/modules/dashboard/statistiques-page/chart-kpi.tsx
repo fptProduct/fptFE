@@ -1,11 +1,11 @@
 import {
-  Button,
+  // Button,
   Card,
   Chip,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
+  // Dropdown,
+  // DropdownItem,
+  // DropdownMenu,
+  // DropdownTrigger,
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
 
@@ -88,7 +88,7 @@ const ChartKpi = ({
         </div>
 
         {/* Dropdown menu */}
-        <Dropdown placement="bottom-end">
+        {/* <Dropdown placement="bottom-end">
           <DropdownTrigger>
             <Button
               isIconOnly
@@ -105,7 +105,7 @@ const ChartKpi = ({
             <DropdownItem key="export-data">Export Data</DropdownItem>
             <DropdownItem key="set-alert">Set Alert</DropdownItem>
           </DropdownMenu>
-        </Dropdown>
+        </Dropdown> */}
       </section>
     </Card>
   );

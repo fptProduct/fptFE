@@ -162,8 +162,8 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
 ];
 
 const FOOTER_MENU_ITEMS = [
-  { label: "FAQ" },
-  { label: "Contact support" },
+  // { label: "FAQ" },
+  // { label: "Contact support" },
   { label: "Rejoindre la communauté" },
   { label: "Conditions" },
 ];
@@ -316,7 +316,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             <img
               src={LogoGloware}
               alt="logo Gloware"
-              className="h-[25px] w-[100px] transition-transform duration-200 hover:scale-105"
+              className="h-[25px] w-[100px]"
             />
             <div className="flex items-center gap-3">
               <DropdownMenu modal={false}>
