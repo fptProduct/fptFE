@@ -2,11 +2,13 @@ import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import NavBar from "../_components/navbar";
 
-import ChartDashboard from "./chart";
+import AudienceStatistics from "./audience-statistics";
 import ChartAnalytic from "./chart-analytic";
 import ChartKpi from "./chart-kpi";
 import { chartKpiData } from "./chart-kpi-data";
-import { chartsData } from "./charts-data";
+import ExchangeStatistics from "./exchange-statistics";
+import NotificationStatistics from "./notification-statistics";
+import SavingsStatistics from "./savings-statistics";
 
 const Statistics = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -18,22 +20,15 @@ const Statistics = () => {
 
       <div className="px-3 pb-16 lg:pb-0">
         <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
-          {chartsData.map((block) => (
-            <ChartDashboard
-              key={block.title}
-              title={block.title}
-              stats={block.stats}
-            />
-            // <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
-            // </div>
-          ))}
+          <AudienceStatistics />
+          <SavingsStatistics />
+          <NotificationStatistics />
+          <ExchangeStatistics />
         </div>
 
         <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
           {chartKpiData.map((item, index) => (
             <ChartKpi key={index} {...item} index={index} />
-            // <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
-            // </div>
           ))}
         </div>
 
@@ -42,8 +37,6 @@ const Statistics = () => {
             Widgets
           </h2>
           <ChartAnalytic />
-          {/* <div className="card-border-2 card-border-5 rounded-[18px] p-[10px]">
-          </div> */}
         </div>
       </div>
     </>
