@@ -1,22 +1,17 @@
-import { Progress } from "@/components/ui/progress";
+import { useNavigate } from "react-router";
 
-import Logo from "@/assets/Logo.svg";
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
 
 interface PackProgressProps {
-  current: number;
+  packageName: string | null;
   total: number;
   className?: string;
-  onManage?: () => void;
 }
 
-const PackProgress = ({
-  current,
-  total,
-  className,
-  onManage,
-}: PackProgressProps) => {
-  const percentage = (current / total) * 100;
+const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
+  // const percentage = (current / total) * 100;
+  const navigate = useNavigate();
 
   return (
     <div
@@ -25,7 +20,7 @@ const PackProgress = ({
         className,
       )}
     >
-      <div className="mb-2 flex items-center justify-between gap-2 pb-[10px] lg:pb-0">
+      {/* <div className="mb-2 flex items-center justify-between gap-2 pb-[10px] lg:pb-0">
         <div className="flex items-center gap-2">
           <img
             src={Logo}
@@ -34,21 +29,23 @@ const PackProgress = ({
           />
           <span className="text-xs text-white">Votre pack</span>
         </div>
-        {/* <span className="text-xs text-lightPurple">
+        <span className="text-xs text-lightPurple">
           {current}/{total}
-        </span> */}
+        </span>
+      </div> */}
+      <div className="mb-[6px] flex items-center justify-center">
+        <p className="text-sm font-medium text-LavenderMist">
+          {/* {planName} · {gloWaveCount} GloWave */} {packageName} · {total}{" "}
+          GloWave
+        </p>
       </div>
 
-      <Progress
-        value={percentage}
-        className="mb-[10px] h-[3px] w-full rounded-full bg-[#FFFFFF26] lg:mb-3"
-      />
-
       <button
-        className="button-sidebar w-full rounded-xl border-[1px] border-solid border-boderSidebar px-[30px] py-[6px] text-xs text-lavenderGray transition-all duration-200 hover:scale-[1.01] hover:bg-lavenderGray/10 hover:shadow-md"
-        onClick={onManage}
+        className="button-sidebar card-border-4 w-full gap-[2px] rounded-xl px-[30px] py-[6px] text-xs font-medium text-lavenderGray transition-all duration-200 flex-center hover:scale-[1.01] hover:bg-lavenderGray/10 hover:shadow-md"
+        onClick={() => navigate(`${RouteNames.Billing}?tab=subscription`)}
       >
-        Modifier votre pack
+        <img src="/assets/arrow-circle-up.svg" alt="" />
+        Upgrade
       </button>
     </div>
   );

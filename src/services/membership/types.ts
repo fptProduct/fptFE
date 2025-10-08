@@ -34,9 +34,24 @@ export type PlanConfig = {
 // get membership
 export type MembershipOverviewResponse = {
   status: number;
+  code: number;
   message: string;
   payload: {
-    totalGlowaves: number;
-    usedGlowaves: number;
+    _id: string;
+    team: string;
+    user: string;
+    totalGlowave: number;
+    usedGlowave: number;
+    expiredAt: string;
+    isCancelSubscription: boolean;
+    paymentType: "MONTHLY" | "YEARLY";
+    status: "ACTIVE" | "INACTIVE";
+    isTrial: boolean;
+    pricing: number;
+    voucher: string | null;
+    amount: number;
+    stripeSubscriptionId: string;
+    stripePriceId: PriceId;
+    createdAt: string;
   };
 };

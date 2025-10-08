@@ -94,7 +94,8 @@ const MesGloWare = () => {
   const [currentPageTemplates, setCurrentPageTemplates] = useState(1);
   const [totalPagesTemplates, setTotalPagesTemplates] = useState(0);
 
-  const { usedGlowaves, totalGlowaves } = useMembershipStore();
+  const { totalGlowave, usedGlowave, getPlanDisplayName } =
+    useMembershipStore();
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const location = useLocation();
@@ -275,7 +276,7 @@ const MesGloWare = () => {
     }
   };
 
-  const remaining = totalGlowaves - usedGlowaves;
+  const remaining = totalGlowave - usedGlowave;
 
   const handleTabChange = (tab: TabType) => {
     const queryParams = new URLSearchParams(location.search);
@@ -349,7 +350,7 @@ const MesGloWare = () => {
                 <DropdownMenuItem className="p-0">
                   <RestantDropdown
                     current={remaining}
-                    total={totalGlowaves}
+                    total={totalGlowave}
                     onManage={() => setIsShowSubscription(true)}
                   />
                 </DropdownMenuItem>
@@ -370,9 +371,9 @@ const MesGloWare = () => {
       </NavBar>
       <div className="sticky left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
         <PackProgress
-          current={usedGlowaves}
-          total={totalGlowaves}
-          onManage={() => setIsShowSubscription(true)}
+          packageName={getPlanDisplayName()}
+          total={totalGlowave}
+          // onManage={() => setIsShowSubscription(true)}
         />
       </div>
 
