@@ -238,7 +238,7 @@ export default function ChartDashboard({
   return (
     <Card
       as="dl"
-      className="card-border-2 card-border-5 min-h-[544px] rounded-[18px] border border-transparent dark:border-default-100"
+      className="card-border-2 card-border-5 min-h-[556px] rounded-[18px] border border-transparent dark:border-default-100"
     >
       <section className="flex flex-col flex-nowrap">
         <div className="flex min-h-[250px] flex-col justify-between gap-y-2 p-6">
@@ -334,6 +334,7 @@ export default function ChartDashboard({
             height={300}
             width={500}
             margin={{ left: 20, right: 20 }}
+            style={{ height: "105%", maxHeight: "312px" }}
           >
             <defs>
               <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">

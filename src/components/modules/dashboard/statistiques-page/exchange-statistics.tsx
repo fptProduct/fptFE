@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 
+import useHandleError from "@/hooks/use-handle-error";
+import { StatisticsActions } from "@/services/statistics/actions";
+import { AudienceRequest } from "@/services/statistics/types";
+
 import { StatItem } from "./analytics-types";
-import { DataRequest } from "./audience-statistics";
+import { DataRequest, getTrend } from "./audience-statistics";
 import ChartDashboard from "./chart";
 
 const ExchangeStatistics = () => {
+  const handleError = useHandleError();
+
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
     endAt: undefined,
@@ -12,34 +18,46 @@ const ExchangeStatistics = () => {
     timeValue: "6",
   });
 
-  console.log(dataRequest);
-
-  const [chart1, setChart1] = useState<StatItem>({
+  const [exchangeChart, setExchangeChart] = useState<StatItem>({
     name: "Échange de coordonnées",
     value: 0,
     suffix: "échanges",
     type: "number",
     change: 0,
     changeType: "positive",
-    dateType: "day",
+    dateType: "month",
     chartData: [],
   });
 
   useEffect(() => {
-    setChart1({
-      ...chart1,
-      value: 10000,
-      change: 12.8,
-      chartData: [
-        { date: "2025-09-20T17:08:00.000+00:00", value: 2000 },
-        { date: "2025-09-21T14:30:00.000+00:00", value: 5000 },
-        { date: "2025-09-22T09:15:00.000+00:00", value: 2000 },
-        { date: "2025-09-23T11:45:00.000+00:00", value: 1000 },
-      ],
-    });
-  }, []);
+    const fetchExchangeStatistics = async () => {
+      const data: AudienceRequest = {
+        type: "EXCHANGE",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
 
-  const charts = [chart1];
+      try {
+        const res = await StatisticsActions.AudienceStatistics(data);
+        setExchangeChart({
+          ...exchangeChart,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    fetchExchangeStatistics();
+  }, [dataRequest]);
+
+  const charts = [exchangeChart];
 
   return (
     <ChartDashboard
