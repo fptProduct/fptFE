@@ -13,12 +13,12 @@ const ManageNotificationsPage = () => {
 
   const DEBOUNCE_MS = 500;
   const [settings, setSettings] = useState<NotificationSettingRequest>({
-    glowaveEmail: user!.notificationSetting.glowaveEmail,
-    glowaveFCM: user!.notificationSetting.glowaveFCM,
-    adsEmail: user!.notificationSetting.adsEmail,
-    adsFCM: user!.notificationSetting.adsFCM,
-    exchangeEmail: user!.notificationSetting.exchangeEmail,
-    exchangeFCM: user!.notificationSetting.exchangeFCM,
+    glowaveEmail: user!.notificationSetting?.glowaveEmail || false,
+    glowaveFCM: user!.notificationSetting?.glowaveFCM || false,
+    adsEmail: user!.notificationSetting?.adsEmail || false,
+    adsFCM: user!.notificationSetting?.adsFCM || false,
+    exchangeEmail: user!.notificationSetting?.exchangeEmail || false,
+    exchangeFCM: user!.notificationSetting?.exchangeFCM || false,
   });
 
   const handleError = useHandleError();
