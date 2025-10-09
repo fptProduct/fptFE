@@ -4,6 +4,7 @@ import TitleCommon from "@/components/common/title";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
 import { cn } from "@/lib/utils";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 import {
@@ -26,20 +27,62 @@ interface SubscriptionPricingCopyProps {
   onSelectPlan: (plan: PlanType) => void;
 }
 
-const SubscriptionPricingCopy = ({
+const SubscriptionPricing = ({
   activeTab,
   onChangeTab,
   onSelectPlan,
 }: SubscriptionPricingCopyProps) => {
   const { user } = useUserStores();
+  const { getMembershipType, getCurrentPackage } = useMembershipStore();
+
+  const currentPlan = getMembershipType();
+  const currentPackage = getCurrentPackage();
+
+  const isCurrentPackage = (plan: PlanType): boolean => {
+    if (currentPackage === "free") return plan === "free";
+    const period = activeTab === "Monthly" ? "monthly" : "yearly";
+    return currentPackage === `${plan}-${period}`;
+  };
+  const hasMembership = Boolean(user?.isMembership);
+
+  const getButtonText = (plan: PlanType): string => {
+    if (!hasMembership) {
+      if (plan === "free") return "Commencer";
+      return "Essai gratuit";
+    }
+
+    if (isCurrentPackage(plan)) return "Votre abonnement";
+
+    const currentPlanType = (currentPackage.split("-")[0] ||
+      currentPlan) as PlanType;
+
+    // Same plan type (basic/premium) but different billing period
+    if (plan === currentPlanType) {
+      if (plan === "free") return "Votre abonnement";
+      return `Passer à ${plan === "basic" ? "Basic" : "Premium"}`;
+    }
+    switch (currentPlanType) {
+      case "free":
+        if (plan === "basic") return "Passer à Basic";
+        if (plan === "premium") return "Passer à Premium";
+        return "Votre abonnement";
+      case "basic":
+        if (plan === "free") return "Passer à Free";
+        if (plan === "premium") return "Passer à Premium";
+        return "Votre abonnement";
+      case "premium":
+        if (plan === "free") return "Passer à Free";
+        if (plan === "basic") return "Passer à Basic";
+        return "Votre abonnement";
+      default:
+        return "Commencer";
+    }
+  };
 
   const scrollToSection = () => {
     const element = document.getElementById("benefitPackages");
     if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
   const handleSelectPlan = (plan: PlanType) => {
@@ -83,7 +126,7 @@ const SubscriptionPricingCopy = ({
             title="Free"
             price="0"
             description="pour toujours"
-            buttonText="Commencer"
+            buttonText={getButtonText("free")}
             features={FEATURES_FREE}
             className="h-[650px] flex-1"
             type="free"
@@ -95,7 +138,7 @@ const SubscriptionPricingCopy = ({
               title="Basic"
               price="4,95"
               description="/mois"
-              buttonText="Essai gratuit"
+              buttonText={getButtonText("basic")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
               type="basic"
@@ -108,7 +151,7 @@ const SubscriptionPricingCopy = ({
               price="4,13"
               description="/mois"
               subDescription="Prélèvement annuel de 49,50€"
-              buttonText="Essai gratuit"
+              buttonText={getButtonText("basic")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
               type="basic"
@@ -134,7 +177,7 @@ const SubscriptionPricingCopy = ({
                 title="Premium"
                 price="8,95"
                 description="/mois"
-                buttonText="Essai gratuit"
+                buttonText={getButtonText("premium")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
                 type="premium"
@@ -147,7 +190,7 @@ const SubscriptionPricingCopy = ({
                 price="7,46"
                 description="/mois"
                 subDescription="Prélèvement annuel de 89,50€"
-                buttonText="Essai gratuit"
+                buttonText={getButtonText("premium")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
                 type="premium"
@@ -210,4 +253,4 @@ const SubscriptionPricingCopy = ({
   );
 };
 
-export default SubscriptionPricingCopy;
+export default SubscriptionPricing;

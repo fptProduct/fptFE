@@ -8,7 +8,6 @@ import debounce from "lodash/debounce";
 import * as z from "zod";
 
 import AppIcon from "@/components/app/app-icon";
-import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
@@ -31,7 +30,6 @@ import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
-import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
@@ -110,8 +108,6 @@ const MesGloWare = () => {
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
   const [isShowSubscription, setIsShowSubscription] = useState(false);
-  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
-  const [memberCount, setMemberCount] = useState(1);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
@@ -411,14 +407,6 @@ const MesGloWare = () => {
                 <p>Modification du pack</p>
                 <CloseButton onClose={() => setIsShowSubscription(false)} />
               </div>
-              <SubscriptionPricing
-                setCheck={() => setIsShowSubscription(false)}
-                pricingPlan={pricingPlan}
-                setPricingPlan={setPricingPlan}
-                memberCount={memberCount}
-                setMemberCount={setMemberCount}
-                className=""
-              />
             </div>
           </div>
         </div>

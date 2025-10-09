@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
 import CloseButton from "@/components/common/close-button";
 import {
   DropdownMenu,
@@ -25,7 +24,6 @@ import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
-import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
@@ -182,8 +180,6 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isShowSubscription, setIsShowSubscription] = useState(false);
-  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
-  const [memberCount, setMemberCount] = useState(1);
   const [totalNotification, setTotalNotification] = useState(0);
 
   const currentNavigationLinks = useMemo(() => {
@@ -396,14 +392,6 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                 <p>Modification du pack</p>
                 <CloseButton onClose={() => setIsShowSubscription(false)} />
               </div>
-              <SubscriptionPricing
-                setCheck={() => setIsShowSubscription(false)}
-                pricingPlan={pricingPlan}
-                setPricingPlan={setPricingPlan}
-                memberCount={memberCount}
-                setMemberCount={setMemberCount}
-                className=""
-              />
             </div>
           </div>
         </div>
