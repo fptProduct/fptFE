@@ -22,7 +22,13 @@ import {
   XAxis,
 } from "recharts";
 
+import {
+  getLastSevenDaysRange,
+  getLastThirtyDaysRange,
+} from "@/utils/format-date-time";
+
 import { StatItem } from "./analytics-types";
+import { DataRequest } from "./audience-statistics";
 
 const formatValue = (value: number, type: "number" | "percentage") => {
   if (type === "number") {
@@ -45,14 +51,14 @@ const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
       return new Intl.DateTimeFormat("fr-FR", {
         day: "numeric",
         month: "numeric",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
     }
 
     case "month": {
       const monthShort = new Intl.DateTimeFormat("fr-FR", {
         month: "short",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
       return (
         monthShort.charAt(0).toUpperCase() +
@@ -64,7 +70,7 @@ const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
       return new Intl.DateTimeFormat("fr-FR", {
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
     }
 
@@ -72,7 +78,7 @@ const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
       return new Intl.DateTimeFormat("fr-FR", {
         day: "numeric",
         month: "numeric",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
     }
   }
@@ -91,7 +97,7 @@ const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
         day: "numeric",
         month: "long",
         year: "numeric",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
 
       const parts = dayLong.split(" ");
@@ -106,7 +112,7 @@ const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
       const monthLong = new Intl.DateTimeFormat("fr-FR", {
         month: "long",
         year: "numeric",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
 
       return monthLong.charAt(0).toUpperCase() + monthLong.slice(1);
@@ -116,7 +122,7 @@ const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
       return new Intl.DateTimeFormat("fr-FR", {
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
     }
 
@@ -125,7 +131,7 @@ const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
         day: "numeric",
         month: "long",
         year: "numeric",
-        timeZone: "UTC",
+        timeZone: "Europe/Paris",
       }).format(date);
     }
   }
@@ -134,11 +140,84 @@ const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
 type ChartDashboardProps = {
   title: string;
   charts: StatItem[];
+  setDataRequest: React.Dispatch<React.SetStateAction<DataRequest>>;
 };
 
-export default function ChartDashboard({ title, charts }: ChartDashboardProps) {
+export default function ChartDashboard({
+  title,
+  charts,
+  setDataRequest,
+}: ChartDashboardProps) {
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [selectedTab, setSelectedTab] = React.useState("6-months");
   const gradientId = `colorGradient-${title.replace(/\s+/g, "-").toLowerCase()}`;
+
+  const rangeThirtyDays = getLastThirtyDaysRange();
+  const rangeSevenDays = getLastSevenDaysRange();
+
+  const handleTabChange = (key: string) => {
+    setSelectedTab(key);
+
+    switch (key) {
+      case "6-months": {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "month",
+          timeValue: "6",
+        });
+        break;
+      }
+
+      case "3-months": {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "month",
+          timeValue: "3",
+        });
+        break;
+      }
+
+      case "30-days": {
+        setDataRequest({
+          startAt: rangeThirtyDays.startAt,
+          endAt: rangeThirtyDays.endAt,
+          timeType: "day",
+          timeValue: undefined,
+        });
+        break;
+      }
+      case "7-days": {
+        setDataRequest({
+          startAt: rangeSevenDays.startAt,
+          endAt: rangeSevenDays.endAt,
+          timeType: "day",
+          timeValue: undefined,
+        });
+        break;
+      }
+      case "24-hours": {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "hour",
+          timeValue: "24",
+        });
+        break;
+      }
+
+      default: {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "month",
+          timeValue: "6",
+        });
+        break;
+      }
+    }
+  };
 
   if (!charts?.length) {
     return (
@@ -166,7 +245,11 @@ export default function ChartDashboard({ title, charts }: ChartDashboardProps) {
           <div className="flex flex-col gap-y-2">
             <dt className="font-medium text-foreground text-medium">{title}</dt>
             <Spacer y={2} />
-            <Tabs size="sm">
+            <Tabs
+              size="sm"
+              selectedKey={selectedTab}
+              onSelectionChange={(key) => handleTabChange(key as string)}
+            >
               <Tab key="6-months" title="6 Months" />
               <Tab key="3-months" title="3 Months" />
               <Tab key="30-days" title="30 Days" />
@@ -232,7 +315,7 @@ export default function ChartDashboard({ title, charts }: ChartDashboardProps) {
                           }
                           variant="flat"
                         >
-                          <span>{chart.change}</span>
+                          <span>{chart.change}%</span>
                         </Chip>
                       )}
                     </div>

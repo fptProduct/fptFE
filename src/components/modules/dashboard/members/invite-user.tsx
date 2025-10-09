@@ -178,10 +178,9 @@ const InviteUser = ({
   return (
     <>
       <Overlay
-        isOpen={isOpenMenuRole || isOpenMenuAddTo}
+        isOpen={isOpen as boolean}
         onClose={() => {
-          setIsOpenMenuAddTo(false);
-          setIsOpenMenuRole(false);
+          handleCancel();
         }}
         className="z-40 bg-transparent"
       />

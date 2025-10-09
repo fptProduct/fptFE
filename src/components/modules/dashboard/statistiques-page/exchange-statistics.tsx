@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 
 import { StatItem } from "./analytics-types";
+import { DataRequest } from "./audience-statistics";
 import ChartDashboard from "./chart";
 
 const ExchangeStatistics = () => {
+  const [dataRequest, setDataRequest] = useState<DataRequest>({
+    startAt: undefined,
+    endAt: undefined,
+    timeType: "month",
+    timeValue: "6",
+  });
+
+  console.log(dataRequest);
+
   const [chart1, setChart1] = useState<StatItem>({
     name: "Échange de coordonnées",
     value: 0,
@@ -31,7 +41,13 @@ const ExchangeStatistics = () => {
 
   const charts = [chart1];
 
-  return <ChartDashboard title="Échanges de coordonnées" charts={charts} />;
+  return (
+    <ChartDashboard
+      title="Échanges de coordonnées"
+      charts={charts}
+      setDataRequest={setDataRequest}
+    />
+  );
 };
 
 export default ExchangeStatistics;
