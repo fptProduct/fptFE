@@ -15,6 +15,17 @@ export type DataRequest = {
   timeValue: string | undefined;
 };
 
+export const getTrend = (trend: Trend) => {
+  switch (trend) {
+    case "UP":
+      return "positive";
+    case "DOWN":
+      return "negative";
+    default:
+      return "neutral";
+  }
+};
+
 const AudienceStatistics = () => {
   const handleError = useHandleError();
 
@@ -32,7 +43,7 @@ const AudienceStatistics = () => {
     type: "number",
     change: 0,
     changeType: "positive",
-    dateType: "day",
+    dateType: "month",
     chartData: [],
   });
 
@@ -43,7 +54,7 @@ const AudienceStatistics = () => {
     type: "number",
     change: 0,
     changeType: "neutral",
-    dateType: "day",
+    dateType: "month",
     chartData: [],
   });
 
@@ -54,7 +65,7 @@ const AudienceStatistics = () => {
     type: "number",
     change: 0,
     changeType: "negative",
-    dateType: "day",
+    dateType: "month",
     chartData: [],
   });
 
@@ -65,20 +76,9 @@ const AudienceStatistics = () => {
     type: "number",
     change: 0,
     changeType: "negative",
-    dateType: "day",
+    dateType: "month",
     chartData: [],
   });
-
-  const getTrend = (trend: Trend) => {
-    switch (trend) {
-      case "UP":
-        return "positive";
-      case "DOWN":
-        return "negative";
-      default:
-        return "neutral";
-    }
-  };
 
   useEffect(() => {
     const fetchViewStatistics = async () => {
