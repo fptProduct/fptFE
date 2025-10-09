@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 
 import { StatItem } from "./analytics-types";
+import { DataRequest } from "./audience-statistics";
 import ChartDashboard from "./chart";
 
 const SavingsStatistics = () => {
+  const [dataRequest, setDataRequest] = useState<DataRequest>({
+    startAt: undefined,
+    endAt: undefined,
+    timeType: "month",
+    timeValue: "6",
+  });
+
+  console.log(dataRequest);
+
   const [chart1, setChart1] = useState<StatItem>({
     name: "Économies d’eau",
     value: 0,
@@ -14,6 +24,7 @@ const SavingsStatistics = () => {
     dateType: "day",
     chartData: [],
   });
+
   const [chart2, setChart2] = useState<StatItem>({
     name: "Économies financières",
     value: 0,
@@ -53,7 +64,13 @@ const SavingsStatistics = () => {
 
   const charts = [chart1, chart2];
 
-  return <ChartDashboard title="Économies" charts={charts} />;
+  return (
+    <ChartDashboard
+      title="Économies"
+      charts={charts}
+      setDataRequest={setDataRequest}
+    />
+  );
 };
 
 export default SavingsStatistics;

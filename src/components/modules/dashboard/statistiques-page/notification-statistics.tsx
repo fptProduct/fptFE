@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 
 import { StatItem } from "./analytics-types";
+import { DataRequest } from "./audience-statistics";
 import ChartDashboard from "./chart";
 
 const NotificationStatistics = () => {
+  const [dataRequest, setDataRequest] = useState<DataRequest>({
+    startAt: undefined,
+    endAt: undefined,
+    timeType: "month",
+    timeValue: "6",
+  });
+
+  console.log(dataRequest);
+
   const [chart1, setChart1] = useState<StatItem>({
     name: "Notifications envoyées",
     value: 0,
@@ -76,7 +86,13 @@ const NotificationStatistics = () => {
 
   const charts = [chart1, chart2, chart3];
 
-  return <ChartDashboard title="Notifications Push" charts={charts} />;
+  return (
+    <ChartDashboard
+      title="Notifications Push"
+      charts={charts}
+      setDataRequest={setDataRequest}
+    />
+  );
 };
 
 export default NotificationStatistics;
