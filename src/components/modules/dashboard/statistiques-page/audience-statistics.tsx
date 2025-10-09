@@ -17,6 +17,7 @@ export type DataRequest = {
 
 const AudienceStatistics = () => {
   const handleError = useHandleError();
+
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
     endAt: undefined,
@@ -24,7 +25,7 @@ const AudienceStatistics = () => {
     timeValue: "6",
   });
 
-  const [chart1, setChart1] = useState<StatItem>({
+  const [viewChart, setViewChart] = useState<StatItem>({
     name: "Nombre de vues",
     value: 0,
     suffix: "vues",
@@ -34,7 +35,8 @@ const AudienceStatistics = () => {
     dateType: "day",
     chartData: [],
   });
-  const [chart2, setChart2] = useState<StatItem>({
+
+  const [shareChart, setShareChart] = useState<StatItem>({
     name: "Nombre de partages",
     value: 0,
     suffix: "partages",
@@ -45,10 +47,21 @@ const AudienceStatistics = () => {
     chartData: [],
   });
 
-  const [chart3, setChart3] = useState<StatItem>({
+  const [downloadChart, setDownloadChart] = useState<StatItem>({
     name: "Applications installées",
     value: 0,
     suffix: "installations",
+    type: "number",
+    change: 0,
+    changeType: "negative",
+    dateType: "day",
+    chartData: [],
+  });
+
+  const [followChart, setFollowChart] = useState<StatItem>({
+    name: "Abonnés",
+    value: 0,
+    suffix: "abonnés",
     type: "number",
     change: 0,
     changeType: "negative",
@@ -79,8 +92,79 @@ const AudienceStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setChart1({
-          ...chart1,
+        setViewChart({
+          ...viewChart,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+    const fetchShareStatistics = async () => {
+      const data: AudienceRequest = {
+        type: "SHARE",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+
+      try {
+        const res = await StatisticsActions.AudienceStatistics(data);
+        setShareChart({
+          ...shareChart,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    const fetchDownloadStatistics = async () => {
+      const data: AudienceRequest = {
+        type: "DOWNLOAD",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+
+      try {
+        const res = await StatisticsActions.AudienceStatistics(data);
+        setDownloadChart({
+          ...downloadChart,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    const fetchFollowStatistics = async () => {
+      const data: AudienceRequest = {
+        type: "FOLLOW",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+
+      try {
+        const res = await StatisticsActions.AudienceStatistics(data);
+        setFollowChart({
+          ...followChart,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
@@ -93,33 +177,12 @@ const AudienceStatistics = () => {
     };
 
     fetchViewStatistics();
-
-    setChart2({
-      ...chart2,
-      value: 510,
-      change: 12.8,
-      chartData: [
-        { date: "2025-08-29T17:00:00.000", value: 400 },
-        { date: "2025-08-29T17:00:00.000", value: 100 },
-        { date: "2025-08-29T17:00:00.000", value: 5 },
-        { date: "2025-08-29T17:00:00.000", value: 5 },
-      ],
-    });
-
-    setChart3({
-      ...chart3,
-      value: 10000,
-      change: 12.8,
-      chartData: [
-        { date: "2025-08-29T17:00:00.000", value: 2000 },
-        { date: "2025-08-29T17:00:00.000", value: 5000 },
-        { date: "2025-08-29T17:00:00.000", value: 2000 },
-        { date: "2025-08-29T17:00:00.000", value: 1000 },
-      ],
-    });
+    fetchShareStatistics();
+    fetchDownloadStatistics();
+    fetchFollowStatistics();
   }, [dataRequest]);
 
-  const charts = [chart1, chart2, chart3];
+  const charts = [viewChart, shareChart, downloadChart, followChart];
 
   return (
     <ChartDashboard

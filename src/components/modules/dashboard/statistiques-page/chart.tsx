@@ -1,13 +1,13 @@
 import React from "react";
 import {
-  Button,
+  // Button,
   Card,
   Chip,
   cn,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
+  // Dropdown,
+  // DropdownItem,
+  // DropdownMenu,
+  // DropdownTrigger,
   Spacer,
   Tab,
   Tabs,
@@ -280,44 +280,42 @@ export default function ChartDashboard({
                       <span className="text-3xl font-bold text-foreground">
                         {formatValue(chart.value, chart.type || "number")}
                       </span>
-                      {chart.change && (
-                        <Chip
-                          classNames={{ content: "font-medium" }}
-                          color={
-                            chart.changeType === "positive"
-                              ? "success"
-                              : chart.changeType === "negative"
-                                ? "danger"
-                                : "default"
-                          }
-                          radius="sm"
-                          size="sm"
-                          startContent={
-                            chart.changeType === "positive" ? (
-                              <Icon
-                                height={16}
-                                width={16}
-                                icon="solar:arrow-right-up-linear"
-                              />
-                            ) : chart.changeType === "negative" ? (
-                              <Icon
-                                height={16}
-                                width={16}
-                                icon="solar:arrow-right-down-linear"
-                              />
-                            ) : (
-                              <Icon
-                                height={16}
-                                width={16}
-                                icon="solar:arrow-right-linear"
-                              />
-                            )
-                          }
-                          variant="flat"
-                        >
-                          <span>{chart.change}%</span>
-                        </Chip>
-                      )}
+                      <Chip
+                        classNames={{ content: "font-medium" }}
+                        color={
+                          chart.changeType === "positive"
+                            ? "success"
+                            : chart.changeType === "negative"
+                              ? "danger"
+                              : "default"
+                        }
+                        radius="sm"
+                        size="sm"
+                        startContent={
+                          chart.changeType === "positive" ? (
+                            <Icon
+                              height={16}
+                              width={16}
+                              icon="solar:arrow-right-up-linear"
+                            />
+                          ) : chart.changeType === "negative" ? (
+                            <Icon
+                              height={16}
+                              width={16}
+                              icon="solar:arrow-right-down-linear"
+                            />
+                          ) : (
+                            <Icon
+                              height={16}
+                              width={16}
+                              icon="solar:arrow-right-linear"
+                            />
+                          )
+                        }
+                        variant="flat"
+                      >
+                        <span>{chart.change}%</span>
+                      </Chip>
                     </div>
                   </button>
                 ))}
@@ -335,7 +333,7 @@ export default function ChartDashboard({
             data={active.chartData}
             height={300}
             width={500}
-            margin={{ left: 0, right: 0 }}
+            margin={{ left: 20, right: 20 }}
           >
             <defs>
               <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
@@ -368,7 +366,6 @@ export default function ChartDashboard({
               }
               style={{
                 fontSize: "var(--heroui-font-size-tiny)",
-                transform: "translateX(-40px)",
               }}
             />
 
@@ -419,7 +416,7 @@ export default function ChartDashboard({
           </AreaChart>
         </ResponsiveContainer>
 
-        <Dropdown
+        {/* <Dropdown
           classNames={{ content: "min-w-[120px]" }}
           placement="bottom-end"
         >
@@ -438,7 +435,7 @@ export default function ChartDashboard({
             <DropdownItem key="export-data">Export Data</DropdownItem>
             <DropdownItem key="set-alert">Set Alert</DropdownItem>
           </DropdownMenu>
-        </Dropdown>
+        </Dropdown> */}
       </section>
     </Card>
   );
