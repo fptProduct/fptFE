@@ -8,4 +8,5 @@ export const UserEndPoints = {
   NotificationSetting: "/client/me/notification-settings",
   GetNotifications: "/client/me/notifications",
   ReadNotifications: "/client/me/notifications/:id/read",
+  GetWallet: "/client/me/wallet",
 };

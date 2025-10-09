@@ -10,7 +10,7 @@ export type Icon = {
 };
 
 export type IconResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: Icon[];
 };

@@ -10,6 +10,7 @@ import {
   DeleteUserResponse,
   GetNotificationRequest,
   GetNotificationResponse,
+  GetWalletResponse,
   IUserResponse,
   IUserUpdate,
   NotificationSettingRequest,
@@ -86,6 +87,11 @@ export const UserActions = {
     const res = await axios.put<ReadNotificationResponse>(
       UserEndPoints.ReadNotifications.replace(":id", id),
     );
+    return res.data;
+  },
+
+  GetWallet: async () => {
+    const res = await axios.get<GetWalletResponse>(UserEndPoints.GetWallet);
     return res.data;
   },
 };

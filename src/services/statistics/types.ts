@@ -12,7 +12,7 @@ export type AudienceRequest = {
 };
 
 export type AudienceResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: {
     total: number;

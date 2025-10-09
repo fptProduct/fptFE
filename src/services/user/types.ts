@@ -67,18 +67,18 @@ export type BuyMemberShip = {
 };
 
 export type BuyMemberShipResponse = {
-  status: boolean;
+  status: number;
   message: string;
   data: BuyMemberShip;
 };
 
 export type DeleteUserResponse = {
-  status: boolean;
+  status: number;
   message: string;
 };
 
 export type UpdateEmailResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: string;
 };
@@ -128,7 +128,7 @@ export type GetNotificationRequest = {
   glowave?: string;
 };
 export type GetNotificationResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: {
     data: NotificationItem[];
@@ -138,10 +138,20 @@ export type GetNotificationResponse = {
 
 // read notification
 export type ReadNotificationResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: {
     notificationId: string;
     unreadCount: number;
+  };
+};
+
+// get wallet
+export type GetWalletResponse = {
+  status: number;
+  message: string;
+  payload: {
+    _id: string;
+    wallet: number;
   };
 };
