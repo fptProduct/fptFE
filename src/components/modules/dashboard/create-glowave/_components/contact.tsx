@@ -14,6 +14,7 @@ import {
   lastNameValidate,
   phoneNumberValidate,
 } from "@/services/app/validate";
+import { useFieldDisabled } from "@/utils/disable-lock-role";
 import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 import { ContactType } from "..";
@@ -24,7 +25,7 @@ interface ContactProps {
   setContact: React.Dispatch<React.SetStateAction<ContactType>>;
   // Lock state props
   lockStates?: {
-    color: boolean;
+    contact: boolean;
   };
   onLockToggle?: () => void;
 }
@@ -52,10 +53,11 @@ const ContactPage = ({
   setContact,
   isEnabled,
   onToggleEnabled,
-  lockStates = { color: false },
+  lockStates = { contact: false },
   onLockToggle,
 }: ContactPageProps) => {
   const isModel = profileMode === "model";
+  const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
 
   // toggleSwitch is now handled by parent
   const toggleSwitch = () => {
@@ -88,16 +90,27 @@ const ContactPage = ({
   };
 
   return (
-    <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+    <div
+      className={cn(
+        isModel && "rounded-xl bg-lightGray p-3",
+        isFieldDisabled("contact") && "cursor-not-allowed opacity-50",
+      )}
+    >
       {isModel && (
         <div className="flex w-full justify-end">
-          <button onClick={() => onLockToggle?.()}>
+          <button
+            onClick={() => onLockToggle?.()}
+            disabled={isLockIconDisabled}
+            className={cn(
+              isLockIconDisabled && "cursor-not-allowed opacity-50",
+            )}
+          >
             <img
-              src={lockStates.color ? LockIcon : UnlockIcon}
-              alt={lockStates.color ? "lock" : "unlock"}
+              src={lockStates.contact ? LockIcon : UnlockIcon}
+              alt={lockStates.contact ? "lock" : "unlock"}
               className={cn(
                 "rounded-sm p-[5px] transition-colors",
-                lockStates.color ? "bg-LockRed" : "card-social",
+                lockStates.contact ? "bg-LockRed" : "card-social",
               )}
             />
           </button>
@@ -110,10 +123,12 @@ const ContactPage = ({
 
         {/* Switch */}
         <button
-          onClick={toggleSwitch}
+          onClick={() => !isFieldDisabled("contact") && toggleSwitch()}
+          disabled={isFieldDisabled("contact")}
           className={cn(
             "relative flex h-[19px] w-9 items-center rounded-full transition-colors duration-300",
             isEnabled ? "bg-blueViolet" : "bg-darkGray",
+            isFieldDisabled("contact") && "cursor-not-allowed opacity-50",
           )}
         >
           <div
@@ -150,6 +165,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre nom"
                 error={error?.message}
+                disabled={isFieldDisabled("contact")}
+                isShowClear={!isFieldDisabled("contact")}
                 onChange={(e) => onFieldChange(field, e)}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)
@@ -170,6 +187,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre prénom"
                 error={error?.message}
+                disabled={isFieldDisabled("contact")}
+                isShowClear={!isFieldDisabled("contact")}
                 onChange={(e) => onFieldChange(field, e)}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)
@@ -190,6 +209,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre téléphone"
                 error={error?.message}
+                disabled={isFieldDisabled("contact")}
+                isShowClear={!isFieldDisabled("contact")}
                 onChange={(e) => onFieldChange(field, e)}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)
@@ -210,6 +231,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre adresse email"
                 error={error?.message}
+                disabled={isFieldDisabled("contact")}
+                isShowClear={!isFieldDisabled("contact")}
                 onChange={(e) => onFieldChange(field, e)}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)

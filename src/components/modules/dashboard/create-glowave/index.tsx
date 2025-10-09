@@ -877,7 +877,7 @@ const CreateGlowave = () => {
             onToggleEnabled={() => setContactEnabled((prev) => !prev)}
             // Lock states for model
             lockStates={{
-              color: lockStates.contact,
+              contact: lockStates.contact,
             }}
             onLockToggle={() => {
               handleLockToggle("contact");

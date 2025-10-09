@@ -8,6 +8,7 @@ import CardGradient from "@/components/common/card-gradient";
 import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import Tag from "../../notifications-page/tag";
 
@@ -32,6 +33,7 @@ const TeamCard = ({
   onToggleSelect,
 }: TeamCardProps) => {
   const navigate = useNavigate();
+  const { isUser } = useFieldDisabled({});
 
   const onEdit = () => {
     const queryParams = new URLSearchParams({
@@ -115,6 +117,7 @@ const TeamCard = ({
             <CommonButton
               variant="secondary"
               className="flex-1"
+              disabled={isUser}
               onMouseDown={(e) => {
                 e.stopPropagation();
               }}

@@ -1,6 +1,8 @@
 import AppIcon from "@/components/app/app-icon";
 import CardNotification from "@/components/common/card-notification";
 
+import { cn } from "@/lib/utils";
+
 interface SavedWidgetCardProps {
   widget: {
     icon: string;
@@ -15,17 +17,24 @@ interface SavedWidgetCardProps {
     url: string;
     image: string;
   }) => void;
+  disabled?: boolean;
 }
 
 const SavedWidgetCard = ({
   widget,
   onDelete,
   onEdit,
+  disabled = false,
 }: SavedWidgetCardProps) => {
   return (
     <>
       <CardNotification classNameContent="!p-0" shadow>
-        <div className="relative z-10 flex cursor-pointer items-center justify-between rounded-xl p-3">
+        <div
+          className={cn(
+            "relative z-10 flex items-center justify-between rounded-xl p-3",
+            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+          )}
+        >
           {/* Left side - Drag handle and content */}
           <div className="flex items-center gap-3">
             {/* Drag handle */}
@@ -33,6 +42,7 @@ const SavedWidgetCard = ({
               src="/assets/drag-drop-icon.svg#id"
               width={18}
               height={66}
+              className={disabled ? "opacity-50" : ""}
             />
 
             {/* icon */}
@@ -41,10 +51,13 @@ const SavedWidgetCard = ({
             {/* Text content */}
             <div className="flex flex-col gap-1">
               <div
-                className="flex w-max cursor-pointer items-center gap-2"
+                className={cn(
+                  "flex w-max items-center gap-2",
+                  disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                )}
                 onMouseDown={(e) => {
                   e.stopPropagation();
-                  onEdit?.(widget);
+                  if (!disabled) onEdit?.(widget);
                 }}
               >
                 <span className="line-clamp-1 max-w-[100px] break-all text-sm font-medium text-white">
@@ -57,10 +70,13 @@ const SavedWidgetCard = ({
                 />
               </div>
               <div
-                className="flex cursor-pointer items-center gap-2"
+                className={cn(
+                  "flex items-center gap-2",
+                  disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                )}
                 onMouseDown={(e) => {
                   e.stopPropagation();
-                  onEdit?.(widget);
+                  if (!disabled) onEdit?.(widget);
                 }}
               >
                 <span className="line-clamp-1 max-w-[160px] break-all text-sm font-medium text-lavenderGray">
@@ -99,15 +115,19 @@ const SavedWidgetCard = ({
             {/* Action buttons */}
             <div className="flex flex-col gap-2">
               <div
+                className={
+                  disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                }
                 onMouseDown={(e) => {
                   e.stopPropagation();
-                  onEdit?.(widget);
+                  if (!disabled) onEdit?.(widget);
                 }}
               >
                 <AppIcon src="/assets/dot-icon.svg#id" width={24} height={24} />
               </div>
               <button
                 type="button"
+                disabled={disabled}
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   e.preventDefault();
@@ -118,9 +138,14 @@ const SavedWidgetCard = ({
                 onClick={(e) => {
                   e.stopPropagation();
                   e.preventDefault();
-                  onDelete?.();
+                  if (!disabled) onDelete?.();
                 }}
-                className="input-gradient cusor-pointer input-border flex h-6 w-6 items-center justify-center rounded-md border transition-colors hover:bg-white/10"
+                className={cn(
+                  "input-gradient input-border flex h-6 w-6 items-center justify-center rounded-md border transition-colors",
+                  disabled
+                    ? "cursor-not-allowed opacity-50"
+                    : "cursor-pointer hover:bg-white/10",
+                )}
               >
                 <AppIcon src="/assets/close-2.svg#id" width={16} height={16} />
               </button>
