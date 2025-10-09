@@ -61,7 +61,7 @@ export type PayLoad = {
 };
 
 export type CreateGlowaveResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: PayLoad;
 };
@@ -94,7 +94,7 @@ export type GetGlowaveRequest = {
   q: string;
 };
 export type GetGlowaveResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: PayloadGetGlowave;
 };
@@ -183,7 +183,7 @@ export type PayloadCreateGlowaveTemplates = {
   isPublished: boolean;
 };
 export type CreateGlowaveTemplatesResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: PayloadCreateGlowaveTemplates;
 };
@@ -275,7 +275,7 @@ export type PayloadGetGlowaveTemplates = {
   total: number;
 };
 export type GetGlowaveTemplatesResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: PayloadGetGlowaveTemplates;
 };
@@ -332,7 +332,7 @@ export type PayloadGlowaveTemplatesDetail = {
 };
 
 export type GetGlowaveTemplatesDetail = {
-  status: boolean;
+  status: number;
   message: string;
   payload: PayloadGlowaveTemplatesDetail;
 };
@@ -356,7 +356,7 @@ export type PayLoadDuplicateGlowave = {
 };
 
 export type DuplicateGlowaveResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: PayLoadDuplicateGlowave;
 };
@@ -366,7 +366,7 @@ export type FollowGlowave = {
   isFollowing: boolean;
 };
 export type FollowGlowaveResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: FollowGlowave;
 };
@@ -376,7 +376,7 @@ export type InviteMemberGlowaveRequest = {
 };
 
 export type InviteMemberGlowaveResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: Members[];
 };
@@ -386,7 +386,7 @@ export type DeleteMemberFromGlowaveRequest = {
 };
 
 export type DeleteMemberFromGlowaveResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: Members[];
 };
@@ -402,7 +402,7 @@ export type CreateExchangeRequest = {
 };
 
 export type CreateExchangeResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: {
     user: string;
