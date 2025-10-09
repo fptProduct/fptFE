@@ -7,11 +7,16 @@ interface MembershipStore {
   usedGlowave: number;
   totalGlowave: number;
   stripePriceId: PriceId | null;
+  paymentType: "MONTHLY" | "YEARLY" | null;
+  pricing: number | null;
+  expiredAt: string | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowaves: number, totalGlowaves: number) => void;
   setStripePriceId: (stripePriceId: PriceId) => void;
   getMembershipType: () => "free" | "basic" | "premium";
   getPlanDisplayName: () => string;
+  getPaymentPeriod: () => string;
+  getCurrentPackage: () => string;
 }
 
 // Helper function to get plan type from stripePriceId
@@ -39,6 +44,9 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   usedGlowave: 0,
   totalGlowave: 0,
   stripePriceId: null,
+  paymentType: null,
+  pricing: null,
+  expiredAt: null,
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
   setStripePriceId: (stripePriceId) => set({ stripePriceId }),
@@ -49,6 +57,9 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         usedGlowave: res.payload.usedGlowave,
         totalGlowave: res.payload.totalGlowave,
         stripePriceId: res.payload.stripePriceId,
+        paymentType: res.payload.paymentType,
+        pricing: res.payload.pricing,
+        expiredAt: res.payload.expiredAt,
       });
     } catch (error) {
       console.log(error);
@@ -70,5 +81,19 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
       default:
         return "Free";
     }
+  },
+  getPaymentPeriod: () => {
+    const { paymentType } = get();
+
+    if (paymentType === "MONTHLY") return "mois";
+    if (paymentType === "YEARLY") return "an";
+    return "";
+  },
+  getCurrentPackage: () => {
+    const { stripePriceId, paymentType } = get();
+    const planType = getPlanTypeFromPriceId(stripePriceId);
+
+    if (!stripePriceId) return "free";
+    return `${planType}-${paymentType?.toLowerCase() || ""}`;
   },
 }));

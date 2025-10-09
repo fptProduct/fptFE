@@ -216,7 +216,7 @@ const SubscriptionCheckout = ({
       </div>
 
       <div className="banner-gradient mx-auto mb-[30px] max-w-[390px] rounded-[25px] p-[2px] sm:max-w-[460px]">
-        <div className="bg-DarkBurgundy rounded-[25px] p-6">
+        <div className="rounded-[25px] bg-DarkBurgundy p-6">
           <div className="flex items-center justify-between">
             <h3 className="text-3xl font-bold text-white">
               {selectedPlan === "basic"

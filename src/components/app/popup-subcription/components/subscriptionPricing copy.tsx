@@ -3,6 +3,9 @@ import TableBenefitPackages from "@/components/app/popup-subcription/components/
 import TitleCommon from "@/components/common/title";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
+import { cn } from "@/lib/utils";
+import { useUserStores } from "@/services/user/stores";
+
 import {
   FEATURES_BASIC,
   FEATURES_FREE,
@@ -28,6 +31,8 @@ const SubscriptionPricingCopy = ({
   onChangeTab,
   onSelectPlan,
 }: SubscriptionPricingCopyProps) => {
+  const { user } = useUserStores();
+
   const scrollToSection = () => {
     const element = document.getElementById("benefitPackages");
     if (element) {
@@ -111,10 +116,19 @@ const SubscriptionPricingCopy = ({
             />
           )}
           {/* Packages Premium */}
-          <div className="banner-gradient mt-12 flex h-[700px] flex-1 -translate-y-12 flex-col rounded-[26px] bg-red-500 p-[2px] lg:mt-0">
-            <span className="mx-auto block pb-[10px] pt-3 text-base font-medium text-white">
-              Essayez-le sans carte de crédit !
-            </span>
+          <div
+            className={cn(
+              "banner-gradient mt-12 flex h-[650px] flex-1 flex-col rounded-[26px] bg-red-500 p-[2px] lg:mt-0",
+              {
+                "h-[700px] -translate-y-12": !user?.isMembership,
+              },
+            )}
+          >
+            {!user?.isMembership && (
+              <span className="mx-auto block pb-[10px] pt-3 text-base font-medium text-white">
+                Essayez-le sans carte de crédit !
+              </span>
+            )}
             {activeTab === "Monthly" ? (
               <Packages
                 title="Premium"
@@ -122,7 +136,7 @@ const SubscriptionPricingCopy = ({
                 description="/mois"
                 buttonText="Essai gratuit"
                 features={FEATURES_PREMIUM}
-                className="!bg-DarkBurgundy flex-1"
+                className="flex-1 !bg-DarkBurgundy"
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
               />
@@ -135,7 +149,7 @@ const SubscriptionPricingCopy = ({
                 subDescription="Prélèvement annuel de 89,50€"
                 buttonText="Essai gratuit"
                 features={FEATURES_PREMIUM}
-                className="!bg-DarkBurgundy flex-1"
+                className="flex-1 !bg-DarkBurgundy"
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
               />
@@ -144,29 +158,40 @@ const SubscriptionPricingCopy = ({
         </div>
       </div>
       {/* Contact us */}
-      <div className="card-border-5 background-card-4 flex flex-col items-center justify-between rounded-[26px] p-6 backdrop-blur-[104px] backdrop-filter sm:flex-row">
-        <div>
-          <h3 className="text-2xl font-semibold text-white">
-            Agence ou entreprise
-          </h3>
+      {!user?.isMembership && (
+        <div className="card-border-5 background-card-4 flex flex-col items-center justify-between rounded-[26px] p-6 backdrop-blur-[104px] backdrop-filter sm:flex-row">
+          <div>
+            <h3 className="text-2xl font-semibold text-white">
+              Agence ou entreprise
+            </h3>
 
-          <p className="pt-3 text-sm font-medium text-white">
-            Chaque grande équipe porte de grands objectifs.
-            <br />
-            Nous transformons cette vision en un plan sur mesure pour écrire la
-            suite de votre histoire.
-          </p>
+            <p className="pt-3 text-sm font-medium text-white">
+              Chaque grande équipe porte de grands objectifs.
+              <br />
+              Nous transformons cette vision en un plan sur mesure pour écrire
+              la suite de votre histoire.
+            </p>
+          </div>
+
+          <button className="background-iphone card-border-8 mt-3 w-[250px] rounded-xl py-2 flex-center sm:mt-0">
+            Contactez-nous
+          </button>
         </div>
+      )}
 
-        <button className="background-iphone card-border-8 mt-3 w-[250px] rounded-xl py-2 flex-center sm:mt-0">
-          Contactez-nous
-        </button>
-      </div>
+      {/*Button delete package */}
+      {user?.isMembership && (
+        <div className="flex-center">
+          <button className="mt-6 rounded-xl border bg-crimsonRed px-[20px] py-2 text-sm font-medium text-blackViolet">
+            Résiliez votre abonnement
+          </button>
+        </div>
+      )}
       {/* Button contact us */}
       <div className="flex justify-center">
         <button
           onClick={scrollToSection}
-          className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[190px] rounded-xl px-[18px] py-2 transition-transform duration-300 hover:w-[180px] hover:scale-90"
+          className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90"
         >
           <span>Comparer les plans</span>
 

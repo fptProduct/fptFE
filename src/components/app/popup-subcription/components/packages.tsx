@@ -85,7 +85,9 @@ const Packages = ({
         {features.map((feature, index) => (
           <div key={index} className="flex items-center gap-3">
             <img src="/assets/check-icon.svg" alt="check-icon" />
-            <span className="text-sm font-medium text-white">{feature}</span>
+            <span className="text-sm font-medium leading-[120%] tracking-[-4.5%] text-white">
+              {feature}
+            </span>
           </div>
         ))}
       </div>

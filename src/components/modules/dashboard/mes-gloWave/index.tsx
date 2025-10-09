@@ -40,6 +40,7 @@ import {
   GlowaveTemplates,
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
+import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -94,8 +95,9 @@ const MesGloWare = () => {
   const [currentPageTemplates, setCurrentPageTemplates] = useState(1);
   const [totalPagesTemplates, setTotalPagesTemplates] = useState(0);
 
-  const { totalGlowave, usedGlowave, getPlanDisplayName } =
+  const { totalGlowave, usedGlowave, getPlanDisplayName, fetchMembership } =
     useMembershipStore();
+  const { isUser } = useFieldDisabled({});
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const location = useLocation();
@@ -198,6 +200,7 @@ const MesGloWare = () => {
           fetchGlowaveTemplates(value, 1);
         }
       }, 400),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeTab],
   );
 
@@ -212,7 +215,13 @@ const MesGloWare = () => {
       setCurrentPageTemplates(1);
       fetchGlowaveTemplates("", 1);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
+
+  React.useEffect(() => {
+    fetchMembership();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Delete Glowave
   const onDeleteSelected = async () => {
@@ -286,6 +295,7 @@ const MesGloWare = () => {
     });
     setActiveTab(tab);
     setSelectedItems([]);
+    fetchMembership();
   };
 
   const handleSelectAll = () => {
@@ -361,6 +371,7 @@ const MesGloWare = () => {
             <CommonButton
               variant="primary"
               className="z-40"
+              disabled={isUser}
               onClick={() => setIsSelectPopupOpen(true)}
             >
               <img src={Plus} width={12} height={12} />

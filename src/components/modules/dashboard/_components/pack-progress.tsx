@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
 interface PackProgressProps {
   packageName: string | null;
@@ -10,8 +11,10 @@ interface PackProgressProps {
 }
 
 const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
-  // const percentage = (current / total) * 100;
   const navigate = useNavigate();
+  const { user } = useUserStores();
+
+  const isDisabled = Boolean(user?.isInMembershipTeam && !user?.isMembership);
 
   return (
     <div
@@ -35,14 +38,17 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
       </div> */}
       <div className="mb-[6px] flex items-center justify-center">
         <p className="text-sm font-medium text-LavenderMist">
-          {/* {planName} · {gloWaveCount} GloWave */} {packageName} · {total}{" "}
-          GloWave
+          {packageName} · {total} GloWave
         </p>
       </div>
 
       <button
-        className="button-sidebar card-border-4 w-full gap-[2px] rounded-xl px-[30px] py-[6px] text-xs font-medium text-lavenderGray transition-all duration-200 flex-center hover:scale-[1.01] hover:bg-lavenderGray/10 hover:shadow-md"
+        className={cn(
+          "button-sidebar card-border-4 w-full gap-[2px] rounded-xl px-[30px] py-[6px] text-xs font-medium text-lavenderGray transition-all duration-200 flex-center hover:scale-[1.01] hover:bg-lavenderGray/10 hover:shadow-md",
+          isDisabled ? "cursor-not-allowed opacity-50" : "",
+        )}
         onClick={() => navigate(`${RouteNames.Billing}?tab=subscription`)}
+        disabled={isDisabled}
       >
         <img src="/assets/arrow-circle-up.svg" alt="" />
         Upgrade

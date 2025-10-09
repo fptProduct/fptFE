@@ -22,6 +22,7 @@ interface SelectColorProps {
   onWidgetBgColorChange?: (color: string) => void;
   themeColorValue: string;
   iconColorValue: string;
+  disabled?: boolean;
 }
 
 const SelectColor = ({
@@ -32,6 +33,7 @@ const SelectColor = ({
   onWidgetBgColorChange,
   themeColorValue,
   iconColorValue,
+  disabled = false,
 }: SelectColorProps) => {
   const [themeColor, setThemeColor] = useState(themeColorValue);
   const [iconColor, setIconColor] = useState(iconColorValue);
@@ -65,7 +67,12 @@ const SelectColor = ({
   };
 
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:justify-between">
+    <div
+      className={cn(
+        "flex flex-col gap-6 md:flex-row md:justify-between",
+        disabled && "cursor-not-allowed opacity-50",
+      )}
+    >
       {/* Background */}
       <div className="flex flex-col gap-1">
         <p className="text-base font-medium">Theme Color</p>
@@ -78,9 +85,11 @@ const SelectColor = ({
                 selectedBgColor === color
                   ? "border-blueViolet"
                   : "border-transparent",
+                disabled && "cursor-not-allowed opacity-50",
               )}
               style={{ backgroundColor: color }}
-              onClick={() => onBgColorChange(color)}
+              onClick={() => !disabled && onBgColorChange(color)}
+              disabled={disabled}
             />
           ))}
         </div>
@@ -103,6 +112,8 @@ const SelectColor = ({
                 type="text"
                 className="h-[38px] w-full min-w-[120px] max-w-[132px] text-center"
                 error={error?.message}
+                disabled={disabled}
+                isShowClear={!disabled}
                 onChange={(e) => {
                   field.onChange(e);
                   setThemeColorAndUpdateManifest(e.target.value);
@@ -130,6 +141,8 @@ const SelectColor = ({
                 type="text"
                 className="h-[38px] w-full min-w-[120px] max-w-[132px] text-center"
                 error={error?.message}
+                disabled={disabled}
+                isShowClear={!disabled}
                 onChange={(e) => {
                   field.onChange(e);
                   setIconColor(e.target.value);

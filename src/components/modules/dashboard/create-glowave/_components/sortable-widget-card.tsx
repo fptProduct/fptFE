@@ -18,6 +18,7 @@ interface SortableWidgetCardProps {
     url: string;
     image: string;
   }) => void;
+  disabled?: boolean;
 }
 
 export default function SortableWidgetCard({
@@ -25,6 +26,7 @@ export default function SortableWidgetCard({
   widget,
   onDelete,
   onEdit,
+  disabled = false,
 }: SortableWidgetCardProps) {
   const {
     attributes,
@@ -45,11 +47,16 @@ export default function SortableWidgetCard({
     <div
       ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
-      className={`cursor-grab active:cursor-grabbing ${isDragging ? "shadow-lg" : ""}`}
+      {...(disabled ? {} : attributes)}
+      {...(disabled ? {} : listeners)}
+      className={`${disabled ? "cursor-not-allowed opacity-50" : "cursor-grab active:cursor-grabbing"} ${isDragging ? "shadow-lg" : ""}`}
     >
-      <SavedWidgetCard widget={widget} onDelete={onDelete} onEdit={onEdit} />
+      <SavedWidgetCard
+        widget={widget}
+        onDelete={disabled ? undefined : onDelete}
+        onEdit={disabled ? undefined : onEdit}
+        disabled={disabled}
+      />
     </div>
   );
 }
