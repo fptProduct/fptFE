@@ -346,7 +346,7 @@ const MesGloWare = () => {
           <div className="flex items-center gap-3">
             {/* register member */}
             <DropdownMenu modal={false}>
-              <DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild>
                 <CommonButton variant="secondary" className="hidden md:block">
                   <img src={Logo} alt="Logo" className="size-4" />
                   <p>restanst: {remaining}</p>
