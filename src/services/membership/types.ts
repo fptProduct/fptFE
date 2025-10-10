@@ -77,3 +77,12 @@ export type MembershipOverviewResponse = {
     createdAt: string;
   };
 };
+
+// cancel membership
+export type CancelMembershipResponse = {
+  status: number;
+  message: string;
+  payload: {
+    id: string;
+  };
+};
