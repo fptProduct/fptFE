@@ -256,7 +256,10 @@ const OptionsPopup = ({
           {glowaveIdFormat && (
             <button
               className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
-              onClick={() => navigator.clipboard.writeText(glowaveIdFormat)}
+              onClick={() => {
+                navigator.clipboard.writeText(glowaveIdFormat);
+                toast.success("ID copié");
+              }}
             >
               <img src={Save} alt="" className="size-4" />
               <span className="text-sm text-white">{glowaveIdFormat}</span>

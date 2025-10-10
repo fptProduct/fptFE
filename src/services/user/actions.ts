@@ -10,6 +10,8 @@ import {
   DeleteUserResponse,
   GetNotificationRequest,
   GetNotificationResponse,
+  GetReferralRequest,
+  GetReferralResponse,
   GetWalletResponse,
   IUserResponse,
   IUserUpdate,
@@ -92,6 +94,16 @@ export const UserActions = {
 
   GetWallet: async () => {
     const res = await axios.get<GetWalletResponse>(UserEndPoints.GetWallet);
+    return res.data;
+  },
+
+  GetReferrals: async (data: GetReferralRequest) => {
+    const res = await axios.get<GetReferralResponse>(
+      UserEndPoints.GetReferrals,
+      {
+        params: data,
+      },
+    );
     return res.data;
   },
 };

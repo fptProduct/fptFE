@@ -11,7 +11,7 @@ import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { RouteNames } from "@/services/app/route-names";
 import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
-import ButtonAction from "../_components/button-action";
+// import ButtonAction from "../_components/button-action";
 import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
@@ -141,7 +141,7 @@ const NotificationsPage = () => {
             )}
           />
 
-          <ButtonAction
+          {/* <ButtonAction
             className="size-[38px]"
             icon={
               <AppIcon
@@ -150,7 +150,7 @@ const NotificationsPage = () => {
                 height={14}
               />
             }
-          />
+          /> */}
         </form>
         {role === USER_ROLES.SUPER_ADMIN ? (
           <div className="mt-[30px] w-full">

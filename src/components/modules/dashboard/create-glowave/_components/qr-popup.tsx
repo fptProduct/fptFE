@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import toast from "react-hot-toast";
 import { QRCode } from "react-qrcode-logo";
 
 import AppIcon from "@/components/app/app-icon";
@@ -15,12 +16,14 @@ interface ExchangePopupProps {
   className?: string;
   classNameClose?: string;
   onClose: () => void;
+  isDisabled?: boolean;
 }
 const QrPopup = ({
   id,
   className = "",
   classNameClose = "",
   onClose,
+  isDisabled,
 }: ExchangePopupProps) => {
   const qrRef = useRef<HTMLDivElement>(null);
 
@@ -65,7 +68,14 @@ const QrPopup = ({
           />
         </div>
 
-        <CommonButton variant="primary">
+        <CommonButton
+          variant="primary"
+          onClick={() => {
+            navigator.clipboard.writeText(`${URL_QR}/info/${id}`);
+            toast.success("Lien copié");
+          }}
+          disabled={isDisabled}
+        >
           <AppIcon src="/assets/share-icon.svg#id" />
           <p className="text-base font-medium">Partagez</p>
         </CommonButton>

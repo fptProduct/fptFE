@@ -282,7 +282,7 @@ const IphoneLayout = ({
 
         {/* Exchange Popup - Positioned over the entire iPhone frame */}
         {isExchangePopupOpen && (
-          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-full w-[256px] items-center justify-center">
+          <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[513px] w-[256px] items-center justify-center">
             <ExchangePopup
               onClose={() => setIsExchangePopupOpen(false)}
               disabled={true}
@@ -306,6 +306,7 @@ const IphoneLayout = ({
               onClose={() => setIsQrPopup(false)}
               className="h-full w-full !bg-transparent"
               id={id}
+              isDisabled={true}
             />
           </div>
         )}
