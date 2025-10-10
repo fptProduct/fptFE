@@ -1,9 +1,16 @@
+import { useState } from "react";
+import toast from "react-hot-toast";
+
 import Packages from "@/components/app/popup-subcription/components/packages";
 import TableBenefitPackages from "@/components/app/popup-subcription/components/table-benefit-packages";
+import { Loading } from "@/components/common/loading";
 import TitleCommon from "@/components/common/title";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
+import useHandleError from "@/hooks/use-handle-error";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { MembershipActions } from "@/services/membership/actions";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
@@ -34,6 +41,11 @@ const SubscriptionPricing = ({
 }: SubscriptionPricingCopyProps) => {
   const { user } = useUserStores();
   const { getMembershipType, getCurrentPackage } = useMembershipStore();
+  const [isCancelling, setIsCancelling] = useState(false);
+  const handleError = useHandleError();
+
+  // Use lock scroll hook to prevent scrolling when loading
+  useLockScroll(isCancelling);
 
   const currentPlan = getMembershipType();
   const currentPackage = getCurrentPackage();
@@ -42,6 +54,19 @@ const SubscriptionPricing = ({
     if (currentPackage === "free") return plan === "free";
     const period = activeTab === "Monthly" ? "monthly" : "yearly";
     return currentPackage === `${plan}-${period}`;
+  };
+
+  const handleCancelMembership = async () => {
+    setIsCancelling(true);
+
+    try {
+      await MembershipActions.CancelMembership();
+      toast.success("Abonnement résilié avec succès!");
+    } catch (err: any) {
+      handleError(err);
+    } finally {
+      setIsCancelling(false);
+    }
   };
   const hasMembership = Boolean(user?.isMembership);
 
@@ -91,6 +116,15 @@ const SubscriptionPricing = ({
 
   return (
     <>
+      {/* Loading overlay and popup */}
+      {isCancelling && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+          <div className="rounded-lg p-8 text-center">
+            <Loading className="mb-4" />
+          </div>
+        </div>
+      )}
+
       {!user?.isMembership && (
         <div className="my-[30px] pt-10">
           <TitleCommon
@@ -232,7 +266,13 @@ const SubscriptionPricing = ({
       {/*Button delete package */}
       {user?.isMembership && (
         <div className="pb-16 flex-center lg:pb-0">
-          <button className="my-6 rounded-xl border bg-crimsonRed px-[20px] py-2 text-sm font-medium text-blackViolet">
+          <button
+            className={`my-6 rounded-xl border bg-crimsonRed px-[20px] py-2 text-sm font-medium text-blackViolet ${
+              isCancelling ? "cursor-not-allowed opacity-50" : ""
+            }`}
+            onClick={handleCancelMembership}
+            disabled={isCancelling}
+          >
             Résiliez votre abonnement
           </button>
         </div>

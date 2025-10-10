@@ -3,4 +3,5 @@ export const MembershipEndPoints = {
   GetMembership: "/client/memberships/overview",
   PreviewChange: "/client/memberships/change",
   UpdateMembership: "/client/memberships/change",
+  CancelMembership: "/client/memberships/cancel",
 };
