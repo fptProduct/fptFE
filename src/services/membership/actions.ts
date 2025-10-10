@@ -38,4 +38,13 @@ export const MembershipActions = {
     );
     return res.data;
   },
+
+  // Update membership
+  UpdateMembership: async (data: PreviewChangeMembershipRequest) => {
+    const res = await axios.post<MembershipResponse>(
+      MembershipEndPoints.UpdateMembership,
+      data,
+    );
+    return res.data;
+  },
 };
