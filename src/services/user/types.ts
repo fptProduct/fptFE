@@ -155,3 +155,22 @@ export type GetWalletResponse = {
     wallet: number;
   };
 };
+
+// get referral
+export type ReferralItem = {
+  _id: string;
+  email: string;
+  isPaid: boolean;
+};
+export type GetReferralRequest = {
+  limit: number;
+  page: number;
+};
+export type GetReferralResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: ReferralItem[];
+    total: number;
+  };
+};

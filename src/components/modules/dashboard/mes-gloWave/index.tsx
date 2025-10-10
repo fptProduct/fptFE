@@ -26,7 +26,7 @@ import {
 
 import Delete from "@/assets/Delete.svg";
 import Dilicate from "@/assets/Dulicate.svg";
-import Filter from "@/assets/filter-icon.svg";
+// import Filter from "@/assets/filter-icon.svg";
 import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useHandleError from "@/hooks/use-handle-error";
@@ -468,10 +468,10 @@ const MesGloWare = () => {
                   />
                 )}
               />
-              <ButtonAction
+              {/* <ButtonAction
                 icon={<img src={Filter} width={14} height={14} />}
                 className="size-9"
-              />
+              /> */}
             </div>
           </div>
           {/* Action buttons */}

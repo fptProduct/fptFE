@@ -108,11 +108,12 @@ const PreviewLayout = ({
               <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
             </button>
             {isQrPopup && (
-              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-[550px] w-[276px] rounded-2xl">
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-max w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsQrPopup(false)}
                   className="h-full w-full !bg-transparent"
                   id={id}
+                  isDisabled={true}
                 />
               </div>
             )}
@@ -274,7 +275,7 @@ const PreviewLayout = ({
         )}
       </div>
       {isExchangePopupOpen && (
-        <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center sm:top-[100px]">
+        <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[513px] w-[276px] items-center justify-center sm:top-[100px]">
           <ExchangePopup
             onClose={() => setIsExchangePopupOpen(false)}
             disabled={true}

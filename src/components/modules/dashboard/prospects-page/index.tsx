@@ -389,7 +389,7 @@ const ProspectsPage = () => {
               disabled={selectedItems.length === 0}
             />
 
-            <ButtonAction
+            {/* <ButtonAction
               icon={
                 <AppIcon
                   src="/assets/share-icon.svg#id"
@@ -398,7 +398,7 @@ const ProspectsPage = () => {
                 />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
+            /> */}
           </div>
         </div>
         <Table className="hidden bg-blackViolet xl:table">

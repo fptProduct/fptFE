@@ -22,7 +22,7 @@ const WalletCard = () => {
     };
 
     fetchWallet();
-  });
+  }, []);
   return (
     <CardNotification className="my-[30px] p-3" shadow>
       {/* Header */}
