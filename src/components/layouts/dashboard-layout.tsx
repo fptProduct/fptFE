@@ -10,9 +10,9 @@ import { useUserStores } from "@/services/user/stores";
 
 import PopupProfile from "../app/popup-profile";
 import PopupRecommended from "../app/popup-recommended";
+import PopupSubscription from "../app/popup-subcription";
 import SideBar from "../modules/dashboard/_components/sidebar";
 import SidebarIphone from "../modules/dashboard/_components/sidebar-mobile";
-import DumbPage from "../modules/dumb-page";
 import HeaderSignIn from "../modules/sign-in/_components/basic-profile/header-sign-in";
 import PopupBasicProfile, {
   BasicProfileFormValues,
@@ -146,7 +146,7 @@ const DashboardLayout = () => {
                   !user.isMembership &&
                   !user.isInMembershipTeam)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
-                  <DumbPage onComplete={handleSubscriptionComplete} />
+                  <PopupSubscription onComplete={handleSubscriptionComplete} />
                 </div>
               )}
 

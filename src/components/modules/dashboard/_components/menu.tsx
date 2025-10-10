@@ -2,12 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import Choice from "@/components/app/popup-gen-me/components/choice";
-import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
-import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
@@ -105,8 +103,6 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   const { totalGlowave, fetchMembership, getPlanDisplayName } =
     useMembershipStore();
   const [isShowSubscription, setIsShowSubscription] = useState(false);
-  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
-  const [memberCount, setMemberCount] = useState(1);
 
   const navigate = useNavigate();
 
@@ -132,11 +128,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
       <div className="border"></div>
 
       <div className="mb-16 p-4">
-        <PackProgress
-          packageName={getPlanDisplayName()}
-          total={totalGlowave}
-          // onManage={() => setIsShowSubscription(true)}
-        />
+        <PackProgress packageName={getPlanDisplayName()} total={totalGlowave} />
 
         <div className="py-4">
           <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
@@ -226,14 +218,6 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
                   <p>Modification du pack</p>
                   <CloseButton onClose={() => setIsShowSubscription(false)} />
                 </div>
-                <SubscriptionPricing
-                  setCheck={() => setIsShowSubscription(false)}
-                  pricingPlan={pricingPlan}
-                  setPricingPlan={setPricingPlan}
-                  memberCount={memberCount}
-                  setMemberCount={setMemberCount}
-                  className=""
-                />
               </div>
             </div>
           </div>

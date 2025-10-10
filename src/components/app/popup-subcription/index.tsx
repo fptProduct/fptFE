@@ -1,46 +1,68 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import "./components/payment.js";
+import SubscriptionCheckout from "@/components/app/popup-subcription/components/subscription-checkout";
+import SubscriptionPricing, {
+  PlanType,
+  TabType,
+} from "@/components/app/popup-subcription/components/subscription-pricing";
 
-import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
-
-// import SubscriptionCheckout from "./components/subscriptionCheckout";
-import SubscriptionPricing from "./components/subscriptionPricing";
+import { RouteNames } from "@/services/app/route-names";
 
 interface PopupSubscriptionProps {
   onComplete?: () => void;
 }
 
 const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
-  // const [check, setCheck] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabType>("Monthly");
+  const [check, setCheck] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<PlanType>("premium");
+  const navigate = useNavigate();
 
-  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
-  const [memberCount, setMemberCount] = useState(1);
+  const getMonthlyPrice = (plan: PlanType) => {
+    if (plan === "free") return 0;
+    if (plan === "basic") return 4.95;
+    return 8.95;
+  };
 
-  // const monthlyPrice = 9.9;
-  // const annualPrice = monthlyPrice * 10 * memberCount;
-  // const currentPrice = pricingPlan ? annualPrice : monthlyPrice * memberCount;
+  const getAnnualTotal = (plan: PlanType) => {
+    if (plan === "free") return 0;
+    if (plan === "basic") return 49.5;
+    return 89.5;
+  };
+
+  const currentPrice =
+    activeTab === "Annually"
+      ? getAnnualTotal(selectedPlan)
+      : getMonthlyPrice(selectedPlan);
 
   return (
     <>
-      {/* {check ? (
-        <SubscriptionCheckout
-          pricingPlan={pricingPlan}
-          currentPrice={currentPrice}
-          onComplete={onComplete}
+      {!check ? (
+        <SubscriptionPricing
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          onSelectPlan={(plan) => {
+            if (plan === "free") {
+              navigate(RouteNames.DashBoard);
+              onComplete?.();
+              return;
+            }
+            setSelectedPlan(plan);
+            setCheck(true);
+          }}
         />
-      ) : ( */}
-      <SubscriptionPricing
-        title="Choisir un abonnement"
-        // setCheck={setCheck}
-        pricingPlan={pricingPlan}
-        setPricingPlan={setPricingPlan}
-        memberCount={memberCount}
-        setMemberCount={setMemberCount}
-        description="Commencez l'aventure GloWave"
-        onComplete={onComplete}
-      />
-      {/* )} */}
+      ) : (
+        <SubscriptionCheckout
+          pricingPlan={activeTab === "Annually"}
+          currentPrice={currentPrice}
+          selectedPlan={selectedPlan}
+          onSuccess={() => {
+            navigate(RouteNames.DashBoard);
+            onComplete?.();
+          }}
+        />
+      )}
     </>
   );
 };

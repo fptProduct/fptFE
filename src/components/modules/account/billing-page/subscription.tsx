@@ -1,6 +1,6 @@
 // import { useState } from "react";
 
-import DumbPage from "../../dumb-page";
+import PopupSubscription from "@/components/app/popup-subcription";
 
 // import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
 
@@ -12,7 +12,7 @@ const Subscription = () => {
 
   return (
     <div>
-      <DumbPage />
+      <PopupSubscription />
       {/* <SubscriptionPricing
         pricingPlan={pricingPlan}
         setPricingPlan={setPricingPlan}

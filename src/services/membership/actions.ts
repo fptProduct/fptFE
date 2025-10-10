@@ -5,6 +5,8 @@ import {
   MembershipOverviewResponse,
   MembershipRequest,
   MembershipResponse,
+  PreviewChangeMembershipRequest,
+  PreviewChangeMembershipResponse,
 } from "./types";
 
 export const MembershipActions = {
@@ -19,6 +21,20 @@ export const MembershipActions = {
   GetMembership: async () => {
     const res = await axios.get<MembershipOverviewResponse>(
       MembershipEndPoints.GetMembership,
+    );
+    return res.data;
+  },
+
+  // Preview change membership
+  PreviewChangeMembership: async (params: PreviewChangeMembershipRequest) => {
+    const res = await axios.get<PreviewChangeMembershipResponse>(
+      MembershipEndPoints.PreviewChange,
+      {
+        params: {
+          newPriceId: params.newPriceId,
+          newQuantity: params.newQuantity,
+        },
+      },
     );
     return res.data;
   },

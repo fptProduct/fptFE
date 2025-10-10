@@ -31,6 +31,28 @@ export type PlanConfig = {
   displayPrice: string;
 };
 
+// preview change membership
+export type PreviewChangeMembershipRequest = {
+  newPriceId: PriceId;
+  newQuantity: number;
+};
+
+export type PreviewChangeProration = {
+  description: string;
+  amount: number;
+};
+
+export type PreviewChangeMembershipResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: {
+    currency: string;
+    total: number;
+    prorations: PreviewChangeProration[];
+  };
+};
+
 // get membership
 export type MembershipOverviewResponse = {
   status: number;
