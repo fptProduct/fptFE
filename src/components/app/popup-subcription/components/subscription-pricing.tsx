@@ -1,9 +1,16 @@
+import { useState } from "react";
+import toast from "react-hot-toast";
+
 import Packages from "@/components/app/popup-subcription/components/packages";
 import TableBenefitPackages from "@/components/app/popup-subcription/components/table-benefit-packages";
+import { Loading } from "@/components/common/loading";
 import TitleCommon from "@/components/common/title";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
+import useHandleError from "@/hooks/use-handle-error";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { MembershipActions } from "@/services/membership/actions";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
@@ -34,6 +41,11 @@ const SubscriptionPricing = ({
 }: SubscriptionPricingCopyProps) => {
   const { user } = useUserStores();
   const { getMembershipType, getCurrentPackage } = useMembershipStore();
+  const [isCancelling, setIsCancelling] = useState(false);
+  const handleError = useHandleError();
+
+  // Use lock scroll hook to prevent scrolling when loading
+  useLockScroll(isCancelling);
 
   const currentPlan = getMembershipType();
   const currentPackage = getCurrentPackage();
@@ -42,6 +54,19 @@ const SubscriptionPricing = ({
     if (currentPackage === "free") return plan === "free";
     const period = activeTab === "Monthly" ? "monthly" : "yearly";
     return currentPackage === `${plan}-${period}`;
+  };
+
+  const handleCancelMembership = async () => {
+    setIsCancelling(true);
+
+    try {
+      await MembershipActions.CancelMembership();
+      toast.success("Abonnement résilié avec succès!");
+    } catch (err: any) {
+      handleError(err);
+    } finally {
+      setIsCancelling(false);
+    }
   };
   const hasMembership = Boolean(user?.isMembership);
 
@@ -91,21 +116,37 @@ const SubscriptionPricing = ({
 
   return (
     <>
-      <div className="py-[30px]">
-        <TitleCommon
-          title="Choisir un abonnement"
-          width={200}
-          className="w-[200px]m:w-[400px] mx-auto text-center text-[48px] font-bold leading-[52px]"
-        />
-        <p className="mt-[10px] text-center text-sm font-medium text-lavenderGray">
-          Commencez l’aventure GloWave
-        </p>
-      </div>
+      {/* Loading overlay and popup */}
+      {isCancelling && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+          <div className="rounded-lg p-8 text-center">
+            <Loading className="mb-4" />
+          </div>
+        </div>
+      )}
+
+      {!user?.isMembership && (
+        <div className="my-[30px] pt-10">
+          <TitleCommon
+            title="Choisir un abonnement"
+            width={200}
+            className="w-[200px]m:w-[400px] mx-auto text-center text-[48px] font-bold leading-[52px]"
+          />
+          <p className="mt-[10px] text-center text-sm font-medium text-lavenderGray">
+            Commencez l’aventure GloWave
+          </p>
+        </div>
+      )}
       <p className="pb-3 text-center text-xs font-semibold text-lavenderGray">
         Prix hors taxes
       </p>
       {/* button navigate */}
-      <div className="mx-auto mb-[85px] flex h-[42px] w-[295px] items-center gap-1 rounded-full border-2 border-lightGray p-1">
+      <div
+        className={cn(
+          "mx-auto flex h-[42px] w-[295px] items-center gap-1 rounded-full border-2 border-lightGray p-1",
+          !user?.isMembership ? "mb-[42px] xl:mb-[85px]" : "mb-[42px]",
+        )}
+      >
         {tabs.map((tab) => (
           <ButtonNavigate
             key={tab.id}
@@ -119,8 +160,8 @@ const SubscriptionPricing = ({
       </div>
 
       <div className="relative">
-        <div className="color-darkviolet pointer-events-none absolute -top-8 left-1/2 z-0 mx-auto h-[305px] w-[1024px] -translate-x-1/2 rounded-full blur-[150px]"></div>
-        <div className="mx-auto grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="color-darkviolet pointer-events-none absolute -top-8 left-1/2 z-0 mx-auto h-[305px] w-full -translate-x-1/2 rounded-full blur-[150px]"></div>
+        <div className="mx-auto grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {/* Packages Free */}
           <Packages
             title="Free"
@@ -161,9 +202,9 @@ const SubscriptionPricing = ({
           {/* Packages Premium */}
           <div
             className={cn(
-              "banner-gradient mt-12 flex h-[650px] flex-1 flex-col rounded-[26px] bg-red-500 p-[2px] lg:mt-0",
+              "banner-gradient flex h-[650px] flex-1 flex-col rounded-[26px] bg-red-500 p-[2px]",
               {
-                "h-[700px] -translate-y-12": !user?.isMembership,
+                "mt-12 h-[700px] -translate-y-12 xl:mt-0": !user?.isMembership,
               },
             )}
           >
@@ -224,31 +265,41 @@ const SubscriptionPricing = ({
 
       {/*Button delete package */}
       {user?.isMembership && (
-        <div className="flex-center">
-          <button className="mt-6 rounded-xl border bg-crimsonRed px-[20px] py-2 text-sm font-medium text-blackViolet">
+        <div className="pb-16 flex-center lg:pb-0">
+          <button
+            className={`my-6 rounded-xl border bg-crimsonRed px-[20px] py-2 text-sm font-medium text-blackViolet ${
+              isCancelling ? "cursor-not-allowed opacity-50" : ""
+            }`}
+            onClick={handleCancelMembership}
+            disabled={isCancelling}
+          >
             Résiliez votre abonnement
           </button>
         </div>
       )}
-      {/* Button contact us */}
-      <div className="flex justify-center">
-        <button
-          onClick={scrollToSection}
-          className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90"
-        >
-          <span>Comparer les plans</span>
+      {!user?.isMembership && (
+        // Button contact us
+        <>
+          <div className="flex justify-center">
+            <button
+              onClick={scrollToSection}
+              className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90"
+            >
+              <span>Comparer les plans</span>
 
-          <img
-            src="/assets/arrow-button-icon.svg"
-            alt="Arrow icon"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 transform transition-all duration-300 group-hover:hidden group-hover:opacity-0"
-          />
-        </button>
-      </div>
+              <img
+                src="/assets/arrow-button-icon.svg"
+                alt="Arrow icon"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 transform transition-all duration-300 group-hover:hidden group-hover:opacity-0"
+              />
+            </button>
+          </div>
 
-      <div id="benefitPackages">
-        <TableBenefitPackages />
-      </div>
+          <div id="benefitPackages">
+            <TableBenefitPackages />
+          </div>
+        </>
+      )}
     </>
   );
 };

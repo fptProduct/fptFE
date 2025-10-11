@@ -2,6 +2,7 @@ import axios from "@/lib/axios";
 
 import { MembershipEndPoints } from "./constants";
 import {
+  CancelMembershipResponse,
   MembershipOverviewResponse,
   MembershipRequest,
   MembershipResponse,
@@ -35,6 +36,23 @@ export const MembershipActions = {
           newQuantity: params.newQuantity,
         },
       },
+    );
+    return res.data;
+  },
+
+  // Update membership
+  UpdateMembership: async (data: PreviewChangeMembershipRequest) => {
+    const res = await axios.post<MembershipResponse>(
+      MembershipEndPoints.UpdateMembership,
+      data,
+    );
+    return res.data;
+  },
+
+  // Cancel membership
+  CancelMembership: async () => {
+    const res = await axios.post<CancelMembershipResponse>(
+      MembershipEndPoints.CancelMembership,
     );
     return res.data;
   },

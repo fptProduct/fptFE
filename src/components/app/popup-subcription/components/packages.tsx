@@ -36,16 +36,16 @@ const Packages = ({
         className,
       )}
     >
-      <div className="p-6">
-        <div className="flex items-center justify-between">
+      <div className="p-6 xl:p-4 2xl:p-6">
+        <div className="flex flex-wrap items-center justify-between">
           <h3 className="text-[28px] font-bold text-white xl:text-3xl">
             {title}
           </h3>
           {badge && (
-            <button className="flex items-center gap-[2px] rounded-full border-2 border-lightPurple bg-shadowPurple px-2 py-[6px] text-sm font-normal">
+            <div className="flex items-center gap-[2px] rounded-full border-2 border-lightPurple bg-shadowPurple px-2 py-[6px] text-sm font-normal">
               <img src="/assets/check-percent-icon.svg" alt="percent-icon" />
               <span className="gradient-text text-sm font-medium">{badge}</span>
-            </button>
+            </div>
           )}
         </div>
         <div className="flex items-end gap-[6px] pt-3">
@@ -81,7 +81,7 @@ const Packages = ({
 
       <div className="fading-line"></div>
 
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-4 2xl:p-6">
         {features.map((feature, index) => (
           <div key={index} className="flex items-center gap-3">
             <img src="/assets/check-icon.svg" alt="check-icon" />
