@@ -1,5 +1,6 @@
 import { deleteToken, getToken } from "firebase/messaging";
 
+// import { onMessage } from "firebase/messaging";
 import { messaging } from "./firebase";
 
 export async function requestPermission() {
@@ -24,16 +25,13 @@ export async function requestPermission() {
 }
 
 // Foreground message listener
-export function listenForegroundMessages() {
-  // Custom foreground notifications are disabled.
-  // If needed later, re-enable onMessage and show Notification here.
-  // onMessage(messaging, (payload) => {
-  //   console.log("Foreground message:", payload);
-  //   new Notification(payload.notification?.title ?? "New Message", {
-  //     body: payload.notification?.body,
-  //   });
-  // });
-}
+// export function listenFCM() {
+//   // Custom foreground notifications are disabled.
+//   // If needed later, re-enable onMessage and show Notification here.
+//   onMessage(messaging, (payload) => {
+//     console.log(" FCM foreground:", payload);
+//   });
+// }
 
 export async function removeFcmToken() {
   try {

@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { listenForegroundMessages, requestPermission } from "@/fcm";
+import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
 import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
+import { RouteNames } from "@/services/app/route-names";
 import { useAppStore } from "@/services/app/stores";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { UserActions } from "@/services/user/actions";
@@ -15,6 +16,7 @@ import { delay } from "@/utils";
 function InitLayout({ children }: { children: React.ReactNode }) {
   const [searchParams] = useSearchParams();
   const handleError = useHandleError();
+  const navigate = useNavigate();
 
   const { status } = useAppStore();
 
@@ -27,7 +29,6 @@ function InitLayout({ children }: { children: React.ReactNode }) {
       await delay(1000);
 
       // create FCM
-
       if (accessToken) {
         setAxiosToken(accessToken);
         const fcmToken = await requestPermission();
@@ -39,7 +40,7 @@ function InitLayout({ children }: { children: React.ReactNode }) {
             handleError(error);
           }
         }
-        listenForegroundMessages();
+        // listenFCM();
 
         UserActions.GetMe()
           .then((r) => UserActions.setState({ user: r.payload }))
@@ -60,7 +61,46 @@ function InitLayout({ children }: { children: React.ReactNode }) {
     init();
     initSocket();
 
+    const handleMessage = (event: MessageEvent) => {
+      const { glowaveId, type } = event.data || {};
+
+      if (glowaveId && type) {
+        switch (type) {
+          case "GLOWAVE_NEWS": {
+            navigate(RouteNames.Info.replace(":id", glowaveId as string));
+            break;
+          }
+          case "SYSTEM_NEWS": {
+            navigate(RouteNames.DashBoard);
+            break;
+          }
+          case "NEW_EXCHANGE": {
+            navigate(
+              `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
+            );
+            break;
+          }
+          case "NEW_FOLLOWER": {
+            navigate(
+              `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
+            );
+            break;
+          }
+          case "REFERAL_REWARD": {
+            navigate(RouteNames.DashBoard);
+            break;
+          }
+          default:
+            navigate(RouteNames.DashBoard);
+            break;
+        }
+      }
+    };
+
+    navigator.serviceWorker.addEventListener("message", handleMessage);
+
     return () => {
+      navigator.serviceWorker.removeEventListener("message", handleMessage);
       disconnectSocket();
     };
   }, []);
