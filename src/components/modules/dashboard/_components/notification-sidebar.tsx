@@ -161,10 +161,10 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
               Aucune notification.
             </p>
           )}
-          {notifications.map((item) => (
+          {notifications.map((item, index) => (
             <DropdownMenuItem
               className="flex w-full cursor-pointer hover:bg-lavenderGray/10"
-              key={item._id}
+              key={index}
               onClick={() => {
                 onReadNotification(
                   item.isRead,

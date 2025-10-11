@@ -24,7 +24,7 @@ const getTrendColor = (trend: Trend) => {
     case "DOWN":
       return "danger";
     default:
-      return "warning";
+      return "default";
   }
 };
 
@@ -170,7 +170,7 @@ const DashboardPage = () => {
             subtitle="Litres économisés"
             value={130}
             change={233.33}
-            color="warning"
+            color="default"
             chartData={[
               { date: "2025-01-20", value: 180 },
               { date: "2025-01-21", value: 195 },
@@ -189,7 +189,7 @@ const DashboardPage = () => {
             subtitle="Euros économisés"
             value={130}
             change={233.33}
-            color="warning"
+            color="default"
             chartData={[
               { date: "2025-01-20", value: 180 },
               { date: "2025-01-21", value: 195 },

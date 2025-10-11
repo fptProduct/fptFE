@@ -21,34 +21,31 @@ firebase.initializeApp({
 // Initialize Firebase Messaging
 const messaging = firebase.messaging();
 
-// Handle background messages
-// messaging.onBackgroundMessage((payload) => {
-//   console.log("Background message received: ", payload);
+messaging.onBackgroundMessage((payload) => {
+  const { notificationId, type, title, body, sendData } = payload.data;
 
-//   const notificationTitle = payload.notification?.title || "Background Message";
-//   const notificationOptions = {
-//     body: payload.notification?.body,
-//     icon: "/assets/facebook-icon.svg",
-//   };
-
-//   self.registration.showNotification(notificationTitle, notificationOptions);
-// });
+  self.registration.showNotification(title, {
+    body,
+    data: { notificationId, type, sendData },
+  });
+});
 
 // Focus client when notification is clicked
 self.addEventListener("notificationclick", (event) => {
-  const urlToOpen = "/";
   event.notification.close();
+
+  const { sendData, type } = event.notification.data || {};
+
+  const glowaveId = JSON.parse(sendData).glowave;
+
   event.waitUntil(
-    self.clients
+    clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
-        for (const client of clientList) {
-          if (client.url.includes(urlToOpen) && "focus" in client) {
-            return client.focus();
-          }
-        }
-        if (self.clients.openWindow) {
-          return self.clients.openWindow(urlToOpen);
+        if (clientList.length > 0) {
+          const client = clientList[0];
+          client.focus();
+          client.postMessage({ glowaveId, type });
         }
       }),
   );
