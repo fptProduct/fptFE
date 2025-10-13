@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { requestPermission } from "@/fcm";
-import useHandleError from "@/hooks/use-handle-error";
+// import useHandleError from "@/hooks/use-handle-error";
 import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
@@ -15,7 +15,7 @@ import { delay } from "@/utils";
 
 function InitLayout({ children }: { children: React.ReactNode }) {
   const [searchParams] = useSearchParams();
-  const handleError = useHandleError();
+  // const handleError = useHandleError();
   const navigate = useNavigate();
 
   const { status } = useAppStore();
@@ -36,8 +36,9 @@ function InitLayout({ children }: { children: React.ReactNode }) {
         if (fcmToken) {
           try {
             await MessageTopicActions.SubscribeMessageTopic(fcmToken);
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
           } catch (error) {
-            handleError(error);
+            // handleError(error);
           }
         }
         // listenFCM();
