@@ -419,3 +419,12 @@ export type CreateExchangeResponse = {
     createdAt: string;
   };
 };
+
+//share glowave
+export type ShareGlowaveResponse = {
+  status: number;
+  message: string;
+  payload: {
+    _id: string;
+  };
+};

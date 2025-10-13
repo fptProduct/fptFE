@@ -16,4 +16,5 @@ export const GlowaveEndPoints = {
   InviteMemberGlowave: "/client/glowaves/:id/invite-member",
   DeleteMemberGlowave: "/client/glowaves/:id/kick-member",
   CreateExchangeGlowave: "/client/glowaves/:id/leads",
+  ShareGlowave: "/client/glowaves/:id/share",
 };

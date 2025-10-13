@@ -49,7 +49,7 @@ export type IUserUpdate = {
 };
 
 export type BuyMemberShipRequest = {
-  totalGlowaves: string;
+  totalGlowave: string;
   days: string;
 };
 

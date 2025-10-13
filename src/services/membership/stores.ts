@@ -11,7 +11,7 @@ interface MembershipStore {
   pricing: number | null;
   expiredAt: string | null;
   fetchMembership: () => Promise<void>;
-  setGlowaves: (usedGlowaves: number, totalGlowaves: number) => void;
+  setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
   setStripePriceId: (stripePriceId: PriceId) => void;
   getMembershipType: () => "free" | "basic" | "premium";
   getPlanDisplayName: () => string;

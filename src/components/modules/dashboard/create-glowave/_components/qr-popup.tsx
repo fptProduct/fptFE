@@ -7,7 +7,9 @@ import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { GlowaveActions } from "@/services/glowave/actions";
 
 const URL_QR = window.location.origin;
 
@@ -27,7 +29,21 @@ const QrPopup = ({
 }: ExchangePopupProps) => {
   const qrRef = useRef<HTMLDivElement>(null);
 
+  const handleError = useHandleError();
+
   useClickOutside(qrRef, onClose);
+
+  //share glowave
+  const onShareCLickGlowave = async () => {
+    try {
+      await GlowaveActions.ShareGlowave(id);
+
+      navigator.clipboard.writeText(`${URL_QR}/info/${id}`);
+      toast.success("Lien partagé et copié");
+    } catch (error) {
+      handleError(error);
+    }
+  };
 
   return (
     <div
@@ -48,12 +64,6 @@ const QrPopup = ({
           />
         </div>
 
-        {/* <img
-          src={QR}
-          alt=""
-          className="flex size-[130px] w-full justify-center"
-        /> */}
-
         <div className="mx-auto flex items-center justify-center overflow-hidden rounded bg-white p-[2px]">
           <QRCode
             value={`${URL_QR}/info/${id}`}
@@ -70,10 +80,7 @@ const QrPopup = ({
 
         <CommonButton
           variant="primary"
-          onClick={() => {
-            navigator.clipboard.writeText(`${URL_QR}/info/${id}`);
-            toast.success("Lien copié");
-          }}
+          onClick={onShareCLickGlowave}
           disabled={isDisabled}
         >
           <AppIcon src="/assets/share-icon.svg#id" />
