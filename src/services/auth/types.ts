@@ -13,3 +13,13 @@ export type VerifyCodeResponse = {
   payload: PayLoadResponse;
   message: string;
 };
+
+// refresh token
+export type RefreshTokenResponse = {
+  status: number;
+  message: string;
+  payload: {
+    accessToken: string;
+    refreshToken: string;
+  };
+};

@@ -59,7 +59,7 @@ const OptionsPopup = ({
         const res = await GlowaveActions.DeleteGlowave({
           glowaveIds: [glowaveId],
         });
-        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
         toast.success("Suppression réussie");
         navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } else {
@@ -233,6 +233,16 @@ const OptionsPopup = ({
                     break;
                   case "user-management":
                     setOpenInvite(true);
+                    break;
+                  case "send-notification":
+                    navigate(
+                      `${RouteNames.Notifications}/push?tab=notification`,
+                      {
+                        state: {
+                          selectedGlowaveId: glowaveId,
+                        },
+                      },
+                    );
                     break;
                   default:
                     onOptionSelect?.(item.id);

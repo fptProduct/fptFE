@@ -81,9 +81,10 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
     try {
       const res = await AuthActions.VerifyCode(data.email, data.code);
       setAxiosToken(res.payload.accessToken);
+      AppActions.setAccessToken(res.payload.accessToken);
+      AppActions.setRefreshToken(res.payload.refreshToken);
 
       const user = await UserActions.GetMe();
-      AppActions.setAccessToken(res.payload.accessToken);
       UserActions.setState({ user: user.payload });
 
       const savedPath = localStorage.getItem(CURRENT_PATH);
