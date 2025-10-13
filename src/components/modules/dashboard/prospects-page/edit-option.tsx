@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { motion, Variants } from "framer-motion";
 
-import CommonButton from "@/components/common/button";
+// import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
@@ -13,6 +13,7 @@ import { TeamActions } from "@/services/team/actions";
 import { Lead } from "@/services/team/types";
 
 import ComplementaryGroup from "./complementary-group";
+import ExportDetailButton from "./export-detail-button";
 import NoteGroup from "./note-group";
 import ProspectGroup from "./prospect-group";
 
@@ -46,22 +47,22 @@ const EditOption = ({
   const handleError = useHandleError();
 
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  // const [isLoading, setIsLoading] = useState(false);
   const editRef = useRef<HTMLDivElement>(null);
   const [lead, setLead] = useState<Lead | null>(null);
 
   // useLockScroll(isOpenDeleteCard);
 
-  const handleDownload = async () => {
-    try {
-      setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // const handleDownload = async () => {
+  //   try {
+  //     setIsLoading(true);
+  //     await new Promise((resolve) => setTimeout(resolve, 1000));
+  //   } catch (error) {
+  //     console.log(error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   const handleDeleteEdit = async () => {
     try {
@@ -133,14 +134,7 @@ const EditOption = ({
         </div>
 
         <div className="mt-3 pt-[18px]">
-          <CommonButton
-            variant="primary"
-            className="w-full"
-            onClick={handleDownload}
-            isLoading={isLoading}
-          >
-            <span className="text-base">Télécharger la fiche contact</span>
-          </CommonButton>
+          <ExportDetailButton lead={lead} />
 
           <p
             className="mt-[10px] cursor-pointer text-center text-base text-lavenderGray underline transition duration-300 hover:text-blueViolet"
