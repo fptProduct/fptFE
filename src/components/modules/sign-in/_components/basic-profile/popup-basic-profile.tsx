@@ -7,6 +7,7 @@ import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 import TitleCommon from "@/components/common/title";
 
+import { AppActions } from "@/services/app/actions";
 import {
   companyNameValidate,
   firstNameValidate,
@@ -42,7 +43,7 @@ const PopupBasicProfile = ({
       firstName: "",
       lastName: "",
       companyName: "",
-      referralParent: "",
+      referralParent: AppActions.getLSReferralCode() || "",
     },
   });
 
