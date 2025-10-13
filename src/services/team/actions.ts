@@ -78,7 +78,7 @@ export const TeamActions = {
     return res.data;
   },
 
-  GetLeads: async (data: GetLeadsRequest) => {
+  GetLeads: async (data?: GetLeadsRequest) => {
     const { user } = useUserStores.getState();
 
     const res = await axios.get<GetLeadsResponse>(
