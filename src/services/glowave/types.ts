@@ -245,7 +245,7 @@ export type GlowaveDetailPayload = {
   contact: Contact;
   totalViews: number;
   isPublished: boolean;
-  currentUserRole: string;
+  currentUserRole?: string;
   isFollowing?: boolean;
   glowavesTemplate: GlowavesTemplateInfo;
   glowaveId: string;

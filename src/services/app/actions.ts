@@ -5,6 +5,7 @@ import {
   PrivateToken,
   ReferralCode,
   ReferralCodeQuery,
+  RefreshToken,
 } from "./constants";
 import { useAppStore } from "./stores";
 
@@ -17,6 +18,12 @@ export const AppActions = {
     localStorage.setItem(AccessToken, token),
   getAccessToken: () => localStorage.getItem(AccessToken),
   removeAccessToken: () => localStorage.removeItem(AccessToken),
+
+  // Refresh Token
+  setRefreshToken: (refreshToken: string = "") =>
+    localStorage.setItem(RefreshToken, refreshToken),
+  getRefreshToken: () => localStorage.getItem(RefreshToken),
+  removeRefreshToken: () => localStorage.removeItem(RefreshToken),
 
   // Referral Code
   getLSReferralCode: () => {
@@ -40,5 +47,6 @@ export const AppActions = {
   logout: () => {
     AppActions.removeAccessToken();
     AppActions.removePrivateToken();
+    AppActions.removeRefreshToken();
   },
 };

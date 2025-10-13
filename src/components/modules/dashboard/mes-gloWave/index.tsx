@@ -230,7 +230,7 @@ const MesGloWare = () => {
         });
         toast.success("Suppression réussie");
         setSelectedItems([]);
-        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
         fetchGlowaveOnline("", currentPageOnline);
         fetchGlowaveOffline("", currentPageOffline);
       } catch (error) {
