@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
 import Choice from "@/components/app/popup-gen-me/components/choice";
@@ -6,14 +6,16 @@ import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
+import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import PackProgress from "./pack-progress";
 import ProfileChoice from "./profile-choice";
 
-const MENU_ITEMS = [
+const MENU_ITEMS_USER = [
   {
     to: RouteNames.Prospects,
     icon: "/assets/prospects-icon.svg#id",
@@ -37,6 +39,21 @@ const MENU_ITEMS = [
     icon: "/assets/member-icon.svg#id",
     label: "Membres",
     alt: "Membres",
+  },
+];
+
+const MENU_ITEMS_SUPER_ADMIN = [
+  {
+    to: RouteNames.Statistiques,
+    icon: "/assets/statistiques-icon.svg#id",
+    label: "Statistiques",
+    alt: "Statistiques",
+  },
+  {
+    to: RouteNames.Notifications,
+    icon: "/assets/notification-icon.svg#id",
+    label: "Notifications",
+    alt: "Notifications",
   },
 ];
 
@@ -103,11 +120,25 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   const { totalGlowave, fetchMembership, getPlanDisplayName } =
     useMembershipStore();
   const [isShowSubscription, setIsShowSubscription] = useState(false);
+  const role = getValidatedUserRole();
 
   const navigate = useNavigate();
 
   // Lock scroll
   useLockScroll(isOpen || isShowSubscription);
+
+  const currentNavigationLinks = useMemo(() => {
+    switch (role) {
+      case USER_ROLES.USER:
+        return MENU_ITEMS_USER;
+      // case USER_ROLES.SALE:
+      //   return NAVIGATION_LINKS_SALE;
+      case USER_ROLES.SUPER_ADMIN:
+        return MENU_ITEMS_SUPER_ADMIN;
+      default:
+        return MENU_ITEMS_USER;
+    }
+  }, [role]);
 
   const handleLogout = () => {
     Logout();
@@ -128,13 +159,18 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
       <div className="border"></div>
 
       <div className="mb-16 p-4">
-        <PackProgress packageName={getPlanDisplayName()} total={totalGlowave} />
+        {role === USER_ROLES.USER && (
+          <PackProgress
+            packageName={getPlanDisplayName()}
+            total={totalGlowave}
+          />
+        )}
 
-        <div className="py-4">
+        <div className={cn("pb-4", role === USER_ROLES.USER && "pt-4")}>
           <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
 
           <div className="flex flex-col gap-2 pt-2">
-            {MENU_ITEMS.map((item) => (
+            {currentNavigationLinks.map((item) => (
               <Choice
                 key={item.to}
                 icon={item.icon}
