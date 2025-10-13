@@ -1,20 +1,20 @@
-import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
 import AppIcon from "@/components/app/app-icon";
-import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 
-const referralLink = "https://glowave.app/parrainage#link";
+import { useUserStores } from "@/services/user/stores";
+
+const URL_REFERRAL = window.location.origin;
 
 const ReferralCard = () => {
-  const { control } = useForm();
+  const { user } = useUserStores.getState();
 
   return (
     <div className="input-border mb-[30px] rounded-[18px] border bg-glassWhite p-3">
       {/* Header */}
       <h2 className="text-base font-semibold text-white">
-        Parrainez et gagnez de l’argent !
+        Parrainez et gagnez de l'argent !
       </h2>
       <p className="mb-3 text-sm font-medium text-lavenderGray">
         Invitez des personnes à rejoindre l'application grâce à votre lien de
@@ -75,33 +75,22 @@ const ReferralCard = () => {
       <div className="card-border-5 rounded-xl bg-glassWhite px-3 py-[10px]">
         <p className="text-base font-medium">Mon lien à partager</p>
         <div className="mt-3 flex items-center gap-[10px]">
-          <Controller
-            control={control}
-            name="referral"
-            defaultValue={referralLink}
-            render={({ field }) => (
-              <BaseInput
-                {...field}
-                isShowClear={false}
-                className="h-[38px] flex-1"
-                icon={
-                  <div
-                    onClick={() => {
-                      navigator.clipboard.writeText(field.value);
-                      toast.success("Lien copié");
-                    }}
-                    className="cursor-pointer"
-                  >
-                    <AppIcon
-                      src="/assets/copy-icon.svg#id"
-                      width={18}
-                      height={18}
-                    />
-                  </div>
-                }
-              />
-            )}
-          />
+          <div className="input-border input-gradient flex h-[35px] flex-1 items-center justify-between rounded-xl border px-3 py-2">
+            <p className="line-clamp-1 flex-1 break-all text-sm font-medium">
+              {`${URL_REFERRAL}/dashboard?referralCode=${user!.referralCode}`}
+            </p>
+            <div
+              className="cursor-pointer"
+              onClick={() => {
+                navigator.clipboard.writeText(
+                  `${URL_REFERRAL}/dashboard?referralCode=${user!.referralCode}`,
+                );
+                toast.success("Lien copié");
+              }}
+            >
+              <AppIcon src="/assets/copy-icon.svg#id" width={18} height={18} />
+            </div>
+          </div>
           <CommonButton>
             <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <p className="text-base font-normal">Inviter</p>
