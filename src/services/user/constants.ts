@@ -7,4 +7,7 @@ export const UserEndPoints = {
   VerifyNewEmail: "/client/me/verify-email",
   NotificationSetting: "/client/me/notification-settings",
   GetNotifications: "/client/me/notifications",
+  ReadNotifications: "/client/me/notifications/:id/read",
+  GetWallet: "/client/me/wallet",
+  GetReferrals: "/client/me/referral-children",
 };

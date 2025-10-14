@@ -11,7 +11,7 @@ import ButtonPrimary from "@/components/common/button-primary";
 
 import logo from "@/assets/Logo.svg";
 import { requestPermission } from "@/fcm";
-import useHandleError from "@/hooks/use-handle-error";
+// import useHandleError from "@/hooks/use-handle-error";
 import useHandleFormError from "@/hooks/use-handle-form-error";
 import { setAxiosToken } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
@@ -37,7 +37,7 @@ interface FormEmailProps {
 const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   const handleFormError = useHandleFormError();
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const handleError = useHandleError();
+  // const handleError = useHandleError();
 
   const {
     control,
@@ -81,9 +81,10 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
     try {
       const res = await AuthActions.VerifyCode(data.email, data.code);
       setAxiosToken(res.payload.accessToken);
+      AppActions.setAccessToken(res.payload.accessToken);
+      AppActions.setRefreshToken(res.payload.refreshToken);
 
       const user = await UserActions.GetMe();
-      AppActions.setAccessToken(res.payload.accessToken);
       UserActions.setState({ user: user.payload });
 
       const savedPath = localStorage.getItem(CURRENT_PATH);
@@ -100,8 +101,9 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
       if (fcmToken) {
         try {
           await MessageTopicActions.SubscribeMessageTopic(fcmToken);
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
-          handleError(error);
+          // handleError(error);
         }
       }
     } catch (error: any) {

@@ -10,10 +10,14 @@ import {
   DeleteUserResponse,
   GetNotificationRequest,
   GetNotificationResponse,
+  GetReferralRequest,
+  GetReferralResponse,
+  GetWalletResponse,
   IUserResponse,
   IUserUpdate,
   NotificationSettingRequest,
   NotificationSettingResponse,
+  ReadNotificationResponse,
 } from "./types";
 
 export const UserActions = {
@@ -74,6 +78,28 @@ export const UserActions = {
   GetNotifications: async (data: GetNotificationRequest) => {
     const res = await axios.get<GetNotificationResponse>(
       UserEndPoints.GetNotifications,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  ReadNotifications: async (id: string) => {
+    const res = await axios.put<ReadNotificationResponse>(
+      UserEndPoints.ReadNotifications.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  GetWallet: async () => {
+    const res = await axios.get<GetWalletResponse>(UserEndPoints.GetWallet);
+    return res.data;
+  },
+
+  GetReferrals: async (data: GetReferralRequest) => {
+    const res = await axios.get<GetReferralResponse>(
+      UserEndPoints.GetReferrals,
       {
         params: data,
       },

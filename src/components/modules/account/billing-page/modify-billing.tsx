@@ -2,7 +2,7 @@ import CardBilling from "./card-billing";
 
 const ModifyBilling = () => {
   return (
-    <div>
+    <div className="mx-auto max-w-[560px]">
       <div className="space-y-3">
         <CardBilling
           title="Mode de paiement"

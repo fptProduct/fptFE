@@ -67,3 +67,23 @@ export function toDayMonthYear(isoString: string): string {
   const yyyy = date.getFullYear();
   return `${dd}/${mm}/${yyyy}`;
 }
+
+export const getLastThirtyDaysRange = () => {
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(end.getDate() - 29);
+  return {
+    startAt: toYearMonthDay(start.toISOString()),
+    endAt: toYearMonthDay(end.toISOString()),
+  } as const;
+};
+
+export const getLastSevenDaysRange = () => {
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(end.getDate() - 6);
+  return {
+    startAt: toYearMonthDay(start.toISOString()),
+    endAt: toYearMonthDay(end.toISOString()),
+  } as const;
+};

@@ -1,5 +1,5 @@
 export type SenCodeResponse = {
-  status: boolean;
+  status: number;
   message: string;
 };
 
@@ -9,7 +9,17 @@ export type PayLoadResponse = {
 };
 
 export type VerifyCodeResponse = {
-  status: boolean;
+  status: number;
   payload: PayLoadResponse;
   message: string;
+};
+
+// refresh token
+export type RefreshTokenResponse = {
+  status: number;
+  message: string;
+  payload: {
+    accessToken: string;
+    refreshToken: string;
+  };
 };

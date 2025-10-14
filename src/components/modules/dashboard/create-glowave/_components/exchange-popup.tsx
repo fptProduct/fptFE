@@ -3,7 +3,8 @@ import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { animate, motion } from "framer-motion";
+import { Variants } from "framer-motion";
+import { motion } from "framer-motion";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
@@ -32,6 +33,18 @@ interface ExchangePopupProps {
     email: string;
   };
 }
+
+const exchangeVariants: Variants = {
+  hidden: {
+    opacity: 0,
+  },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.3,
+    },
+  },
+};
 
 const ExchangePopup = ({
   onClose,
@@ -91,22 +104,10 @@ const ExchangePopup = ({
     }
   }, [contactData, reset]);
 
-  useEffect(() => {
-    if (!exchangeRef.current) return;
-    const node = exchangeRef.current;
-    animate(node.scrollTop, isEnabled ? node.scrollHeight : 0, {
-      duration: 0.7,
-      ease: "easeInOut",
-      onUpdate: (latest) => {
-        node.scrollTop = latest;
-      },
-    });
-  }, [isEnabled]);
-
   return (
     <div
       ref={exchangeRef}
-      className="background-calendar filter-blur mx-auto h-full w-full max-w-sm overflow-y-auto rounded-2xl p-3 scrollbar-hide sm:max-w-md"
+      className="background-calendar filter-blur mx-auto flex h-full w-full max-w-sm flex-col rounded-2xl p-3 sm:max-w-md"
     >
       <div className={cn("flex items-center justify-between")}>
         <p className="text-base font-medium text-white">
@@ -118,12 +119,7 @@ const ExchangePopup = ({
           classNameContent="text-white"
         />
       </div>
-      <motion.div
-        initial={false}
-        animate={{ y: isEnabled ? 0 : 96 }}
-        transition={{ type: "spring", stiffness: 200, damping: 25 }}
-        className="pb-3"
-      >
+      <div className="mt-2 flex-1 overflow-y-auto scrollbar-hide">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           {/* Prénom */}
           <div>
@@ -211,7 +207,12 @@ const ExchangePopup = ({
             </button>
           </div>
           {isEnabled && (
-            <div className="flex flex-col gap-4">
+            <motion.div
+              className="flex flex-col gap-4"
+              variants={exchangeVariants}
+              initial="hidden"
+              animate="visible"
+            >
               <div>
                 <BaseLabel title="Adresse" className="text-white/40" />
                 <Controller
@@ -242,7 +243,7 @@ const ExchangePopup = ({
                   )}
                 />
               </div>
-            </div>
+            </motion.div>
           )}
 
           <span className="mb-2 mt-1 block text-[10px] font-medium text-[#b4b1c7]">
@@ -259,7 +260,7 @@ const ExchangePopup = ({
             <p className="text-base font-medium">Envoyer</p>
           </CommonButton>
         </form>
-      </motion.div>
+      </div>
     </div>
   );
 };

@@ -12,7 +12,7 @@ import {
   Statistics,
   Trend,
 } from "@/services/dashboard/types";
-import { toYearMonthDay } from "@/utils/format-date-time";
+import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import NavBar from "../_components/navbar";
 import ChartKpi from "../statistiques-page/chart-kpi";
@@ -24,18 +24,8 @@ const getTrendColor = (trend: Trend) => {
     case "DOWN":
       return "danger";
     default:
-      return "warning";
+      return "default";
   }
-};
-
-const getLastThirtyDaysRange = () => {
-  const end = new Date();
-  const start = new Date(end);
-  start.setDate(end.getDate() - 29);
-  return {
-    startAt: toYearMonthDay(start.toISOString()),
-    endAt: toYearMonthDay(end.toISOString()),
-  } as const;
 };
 
 const DashboardPage = () => {
@@ -180,7 +170,7 @@ const DashboardPage = () => {
             subtitle="Litres économisés"
             value={130}
             change={233.33}
-            color="warning"
+            color="default"
             chartData={[
               { date: "2025-01-20", value: 180 },
               { date: "2025-01-21", value: 195 },
@@ -199,7 +189,7 @@ const DashboardPage = () => {
             subtitle="Euros économisés"
             value={130}
             change={233.33}
-            color="warning"
+            color="default"
             chartData={[
               { date: "2025-01-20", value: 180 },
               { date: "2025-01-21", value: 195 },

@@ -17,6 +17,7 @@ import picture from "@/assets/picture-icon.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import { cn } from "@/lib/utils";
 import { profileGlowaveSchema } from "@/services/app/validate";
+import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import InformationSocialPopup from "./information-social-popup";
 import SocialNetworkPopup from "./socialnetwork-popup";
@@ -85,6 +86,7 @@ const Profil = ({
 }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
 
   const [selectedNetwork, setSelectedNetwork] = useState<{
     icon: string;
@@ -192,8 +194,17 @@ const Profil = ({
 
           {/* select picture */}
           <div
-            className="card-social relative flex size-20 cursor-pointer items-center justify-center rounded-full"
-            onClick={() => !isUploadingAvatar && fileInputRef.current?.click()}
+            className={cn(
+              "card-social relative flex size-20 items-center justify-center rounded-full",
+              isFieldDisabled("avatar")
+                ? "cursor-not-allowed opacity-50"
+                : "cursor-pointer",
+            )}
+            onClick={() =>
+              !isUploadingAvatar &&
+              !isFieldDisabled("avatar") &&
+              fileInputRef.current?.click()
+            }
           >
             {/* avatar */}
             {avatar ? (
@@ -221,7 +232,13 @@ const Profil = ({
           {/* icon lock */}
           {isModel && (
             <div className="">
-              <button onClick={() => onLockToggle?.("avatar")}>
+              <button
+                onClick={() => onLockToggle?.("avatar")}
+                disabled={isLockIconDisabled}
+                className={cn(
+                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                )}
+              >
                 <img
                   src={lockStates.avatar ? LockIcon : UnlockIcon}
                   alt={lockStates.avatar ? "lock" : "unlock"}
@@ -236,10 +253,21 @@ const Profil = ({
         </div>
 
         {/* Application Title */}
-        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+        <div
+          className={cn(
+            isModel && "rounded-xl bg-lightGray p-3",
+            isFieldDisabled("title") && "cursor-not-allowed opacity-50",
+          )}
+        >
           {isModel && (
             <div className="flex w-full justify-end">
-              <button onClick={() => onLockToggle?.("title")}>
+              <button
+                onClick={() => onLockToggle?.("title")}
+                disabled={isLockIconDisabled}
+                className={cn(
+                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                )}
+              >
                 <img
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
@@ -271,8 +299,9 @@ const Profil = ({
                     }
                     error={error?.message}
                     value={nameValue}
-                    isShowClear
+                    isShowClear={!isFieldDisabled("title")}
                     maxLength={25}
+                    disabled={isFieldDisabled("title")}
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("name", e.target.value);
@@ -289,10 +318,21 @@ const Profil = ({
         </div>
 
         {/* Bio Section */}
-        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+        <div
+          className={cn(
+            isModel && "rounded-xl bg-lightGray p-3",
+            isFieldDisabled("bio") && "cursor-not-allowed opacity-50",
+          )}
+        >
           {isModel && (
             <div className="flex w-full justify-end">
-              <button onClick={() => onLockToggle?.("bio")}>
+              <button
+                onClick={() => onLockToggle?.("bio")}
+                disabled={isLockIconDisabled}
+                className={cn(
+                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                )}
+              >
                 <img
                   src={lockStates.bio ? LockIcon : UnlockIcon}
                   alt={lockStates.bio ? "lock" : "unlock"}
@@ -320,6 +360,7 @@ const Profil = ({
                     className="h-32"
                     maxLength={80}
                     value={bioValue}
+                    disabled={isFieldDisabled("bio")}
                     onChange={(e) => {
                       field.onChange(e);
                       onFieldChange("bio", e.target.value);
@@ -342,6 +383,7 @@ const Profil = ({
             className={cn(
               "flex w-full justify-between",
               isModel && "rounded-xl bg-lightGray p-3",
+              isFieldDisabled("social") && "cursor-not-allowed opacity-50",
             )}
           >
             {selectedSocialNetworks.length > 0 ? (
@@ -352,14 +394,29 @@ const Profil = ({
                       key={`${network.image}-${index}`}
                       src={network.image}
                       alt={network.name}
-                      className="size-5 cursor-pointer transition-opacity hover:opacity-70"
-                      onClick={() => handleEditSocialNetwork(index)}
+                      className={cn(
+                        "size-5 transition-opacity hover:opacity-50",
+                        isFieldDisabled("social")
+                          ? "cursor-not-allowed opacity-50"
+                          : "cursor-pointer",
+                      )}
+                      onClick={() =>
+                        !isFieldDisabled("social") &&
+                        handleEditSocialNetwork(index)
+                      }
                     />
                   ))}
                 </div>
                 <button
-                  onClick={() => setIsPopupOpen(true)}
-                  className={cn(isModel && "opacity-50")}
+                  onClick={() =>
+                    !isFieldDisabled("social") && setIsPopupOpen(true)
+                  }
+                  disabled={isFieldDisabled("social")}
+                  className={cn(
+                    isModel && "opacity-50",
+                    isFieldDisabled("social") &&
+                      "cursor-not-allowed opacity-50",
+                  )}
                 >
                   <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
                 </button>
@@ -368,8 +425,15 @@ const Profil = ({
               <div className="flex items-center gap-[10px]">
                 Ajoutez vos réseaux sociaux
                 <button
-                  onClick={() => setIsPopupOpen(true)}
-                  className={cn(isModel && "opacity-50")}
+                  onClick={() =>
+                    !isFieldDisabled("social") && setIsPopupOpen(true)
+                  }
+                  disabled={isFieldDisabled("social")}
+                  className={cn(
+                    isModel && "opacity-50",
+                    isFieldDisabled("social") &&
+                      "cursor-not-allowed opacity-50",
+                  )}
                 >
                   <img src={ButtonAdd} alt="ButtonAdd" className="size-5" />
                 </button>
@@ -377,7 +441,13 @@ const Profil = ({
             )}
             {isModel && (
               <div className="">
-                <button onClick={() => onLockToggle?.("social")}>
+                <button
+                  onClick={() => onLockToggle?.("social")}
+                  disabled={isLockIconDisabled}
+                  className={cn(
+                    isLockIconDisabled && "cursor-not-allowed opacity-50",
+                  )}
+                >
                   <img
                     src={lockStates.social ? LockIcon : UnlockIcon}
                     alt={lockStates.social ? "lock" : "unlock"}

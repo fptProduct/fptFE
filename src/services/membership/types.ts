@@ -31,12 +31,58 @@ export type PlanConfig = {
   displayPrice: string;
 };
 
+// preview change membership
+export type PreviewChangeMembershipRequest = {
+  newPriceId: PriceId;
+  newQuantity: number;
+};
+
+export type PreviewChangeProration = {
+  description: string;
+  amount: number;
+};
+
+export type PreviewChangeMembershipResponse = {
+  status: number;
+  code: number;
+  message: string;
+  payload: {
+    currency: string;
+    total: number;
+    prorations: PreviewChangeProration[];
+  };
+};
+
 // get membership
 export type MembershipOverviewResponse = {
   status: number;
+  code: number;
   message: string;
   payload: {
-    totalGlowaves: number;
-    usedGlowaves: number;
+    _id: string;
+    team: string;
+    user: string;
+    totalGlowave: number;
+    usedGlowave: number;
+    expiredAt: string;
+    isCancelSubscription: boolean;
+    paymentType: "MONTHLY" | "YEARLY";
+    status: "ACTIVE" | "INACTIVE";
+    isTrial: boolean;
+    pricing: number;
+    voucher: string | null;
+    amount: number;
+    stripeSubscriptionId: string;
+    stripePriceId: PriceId;
+    createdAt: string;
+  };
+};
+
+// cancel membership
+export type CancelMembershipResponse = {
+  status: number;
+  message: string;
+  payload: {
+    id: string;
   };
 };

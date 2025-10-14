@@ -6,7 +6,7 @@ import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
-import CommonButton from "@/components/common/button";
+// import CommonButton from "@/components/common/button";
 import ColGroup from "@/components/common/col-group";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
@@ -33,6 +33,7 @@ import SelectAttached, {
   SelectAttachedType,
 } from "../_components/select-attached";
 
+import ClientExportButton from "./client-export-button";
 import TableData from "./table-data";
 
 export interface Item {
@@ -242,10 +243,7 @@ const ProspectsPage = () => {
             <p className="mt-[1px] text-xs font-medium">?</p>
           </div>
 
-          <CommonButton>
-            <AppIcon src="/assets/share-icon.svg#id" width={18} height={18} />
-            <span className="text-base">Export</span>
-          </CommonButton>
+          <ClientExportButton />
         </div>
       </NavBar>
 
@@ -389,7 +387,7 @@ const ProspectsPage = () => {
               disabled={selectedItems.length === 0}
             />
 
-            <ButtonAction
+            {/* <ButtonAction
               icon={
                 <AppIcon
                   src="/assets/share-icon.svg#id"
@@ -398,7 +396,7 @@ const ProspectsPage = () => {
                 />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
+            /> */}
           </div>
         </div>
         <Table className="hidden bg-blackViolet xl:table">

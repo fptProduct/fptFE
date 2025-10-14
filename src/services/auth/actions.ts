@@ -1,7 +1,11 @@
-import axios from "@/lib/axios";
+import axios, { axiosWithoutInterceptor } from "@/lib/axios";
 
 import { AuthEndPoints } from "./constants";
-import { SenCodeResponse, VerifyCodeResponse } from "./types";
+import {
+  RefreshTokenResponse,
+  SenCodeResponse,
+  VerifyCodeResponse,
+} from "./types";
 
 export const AuthActions = {
   SendCode: async (email: string) => {
@@ -15,6 +19,16 @@ export const AuthActions = {
       email,
       code,
     });
+    return res.data;
+  },
+
+  RefreshToken: async (refreshToken: string) => {
+    const res = await axiosWithoutInterceptor.post<RefreshTokenResponse>(
+      AuthEndPoints.RefreshToken,
+      {
+        refreshToken,
+      },
+    );
     return res.data;
   },
 };

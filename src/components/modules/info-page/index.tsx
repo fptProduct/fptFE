@@ -73,6 +73,9 @@ const InfoPage = () => {
   const [appName, setAppName] = useState("");
   const [isFollowing, setIsFollowing] = useState<boolean | undefined>(false);
   const [contact, setContact] = useState<Contact | null>(null);
+  const [currentUserRole, setCurrentUserRole] = useState<string | undefined>(
+    undefined,
+  );
 
   const [totalNotification, setTotalNotification] = useState(0);
 
@@ -121,6 +124,7 @@ const InfoPage = () => {
         setAppName(res.payload.config.name);
         setIsFollowing(res.payload.isFollowing);
         setContact(res.payload.contact);
+        setCurrentUserRole(res.payload.currentUserRole);
       } catch (error: any) {
         if (error.response?.status === 404 || error.response?.status === 400) {
           setStatus(error.response?.status);
@@ -131,7 +135,9 @@ const InfoPage = () => {
     };
 
     fetchGlowaveDetail();
+  }, [id]);
 
+  useEffect(() => {
     if (user) {
       setTotalNotification(user.notificationUnreadCount);
     } else {
@@ -224,10 +230,16 @@ const InfoPage = () => {
           <img src={Logo} alt="logo" className="size-[18px]" />
           Voici votre GloWave.
         </p>
-        <button onClick={onEdit} className="flex items-center gap-2">
-          <img src={ArrowLeft} alt="back" className="size-[14px] rotate-180" />
-          <p className="text-sm font-medium text-lavenderGray">Modifier</p>
-        </button>
+        {currentUserRole && (
+          <button onClick={onEdit} className="flex items-center gap-2">
+            <img
+              src={ArrowLeft}
+              alt="back"
+              className="size-[14px] rotate-180"
+            />
+            <p className="text-sm font-medium text-lavenderGray">Modifier</p>
+          </button>
+        )}
       </div>
 
       {/* Content */}
@@ -441,7 +453,7 @@ const InfoPage = () => {
           )}
 
           {isExchangePopupOpen && (
-            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center sm:top-[100px]">
+            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[513px] w-[276px] items-center justify-center sm:top-[100px]">
               <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
           )}

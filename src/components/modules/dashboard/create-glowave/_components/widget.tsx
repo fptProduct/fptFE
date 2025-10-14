@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { IconActions } from "@/services/icon/actions";
 import { type Icon } from "@/services/icon/types";
 import { handleError } from "@/utils";
+import { useFieldDisabled } from "@/utils/disable-lock-role";
 import { searchItems } from "@/utils/filter-search";
 
 import AddSocial from "./add-social";
@@ -82,6 +83,7 @@ const WidgetPage = ({
     image: string;
   } | null>(null);
   const [search, setSearch] = useState("");
+  const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
 
   useLockScroll(showPopup || showEditPopup);
 
@@ -262,10 +264,21 @@ const WidgetPage = ({
     <>
       <div className="relative transition-all duration-500">
         {/* Form */}
-        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+        <div
+          className={cn(
+            isModel && "rounded-xl bg-lightGray p-3",
+            isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
+          )}
+        >
           {isModel && (
             <div className="flex w-full justify-end">
-              <button onClick={() => onLockToggle?.()}>
+              <button
+                onClick={() => onLockToggle?.()}
+                disabled={isLockIconDisabled}
+                className={cn(
+                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                )}
+              >
                 <img
                   src={lockStates.widgets ? LockIcon : UnlockIcon}
                   alt={lockStates.widgets ? "lock" : "unlock"}
@@ -281,9 +294,14 @@ const WidgetPage = ({
             className={cn(
               "mt-3 w-full transition-opacity duration-500 ease-in-out",
               showCard ? "pointer-events-none opacity-0" : "opacity-100",
+              isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
             )}
           >
-            <CommonButton className="w-full" onClick={() => setShowCard(true)}>
+            <CommonButton
+              className="w-full"
+              onClick={() => !isFieldDisabled("widgets") && setShowCard(true)}
+              disabled={isFieldDisabled("widgets")}
+            >
               <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
               <span>Ajouter</span>
             </CommonButton>
@@ -320,6 +338,8 @@ const WidgetPage = ({
                       }}
                       className="h-[38px]"
                       placeholder="Rechercher"
+                      disabled={isFieldDisabled("widgets")}
+                      isShowClear={!isFieldDisabled("widgets")}
                       icon={
                         <AppIcon
                           src="/assets/search-icon.svg#id"
@@ -362,8 +382,14 @@ const WidgetPage = ({
                   {filteredItems.map((item, index) => (
                     <div
                       key={index}
-                      onClick={() => handleSelect(item.name)}
-                      className="flex min-w-[80px] flex-col items-center"
+                      onClick={() =>
+                        !isFieldDisabled("widgets") && handleSelect(item.name)
+                      }
+                      className={cn(
+                        "flex min-w-[80px] flex-col items-center",
+                        isFieldDisabled("widgets") &&
+                          "cursor-not-allowed opacity-50",
+                      )}
                     >
                       <SocialMediaItem
                         icon={item.icon}
@@ -381,8 +407,15 @@ const WidgetPage = ({
                 </div>
 
                 <div
-                  className="flex cursor-pointer items-center justify-end gap-1"
-                  onClick={() => setShowPopup(true)}
+                  className={cn(
+                    "flex items-center justify-end gap-1",
+                    isFieldDisabled("widgets")
+                      ? "cursor-not-allowed opacity-50"
+                      : "cursor-pointer",
+                  )}
+                  onClick={() =>
+                    !isFieldDisabled("widgets") && setShowPopup(true)
+                  }
                 >
                   <p className="text-sm font-medium text-lightPurple">
                     Voir tous les widgets
@@ -401,7 +434,10 @@ const WidgetPage = ({
                   <CommonButton
                     variant="secondary"
                     className="mt-3 w-full"
-                    onClick={() => setShowCustomWidget(true)}
+                    onClick={() =>
+                      !isFieldDisabled("widgets") && setShowCustomWidget(true)
+                    }
+                    disabled={isFieldDisabled("widgets")}
                   >
                     <div className="flex items-center gap-1 text-lavenderGray">
                       <AppIcon
@@ -433,32 +469,43 @@ const WidgetPage = ({
 
       {/* Saved Widgets */}
       {widgets.length > 0 && (
-        <DndContext
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+        <div
+          className={cn(
+            isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
+          )}
         >
-          <SortableContext
-            items={widgets.map((_, i) => i)}
-            strategy={verticalListSortingStrategy}
+          <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={isFieldDisabled("widgets") ? () => {} : handleDragEnd}
           >
-            <div className="mb-16 mt-6 space-y-4 sm:mb-0">
-              {widgets.map((widget, index) => (
-                <SortableWidgetCard
-                  key={index}
-                  id={index}
-                  widget={{
-                    icon: widget.icon,
-                    name: widget.name,
-                    url: widget.url,
-                    image: widget.image,
-                  }}
-                  onDelete={() => handleWidgetDeleted(index)}
-                  onEdit={handleWidgetEdit}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
+            <SortableContext
+              items={widgets.map((_, i) => i)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="mb-16 mt-6 space-y-4 sm:mb-0">
+                {widgets.map((widget, index) => (
+                  <SortableWidgetCard
+                    key={index}
+                    id={index}
+                    widget={{
+                      icon: widget.icon,
+                      name: widget.name,
+                      url: widget.url,
+                      image: widget.image,
+                    }}
+                    onDelete={() =>
+                      !isFieldDisabled("widgets") && handleWidgetDeleted(index)
+                    }
+                    onEdit={
+                      isFieldDisabled("widgets") ? undefined : handleWidgetEdit
+                    }
+                    disabled={isFieldDisabled("widgets")}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        </div>
       )}
 
       {/* Empty state - only show when no widgets and card is not shown */}

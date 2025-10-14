@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import toast from "react-hot-toast";
 import { QRCode } from "react-qrcode-logo";
 
 import AppIcon from "@/components/app/app-icon";
@@ -6,7 +7,9 @@ import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { GlowaveActions } from "@/services/glowave/actions";
 
 const URL_QR = window.location.origin;
 
@@ -15,16 +18,32 @@ interface ExchangePopupProps {
   className?: string;
   classNameClose?: string;
   onClose: () => void;
+  isDisabled?: boolean;
 }
 const QrPopup = ({
   id,
   className = "",
   classNameClose = "",
   onClose,
+  isDisabled,
 }: ExchangePopupProps) => {
   const qrRef = useRef<HTMLDivElement>(null);
 
+  const handleError = useHandleError();
+
   useClickOutside(qrRef, onClose);
+
+  //share glowave
+  const onShareCLickGlowave = async () => {
+    try {
+      await GlowaveActions.ShareGlowave(id);
+
+      navigator.clipboard.writeText(`${URL_QR}/info/${id}`);
+      toast.success("Lien partagé et copié");
+    } catch (error) {
+      handleError(error);
+    }
+  };
 
   return (
     <div
@@ -45,12 +64,6 @@ const QrPopup = ({
           />
         </div>
 
-        {/* <img
-          src={QR}
-          alt=""
-          className="flex size-[130px] w-full justify-center"
-        /> */}
-
         <div className="mx-auto flex items-center justify-center overflow-hidden rounded bg-white p-[2px]">
           <QRCode
             value={`${URL_QR}/info/${id}`}
@@ -65,7 +78,11 @@ const QrPopup = ({
           />
         </div>
 
-        <CommonButton variant="primary">
+        <CommonButton
+          variant="primary"
+          onClick={onShareCLickGlowave}
+          disabled={isDisabled}
+        >
           <AppIcon src="/assets/share-icon.svg#id" />
           <p className="text-base font-medium">Partagez</p>
         </CommonButton>

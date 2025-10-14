@@ -24,6 +24,7 @@ import {
   InviteMemberGlowaveRequest,
   InviteMemberGlowaveResponse,
   PublicGlowaveResponse,
+  ShareGlowaveResponse,
   UpdateGlowaveRequest,
   UpdateGlowaveResponse,
   UpdateGlowaveTemplatesRequest,
@@ -178,6 +179,14 @@ export const GlowaveActions = {
     const res = await axios.post<CreateExchangeResponse>(
       GlowaveEndPoints.CreateExchangeGlowave.replace(":id", id),
       data,
+    );
+    return res.data;
+  },
+
+  //share glowave
+  ShareGlowave: async (id: string) => {
+    const res = await axios.post<ShareGlowaveResponse>(
+      GlowaveEndPoints.ShareGlowave.replace(":id", id),
     );
     return res.data;
   },

@@ -76,6 +76,8 @@ export default {
         plachorderBackground: "#FFFFFF73",
         crimsonBloom: "#E11D48",
         DarkBurgundy: "#16101B",
+        LavenderMist: "#DBCDFF",
+        crimsonRed: "#881337",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

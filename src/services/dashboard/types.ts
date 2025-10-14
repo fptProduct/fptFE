@@ -24,7 +24,7 @@ export type Statistics = {
 };
 
 export type GetStatisticsResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: Statistics;
 };

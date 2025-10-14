@@ -8,7 +8,6 @@ import debounce from "lodash/debounce";
 import * as z from "zod";
 
 import AppIcon from "@/components/app/app-icon";
-import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
@@ -26,12 +25,11 @@ import {
 
 import Delete from "@/assets/Delete.svg";
 import Dilicate from "@/assets/Dulicate.svg";
-import Filter from "@/assets/filter-icon.svg";
+// import Filter from "@/assets/filter-icon.svg";
 import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
-import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
@@ -40,6 +38,7 @@ import {
   GlowaveTemplates,
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
+import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -94,7 +93,9 @@ const MesGloWare = () => {
   const [currentPageTemplates, setCurrentPageTemplates] = useState(1);
   const [totalPagesTemplates, setTotalPagesTemplates] = useState(0);
 
-  const { usedGlowaves, totalGlowaves } = useMembershipStore();
+  const { totalGlowave, usedGlowave, getPlanDisplayName, fetchMembership } =
+    useMembershipStore();
+  const { isUser } = useFieldDisabled({});
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const location = useLocation();
@@ -107,8 +108,6 @@ const MesGloWare = () => {
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
   const [isShowSubscription, setIsShowSubscription] = useState(false);
-  const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
-  const [memberCount, setMemberCount] = useState(1);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
@@ -197,6 +196,7 @@ const MesGloWare = () => {
           fetchGlowaveTemplates(value, 1);
         }
       }, 400),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeTab],
   );
 
@@ -211,7 +211,13 @@ const MesGloWare = () => {
       setCurrentPageTemplates(1);
       fetchGlowaveTemplates("", 1);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
+
+  React.useEffect(() => {
+    fetchMembership();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Delete Glowave
   const onDeleteSelected = async () => {
@@ -224,7 +230,7 @@ const MesGloWare = () => {
         });
         toast.success("Suppression réussie");
         setSelectedItems([]);
-        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
         fetchGlowaveOnline("", currentPageOnline);
         fetchGlowaveOffline("", currentPageOffline);
       } catch (error) {
@@ -275,7 +281,7 @@ const MesGloWare = () => {
     }
   };
 
-  const remaining = totalGlowaves - usedGlowaves;
+  const remaining = totalGlowave - usedGlowave;
 
   const handleTabChange = (tab: TabType) => {
     const queryParams = new URLSearchParams(location.search);
@@ -285,6 +291,7 @@ const MesGloWare = () => {
     });
     setActiveTab(tab);
     setSelectedItems([]);
+    fetchMembership();
   };
 
   const handleSelectAll = () => {
@@ -339,7 +346,7 @@ const MesGloWare = () => {
           <div className="flex items-center gap-3">
             {/* register member */}
             <DropdownMenu modal={false}>
-              <DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild>
                 <CommonButton variant="secondary" className="hidden md:block">
                   <img src={Logo} alt="Logo" className="size-4" />
                   <p>restanst: {remaining}</p>
@@ -349,7 +356,7 @@ const MesGloWare = () => {
                 <DropdownMenuItem className="p-0">
                   <RestantDropdown
                     current={remaining}
-                    total={totalGlowaves}
+                    total={totalGlowave}
                     onManage={() => setIsShowSubscription(true)}
                   />
                 </DropdownMenuItem>
@@ -360,6 +367,7 @@ const MesGloWare = () => {
             <CommonButton
               variant="primary"
               className="z-40"
+              disabled={isUser}
               onClick={() => setIsSelectPopupOpen(true)}
             >
               <img src={Plus} width={12} height={12} />
@@ -370,9 +378,9 @@ const MesGloWare = () => {
       </NavBar>
       <div className="sticky left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
         <PackProgress
-          current={usedGlowaves}
-          total={totalGlowaves}
-          onManage={() => setIsShowSubscription(true)}
+          packageName={getPlanDisplayName()}
+          total={totalGlowave}
+          // onManage={() => setIsShowSubscription(true)}
         />
       </div>
 
@@ -399,14 +407,6 @@ const MesGloWare = () => {
                 <p>Modification du pack</p>
                 <CloseButton onClose={() => setIsShowSubscription(false)} />
               </div>
-              <SubscriptionPricing
-                setCheck={() => setIsShowSubscription(false)}
-                pricingPlan={pricingPlan}
-                setPricingPlan={setPricingPlan}
-                memberCount={memberCount}
-                setMemberCount={setMemberCount}
-                className=""
-              />
             </div>
           </div>
         </div>
@@ -456,10 +456,10 @@ const MesGloWare = () => {
                   />
                 )}
               />
-              <ButtonAction
+              {/* <ButtonAction
                 icon={<img src={Filter} width={14} height={14} />}
                 className="size-9"
-              />
+              /> */}
             </div>
           </div>
           {/* Action buttons */}

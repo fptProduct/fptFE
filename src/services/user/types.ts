@@ -49,7 +49,7 @@ export type IUserUpdate = {
 };
 
 export type BuyMemberShipRequest = {
-  totalGlowaves: string;
+  totalGlowave: string;
   days: string;
 };
 
@@ -67,18 +67,18 @@ export type BuyMemberShip = {
 };
 
 export type BuyMemberShipResponse = {
-  status: boolean;
+  status: number;
   message: string;
   data: BuyMemberShip;
 };
 
 export type DeleteUserResponse = {
-  status: boolean;
+  status: number;
   message: string;
 };
 
 export type UpdateEmailResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: string;
 };
@@ -128,10 +128,49 @@ export type GetNotificationRequest = {
   glowave?: string;
 };
 export type GetNotificationResponse = {
-  status: boolean;
+  status: number;
   message: string;
   payload: {
     data: NotificationItem[];
+    total: number;
+  };
+};
+
+// read notification
+export type ReadNotificationResponse = {
+  status: number;
+  message: string;
+  payload: {
+    notificationId: string;
+    unreadCount: number;
+  };
+};
+
+// get wallet
+export type GetWalletResponse = {
+  status: number;
+  message: string;
+  payload: {
+    _id: string;
+    wallet: number;
+  };
+};
+
+// get referral
+export type ReferralItem = {
+  _id: string;
+  email: string;
+  isPaid: boolean;
+};
+export type GetReferralRequest = {
+  limit: number;
+  page: number;
+};
+export type GetReferralResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: ReferralItem[];
     total: number;
   };
 };

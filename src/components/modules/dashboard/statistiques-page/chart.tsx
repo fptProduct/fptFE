@@ -1,13 +1,13 @@
 import React from "react";
 import {
-  Button,
+  // Button,
   Card,
   Chip,
   cn,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
+  // Dropdown,
+  // DropdownItem,
+  // DropdownMenu,
+  // DropdownTrigger,
   Spacer,
   Tab,
   Tabs,
@@ -22,9 +22,13 @@ import {
   XAxis,
 } from "recharts";
 
-import { StatItem } from "./analytics-types";
+import {
+  getLastSevenDaysRange,
+  getLastThirtyDaysRange,
+} from "@/utils/format-date-time";
 
-type Props = { title: string; stats: StatItem[] };
+import { StatItem } from "./analytics-types";
+import { DataRequest } from "./audience-statistics";
 
 const formatValue = (value: number, type: "number" | "percentage") => {
   if (type === "number") {
@@ -35,31 +39,187 @@ const formatValue = (value: number, type: "number" | "percentage") => {
   return `${value}%`;
 };
 
-const formatMonth = (month: string) => {
-  const map: Record<string, number> = {
-    Jan: 0,
-    Feb: 1,
-    Mar: 2,
-    Apr: 3,
-    May: 4,
-    Jun: 5,
-    Jul: 6,
-    Aug: 7,
-    Sep: 8,
-    Oct: 9,
-    Nov: 10,
-    Dec: 11,
-  };
-  return new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(
-    new Date(2024, map[month] ?? 0, 1),
-  );
+const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
+  const date = new Date(label);
+
+  if (isNaN(date.getTime())) {
+    return label;
+  }
+
+  switch (type) {
+    case "day": {
+      return new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "numeric",
+        timeZone: "Europe/Paris",
+      }).format(date);
+    }
+
+    case "month": {
+      const monthShort = new Intl.DateTimeFormat("fr-FR", {
+        month: "short",
+        timeZone: "Europe/Paris",
+      }).format(date);
+      return (
+        monthShort.charAt(0).toUpperCase() +
+        monthShort.slice(1).replace(".", "")
+      );
+    }
+
+    case "hour": {
+      return new Intl.DateTimeFormat("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Paris",
+      }).format(date);
+    }
+
+    default: {
+      return new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "numeric",
+        timeZone: "Europe/Paris",
+      }).format(date);
+    }
+  }
 };
 
-export default function ChartDashboard({ title, stats }: Props) {
+const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
+  const date = new Date(label);
+
+  if (isNaN(date.getTime())) {
+    return label;
+  }
+
+  switch (type) {
+    case "day": {
+      const dayLong = new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Paris",
+      }).format(date);
+
+      const parts = dayLong.split(" ");
+      if (parts.length >= 3) {
+        parts[1] = parts[1].charAt(0).toUpperCase() + parts[1].slice(1);
+        return parts.join(" ");
+      }
+      return dayLong;
+    }
+
+    case "month": {
+      const monthLong = new Intl.DateTimeFormat("fr-FR", {
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Paris",
+      }).format(date);
+
+      return monthLong.charAt(0).toUpperCase() + monthLong.slice(1);
+    }
+
+    case "hour": {
+      return new Intl.DateTimeFormat("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Paris",
+      }).format(date);
+    }
+
+    default: {
+      return new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Paris",
+      }).format(date);
+    }
+  }
+};
+
+type ChartDashboardProps = {
+  title: string;
+  charts: StatItem[];
+  setDataRequest: React.Dispatch<React.SetStateAction<DataRequest>>;
+};
+
+export default function ChartDashboard({
+  title,
+  charts,
+  setDataRequest,
+}: ChartDashboardProps) {
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [selectedTab, setSelectedTab] = React.useState("6-months");
   const gradientId = `colorGradient-${title.replace(/\s+/g, "-").toLowerCase()}`;
 
-  if (!stats?.length) {
+  const rangeThirtyDays = getLastThirtyDaysRange();
+  const rangeSevenDays = getLastSevenDaysRange();
+
+  const handleTabChange = (key: string) => {
+    setSelectedTab(key);
+
+    switch (key) {
+      case "6-months": {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "month",
+          timeValue: "6",
+        });
+        break;
+      }
+
+      case "3-months": {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "month",
+          timeValue: "3",
+        });
+        break;
+      }
+
+      case "30-days": {
+        setDataRequest({
+          startAt: rangeThirtyDays.startAt,
+          endAt: rangeThirtyDays.endAt,
+          timeType: "day",
+          timeValue: undefined,
+        });
+        break;
+      }
+      case "7-days": {
+        setDataRequest({
+          startAt: rangeSevenDays.startAt,
+          endAt: rangeSevenDays.endAt,
+          timeType: "day",
+          timeValue: undefined,
+        });
+        break;
+      }
+      case "24-hours": {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "hour",
+          timeValue: "24",
+        });
+        break;
+      }
+
+      default: {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "month",
+          timeValue: "6",
+        });
+        break;
+      }
+    }
+  };
+
+  if (!charts?.length) {
     return (
       <Card className="p-6">
         <div className="text-default-500 text-small">No data</div>
@@ -67,7 +227,7 @@ export default function ChartDashboard({ title, stats }: Props) {
     );
   }
 
-  const active = stats[activeIndex];
+  const active = charts[activeIndex];
   const color =
     active.changeType === "positive"
       ? "success"
@@ -78,14 +238,18 @@ export default function ChartDashboard({ title, stats }: Props) {
   return (
     <Card
       as="dl"
-      className="card-border-2 card-border-5 min-h-[544px] rounded-[18px] border border-transparent dark:border-default-100"
+      className="card-border-2 card-border-5 min-h-[556px] rounded-[18px] border border-transparent dark:border-default-100"
     >
       <section className="flex flex-col flex-nowrap">
         <div className="flex min-h-[250px] flex-col justify-between gap-y-2 p-6">
           <div className="flex flex-col gap-y-2">
             <dt className="font-medium text-foreground text-medium">{title}</dt>
             <Spacer y={2} />
-            <Tabs size="sm">
+            <Tabs
+              size="sm"
+              selectedKey={selectedTab}
+              onSelectionChange={(key) => handleTabChange(key as string)}
+            >
               <Tab key="6-months" title="6 Months" />
               <Tab key="3-months" title="3 Months" />
               <Tab key="30-days" title="30 Days" />
@@ -95,65 +259,63 @@ export default function ChartDashboard({ title, stats }: Props) {
 
             <div className="mt-2 flex w-full items-center">
               <div className="custom-scrollbar-2 -my-3 flex items-center gap-x-3 overflow-x-auto py-3">
-                {stats.map((s, i) => (
+                {charts.map((chart, index) => (
                   <button
-                    key={`${s.name}-${i}`}
+                    key={`${chart.name}-${index}`}
                     className={cn(
                       "flex w-full flex-col gap-2 rounded-medium p-3 transition-colors",
-                      { "bg-default-100": activeIndex === i },
+                      { "bg-default-100": activeIndex === index },
                     )}
-                    onClick={() => setActiveIndex(i)}
+                    onClick={() => setActiveIndex(index)}
                   >
                     <span
                       className={cn(
                         "w-max text-sm font-medium text-default-500 transition-colors",
-                        { "text-primary": activeIndex === i },
+                        { "text-primary": activeIndex === index },
                       )}
                     >
-                      {s.name}
+                      {chart.name}
                     </span>
                     <div className="flex items-center gap-x-3">
                       <span className="text-3xl font-bold text-foreground">
-                        {formatValue(s.value, s.type)}
+                        {formatValue(chart.value, chart.type || "number")}
                       </span>
-                      {s.change && (
-                        <Chip
-                          classNames={{ content: "font-medium" }}
-                          color={
-                            s.changeType === "positive"
-                              ? "success"
-                              : s.changeType === "negative"
-                                ? "danger"
-                                : "default"
-                          }
-                          radius="sm"
-                          size="sm"
-                          startContent={
-                            s.changeType === "positive" ? (
-                              <Icon
-                                height={16}
-                                width={16}
-                                icon="solar:arrow-right-up-linear"
-                              />
-                            ) : s.changeType === "negative" ? (
-                              <Icon
-                                height={16}
-                                width={16}
-                                icon="solar:arrow-right-down-linear"
-                              />
-                            ) : (
-                              <Icon
-                                height={16}
-                                width={16}
-                                icon="solar:arrow-right-linear"
-                              />
-                            )
-                          }
-                          variant="flat"
-                        >
-                          <span>{s.change}</span>
-                        </Chip>
-                      )}
+                      <Chip
+                        classNames={{ content: "font-medium" }}
+                        color={
+                          chart.changeType === "positive"
+                            ? "success"
+                            : chart.changeType === "negative"
+                              ? "danger"
+                              : "default"
+                        }
+                        radius="sm"
+                        size="sm"
+                        startContent={
+                          chart.changeType === "positive" ? (
+                            <Icon
+                              height={16}
+                              width={16}
+                              icon="solar:arrow-right-up-linear"
+                            />
+                          ) : chart.changeType === "negative" ? (
+                            <Icon
+                              height={16}
+                              width={16}
+                              icon="solar:arrow-right-down-linear"
+                            />
+                          ) : (
+                            <Icon
+                              height={16}
+                              width={16}
+                              icon="solar:arrow-right-linear"
+                            />
+                          )
+                        }
+                        variant="flat"
+                      >
+                        <span>{chart.change}%</span>
+                      </Chip>
                     </div>
                   </button>
                 ))}
@@ -171,7 +333,8 @@ export default function ChartDashboard({ title, stats }: Props) {
             data={active.chartData}
             height={300}
             width={500}
-            margin={{ left: 0, right: 0 }}
+            margin={{ left: 20, right: 20 }}
+            style={{ height: "105%", maxHeight: "312px" }}
           >
             <defs>
               <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
@@ -197,11 +360,13 @@ export default function ChartDashboard({ title, stats }: Props) {
 
             <XAxis
               axisLine={false}
-              dataKey="month"
+              dataKey="date"
               tickLine={false}
+              tickFormatter={(value) =>
+                formatXAxisLabel(value, active.dateType)
+              }
               style={{
                 fontSize: "var(--heroui-font-size-tiny)",
-                transform: "translateX(-40px)",
               }}
             />
 
@@ -217,14 +382,17 @@ export default function ChartDashboard({ title, stats }: Props) {
                       >
                         <div className="flex w-full items-center gap-x-1 text-background text-small">
                           <span>
-                            {formatValue(p.value as number, active.type)}
+                            {formatValue(
+                              p.value as number,
+                              active.type || "number",
+                            )}
                           </span>
                           {active.suffix ? <span>{active.suffix}</span> : null}
                         </div>
                       </div>
                     ))}
                     <span className="font-medium text-foreground-400 text-small">
-                      {formatMonth(label)} 25, 2024
+                      {formatDateLabel(label, active.dateType)}
                     </span>
                   </div>
                 </div>
@@ -249,7 +417,7 @@ export default function ChartDashboard({ title, stats }: Props) {
           </AreaChart>
         </ResponsiveContainer>
 
-        <Dropdown
+        {/* <Dropdown
           classNames={{ content: "min-w-[120px]" }}
           placement="bottom-end"
         >
@@ -268,7 +436,7 @@ export default function ChartDashboard({ title, stats }: Props) {
             <DropdownItem key="export-data">Export Data</DropdownItem>
             <DropdownItem key="set-alert">Set Alert</DropdownItem>
           </DropdownMenu>
-        </Dropdown>
+        </Dropdown> */}
       </section>
     </Card>
   );

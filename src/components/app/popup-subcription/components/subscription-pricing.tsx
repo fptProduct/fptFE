@@ -1,0 +1,307 @@
+import { useState } from "react";
+import toast from "react-hot-toast";
+
+import Packages from "@/components/app/popup-subcription/components/packages";
+import TableBenefitPackages from "@/components/app/popup-subcription/components/table-benefit-packages";
+import { Loading } from "@/components/common/loading";
+import TitleCommon from "@/components/common/title";
+import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
+
+import useHandleError from "@/hooks/use-handle-error";
+import useLockScroll from "@/hooks/use-lock-scroll";
+import { cn } from "@/lib/utils";
+import { MembershipActions } from "@/services/membership/actions";
+import { useMembershipStore } from "@/services/membership/stores";
+import { useUserStores } from "@/services/user/stores";
+
+import {
+  FEATURES_BASIC,
+  FEATURES_FREE,
+  FEATURES_PREMIUM,
+} from "./package-data";
+
+export type TabType = "Monthly" | "Annually";
+export type PlanType = "free" | "basic" | "premium";
+
+const tabs = [
+  { id: "Monthly" as TabType, label: "Mensuellement" },
+  { id: "Annually" as TabType, label: "Annuellement" },
+];
+
+interface SubscriptionPricingCopyProps {
+  activeTab: TabType;
+  onChangeTab: (tab: TabType) => void;
+  onSelectPlan: (plan: PlanType) => void;
+}
+
+const SubscriptionPricing = ({
+  activeTab,
+  onChangeTab,
+  onSelectPlan,
+}: SubscriptionPricingCopyProps) => {
+  const { user } = useUserStores();
+  const { getMembershipType, getCurrentPackage } = useMembershipStore();
+  const [isCancelling, setIsCancelling] = useState(false);
+  const handleError = useHandleError();
+
+  // Use lock scroll hook to prevent scrolling when loading
+  useLockScroll(isCancelling);
+
+  const currentPlan = getMembershipType();
+  const currentPackage = getCurrentPackage();
+
+  const isCurrentPackage = (plan: PlanType): boolean => {
+    if (currentPackage === "free") return plan === "free";
+    const period = activeTab === "Monthly" ? "monthly" : "yearly";
+    return currentPackage === `${plan}-${period}`;
+  };
+
+  const handleCancelMembership = async () => {
+    setIsCancelling(true);
+
+    try {
+      await MembershipActions.CancelMembership();
+      toast.success("Abonnement résilié avec succès!");
+    } catch (err: any) {
+      handleError(err);
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+  const hasMembership = Boolean(user?.isMembership);
+
+  const getButtonText = (plan: PlanType): string => {
+    if (!hasMembership) {
+      if (plan === "free") return "Commencer";
+      return "Essai gratuit";
+    }
+
+    if (isCurrentPackage(plan)) return "Votre abonnement";
+
+    const currentPlanType = (currentPackage.split("-")[0] ||
+      currentPlan) as PlanType;
+
+    // Same plan type (basic/premium) but different billing period
+    if (plan === currentPlanType) {
+      if (plan === "free") return "Votre abonnement";
+      return `Passer à ${plan === "basic" ? "Basic" : "Premium"}`;
+    }
+    switch (currentPlanType) {
+      case "free":
+        if (plan === "basic") return "Passer à Basic";
+        if (plan === "premium") return "Passer à Premium";
+        return "Votre abonnement";
+      case "basic":
+        if (plan === "free") return "Passer à Free";
+        if (plan === "premium") return "Passer à Premium";
+        return "Votre abonnement";
+      case "premium":
+        if (plan === "free") return "Passer à Free";
+        if (plan === "basic") return "Passer à Basic";
+        return "Votre abonnement";
+      default:
+        return "Commencer";
+    }
+  };
+
+  const scrollToSection = () => {
+    const element = document.getElementById("benefitPackages");
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+  const handleSelectPlan = (plan: PlanType) => {
+    onSelectPlan(plan);
+  };
+
+  return (
+    <>
+      {/* Loading overlay and popup */}
+      {isCancelling && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+          <div className="rounded-lg p-8 text-center">
+            <Loading className="mb-4" />
+          </div>
+        </div>
+      )}
+
+      {!user?.isMembership && (
+        <div className="my-[30px] pt-10">
+          <TitleCommon
+            title="Choisir un abonnement"
+            width={200}
+            className="w-[200px]m:w-[400px] mx-auto text-center text-[48px] font-bold leading-[52px]"
+          />
+          <p className="mt-[10px] text-center text-sm font-medium text-lavenderGray">
+            Commencez l’aventure GloWave
+          </p>
+        </div>
+      )}
+      <p className="pb-3 text-center text-xs font-semibold text-lavenderGray">
+        Prix hors taxes
+      </p>
+      {/* button navigate */}
+      <div
+        className={cn(
+          "mx-auto flex h-[42px] w-[295px] items-center gap-1 rounded-full border-2 border-lightGray p-1",
+          !user?.isMembership ? "mb-[42px] xl:mb-[85px]" : "mb-[42px]",
+        )}
+      >
+        {tabs.map((tab) => (
+          <ButtonNavigate
+            key={tab.id}
+            onClick={() => onChangeTab(tab.id)}
+            isActive={activeTab === tab.id}
+            className="h-[34px] w-full"
+          >
+            {tab.label}
+          </ButtonNavigate>
+        ))}
+      </div>
+
+      <div className="relative">
+        <div className="color-darkviolet pointer-events-none absolute -top-8 left-1/2 z-0 mx-auto h-[305px] w-full -translate-x-1/2 rounded-full blur-[150px]"></div>
+        <div className="mx-auto grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {/* Packages Free */}
+          <Packages
+            title="Free"
+            price="0"
+            description="pour toujours"
+            buttonText={getButtonText("free")}
+            features={FEATURES_FREE}
+            className="h-[650px] flex-1"
+            type="free"
+            onSelect={() => handleSelectPlan("free")}
+          />
+          {/* Packages Basic */}
+          {activeTab === "Monthly" ? (
+            <Packages
+              title="Basic"
+              price="4,95"
+              description="/mois"
+              buttonText={getButtonText("basic")}
+              features={FEATURES_BASIC}
+              className="h-[650px] flex-1"
+              type="basic"
+              onSelect={() => handleSelectPlan("basic")}
+            />
+          ) : (
+            <Packages
+              title="Basic"
+              badge="2 mois offerts"
+              price="4,13"
+              description="/mois"
+              subDescription="Prélèvement annuel de 49,50€"
+              buttonText={getButtonText("basic")}
+              features={FEATURES_BASIC}
+              className="h-[650px] flex-1"
+              type="basic"
+              onSelect={() => handleSelectPlan("basic")}
+            />
+          )}
+          {/* Packages Premium */}
+          <div
+            className={cn(
+              "banner-gradient flex h-[650px] flex-1 flex-col rounded-[26px] bg-red-500 p-[2px]",
+              {
+                "mt-12 h-[700px] -translate-y-12 xl:mt-0": !user?.isMembership,
+              },
+            )}
+          >
+            {!user?.isMembership && (
+              <span className="mx-auto block pb-[10px] pt-3 text-base font-medium text-white">
+                Essayez-le sans carte de crédit !
+              </span>
+            )}
+            {activeTab === "Monthly" ? (
+              <Packages
+                title="Premium"
+                price="8,95"
+                description="/mois"
+                buttonText={getButtonText("premium")}
+                features={FEATURES_PREMIUM}
+                className="flex-1 !bg-DarkBurgundy"
+                type="premium"
+                onSelect={() => handleSelectPlan("premium")}
+              />
+            ) : (
+              <Packages
+                title="Premium"
+                badge="2 mois offerts"
+                price="7,46"
+                description="/mois"
+                subDescription="Prélèvement annuel de 89,50€"
+                buttonText={getButtonText("premium")}
+                features={FEATURES_PREMIUM}
+                className="flex-1 !bg-DarkBurgundy"
+                type="premium"
+                onSelect={() => handleSelectPlan("premium")}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+      {/* Contact us */}
+      {!user?.isMembership && (
+        <div className="card-border-5 background-card-4 flex flex-col items-center justify-between rounded-[26px] p-6 backdrop-blur-[104px] backdrop-filter sm:flex-row">
+          <div>
+            <h3 className="text-2xl font-semibold text-white">
+              Agence ou entreprise
+            </h3>
+
+            <p className="pt-3 text-sm font-medium text-white">
+              Chaque grande équipe porte de grands objectifs.
+              <br />
+              Nous transformons cette vision en un plan sur mesure pour écrire
+              la suite de votre histoire.
+            </p>
+          </div>
+
+          <button className="background-iphone card-border-8 mt-3 w-[250px] rounded-xl py-2 flex-center sm:mt-0">
+            Contactez-nous
+          </button>
+        </div>
+      )}
+
+      {/*Button delete package */}
+      {user?.isMembership && (
+        <div className="pb-16 flex-center lg:pb-0">
+          <button
+            className={`my-6 rounded-xl border bg-crimsonRed px-[20px] py-2 text-sm font-medium text-blackViolet ${
+              isCancelling ? "cursor-not-allowed opacity-50" : ""
+            }`}
+            onClick={handleCancelMembership}
+            disabled={isCancelling}
+          >
+            Résiliez votre abonnement
+          </button>
+        </div>
+      )}
+      {!user?.isMembership && (
+        // Button contact us
+        <>
+          <div className="flex justify-center">
+            <button
+              onClick={scrollToSection}
+              className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90"
+            >
+              <span>Comparer les plans</span>
+
+              <img
+                src="/assets/arrow-button-icon.svg"
+                alt="Arrow icon"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 transform transition-all duration-300 group-hover:hidden group-hover:opacity-0"
+              />
+            </button>
+          </div>
+
+          <div id="benefitPackages">
+            <TableBenefitPackages />
+          </div>
+        </>
+      )}
+    </>
+  );
+};
+
+export default SubscriptionPricing;

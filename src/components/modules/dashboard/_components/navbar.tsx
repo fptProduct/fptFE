@@ -1,6 +1,5 @@
 import Burger from "@/assets/burger.svg";
 import { cn } from "@/lib/utils";
-// import { PAGE_TITLES } from "@/services/app/constants";
 
 interface NavBarProps {
   onToggle: (isCollapsed: boolean) => void;
@@ -20,11 +19,6 @@ const NavBar = ({
     <div
       className={cn(
         "sticky top-0 z-20 flex h-[72px] items-center gap-[10px] border-b border-GunmetalGray bg-black px-3 transition-all duration-200",
-        // Desktop width
-        // isCollapsed
-        //   ? "lg:right-0 lg:w-[calc(100%-var(--sidebar-collapsed-width))]"
-        //   : "lg:right-0 lg:w-[calc(100%-var(--sidebar-full-width))]",
-        // "right-0 w-full",
         className,
       )}
     >

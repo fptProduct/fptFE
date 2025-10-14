@@ -1,4 +1,9 @@
-import { useState } from "react";
+import { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+
+import { useMembershipStore } from "@/services/membership/stores";
+import { useUserStores } from "@/services/user/stores";
+import { toDayMonthYear } from "@/utils/format-date-time";
 
 import ButtonActive from "./button-active";
 import ModifyBilling from "./modify-billing";
@@ -11,40 +16,89 @@ const tabs = [
   { id: "subscription" as TabBillingType, label: "Abonnement" },
 ];
 const BillingPage = () => {
-  const [activeTab, setActiveTab] = useState<TabBillingType>("billing");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = ((searchParams.get("tab") as TabBillingType) ||
+    "billing") as TabBillingType;
+
+  // Use membership store
+  const {
+    totalGlowave,
+    pricing,
+    expiredAt,
+    getPlanDisplayName,
+    getPaymentPeriod,
+    fetchMembership,
+  } = useMembershipStore();
+
+  // User store
+  const { user } = useUserStores();
+  const isSubscriptionDisabled = Boolean(
+    user?.isInMembershipTeam && !user?.isMembership,
+  );
+
+  // Fetch membership data on component mount
+  useEffect(() => {
+    fetchMembership();
+  }, [fetchMembership]);
 
   const handleChangeTab = (tab: TabBillingType) => {
-    setActiveTab(tab);
+    setSearchParams({ tab });
   };
   return (
-    <div className="mx-auto mt-8 max-w-[560px]">
-      <h4 className="text-xl font-semibold">Facturation</h4>
-      <p className="text-sm font-medium text-lavenderGray">
-        Gérez votre facturation
-      </p>
-      <div className="input-border bill-card-gradient bg-sideBar mt-[31px] rounded-xl border-[2px] px-4 py-3">
-        <div className="flex items-center gap-1">
-          <div className="size-[6px] rounded-full bg-emerald"></div>
-          <div className="flex items-center gap-1 text-sm font-medium">
-            <p>Abonnement </p>
-            <p className="mt-[2px] size-[2px] rounded-full bg-white"></p>
-            <p>10 GloWave</p>
+    <div className="mx-auto mt-8 max-w-[1052px] px-6">
+      <div className="mx-auto max-w-[560px]">
+        <h4 className="text-xl font-semibold">Facturation</h4>
+        <p className="text-sm font-medium text-lavenderGray">
+          Gérez votre facturation
+        </p>
+        <div className="input-border bill-card-gradient bg-sideBar mt-[31px] rounded-xl border-[2px] px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-1">
+                <div className="size-[6px] rounded-full bg-emerald"></div>
+                <div className="flex items-center gap-1 text-sm font-medium">
+                  <p className="text-sm font-medium text-LavenderMist">
+                    {getPlanDisplayName()} · {totalGlowave} GloWave
+                  </p>
+                </div>
+              </div>
+
+              <p className="ml-[10px] text-xs font-medium text-lavenderGray">
+                {pricing ? `${pricing}€ par ${getPaymentPeriod()}` : "Gratuit"}
+              </p>
+            </div>
+
+            <div className="text-right text-xs font-medium">
+              <p className="text-lavenderGray">
+                Prochaine facture :{" "}
+                {expiredAt ? toDayMonthYear(expiredAt) : "N/A"}
+              </p>
+
+              <p>
+                {totalGlowave} GloWave : {pricing ? `${pricing}€` : "Gratuit"}
+              </p>
+            </div>
           </div>
         </div>
-        <p className="ml-[10px] text-xs font-medium text-lavenderGray">
-          499€ par an
-        </p>
-      </div>
 
-      <div className="mt-[30px] flex gap-[6px]">
-        {tabs.map((tab) => (
-          <ButtonActive
-            key={tab.id}
-            title={tab.label}
-            isActive={activeTab === tab.id}
-            onChangeTab={() => handleChangeTab(tab.id)}
-          />
-        ))}
+        <div className="mt-[30px] flex gap-[6px]">
+          {tabs.map((tab) => (
+            <ButtonActive
+              key={tab.id}
+              title={tab.label}
+              isActive={activeTab === tab.id}
+              className={
+                tab.id === "subscription" && isSubscriptionDisabled
+                  ? "cursor-not-allowed opacity-50"
+                  : undefined
+              }
+              onChangeTab={() => {
+                if (tab.id === "subscription" && isSubscriptionDisabled) return;
+                handleChangeTab(tab.id);
+              }}
+            />
+          ))}
+        </div>
       </div>
       <div className="mt-[30px]">
         {activeTab === "billing" ? <ModifyBilling /> : <Subscription />}

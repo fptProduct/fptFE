@@ -12,6 +12,7 @@ import Pen from "@/assets/pen-icon.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { useFieldDisabled } from "@/utils/disable-lock-role";
 import {
   loadSavedManifest,
   updateManifestWithIcon,
@@ -66,6 +67,7 @@ const DesignPage = ({
 }: DesignProps) => {
   const [showSelectPicture, setShowSelectPicture] = useState(false);
   const [isSmallIcon, setIsSmallIcon] = useState(false);
+  const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
 
   // Load saved manifest khi component mount
   useEffect(() => {
@@ -133,11 +135,22 @@ const DesignPage = ({
       <div className="mt-[30px] md:px-0">
         {/* SelectColor Section - Hidden in edit mode */}
 
-        <div className={cn(isModel && "rounded-xl bg-lightGray p-3")}>
+        <div
+          className={cn(
+            isModel && "rounded-xl bg-lightGray p-3",
+            isFieldDisabled("color") && "cursor-not-allowed opacity-50",
+          )}
+        >
           {/* icon lock */}
           {isModel && (
             <div className="flex w-full justify-end">
-              <button onClick={() => onLockToggle?.("color")}>
+              <button
+                onClick={() => onLockToggle?.("color")}
+                disabled={isLockIconDisabled}
+                className={cn(
+                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                )}
+              >
                 <img
                   src={lockStates.color ? LockIcon : UnlockIcon}
                   alt={lockStates.color ? "lock" : "unlock"}
@@ -156,6 +169,7 @@ const DesignPage = ({
             onIconColorChange={onIconColorChange}
             themeColorValue={selectedWidgetBgColor}
             iconColorValue={selectedIconColor}
+            disabled={isFieldDisabled("color")}
           />
         </div>
 
@@ -164,11 +178,18 @@ const DesignPage = ({
           className={cn(
             isModel && "rounded-xl bg-lightGray p-3",
             "mt-6 flex flex-col gap-1 md:mt-[30px]",
+            isFieldDisabled("title") && "cursor-not-allowed opacity-50",
           )}
         >
           {isModel && (
             <div className="flex w-full justify-end">
-              <button onClick={() => onLockToggle?.("title")}>
+              <button
+                onClick={() => onLockToggle?.("title")}
+                disabled={isLockIconDisabled}
+                className={cn(
+                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                )}
+              >
                 <img
                   src={lockStates.title ? LockIcon : UnlockIcon}
                   alt={lockStates.title ? "lock" : "unlock"}
@@ -192,8 +213,9 @@ const DesignPage = ({
                     type="text"
                     placeholder="Titre de votre GloWave"
                     error={error?.message}
-                    isShowClear
+                    isShowClear={!isFieldDisabled("title")}
                     value={appName}
+                    disabled={isFieldDisabled("title")}
                     onChange={(e) => {
                       field.onChange(e);
                       // setAppTitle(e.target.value);
@@ -213,11 +235,18 @@ const DesignPage = ({
           className={cn(
             "mb-16 mt-6 flex flex-col gap-1 sm:mb-0 md:mt-[30px]",
             isModel && "h-full rounded-xl bg-lightGray p-3",
+            isFieldDisabled("preview") && "cursor-not-allowed opacity-50",
           )}
         >
           {isModel && (
             <div className="flex w-full justify-end">
-              <button onClick={() => onLockToggle?.("preview")}>
+              <button
+                onClick={() => onLockToggle?.("preview")}
+                disabled={isLockIconDisabled}
+                className={cn(
+                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                )}
+              >
                 <img
                   src={lockStates.preview ? LockIcon : UnlockIcon}
                   alt={lockStates.preview ? "lock" : "unlock"}
@@ -232,8 +261,14 @@ const DesignPage = ({
           <div className="">
             <CommonButton
               variant="secondary"
-              className="md:w-auto"
-              onClick={() => setShowSelectPicture(true)}
+              className={cn(
+                "md:w-auto",
+                isFieldDisabled("preview") && "cursor-not-allowed opacity-50",
+              )}
+              onClick={() =>
+                !isFieldDisabled("preview") && setShowSelectPicture(true)
+              }
+              disabled={isFieldDisabled("preview")}
             >
               <img src={Pen} alt="Pen" className="size-4" />
               <span>Modifier l'icône</span>

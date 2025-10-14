@@ -41,7 +41,12 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
   const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const onRedirectNotification = (type: SendType, glowaveId?: string) => {
+  const onReadNotification = async (
+    isRead: boolean,
+    notificationId: string,
+    type: SendType,
+    glowaveId?: string,
+  ) => {
     switch (type) {
       case "GLOWAVE_NEWS":
         navigate(RouteNames.Info.replace(":id", glowaveId as string));
@@ -65,6 +70,14 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
       default:
         navigate(RouteNames.DashBoard);
         break;
+    }
+
+    if (!isRead) {
+      try {
+        await UserActions.ReadNotifications(notificationId);
+      } catch (error: any) {
+        handleError(error);
+      }
     }
   };
 
@@ -133,8 +146,11 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
 
       <DropdownMenuSeparator className="border-color h-[1px]" />
 
-      <DropdownMenuGroup>
-        <div className="max-h-[345px] overflow-y-auto" ref={containerRef}>
+      <DropdownMenuGroup className="w-full">
+        <div
+          className="max-h-[345px] w-full overflow-y-auto"
+          ref={containerRef}
+        >
           {isLoading && (
             <div className="flex justify-center py-3">
               <Spinner className="text-white" />
@@ -145,28 +161,33 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
               Aucune notification.
             </p>
           )}
-          {notifications.map((item) => (
+          {notifications.map((item, index) => (
             <DropdownMenuItem
-              className="cursor-pointer hover:bg-lavenderGray/10"
-              key={item._id}
-              onClick={() =>
-                onRedirectNotification(
+              className="flex w-full cursor-pointer hover:bg-lavenderGray/10"
+              key={index}
+              onClick={() => {
+                onReadNotification(
+                  item.isRead,
+                  item._id,
                   item.notification.sendType,
                   item.sendData.glowave,
-                )
-              }
+                );
+              }}
             >
-              <div className="flex flex-col">
-                <h4 className="text-sm font-medium text-white">
+              <div className="flex flex-1 flex-col">
+                <h4 className="break-words text-sm font-medium text-white">
                   {item.notification.title}
                 </h4>
-                <p className="text-sm text-lavenderGray">
+                <p className="w-full break-words text-sm text-lavenderGray">
                   {item.notification.description}
                 </p>
                 <span className="text-[10px] text-white/30">
                   {timeAgo(item.createdAt)}
                 </span>
               </div>
+              {!item.isRead && (
+                <div className="size-[10px] rounded-full bg-blueViolet"></div>
+              )}
             </DropdownMenuItem>
           ))}
           {hasMore && isReady && (

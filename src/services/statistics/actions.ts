@@ -1,0 +1,20 @@
+import axios from "@/lib/axios";
+
+import { useUserStores } from "../user/stores";
+
+import { StatisticsPoints } from "./constants";
+import { AudienceRequest, AudienceResponse } from "./types";
+
+export const StatisticsActions = {
+  AudienceStatistics: async (data: AudienceRequest) => {
+    const { user } = useUserStores.getState();
+
+    const res = await axios.get<AudienceResponse>(
+      StatisticsPoints.AudienceStatistics.replace(":id", user!.team),
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+};

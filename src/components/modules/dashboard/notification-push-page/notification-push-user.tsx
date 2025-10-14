@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
@@ -40,6 +40,8 @@ import {
 const NotificationPushUser = () => {
   const handleError = useHandleError();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const { selectedGlowaveId } = location.state || {};
 
   const [openOptionCalendar, setOpenOptionCalendar] = useState(false);
   const [openCalendar, setOpenCalendar] = useState(false);
@@ -178,7 +180,11 @@ const NotificationPushUser = () => {
           value: item._id,
         }));
         setAttached(dataAttached);
-        setSelectedAttached(dataAttached.map((item) => item.value));
+        if (selectedGlowaveId) {
+          setSelectedAttached([selectedGlowaveId]);
+        } else {
+          setSelectedAttached(dataAttached.map((item) => item.value));
+        }
       } catch (error) {
         handleError(error);
       }

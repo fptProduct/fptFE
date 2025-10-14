@@ -1,4 +1,9 @@
+import { useNavigate } from "react-router";
+
 import CommonButton from "@/components/common/button";
+
+import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
 interface RestantDropdownProps {
   current: number;
@@ -6,11 +11,11 @@ interface RestantDropdownProps {
   onManage?: () => void;
 }
 
-const RestantDropdown = ({
-  current,
-  total,
-  onManage,
-}: RestantDropdownProps) => {
+const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
+  const navigate = useNavigate();
+  const { user } = useUserStores();
+
+  const isDisabled = Boolean(user?.isInMembershipTeam && !user?.isMembership);
   return (
     <div className="w-[232px] bg-glassWhite p-3 text-white">
       {/* Content */}
@@ -22,7 +27,12 @@ const RestantDropdown = ({
         </div>
 
         {/* Manage button */}
-        <CommonButton variant="primary" className="w-full" onClick={onManage}>
+        <CommonButton
+          variant="primary"
+          className="w-full"
+          disabled={isDisabled}
+          onClick={() => navigate(`${RouteNames.Billing}?tab=subscription`)}
+        >
           Gérer
         </CommonButton>
       </div>

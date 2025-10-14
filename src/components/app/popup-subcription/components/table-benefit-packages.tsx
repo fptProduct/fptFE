@@ -13,7 +13,7 @@ const TableBenefitPackages = () => {
   return (
     <>
       {/* <div className="bg-custom sticky top-0 z-10 mb-1 h-[58px]"></div> */}
-      <div className="w-full overflow-x-auto pt-[58px]">
+      <div className="w-full overflow-x-auto pb-10 pt-[58px]">
         <div className="flex w-[1052px]">
           {/* Column Free */}
           <div className="flex-1">
