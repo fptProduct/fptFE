@@ -91,7 +91,7 @@ const ResellersPage = () => {
 
       <div
         className={cn(
-          "fixed left-0 right-0 top-[72px] z-30 flex h-[72px] items-center justify-center bg-black md:hidden",
+          "fixed left-0 right-0 top-[72px] z-30 flex h-[72px] items-center justify-center border bg-black md:hidden",
           isCollapsed
             ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
             : "lg:ml-[var(--sidebar-full-width)]",
