@@ -8,7 +8,9 @@ import { useDashboard } from "@/components/layouts/dashboard-layout";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
+import UnauthorizedPage from "../../unauthorized-page";
 import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
@@ -28,6 +30,7 @@ const ResellersPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const queryParams = new URLSearchParams(location.search);
   const navigate = useNavigate();
+  const user = useUserStores((state) => state.user!);
 
   const initialTab = (queryParams.get("tab") as TabType) || tabs[0].id;
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
@@ -55,6 +58,10 @@ const ResellersPage = () => {
         return null;
     }
   };
+
+  if (!user.adminRole) {
+    return <UnauthorizedPage />;
+  }
 
   return (
     <div className="bg-black">
