@@ -23,6 +23,7 @@ import UnauthorizedPage from "../../unauthorized-page";
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
+import AdminExportButton from "./admin-export-button";
 import TableData from "./table-data";
 
 export interface Item {
@@ -301,16 +302,7 @@ const CustomerAccountsPage = () => {
               disabled={selectedItems.length === 0}
             />
 
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/share-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-              className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
+            <AdminExportButton />
           </div>
         </div>
       </div>
