@@ -51,10 +51,12 @@ const DashboardLayout = () => {
     companyName: "",
   });
 
+  const isAdmin = user.userType === "R";
+
   const hasPopup =
     !isComplete &&
     (!user.isUpdatedProfile ||
-      (!user.isMembership && !user.isInMembershipTeam));
+      (!user.isMembership && !user.isInMembershipTeam && !isAdmin));
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
@@ -144,14 +146,17 @@ const DashboardLayout = () => {
                 (!showProfilePopup &&
                   user.isUpdatedProfile &&
                   !user.isMembership &&
-                  !user.isInMembershipTeam)) && (
+                  !user.isInMembershipTeam &&
+                  !isAdmin)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
                   <PopupSubscription onComplete={handleSubscriptionComplete} />
                 </div>
               )}
 
               {/* Popup GenMe */}
-              {showGenMePopup && <PopupGenMe onClose={handleGenMeComplete} />}
+              {showGenMePopup && !isAdmin && (
+                <PopupGenMe onClose={handleGenMeComplete} />
+              )}
             </div>
           </div>
         )}
