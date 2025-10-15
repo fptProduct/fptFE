@@ -38,7 +38,7 @@ const Packages = ({
     >
       <div className="p-6 xl:p-4 2xl:p-6">
         <div className="flex flex-wrap items-center justify-between">
-          <h3 className="text-[28px] font-bold text-white xl:text-3xl">
+          <h3 className="text-[29px] font-bold text-white 2xl:text-3xl">
             {title}
           </h3>
           {badge && (
