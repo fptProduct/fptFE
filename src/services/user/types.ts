@@ -35,6 +35,8 @@ export type IUser = {
     glowaveEmail: boolean;
     glowaveFCM: boolean;
   };
+  adminRole: "ADMIN" | "MONITOR";
+  isSaleAccount: boolean;
 };
 
 export type IUserUpdate = {

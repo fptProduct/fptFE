@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
+import { useUserStores } from "@/services/user/stores";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
@@ -15,9 +15,9 @@ import NotificationPushUser from "./notification-push-user";
 const NotificationPushPage = () => {
   const location = useLocation();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const user = useUserStores((state) => state.user!);
 
   const navigate = useNavigate();
-  const role = getValidatedUserRole();
 
   const queryParams = new URLSearchParams(location.search);
   const tab = queryParams.get("tab") || "notification";
@@ -42,11 +42,7 @@ const NotificationPushPage = () => {
           <div className="flex-1"></div>
         </div>
       </NavBar>
-      {role === USER_ROLES.SUPER_ADMIN ? (
-        <NotificationPushAdmin />
-      ) : (
-        <NotificationPushUser />
-      )}
+      {user.adminRole ? <NotificationPushAdmin /> : <NotificationPushUser />}
     </div>
   );
 };

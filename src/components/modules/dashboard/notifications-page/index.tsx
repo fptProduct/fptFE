@@ -9,7 +9,7 @@ import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
+import { useUserStores } from "@/services/user/stores";
 
 // import ButtonAction from "../_components/button-action";
 import ButtonNavigate from "../_components/button-navigate";
@@ -45,9 +45,9 @@ const tabsAdmin = [
 const NotificationsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const user = useUserStores((state) => state.user!);
 
-  const role = getValidatedUserRole();
-  const currentTab = role === USER_ROLES.SUPER_ADMIN ? tabsAdmin : tabs;
+  const currentTab = user.adminRole ? tabsAdmin : tabs;
 
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
@@ -80,7 +80,7 @@ const NotificationsPage = () => {
   };
 
   const handleRedirect = (tab: TabType) => () => {
-    if (tab === "notification") {
+    if (tab === "notification" || tab === "news") {
       navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
     } else {
       navigate(`${RouteNames.NotificationModel}?tab=${tab}`);
@@ -152,7 +152,7 @@ const NotificationsPage = () => {
             }
           /> */}
         </form>
-        {role === USER_ROLES.SUPER_ADMIN ? (
+        {user.adminRole ? (
           <div className="mt-[30px] w-full">
             {activeTab === "news" ? (
               <NewsNotification activeTab={activeTab} />

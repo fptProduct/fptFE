@@ -28,7 +28,6 @@ import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
-import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
 
 import NotificationSidebar from "./notification-sidebar";
 import PackProgress from "./pack-progress";
@@ -175,7 +174,6 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   const user = useUserStores((state) => state.user!);
   const { totalGlowave, fetchMembership, getPlanDisplayName } =
     useMembershipStore();
-  const role = getValidatedUserRole();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -183,24 +181,24 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   const [totalNotification, setTotalNotification] = useState(0);
 
   const currentNavigationLinks = useMemo(() => {
-    switch (role) {
-      case USER_ROLES.USER:
-        return NAVIGATION_LINKS_USER;
-      case USER_ROLES.SALE:
+    switch (true) {
+      case user.isSaleAccount:
         return NAVIGATION_LINKS_SALE;
-      case USER_ROLES.SUPER_ADMIN:
+      case user.adminRole === "ADMIN":
         return NAVIGATION_LINKS_SUPER_ADMIN;
       default:
         return NAVIGATION_LINKS_USER;
     }
-  }, [role]);
+  }, [user.adminRole, user.isSaleAccount]);
 
   const handleNotification = (newCount: number) => {
     setTotalNotification(newCount);
   };
 
   useEffect(() => {
-    fetchMembership();
+    if (!user.adminRole) {
+      fetchMembership();
+    }
 
     if (user) {
       setTotalNotification(user.notificationUnreadCount);
@@ -250,7 +248,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
           {!isCollapsed && (
             <>
               <span className="line-clamp-1 flex-1 break-all text-sm text-white/80">
-                {role === USER_ROLES.SUPER_ADMIN ? "Super Admin" : user.email}
+                {user.email}
               </span>
               <img
                 src={Left}
@@ -298,7 +296,16 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       </nav>
 
       {/* footer nav*/}
-      {role !== USER_ROLES.SUPER_ADMIN ? (
+      {user.adminRole === "ADMIN" ? (
+        <img
+          src={LogoGloware}
+          alt="logo Gloware"
+          className={cn(
+            "mx-auto mt-auto h-[25px] w-[100px]",
+            isCollapsed && "hidden",
+          )}
+        />
+      ) : (
         <div className={cn("mt-auto", isCollapsed && "hidden")}>
           <div className="mb-[60px]">
             <PackProgress
@@ -364,15 +371,6 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             </div>
           </div>
         </div>
-      ) : (
-        <img
-          src={LogoGloware}
-          alt="logo Gloware"
-          className={cn(
-            "mx-auto mt-auto h-[25px] w-[100px]",
-            isCollapsed && "hidden",
-          )}
-        />
       )}
 
       {isShowSubscription && (
