@@ -250,11 +250,11 @@ export default function ChartDashboard({
               selectedKey={selectedTab}
               onSelectionChange={(key) => handleTabChange(key as string)}
             >
-              <Tab key="6-months" title="6 Months" />
-              <Tab key="3-months" title="3 Months" />
-              <Tab key="30-days" title="30 Days" />
-              <Tab key="7-days" title="7 Days" />
-              <Tab key="24-hours" title="24 Hours" />
+              <Tab key="6-months" title="6 Mois" />
+              <Tab key="3-months" title="3 Mois" />
+              <Tab key="30-days" title="30 Jours" />
+              <Tab key="7-days" title="7 Jours" />
+              <Tab key="24-hours" title="24 Heures" />
             </Tabs>
 
             <div className="mt-2 flex w-full items-center">
