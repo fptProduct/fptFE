@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import Burger from "@/assets/burger.svg";
@@ -11,8 +11,7 @@ import Seller from "@/assets/seller-icon.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
-import type { UserRole } from "@/utils/get-role";
-import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
+import { useUserStores } from "@/services/user/stores";
 
 import MenuItems from "./menu";
 
@@ -35,21 +34,44 @@ const NAVIGATION_LINKS_USER = [
     label: "Mes GloWave",
     to: RouteNames.MesGloWave,
   },
-  // just for user
   {
     id: "parrainage",
     icon: Parrainage,
     label: "Parrainage",
     to: RouteNames.Sponsorship,
   },
-  // just for sale
-  // {
-  //   id: "mes-clients",
-  //   icon: Parrainage,
-  //   label: "Mes Clients",
-  //   to: RouteNames.MesClients,
-  //   role: USER_ROLES.SALE,
-  // },
+  {
+    id: "menu",
+    icon: Burger,
+    label: "Menu",
+    to: "#",
+  },
+];
+const NAVIGATION_LINKS_SALE = [
+  {
+    id: "dashboard",
+    icon: Dashboard,
+    label: "Dashboard",
+    to: RouteNames.DashBoard,
+  },
+  {
+    id: "notifications",
+    icon: Notification,
+    label: "Notifications",
+    to: RouteNames.Notifications,
+  },
+  {
+    id: "mes-glowave",
+    icon: Mes,
+    label: "Mes GloWave",
+    to: RouteNames.MesGloWave,
+  },
+  {
+    id: "mes-clients",
+    icon: Parrainage,
+    label: "Mes Clients",
+    to: RouteNames.MesClients,
+  },
   {
     id: "menu",
     icon: Burger,
@@ -88,28 +110,19 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
 
 const SidebarIphone = () => {
   const location = useLocation();
+  const user = useUserStores((state) => state.user!);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // Role
-  const [role, setRole] = useState<UserRole>(USER_ROLES.USER);
 
   const currentNavigationLinks = useMemo(() => {
-    switch (role) {
-      case USER_ROLES.USER:
-        return NAVIGATION_LINKS_USER;
-      // case USER_ROLES.SALE:
-      //   return NAVIGATION_LINKS_SALE;
-      case USER_ROLES.SUPER_ADMIN:
+    switch (true) {
+      case user.isSaleAccount:
+        return NAVIGATION_LINKS_SALE;
+      case user.adminRole === "ADMIN":
         return NAVIGATION_LINKS_SUPER_ADMIN;
       default:
         return NAVIGATION_LINKS_USER;
     }
-  }, [role]);
-
-  // Get role from localStorage
-  useEffect(() => {
-    const savedRole = getValidatedUserRole();
-    setRole(savedRole);
-  }, []);
+  }, [user.adminRole, user.isSaleAccount]);
 
   const handleMenuClick = (e: React.MouseEvent, itemId: string) => {
     if (itemId === "menu") {

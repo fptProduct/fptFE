@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
-import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
+import { useUserStores } from "@/services/user/stores";
 
 import PackProgress from "./pack-progress";
 import ProfileChoice from "./profile-choice";
@@ -119,8 +119,9 @@ interface MenuItemsProps {
 function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   const { totalGlowave, fetchMembership, getPlanDisplayName } =
     useMembershipStore();
+  const user = useUserStores((state) => state.user!);
+
   const [isShowSubscription, setIsShowSubscription] = useState(false);
-  const role = getValidatedUserRole();
 
   const navigate = useNavigate();
 
@@ -128,17 +129,13 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   useLockScroll(isOpen || isShowSubscription);
 
   const currentNavigationLinks = useMemo(() => {
-    switch (role) {
-      case USER_ROLES.USER:
-        return MENU_ITEMS_USER;
-      // case USER_ROLES.SALE:
-      //   return NAVIGATION_LINKS_SALE;
-      case USER_ROLES.SUPER_ADMIN:
+    switch (true) {
+      case user.adminRole === "ADMIN":
         return MENU_ITEMS_SUPER_ADMIN;
       default:
         return MENU_ITEMS_USER;
     }
-  }, [role]);
+  }, [user.adminRole]);
 
   const handleLogout = () => {
     Logout();
@@ -147,7 +144,9 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   };
 
   useEffect(() => {
-    fetchMembership();
+    if (!user.adminRole) {
+      fetchMembership();
+    }
   }, []);
 
   return (
@@ -159,14 +158,14 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
       <div className="border"></div>
 
       <div className="mb-16 p-4">
-        {role === USER_ROLES.USER && (
+        {!user.adminRole && (
           <PackProgress
             packageName={getPlanDisplayName()}
             total={totalGlowave}
           />
         )}
 
-        <div className={cn("pb-4", role === USER_ROLES.USER && "pt-4")}>
+        <div className={cn("pb-4", !user.adminRole && "pt-4")}>
           <h5 className="text-sm font-medium text-lavenderGray">Outils</h5>
 
           <div className="flex flex-col gap-2 pt-2">

@@ -12,8 +12,8 @@ import {
   NotificationStatus,
   NotificationTemplateItem,
 } from "@/services/notification/types";
+import { useUserStores } from "@/services/user/stores";
 import { formatDateTime } from "@/utils/format-date-time";
-import { USER_ROLES } from "@/utils/get-role";
 
 import Statistic from "./statistic";
 import TabSuperAdmin from "./tab-super-admin";
@@ -27,7 +27,6 @@ interface CardItemProps {
   cardTemplate?: NotificationTemplateItem;
   type: NotificationStatus;
   tab?: string;
-  role?: string;
 }
 
 const cardTypeConfig = {
@@ -57,15 +56,10 @@ const cardTypeConfig = {
   },
 };
 
-const CardItem = ({
-  card,
-  cardTemplate,
-  type,
-  tab,
-  role = USER_ROLES.USER,
-}: CardItemProps) => {
+const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
   const config = cardTypeConfig[type];
   const navigate = useNavigate();
+  const user = useUserStores((state) => state.user!);
 
   const handleModifier = (typeModifier: string) => () => {
     if (typeModifier === "push") {
@@ -119,7 +113,7 @@ const CardItem = ({
           {card?.description || cardTemplate?.description}
         </p>
       </div>
-      {role !== USER_ROLES.SUPER_ADMIN && (
+      {!user.adminRole && (
         <div className="mt-[10px] flex items-center justify-end gap-[2px]">
           <span className="text-xs font-medium text-lavenderGray">
             {card?.notificationId || cardTemplate?.notificationTemplateId}
@@ -128,7 +122,7 @@ const CardItem = ({
         </div>
       )}
 
-      {role === USER_ROLES.SUPER_ADMIN ? (
+      {user.adminRole ? (
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <TabSuperAdmin type="client" />
           <TabSuperAdmin type="dealer" />
