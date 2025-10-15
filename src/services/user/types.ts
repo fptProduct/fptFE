@@ -37,6 +37,7 @@ export type IUser = {
   };
   adminRole: "ADMIN" | "MONITOR";
   isSaleAccount: boolean;
+  userType: string;
 };
 
 export type IUserUpdate = {
