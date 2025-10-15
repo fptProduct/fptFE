@@ -11,6 +11,7 @@ interface DeleteCardProps {
   handleDelete: () => void;
   title: string;
   isCloseButton?: boolean;
+  titleButton?: string;
 }
 const DeleteCard = ({
   className = "",
@@ -18,6 +19,7 @@ const DeleteCard = ({
   handleDelete,
   title,
   isCloseButton = true,
+  titleButton = "Oui, supprimer",
 }: DeleteCardProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const onDelete = async () => {
@@ -50,7 +52,7 @@ const DeleteCard = ({
           isLoading={isLoading}
           onClick={onDelete}
         >
-          <span className="text-base">Oui, supprimer</span>
+          <span className="text-base">{titleButton}</span>
         </CommonButton>
         <CommonButton
           variant="secondary"
