@@ -14,7 +14,7 @@ const TableBenefitPackages = () => {
     <>
       {/* <div className="bg-custom sticky top-0 z-10 mb-1 h-[58px]"></div> */}
       <div className="w-full overflow-x-auto pb-10 pt-[58px]">
-        <div className="flex w-[1052px]">
+        <div className="mx-auto flex w-[1052px]">
           {/* Column Free */}
           <div className="flex-1">
             <div className="sticky top-0 z-10">

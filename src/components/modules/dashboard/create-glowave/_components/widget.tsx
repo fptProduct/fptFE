@@ -186,8 +186,17 @@ const WidgetPage = ({
     url: string;
     image: string;
   }) => {
+    // Determine if this widget is a PDF by looking up icon name
+    const iconInfo = icons.find((i) => i._id === widget.icon);
+    const isPdf = iconInfo?.name?.toLowerCase() === "pdf";
+
     setEditingWidget(widget);
-    setShowEditPopup(true);
+    if (isPdf) {
+      setIsPdfWidget(true);
+      setShowPersonalWidget(true);
+    } else {
+      setShowEditPopup(true);
+    }
   };
 
   const handleWidgetUpdated = (updatedWidget: {
@@ -220,9 +229,13 @@ const WidgetPage = ({
   if (showPersonalWidget) {
     return isPdfWidget ? (
       <SelectPicture
+        mode={editingWidget ? "edit" : "create"}
+        initialTitle={editingWidget?.name}
+        initialUrl={editingWidget?.url}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
+        onUpdate={handleWidgetUpdated}
       />
     ) : (
       <PersonalWidget

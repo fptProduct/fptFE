@@ -479,7 +479,7 @@ const InfoPage = () => {
                   height="20"
                   className="absolute left-4 top-1/2 -translate-y-1/2"
                 />
-                <span className="flex-1 text-sm">{widget.icon.name}</span>
+                <span className="flex-1 text-sm">{widget.name}</span>
               </a>
             ))}
           </div>

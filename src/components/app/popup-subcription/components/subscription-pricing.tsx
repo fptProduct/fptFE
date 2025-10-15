@@ -243,7 +243,7 @@ const SubscriptionPricing = ({
       </div>
       {/* Contact us */}
       {!user?.isMembership && (
-        <div className="card-border-5 background-card-4 flex flex-col items-center justify-between rounded-[26px] p-6 backdrop-blur-[104px] backdrop-filter sm:flex-row">
+        <div className="card-border-5 background-card-4 mx-auto flex max-w-[1100px] flex-col items-center justify-between rounded-[26px] p-6 backdrop-blur-[104px] backdrop-filter sm:flex-row">
           <div>
             <h3 className="text-2xl font-semibold text-white">
               Agence ou entreprise
@@ -295,7 +295,7 @@ const SubscriptionPricing = ({
             </button>
           </div>
 
-          <div id="benefitPackages">
+          <div id="benefitPackages" className="">
             <TableBenefitPackages />
           </div>
         </>
