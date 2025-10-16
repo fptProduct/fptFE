@@ -1,16 +1,18 @@
+import { useMemo } from "react";
 import { NavLink } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
 
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
 interface NavbarAccountMobileProps {
   className?: string;
   classNameContent?: string;
 }
 
-const NAVIGATION_LINKS = [
+const NAVIGATION_LINKS_USER = [
   {
     to: RouteNames.Profile,
     icon: "/assets/user-icon.svg#id",
@@ -29,10 +31,35 @@ const NAVIGATION_LINKS = [
   },
 ];
 
+const NAVIGATION_LINKS_SUPER_ADMIN = [
+  {
+    to: RouteNames.Profile,
+    icon: "/assets/user-icon.svg#id",
+  },
+  // {
+  //   to: RouteNames.DashBoard,
+  //   icon: "/assets/box-open-icon.svg#id",
+  // },
+  {
+    to: RouteNames.ManageNotifications,
+    icon: "/assets/notification-icon.svg#id",
+  },
+];
+
 const NavbarAccountMobile = ({
   className = "",
   classNameContent = "",
 }: NavbarAccountMobileProps) => {
+  const user = useUserStores((state) => state.user!);
+
+  const currentNavigationLinks = useMemo(() => {
+    switch (true) {
+      case user.adminRole === "ADMIN":
+        return NAVIGATION_LINKS_SUPER_ADMIN;
+      default:
+        return NAVIGATION_LINKS_USER;
+    }
+  }, [user.adminRole]);
   return (
     <div
       className={cn(
@@ -46,7 +73,7 @@ const NavbarAccountMobile = ({
           classNameContent,
         )}
       >
-        {NAVIGATION_LINKS.map((item) => (
+        {currentNavigationLinks.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
