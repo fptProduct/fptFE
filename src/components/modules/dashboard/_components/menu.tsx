@@ -137,6 +137,10 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
     }
   }, [user.adminRole]);
 
+  const visibleItems = user.adminRole
+    ? MENU_ITEMS_ACCOUNT.filter((item) => item.label !== "Facturation")
+    : MENU_ITEMS_ACCOUNT;
+
   const handleLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
@@ -190,7 +194,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
           <h5 className="text-sm font-medium text-lavenderGray">Compte</h5>
 
           <div className="flex flex-col gap-2 pt-2">
-            {MENU_ITEMS_ACCOUNT.map((item) => (
+            {visibleItems.map((item) => (
               <ProfileChoice
                 key={item.to}
                 icon={item.icon}

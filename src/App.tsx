@@ -27,7 +27,9 @@ import fr from "../messages/fr.json";
 
 import CloseButton from "./components/common/close-button.tsx";
 import AccountLayout from "./components/layouts/account-layout.tsx";
+import AdminRoute from "./components/layouts/admin-route.tsx";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
+import UserRoute from "./components/layouts/user-route.tsx";
 import BillingPage from "./components/modules/account/billing-page/index.tsx";
 import ManageNotificationsPage from "./components/modules/account/manage-notifications-page/index.tsx";
 import ProfilePage from "./components/modules/account/profile-page/index.tsx";
@@ -157,11 +159,19 @@ const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <MesGloWare />,
+                element: (
+                  <UserRoute>
+                    <MesGloWare />
+                  </UserRoute>
+                ),
               },
               {
                 path: RouteNames.CreateMesGlowave,
-                element: <CreateGlowave />,
+                element: (
+                  <UserRoute>
+                    <CreateGlowave />
+                  </UserRoute>
+                ),
               },
             ],
           },
@@ -185,19 +195,35 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Prospects,
-            element: <ProspectsPage />,
+            element: (
+              <UserRoute>
+                <ProspectsPage />
+              </UserRoute>
+            ),
           },
           {
             path: RouteNames.Membres,
-            element: <Members />,
+            element: (
+              <UserRoute>
+                <Members />
+              </UserRoute>
+            ),
           },
           {
             path: RouteNames.Sponsorship,
-            element: <Sponsorship />,
+            element: (
+              <UserRoute>
+                <Sponsorship />
+              </UserRoute>
+            ),
           },
           {
             path: RouteNames.MesClients,
-            element: <MesClients />,
+            element: (
+              <UserRoute>
+                <MesClients />
+              </UserRoute>
+            ),
           },
           {
             path: RouteNames.Statistiques,
@@ -205,11 +231,19 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.CustomerAccounts,
-            element: <CustomerAccountsPage />,
+            element: (
+              <AdminRoute>
+                <CustomerAccountsPage />
+              </AdminRoute>
+            ),
           },
           {
             path: RouteNames.Resellers,
-            element: <ResellersPage />,
+            element: (
+              <AdminRoute>
+                <ResellersPage />
+              </AdminRoute>
+            ),
           },
         ],
       },
@@ -234,7 +268,11 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Billing,
-            element: <BillingPage />,
+            element: (
+              <UserRoute>
+                <BillingPage />
+              </UserRoute>
+            ),
           },
           {
             path: RouteNames.ManageNotifications,

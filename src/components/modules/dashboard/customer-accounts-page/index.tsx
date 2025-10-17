@@ -15,10 +15,8 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { ClientActions } from "@/services/clients/actions";
 import type { Clients } from "@/services/clients/types";
-import { useUserStores } from "@/services/user/stores";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
-import UnauthorizedPage from "../../unauthorized-page";
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
@@ -51,7 +49,6 @@ const CustomerAccountsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const handleError = useHandleError();
-  const user = useUserStores((state) => state.user!);
 
   const getCurrentPage = () => {
     const pageNum = parseInt(searchParams.get("page") || "1", 10);
@@ -182,20 +179,8 @@ const CustomerAccountsPage = () => {
   };
 
   useEffect(() => {
-    if (user.adminRole) {
-      fetchGetClients(currentPage);
-    }
-  }, [
-    currentPage,
-    debouncedSearch,
-    selectedDateRange,
-    fetchGetClients,
-    user.adminRole,
-  ]);
-
-  if (!user.adminRole) {
-    return <UnauthorizedPage />;
-  }
+    fetchGetClients(currentPage);
+  }, [currentPage, debouncedSearch, selectedDateRange, fetchGetClients]);
 
   return (
     <div className="bg-black">

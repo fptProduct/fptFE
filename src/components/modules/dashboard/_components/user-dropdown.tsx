@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
 interface UserDropdownProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface UserDropdownProps {
 }
 
 const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
+  const user = useUserStores((state) => state.user!);
   const navigate = useNavigate();
 
   if (!isOpen) return null;
@@ -55,6 +57,10 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
     },
   ];
 
+  const visibleItems = user.adminRole
+    ? menuItems.filter((item) => item.label !== "Facturation")
+    : menuItems;
+
   return createPortal(
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
@@ -68,7 +74,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
         <div className="relative">
           <div className="absolute inset-0 bg-GunmetalGray/30 backdrop-blur-md" />
           <div className="relative flex flex-col gap-1 p-2">
-            {menuItems.map((item) => (
+            {visibleItems.map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
