@@ -23,3 +23,13 @@ export type GetClientsResponse = {
     total: number;
   };
 };
+
+// block clients account
+export type BockClientRequest = {
+  clientIds: string[];
+};
+
+export type BlockClientResponse = {
+  status: number;
+  message: string;
+};

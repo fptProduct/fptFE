@@ -1,7 +1,12 @@
 import axios from "@/lib/axios";
 
 import { ClientsEndPoints } from "./constants";
-import type { GetClientsRequest, GetClientsResponse } from "./types";
+import type {
+  BlockClientResponse,
+  BockClientRequest,
+  GetClientsRequest,
+  GetClientsResponse,
+} from "./types";
 
 export const ClientActions = {
   GetClients: async (data?: GetClientsRequest) => {
@@ -10,6 +15,14 @@ export const ClientActions = {
       {
         params: data,
       },
+    );
+    return res.data;
+  },
+
+  BlockClients: async (data: BockClientRequest) => {
+    const res = await axios.put<BlockClientResponse>(
+      ClientsEndPoints.BockClients,
+      data,
     );
     return res.data;
   },
