@@ -57,9 +57,11 @@ export type accountFormValues = z.infer<typeof accountSchema>;
 
 interface ResellerAccountProps {
   setIsChoosingCreationMode: React.Dispatch<React.SetStateAction<boolean>>;
+  onSuccess?: () => void;
 }
 const ResellerAccount = ({
   setIsChoosingCreationMode,
+  onSuccess,
 }: ResellerAccountProps) => {
   const handleError = useHandleError();
   const {
@@ -103,6 +105,7 @@ const ResellerAccount = ({
     try {
       await SalesActions.CreateSaleAccount(dataRequest);
       setIsChoosingCreationMode(true);
+      onSuccess?.();
     } catch (error: any) {
       handleError(error);
     }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
@@ -16,7 +16,7 @@ import NavBar from "../_components/navbar";
 
 import AddAccountPopup from "./add-account-popup";
 import Commission from "./commission";
-import Resellers from "./resellers";
+import Resellers, { ResellersRef } from "./resellers";
 
 export type TabType = "resellers" | "commission" | "historical";
 
@@ -35,6 +35,7 @@ const ResellersPage = () => {
   const initialTab = (queryParams.get("tab") as TabType) || tabs[0].id;
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [isAddAccountPopupOpen, setIsAddAccountPopupOpen] = useState(false);
+  const resellersRef = useRef<ResellersRef>(null);
 
   useLockScroll(isAddAccountPopupOpen);
 
@@ -47,10 +48,14 @@ const ResellersPage = () => {
     setActiveTab(tab);
   };
 
+  const handleRefreshResellers = () => {
+    resellersRef.current?.refreshData();
+  };
+
   const renderContent = () => {
     switch (activeTab) {
       case "resellers":
-        return <Resellers />;
+        return <Resellers ref={resellersRef} />;
       case "commission": {
         return <Commission />;
       }
@@ -125,6 +130,7 @@ const ResellersPage = () => {
         <AddAccountPopup
           onClose={() => setIsAddAccountPopupOpen(false)}
           setActiveTab={setActiveTab}
+          onSuccess={handleRefreshResellers}
         />
       )}
     </div>

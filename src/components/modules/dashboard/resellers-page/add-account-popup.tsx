@@ -7,8 +7,13 @@ import { TabType } from ".";
 interface AddAccountPopupProps {
   onClose: () => void;
   setActiveTab: (tab: TabType) => void;
+  onSuccess?: () => void;
 }
-const AddAccountPopup = ({ onClose, setActiveTab }: AddAccountPopupProps) => {
+const AddAccountPopup = ({
+  onClose,
+  setActiveTab,
+  onSuccess,
+}: AddAccountPopupProps) => {
   const [isChoosingCreationMode, setIsChoosingCreationMode] = useState(false);
 
   return (
@@ -30,6 +35,7 @@ const AddAccountPopup = ({ onClose, setActiveTab }: AddAccountPopupProps) => {
         {!isChoosingCreationMode ? (
           <ResellerAccount
             setIsChoosingCreationMode={setIsChoosingCreationMode}
+            onSuccess={onSuccess}
           />
         ) : (
           <ChooseCreationMode onClose={onClose} setActiveTab={setActiveTab} />

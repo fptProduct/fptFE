@@ -13,6 +13,7 @@ export type CreateSaleAccountRequest = {
 export type PayloadSaleAccount = {
   _id: string;
   email: string;
+  userId: string;
   firstName: string;
   lastName: string;
   companyName: string;
@@ -22,6 +23,10 @@ export type PayloadSaleAccount = {
   city: string;
   postalCode: string;
   createdAt: string;
+  countTeamMembers: number;
+  countGlowaves: number;
+  countTemplates: number;
+  notificationsSent: number;
 };
 
 export type CreateSaleAccountResponse = {
