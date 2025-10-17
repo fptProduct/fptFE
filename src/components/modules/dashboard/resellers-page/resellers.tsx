@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
@@ -38,7 +44,11 @@ const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
 
-const Resellers = () => {
+export interface ResellersRef {
+  refreshData: () => void;
+}
+
+const Resellers = forwardRef<ResellersRef>((_, ref) => {
   const { control } = useForm();
   const { isCollapsed } = useDashboard();
   const handleError = useHandleError();
@@ -122,7 +132,7 @@ const Resellers = () => {
     const data = res.payload.data.map((item) => ({
       id: item._id,
       accountHolder: `${item.firstName} ${item.lastName}`,
-      accountId: "",
+      accountId: item.userId,
       activeCustomers: 0,
       trialVersion: 0,
       cardPVC: 0,
@@ -134,6 +144,13 @@ const Resellers = () => {
     setTotalItems(res.payload.total);
   };
 
+  useImperativeHandle(ref, () => ({
+    refreshData: () => {
+      fetchGetSaleAccount(1);
+      setSearchParams({ page: "1" });
+    },
+  }));
+
   const handleBlockUser = async () => {
     const dataRequest = {
       saleIds: selectedItems,
@@ -143,8 +160,7 @@ const Resellers = () => {
       toast.success("Les éléments sélectionnés ont été bloqués.");
       setSelectedItems([]);
       setIsOpenBlockCard(false);
-      fetchGetSaleAccount();
-      setSearchParams({ page: "1" });
+      fetchGetSaleAccount(currentPage);
     } catch (error) {
       handleError(error);
     }
@@ -314,6 +330,8 @@ const Resellers = () => {
       </>
     </div>
   );
-};
+});
+
+Resellers.displayName = "Resellers";
 
 export default Resellers;
