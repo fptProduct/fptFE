@@ -15,7 +15,6 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { ClientActions } from "@/services/clients/actions";
 import type { Clients } from "@/services/clients/types";
-import { TeamActions } from "@/services/team/actions";
 import { useUserStores } from "@/services/user/stores";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
@@ -65,7 +64,7 @@ const CustomerAccountsPage = () => {
   const [data, setData] = useState<Item[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const currentPage = getCurrentPage();
-  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const [isOpenBlockCard, setIsOpenBlockCard] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState<{
     from: string | undefined;
     to: string | undefined;
@@ -152,21 +151,21 @@ const CustomerAccountsPage = () => {
 
   const handleDeleteUser = async () => {
     const dataRequest = {
-      leadIds: selectedItems,
+      clientIds: selectedItems,
     };
     try {
-      await TeamActions.DeleteLead(dataRequest);
-      toast.success("Les éléments sélectionnés ont été supprimés.");
+      await ClientActions.BlockClients(dataRequest);
+      toast.success("Les éléments sélectionnés ont été bloqués.");
       setSelectedItems([]);
-      setIsOpenDeleteCard(false);
+      setIsOpenBlockCard(false);
       fetchGetClients();
       setSearchParams({ page: "1" });
     } catch (error) {
       handleError(error);
     }
   };
-  const handleCloseDeleteCard = () => {
-    setIsOpenDeleteCard(false);
+  const handleCloseBlockCard = () => {
+    setIsOpenBlockCard(false);
   };
 
   const handleDateRangeChange = (
@@ -298,7 +297,7 @@ const CustomerAccountsPage = () => {
                 <AppIcon src="/assets/lock-red.svg" width={14} height={14} />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
-              onClick={() => setIsOpenDeleteCard(true)}
+              onClick={() => setIsOpenBlockCard(true)}
               disabled={selectedItems.length === 0}
             />
 
@@ -328,14 +327,14 @@ const CustomerAccountsPage = () => {
       </div>
 
       <>
-        <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
+        <Overlay isOpen={isOpenBlockCard} onClose={handleCloseBlockCard} />
         <DeleteCard
           className={cn(
             "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
-            isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
+            isOpenBlockCard ? "opacity-100" : "pointer-events-none opacity-0",
           )}
           title="Supprimer les éléments sélectionnés"
-          onClose={handleCloseDeleteCard}
+          onClose={handleCloseBlockCard}
           handleDelete={handleDeleteUser}
         />
       </>
