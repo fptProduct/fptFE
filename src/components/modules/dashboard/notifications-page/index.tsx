@@ -155,7 +155,10 @@ const NotificationsPage = () => {
         {user.adminRole ? (
           <div className="mt-[30px] w-full">
             {activeTab === "news" ? (
-              <NewsNotification activeTab={activeTab} />
+              <NewsNotification
+                activeTab={activeTab}
+                search={debouncedSearch}
+              />
             ) : (
               <MarketingNotification activeTab={activeTab} />
             )}
