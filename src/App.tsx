@@ -44,6 +44,7 @@ import NotificationPushPage from "./components/modules/dashboard/notification-pu
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
 import ResellersPage from "./components/modules/dashboard/resellers-page/index.tsx";
+import ShopPage from "./components/modules/dashboard/shop-page/index.tsx";
 import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
 import Statistics from "./components/modules/dashboard/statistiques-page/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
@@ -198,6 +199,14 @@ const router = createBrowserRouter([
             element: (
               <UserRoute>
                 <ProspectsPage />
+              </UserRoute>
+            ),
+          },
+          {
+            path: RouteNames.Shop,
+            element: (
+              <UserRoute>
+                <ShopPage />
               </UserRoute>
             ),
           },
