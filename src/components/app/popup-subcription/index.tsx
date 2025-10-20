@@ -8,6 +8,7 @@ import SubscriptionPricing, {
 } from "@/components/app/popup-subcription/components/subscription-pricing";
 
 import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
 interface PopupSubscriptionProps {
   onComplete?: () => void;
@@ -18,23 +19,21 @@ const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
   const [check, setCheck] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PlanType>("premium");
   const navigate = useNavigate();
+  const { user } = useUserStores();
 
-  const getMonthlyPrice = (plan: PlanType) => {
+  const getMonthlyDisplayed = (plan: PlanType, tab: TabType) => {
     if (plan === "free") return 0;
+    if (tab === "Annually") {
+      // monthly-equivalent when billed annually
+      if (plan === "basic") return 4.13;
+      return 7.46;
+    }
+    // monthly price when billed monthly
     if (plan === "basic") return 4.95;
     return 8.95;
   };
 
-  const getAnnualTotal = (plan: PlanType) => {
-    if (plan === "free") return 0;
-    if (plan === "basic") return 49.5;
-    return 89.5;
-  };
-
-  const currentPrice =
-    activeTab === "Annually"
-      ? getAnnualTotal(selectedPlan)
-      : getMonthlyPrice(selectedPlan);
+  const currentPrice = getMonthlyDisplayed(selectedPlan, activeTab);
 
   return (
     <>
@@ -61,6 +60,7 @@ const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
             navigate(RouteNames.DashBoard);
             onComplete?.();
           }}
+          stripeDiscount={user?.stripeDiscount}
         />
       )}
     </>

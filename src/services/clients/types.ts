@@ -5,6 +5,10 @@ export type Clients = {
   lastName: string;
   userId: string;
   createdAt: string;
+  countTeamMembers: number;
+  countGlowaves: number;
+  countTemplates: number;
+  notificationsSent: number;
 };
 
 export type GetClientsRequest = {

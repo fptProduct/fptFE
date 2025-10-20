@@ -24,6 +24,7 @@ import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
 
+import ResellerExportButton from "./reseller-export-button";
 import TableData from "./table-data";
 
 export interface ItemResellers {
@@ -283,16 +284,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
               disabled={selectedItems.length === 0}
             />
 
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/share-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-              className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
+            <ResellerExportButton />
           </div>
         </div>
       </div>

@@ -172,6 +172,7 @@ const SubscriptionPricing = ({
             className="h-[650px] flex-1"
             type="free"
             onSelect={() => handleSelectPlan("free")}
+            // stripeDiscount={user?.stripeDiscount}
           />
           {/* Packages Basic */}
           {activeTab === "Monthly" ? (
@@ -184,19 +185,21 @@ const SubscriptionPricing = ({
               className="h-[650px] flex-1"
               type="basic"
               onSelect={() => handleSelectPlan("basic")}
+              stripeDiscount={user?.stripeDiscount}
             />
           ) : (
             <Packages
               title="Basic"
               badge="2 mois offerts"
               price="4,13"
-              description="/mois"
+              description="/an"
               subDescription="Prélèvement annuel de 49,50€"
               buttonText={getButtonText("basic")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
               type="basic"
               onSelect={() => handleSelectPlan("basic")}
+              stripeDiscount={user?.stripeDiscount}
             />
           )}
           {/* Packages Premium */}
@@ -223,19 +226,21 @@ const SubscriptionPricing = ({
                 className="flex-1 !bg-DarkBurgundy"
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
+                stripeDiscount={user?.stripeDiscount}
               />
             ) : (
               <Packages
                 title="Premium"
                 badge="2 mois offerts"
                 price="7,46"
-                description="/mois"
+                description="/an"
                 subDescription="Prélèvement annuel de 89,50€"
                 buttonText={getButtonText("premium")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
+                stripeDiscount={user?.stripeDiscount}
               />
             )}
           </div>

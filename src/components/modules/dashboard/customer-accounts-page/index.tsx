@@ -20,7 +20,7 @@ import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
-import AdminExportButton from "./admin-export-button";
+import ClientsExportButton from "./clients-export-button";
 import TableData from "./table-data";
 
 export interface Item {
@@ -132,12 +132,12 @@ const CustomerAccountsPage = () => {
         accountHolder: `${client.firstName} ${client.lastName}`,
         date: toDayMonthYear(client.createdAt),
         accountId: client.userId,
-        subcription: 0,
+        subcription: client.countTeamMembers,
         plan: "",
-        gloWavePublished: 0,
+        gloWavePublished: client.countGlowaves,
         cardPVC: 0,
-        notificationSent: 0,
-        modelsCreated: 0,
+        notificationSent: client.notificationsSent,
+        modelsCreated: client.countTemplates,
         CAGenerated: 0,
       }));
       setData(data);
@@ -286,7 +286,7 @@ const CustomerAccountsPage = () => {
               disabled={selectedItems.length === 0}
             />
 
-            <AdminExportButton />
+            <ClientsExportButton />
           </div>
         </div>
       </div>

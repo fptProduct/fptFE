@@ -38,6 +38,11 @@ export type IUser = {
   adminRole: "ADMIN" | "MONITOR";
   isSaleAccount: boolean;
   userType: string;
+  stripeDiscount: {
+    id: string;
+    name: string;
+    discount: number;
+  };
 };
 
 export type IUserUpdate = {
