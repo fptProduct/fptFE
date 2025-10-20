@@ -15,6 +15,11 @@ interface PackagesProps {
   badge?: string;
   type?: Packages;
   onSelect?: (type: Packages) => void;
+  stripeDiscount?: {
+    id: string;
+    name: string;
+    discount: number;
+  };
 }
 
 const Packages = ({
@@ -28,7 +33,21 @@ const Packages = ({
   badge,
   type = "free",
   onSelect,
+  stripeDiscount,
 }: PackagesProps) => {
+  // Calculate discounted price if stripeDiscount exists
+  const calculateDiscountedPrice = (originalPrice: string): string => {
+    if (!stripeDiscount?.discount) return originalPrice;
+
+    const price = parseFloat(originalPrice.replace(",", "."));
+    const discountPercentage = stripeDiscount.discount / 100;
+    const discountedPrice = price * (1 - discountPercentage);
+
+    return discountedPrice.toFixed(2).replace(".", ",");
+  };
+
+  const discountedPrice = calculateDiscountedPrice(price);
+
   return (
     <div
       className={cn(
@@ -48,12 +67,38 @@ const Packages = ({
             </div>
           )}
         </div>
-        <div className="flex items-end gap-[6px] pt-3">
-          <p className="text-3xl font-medium text-white">{price}€</p>
-          <p className="text-base font-medium text-lavenderGray">
-            {description}
-          </p>
-        </div>
+        {stripeDiscount?.discount ? (
+          <div className="flex items-center gap-4 pt-3">
+            {/* Original price with strikethrough */}
+            <div className="flex items-end gap-[6px]">
+              <p className="text-2xl font-medium text-lavenderGray line-through">
+                {price}€
+              </p>
+              <p className="text-base font-medium text-lavenderGray">
+                {description}
+              </p>
+            </div>
+            {/* Discounted price */}
+            <div className="flex items-end gap-[6px]">
+              <p className="text-3xl font-medium text-white">
+                {discountedPrice}€
+              </p>
+              <p className="text-base font-medium text-lavenderGray">
+                {description}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-end gap-[6px] pt-3">
+              <p className="text-3xl font-medium text-white">{price}€</p>
+              <p className="text-base font-medium text-lavenderGray">
+                {description}
+              </p>
+            </div>
+          </>
+        )}
+
         {subDescription && (
           <p className="pb-4 pt-1 text-sm font-medium text-lavenderGray">
             {subDescription}

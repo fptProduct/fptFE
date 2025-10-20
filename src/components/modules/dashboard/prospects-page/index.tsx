@@ -33,7 +33,7 @@ import SelectAttached, {
   SelectAttachedType,
 } from "../_components/select-attached";
 
-import ClientExportButton from "./client-export-button";
+import ProspectsExportButton from "./prospects-export-button";
 import TableData from "./table-data";
 
 export interface Item {
@@ -243,7 +243,7 @@ const ProspectsPage = () => {
             <p className="mt-[1px] text-xs font-medium">?</p>
           </div>
 
-          <ClientExportButton />
+          <ProspectsExportButton />
         </div>
       </NavBar>
 
