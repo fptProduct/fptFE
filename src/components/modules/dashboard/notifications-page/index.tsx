@@ -51,8 +51,16 @@ const NotificationsPage = () => {
 
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
-  const initialTab = (queryParams.get("tab") as TabType) || currentTab[0].id;
-  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+
+  const queryTab = (queryParams.get("tab") as TabType) || null;
+  const isValidTab = queryTab
+    ? currentTab.some((t) => t.id === queryTab)
+    : false;
+
+  const [activeTab, setActiveTab] = useState<TabType>(
+    isValidTab ? (queryTab as TabType) : currentTab[0].id,
+  );
+
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const debouncedSearchHandler = useMemo(
@@ -62,6 +70,15 @@ const NotificationsPage = () => {
       }, 400),
     [],
   );
+
+  useEffect(() => {
+    if (!queryTab || !isValidTab) {
+      const params = new URLSearchParams(location.search);
+      params.set("tab", currentTab[0].id);
+      navigate(`?${params.toString()}`, { replace: true });
+      setActiveTab(currentTab[0].id);
+    }
+  }, [queryTab, isValidTab, tabs, location.search]);
 
   useEffect(() => {
     return () => {

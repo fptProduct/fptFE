@@ -1,4 +1,5 @@
-import { NotificationStatus } from "../notification/types";
+import { NotificationStatus, Sender } from "../notification/types";
+import { SendType } from "../user/types";
 
 export type NotificationAdminItem = {
   _id: string;
@@ -23,4 +24,51 @@ export type GetNotificationAdminResponse = {
     data: NotificationAdminItem[];
     total: number;
   };
+};
+
+// create notification
+export type CreateNotificationAdminRequest = {
+  title: string;
+  description: string;
+  url?: string;
+  status: NotificationStatus;
+  sendAt?: string | null;
+};
+
+export type PayloadCreateNotificationAdmin = {
+  _id: string;
+  glowaves: string[];
+  sender: Sender;
+  sendType: SendType;
+  title: string;
+  description: string;
+  url: string;
+  notificationId: string;
+  status: NotificationStatus;
+  sendAt: string;
+};
+
+export type CreateNotificationAdminResponse = {
+  status: number;
+  message: string;
+  payload: PayloadCreateNotificationAdmin;
+};
+
+// notification detail
+export type GetNotificationAdminDetailResponse = {
+  status: number;
+  message: string;
+  payload: NotificationAdminItem;
+};
+
+// update notification
+export type UpdateNotificationAdminRequest = CreateNotificationAdminRequest;
+
+export type UpdateNotificationAdminResponse = CreateNotificationAdminResponse;
+
+// delete notification
+export type DeleteNotificationAdminResponse = {
+  status: number;
+  message: string;
+  payload: string;
 };
