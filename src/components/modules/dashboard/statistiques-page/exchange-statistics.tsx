@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useHandleError from "@/hooks/use-handle-error";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest } from "@/services/statistics/types";
+import { useUserStores } from "@/services/user/stores";
 
 import { StatItem } from "./analytics-types";
 import { DataRequest, getTrend } from "./audience-statistics";
@@ -10,6 +11,7 @@ import ChartDashboard from "./chart";
 
 const ExchangeStatistics = () => {
   const handleError = useHandleError();
+  const user = useUserStores((state) => state.user!);
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
@@ -54,7 +56,9 @@ const ExchangeStatistics = () => {
       }
     };
 
-    fetchExchangeStatistics();
+    if (!user.adminRole) {
+      fetchExchangeStatistics();
+    }
   }, [dataRequest]);
 
   const charts = [exchangeChart];

@@ -12,6 +12,7 @@ import {
   Statistics,
   Trend,
 } from "@/services/dashboard/types";
+import { useUserStores } from "@/services/user/stores";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import NavBar from "../_components/navbar";
@@ -32,6 +33,7 @@ const DashboardPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const navigate = useNavigate();
   const handleError = useHandleError();
+  const user = useUserStores((state) => state.user!);
 
   const [viewsStatistics, setViewStatistics] = useState<Statistics>({
     total: 0,
@@ -140,10 +142,12 @@ const DashboardPage = () => {
       }
     };
 
-    fetchViewStatistics();
-    fetchDownloadStatistics();
-    fetchFollowerStatistics();
-    fetchNotificationStatistics();
+    if (!user.adminRole) {
+      fetchViewStatistics();
+      fetchDownloadStatistics();
+      fetchFollowerStatistics();
+      fetchNotificationStatistics();
+    }
   }, []);
 
   return (
@@ -168,18 +172,10 @@ const DashboardPage = () => {
           <ChartKpi
             title="Économies d'eau"
             subtitle="Litres économisés"
-            value={130}
-            change={233.33}
+            value={0}
+            change={0}
             color="default"
-            chartData={[
-              { date: "2025-01-20", value: 180 },
-              { date: "2025-01-21", value: 195 },
-              { date: "2025-01-22", value: 210 },
-              { date: "2025-01-23", value: 220 },
-              { date: "2025-01-24", value: 235 },
-              { date: "2025-01-25", value: 250 },
-              { date: "2025-01-26", value: 247 },
-            ]}
+            chartData={[]}
             index={1}
           />
 
@@ -187,18 +183,10 @@ const DashboardPage = () => {
           <ChartKpi
             title="Économies financières"
             subtitle="Euros économisés"
-            value={130}
-            change={233.33}
+            value={0}
+            change={0}
             color="default"
-            chartData={[
-              { date: "2025-01-20", value: 180 },
-              { date: "2025-01-21", value: 195 },
-              { date: "2025-01-22", value: 210 },
-              { date: "2025-01-23", value: 220 },
-              { date: "2025-01-24", value: 235 },
-              { date: "2025-01-25", value: 250 },
-              { date: "2025-01-26", value: 247 },
-            ]}
+            chartData={[]}
             index={2}
           />
 

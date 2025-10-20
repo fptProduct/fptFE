@@ -4,6 +4,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { Trend } from "@/services/dashboard/types";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest, TimeType } from "@/services/statistics/types";
+import { useUserStores } from "@/services/user/stores";
 
 import { StatItem } from "./analytics-types";
 import ChartDashboard from "./chart";
@@ -28,6 +29,7 @@ export const getTrend = (trend: Trend) => {
 
 const AudienceStatistics = () => {
   const handleError = useHandleError();
+  const user = useUserStores((state) => state.user!);
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
@@ -176,10 +178,12 @@ const AudienceStatistics = () => {
       }
     };
 
-    fetchViewStatistics();
-    fetchShareStatistics();
-    fetchDownloadStatistics();
-    fetchFollowStatistics();
+    if (!user.adminRole) {
+      fetchViewStatistics();
+      fetchShareStatistics();
+      fetchDownloadStatistics();
+      fetchFollowStatistics();
+    }
   }, [dataRequest]);
 
   const charts = [viewChart, shareChart, downloadChart, followChart];

@@ -285,13 +285,13 @@ const NotificationPushSuperAdmin = () => {
                 <TabSuperAdmin type="dealer" />
                 <TabUser quantity={26} className="border-none p-0 text-xs" />
               </div>
-              <div
+              {/* <div
                 className="flex items-center justify-between"
                 onClick={() => handleAddTag("popup", 26)}
               >
                 <TabSuperAdmin type="popup" />
                 <TabUser quantity={26} className="border-none p-0 text-xs" />
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
