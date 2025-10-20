@@ -49,6 +49,7 @@ const DashboardLayout = () => {
     firstName: "",
     lastName: "",
     companyName: "",
+    referralParent: "",
   });
 
   const isAdmin = user.userType === "R";
