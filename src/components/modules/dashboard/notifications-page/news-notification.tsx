@@ -1,119 +1,219 @@
-// import { USER_ROLES } from "@/utils/get-role";
+import { useEffect, useState } from "react";
 
-import type { Card } from ".";
+import { Loading } from "@/components/common/loading";
+import Pagination from "@/components/common/pagination";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { NOTIFICATION_STATUS } from "@/services/notification/types";
+import { NotificationAdminActions } from "@/services/notification-admin/actions";
+import {
+  GetNotificationAdminRequest,
+  NotificationAdminItem,
+} from "@/services/notification-admin/types";
+
+import CardSuperAdminItem from "./card-super-admin-item";
 // import CardItem from "./card-item";
 import SectionCard from "./section-card";
 
-const scheduledCards: Card[] = [
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 1459,
-    date: "Programmé le 22/04/2025 13h30",
-  },
-];
-
-const draftCards: Card[] = [
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 1459,
-  },
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 1459,
-  },
-];
-
-const sentCards: Card[] = [
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 11459,
-    shipments: 11459,
-    clicks: 8458,
-    date: "Programmé le 22/04/2025 13h30",
-  },
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 11459,
-    shipments: 11459,
-    clicks: 8458,
-    date: "Programmé le 22/04/2025 13h30",
-  },
-  {
-    title: "Titre exemple notification push",
-    desc: "Description exemple pour la notifications push, lorem ipsum lorem ipsum lorem ipsum lorem ipsum",
-    code: "GW-846964268-N",
-    quantity: 2,
-    subscribers: 11459,
-    shipments: 11459,
-    clicks: 8458,
-    date: "Programmé le 22/04/2025 13h30",
-  },
-];
-
 interface NewsNotificationProps {
   activeTab?: string;
+  search: string;
 }
 
-const NewsNotification = ({ activeTab }: NewsNotificationProps) => {
+const LIMIT = 6;
+
+const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
+  const handleError = useHandleError();
+
+  // Notification states pagination
+  const [NotificationsScheduled, setNotificationsScheduled] = useState<{
+    data: NotificationAdminItem[];
+    page: number;
+    totalPages: number;
+  }>({ data: [], page: 1, totalPages: 0 });
+
+  const [NotificationsDraft, setNotificationsDraft] = useState<{
+    data: NotificationAdminItem[];
+    page: number;
+    totalPages: number;
+  }>({ data: [], page: 1, totalPages: 0 });
+
+  const [NotificationsSent, setNotificationsSent] = useState<{
+    data: NotificationAdminItem[];
+    page: number;
+    totalPages: number;
+  }>({ data: [], page: 1, totalPages: 0 });
+
+  const [isLoadingScheduled, setIsLoadingScheduled] = useState(false);
+  const [isLoadingDraft, setIsLoadingDraft] = useState(false);
+  const [isLoadingSent, setIsLoadingSent] = useState(false);
+
+  useEffect(() => {
+    const fetchNotificationsScheduled = async () => {
+      const dataRequest: GetNotificationAdminRequest = {
+        q: search,
+        status: NOTIFICATION_STATUS.SCHEDULED,
+        limit: LIMIT,
+        page: NotificationsScheduled.page,
+      };
+      try {
+        setIsLoadingScheduled(true);
+        const res =
+          await NotificationAdminActions.GetNotificationAdmin(dataRequest);
+        setNotificationsScheduled((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setIsLoadingScheduled(false);
+      }
+    };
+    const fetchNotificationsDraft = async () => {
+      const dataRequest: GetNotificationAdminRequest = {
+        q: search,
+        status: NOTIFICATION_STATUS.DRAFT,
+        limit: LIMIT,
+        page: NotificationsDraft.page,
+      };
+      try {
+        setIsLoadingDraft(true);
+        const res =
+          await NotificationAdminActions.GetNotificationAdmin(dataRequest);
+        setNotificationsDraft((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setIsLoadingDraft(false);
+      }
+    };
+    const fetchNotificationsSent = async () => {
+      const dataRequest: GetNotificationAdminRequest = {
+        q: search,
+        status: NOTIFICATION_STATUS.SENT,
+        limit: LIMIT,
+        page: NotificationsSent.page,
+      };
+      try {
+        setIsLoadingSent(true);
+        const res =
+          await NotificationAdminActions.GetNotificationAdmin(dataRequest);
+        setNotificationsSent((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setIsLoadingSent(false);
+      }
+    };
+
+    fetchNotificationsScheduled();
+    fetchNotificationsDraft();
+    fetchNotificationsSent();
+  }, [
+    search,
+    NotificationsScheduled.page,
+    NotificationsDraft.page,
+    NotificationsSent.page,
+  ]);
+
+  useEffect(() => {
+    setNotificationsScheduled((prev) => ({ ...prev, page: 1 }));
+    setNotificationsDraft((prev) => ({ ...prev, page: 1 }));
+    setNotificationsSent((prev) => ({ ...prev, page: 1 }));
+  }, [search]);
   return (
     <div>
       <SectionCard title="Programmée" className="mt-[30px]">
-        {scheduledCards.map((card, index) => (
-          <div key={index}>
-            {card.title} {activeTab}
-          </div>
-          // <CardItem
-          //   key={index}
-          //   card={card}
-          //   type="scheduled"
-          //   tab={activeTab}
-          //   role={USER_ROLES.SUPER_ADMIN}
-          // />
+        {isLoadingScheduled && <Loading className="mx-auto" />}
+        {NotificationsScheduled.data.length === 0 && (
+          <p className="text-center text-sm font-medium text-lavenderGray">
+            Aucune notification.
+          </p>
+        )}
+        {NotificationsScheduled.data.map((card) => (
+          <CardSuperAdminItem
+            key={card._id}
+            card={card}
+            type={NOTIFICATION_STATUS.SCHEDULED}
+            tab={activeTab}
+          />
         ))}
+        {NotificationsScheduled.totalPages > 0 && (
+          <div className="mt-3 flex justify-center">
+            <Pagination
+              currentPage={NotificationsScheduled.page}
+              totalPages={NotificationsScheduled.totalPages}
+              onPageChange={(p) =>
+                setNotificationsScheduled((prev) => ({ ...prev, page: p }))
+              }
+            />
+          </div>
+        )}
       </SectionCard>
 
       <SectionCard title="Brouillon" className="mt-[30px]">
-        {draftCards.map((card, index) => (
-          <div key={index}>
-            {card.title} {activeTab}
-          </div>
-          // <CardItem
-          //   key={index}
-          //   card={card}
-          //   type="draft"
-          //   tab={activeTab}
-          //   role={USER_ROLES.SUPER_ADMIN}
-          // />
+        {isLoadingDraft && <Loading className="mx-auto" />}
+        {NotificationsDraft.data.length === 0 && (
+          <p className="text-center text-sm font-medium text-lavenderGray">
+            Aucune notification.
+          </p>
+        )}
+        {NotificationsDraft.data.map((card) => (
+          <CardSuperAdminItem
+            key={card._id}
+            card={card}
+            type={NOTIFICATION_STATUS.DRAFT}
+            tab={activeTab}
+          />
         ))}
+        {NotificationsDraft.totalPages > 0 && (
+          <div className="mt-3 flex justify-center">
+            <Pagination
+              currentPage={NotificationsDraft.page}
+              totalPages={NotificationsDraft.totalPages}
+              onPageChange={(p) =>
+                setNotificationsDraft((prev) => ({ ...prev, page: p }))
+              }
+            />
+          </div>
+        )}
       </SectionCard>
 
       <SectionCard title="Historique" className="mt-[30px]">
-        {sentCards.map((card, index) => (
-          <div key={index}>
-            {card.title} {activeTab}
-          </div>
-          // <CardItem
-          //   key={index}
-          //   card={card}
-          //   type="sent"
-          //   role={USER_ROLES.SUPER_ADMIN}
-          // />
+        {isLoadingSent && <Loading className="mx-auto" />}
+        {NotificationsSent.data.length === 0 && (
+          <p className="text-center text-sm font-medium text-lavenderGray">
+            Aucune notification.
+          </p>
+        )}
+        {NotificationsSent.data.map((card) => (
+          <CardSuperAdminItem
+            key={card._id}
+            card={card}
+            type={NOTIFICATION_STATUS.SENT}
+          />
         ))}
+        {NotificationsSent.totalPages > 0 && (
+          <div className="mt-3 flex justify-center">
+            <Pagination
+              currentPage={NotificationsSent.page}
+              totalPages={NotificationsSent.totalPages}
+              onPageChange={(p) =>
+                setNotificationsSent((prev) => ({ ...prev, page: p }))
+              }
+            />
+          </div>
+        )}
       </SectionCard>
     </div>
   );
