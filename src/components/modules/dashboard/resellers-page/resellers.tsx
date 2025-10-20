@@ -160,7 +160,8 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
       toast.success("Les éléments sélectionnés ont été bloqués.");
       setSelectedItems([]);
       setIsOpenBlockCard(false);
-      fetchGetSaleAccount(currentPage);
+      fetchGetSaleAccount();
+      setSearchParams({ page: "1" });
     } catch (error) {
       handleError(error);
     }

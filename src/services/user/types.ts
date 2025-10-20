@@ -49,6 +49,7 @@ export type IUserUpdate = {
   country?: string | null;
   city?: string | null;
   postalCode?: string | null;
+  referralParent?: string | null;
 };
 
 export type BuyMemberShipRequest = {
