@@ -44,6 +44,7 @@ import NotificationPushPage from "./components/modules/dashboard/notification-pu
 import NotificationsPage from "./components/modules/dashboard/notifications-page/index.tsx";
 import ProspectsPage from "./components/modules/dashboard/prospects-page/index.tsx";
 import ResellersPage from "./components/modules/dashboard/resellers-page/index.tsx";
+import CardPVCPreview from "./components/modules/dashboard/shop-page/card-pvc-preview.tsx";
 import ShopPage from "./components/modules/dashboard/shop-page/index.tsx";
 import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
 import Statistics from "./components/modules/dashboard/statistiques-page/index.tsx";
@@ -204,11 +205,24 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Shop,
-            element: (
-              <UserRoute>
-                <ShopPage />
-              </UserRoute>
-            ),
+            children: [
+              {
+                index: true,
+                element: (
+                  <UserRoute>
+                    <ShopPage />
+                  </UserRoute>
+                ),
+              },
+              {
+                path: RouteNames.CardPVCPreview,
+                element: (
+                  <UserRoute>
+                    <CardPVCPreview />
+                  </UserRoute>
+                ),
+              },
+            ],
           },
           {
             path: RouteNames.Membres,

@@ -1,5 +1,9 @@
+import { useNavigate } from "react-router";
+
 import AppIcon from "@/components/app/app-icon";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
+
+import { RouteNames } from "@/services/app/route-names";
 
 import NavBar from "../_components/navbar";
 
@@ -7,6 +11,12 @@ import CardPVC from "./card-pvc";
 
 const ShopPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const navigate = useNavigate();
+  const onClickNavigate = (price: string) => {
+    navigate(`${RouteNames.Shop}/${RouteNames.CardPVCPreview}`, {
+      state: { price },
+    });
+  };
 
   return (
     <>
@@ -34,7 +44,12 @@ const ShopPage = () => {
 
         {/* card PVC */}
         <div className="mt-[30px] flex gap-4">
-          <CardPVC />
+          <CardPVC
+            title="Carte PVC"
+            description="Une carte de visite en PVC, QR code et puce NFC intégrée."
+            price="39,90"
+            onClick={onClickNavigate}
+          />
         </div>
       </div>
     </>

@@ -12,6 +12,7 @@ export const RouteNames = {
   NotificationPush: "push",
   Prospects: "/prospects",
   Shop: "/shop",
+  CardPVCPreview: "carte-pvc-preview",
   Membres: "/members",
   Sponsorship: "/sponsorship",
   MesClients: "/mes-clients",
