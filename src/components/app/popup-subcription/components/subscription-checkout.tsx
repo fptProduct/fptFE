@@ -32,6 +32,11 @@ interface SubscriptionCheckoutProps {
   currentPrice: number;
   selectedPlan?: PlanType;
   onSuccess?: () => void;
+  stripeDiscount?: {
+    id: string;
+    name: string;
+    discount: number;
+  };
 }
 
 const SubscriptionCheckout = ({
@@ -39,6 +44,7 @@ const SubscriptionCheckout = ({
   currentPrice,
   selectedPlan,
   onSuccess,
+  stripeDiscount,
 }: SubscriptionCheckoutProps) => {
   const stripe = useStripe();
   const elements = useElements();
@@ -59,6 +65,17 @@ const SubscriptionCheckout = ({
   // const [showCouponInput, setShowCouponInput] = useState(true);
   const [brand, setBrand] = useState<string | null>(null);
 
+  // Calculate discounted price if stripeDiscount exists
+  const calculateDiscountedPrice = (originalPrice: number): number => {
+    if (!stripeDiscount?.discount) return originalPrice;
+
+    const discountPercentage = stripeDiscount.discount / 100;
+    return originalPrice * (1 - discountPercentage);
+  };
+
+  const discountedPrice = calculateDiscountedPrice(currentPrice);
+  const finalPrice = stripeDiscount?.discount ? discountedPrice : currentPrice;
+
   const elementOptions = useMemo(
     () => ({
       style: {
@@ -76,24 +93,9 @@ const SubscriptionCheckout = ({
     [],
   );
 
-  const getMonthlyDisplayed = (): number => {
-    if (!selectedPlan) return 0;
-    if (pricingPlan) {
-      if (selectedPlan === "basic") return 4.13;
-      if (selectedPlan === "premium") return 7.46;
-      return 0;
-    }
-    if (selectedPlan === "basic") return 4.95;
-    if (selectedPlan === "premium") return 8.95;
-    return 0;
-  };
+  // Price per unit is provided as currentPrice from parent
 
-  const getAnnualTotal = (): number => {
-    if (!pricingPlan || !selectedPlan) return 0;
-    if (selectedPlan === "basic") return 49.5;
-    if (selectedPlan === "premium") return 89.5;
-    return 0;
-  };
+  // Annual total calculation removed from UI usage; keeping pricingPlan for API billing type
 
   const getCardIcon = (type: string | null) => {
     const found = PAYMENT_CARDS.find((c) => c.type === type);
@@ -195,19 +197,53 @@ const SubscriptionCheckout = ({
     }
   };
   return (
-    <div className="mx-0 my-4 sm:mx-14">
+    <div className="mx-0 my-5 sm:mx-14">
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
-          <span className="title-gradient text-5xl font-bold text-white">
-            {formatCurrency({
-              value: currentPrice,
-              currency: "€",
-              isPrefix: false,
-              isWithoutSpace: false,
-              options: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-            })}
-          </span>
+          {stripeDiscount?.discount ? (
+            <div className="flex items-end gap-2">
+              {/* Original price with strikethrough */}
+              <span className="text-3xl font-bold text-lavenderGray line-through">
+                {formatCurrency({
+                  value: currentPrice * quantity,
+                  currency: "€",
+                  isPrefix: false,
+                  isWithoutSpace: false,
+                  options: {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  },
+                })}
+              </span>
+              {/* Discounted price */}
+              <span className="title-gradient text-5xl font-bold text-white">
+                {formatCurrency({
+                  value: finalPrice * quantity,
+                  currency: "€",
+                  isPrefix: false,
+                  isWithoutSpace: false,
+                  options: {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  },
+                })}
+              </span>
+            </div>
+          ) : (
+            <span className="title-gradient text-5xl font-bold text-white">
+              {formatCurrency({
+                value: finalPrice * quantity,
+                currency: "€",
+                isPrefix: false,
+                isWithoutSpace: false,
+                options: {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                },
+              })}
+            </span>
+          )}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
             /{pricingPlan ? "an" : "mois"}
           </span>
@@ -222,7 +258,7 @@ const SubscriptionCheckout = ({
 
       <div className="banner-gradient mx-auto mb-[30px] max-w-[390px] rounded-[25px] p-[2px] sm:max-w-[460px]">
         <div className="rounded-[25px] bg-DarkBurgundy p-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1">
             <h3 className="text-3xl font-bold text-white">
               {selectedPlan === "basic"
                 ? "Basic"
@@ -238,30 +274,67 @@ const SubscriptionCheckout = ({
           </div>
 
           <div className="flex items-end gap-[6px] pt-3">
-            <p className="text-3xl font-medium text-white">
-              {formatCurrency({
-                value: getMonthlyDisplayed(),
-                currency: "€",
-                isPrefix: false,
-                isWithoutSpace: false,
-                options: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-              })}
-            </p>
-            <p className="text-base font-medium text-lavenderGray">/mois</p>
+            {stripeDiscount?.discount ? (
+              <div className="flex items-end gap-2">
+                {/* Original price with strikethrough */}
+                <div className="flex items-end gap-[6px]">
+                  <p className="text-2xl font-medium text-lavenderGray line-through">
+                    {formatCurrency({
+                      value: currentPrice,
+                      currency: "€",
+                      isPrefix: false,
+                      isWithoutSpace: false,
+                      options: {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      },
+                    })}
+                  </p>
+                  <p className="text-sm font-medium text-lavenderGray">
+                    /{pricingPlan ? "an" : "mois"}
+                  </p>
+                </div>
+                {/* Discounted price */}
+                <div className="flex items-end gap-[6px]">
+                  <p className="text-3xl font-medium text-white">
+                    {formatCurrency({
+                      value: finalPrice,
+                      currency: "€",
+                      isPrefix: false,
+                      isWithoutSpace: false,
+                      options: {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      },
+                    })}
+                  </p>
+                  <p className="text-base font-medium text-lavenderGray">
+                    /{pricingPlan ? "an" : "mois"}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-3xl font-medium text-white">
+                  {formatCurrency({
+                    value: finalPrice,
+                    currency: "€",
+                    isPrefix: false,
+                    isWithoutSpace: false,
+                    options: {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    },
+                  })}
+                </p>
+                <p className="text-base font-medium text-lavenderGray">
+                  /{pricingPlan ? "an" : "mois"}
+                </p>
+              </>
+            )}
           </div>
 
-          {pricingPlan && (
-            <p className="pt-1 text-sm font-medium text-lavenderGray">
-              Prélèvement annuel de {""}
-              {formatCurrency({
-                value: getAnnualTotal(),
-                currency: "€",
-                isPrefix: false,
-                isWithoutSpace: false,
-                options: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-              })}
-            </p>
-          )}
+          {/* Removed annual total display to always show monthly pricing in UI */}
 
           <div className="fading-line mt-4"></div>
 
@@ -552,6 +625,7 @@ const SubscriptionCheckout = ({
         selectedPlan={selectedPlan}
         pricingPlan={pricingPlan}
         quantity={quantity}
+        stripeDiscount={stripeDiscount}
       />
     </div>
   );

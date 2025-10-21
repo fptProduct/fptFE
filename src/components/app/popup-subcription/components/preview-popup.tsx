@@ -24,6 +24,11 @@ interface PreviewPopupProps {
   selectedPlan?: PlanType;
   pricingPlan: boolean;
   quantity: number;
+  stripeDiscount?: {
+    id: string;
+    name: string;
+    discount: number;
+  };
 }
 
 const PreviewPopup = ({

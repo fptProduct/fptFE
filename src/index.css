@@ -460,6 +460,10 @@ button:focus-visible {
   );
 }
 
+.cart-glowave-gradient {
+  background: linear-gradient(113.02deg, #1a1a1a 0%, #0a001a 50%, #0d0d0d 100%);
+}
+
 .pagination-shadow {
   /* box-shadow: 0px 8px 10px 0px rgba(119, 0, 255, 0.4) inset; */
   box-shadow: 0px 2px 25px 0px #7700ff99;
@@ -478,6 +482,14 @@ button:focus-visible {
     60% 60% at 50% 0%,
     rgba(132, 20, 255, 0.3) 0%,
     rgba(15, 9, 21, 0) 100%
+  );
+}
+
+.select-gradient {
+  background: linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0) 100%
   );
 }
 

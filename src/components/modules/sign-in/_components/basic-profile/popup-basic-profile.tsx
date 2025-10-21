@@ -52,6 +52,7 @@ const PopupBasicProfile = ({
       firstName: data.firstName,
       lastName: data.lastName,
       companyName: data.companyName,
+      referralParent: data.referralParent,
     });
     onComplete();
   };

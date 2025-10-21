@@ -6,6 +6,8 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
+import useSocialMediaUrl from "@/hooks/use-social-media-url";
+
 import {
   createAddSocialSchema,
   type UpdateWidgetFormValues,
@@ -32,27 +34,25 @@ const UpdatePersonalWidget = ({
   onClose,
   onUpdate,
 }: UpdatePersonalWidgetProps) => {
-  const { control, handleSubmit } = useForm<UpdateWidgetFormValues>({
+  const form = useForm<UpdateWidgetFormValues>({
     resolver: zodResolver(createAddSocialSchema(widget.name)),
     defaultValues: {
       name: widget.name,
       url: widget.url,
     },
   });
+  const { control, handleSubmit } = form;
 
-  // Get placeholder based on widget name
-  const getPlaceholder = () => {
-    if (widget.name === "WhatsApp") {
-      return "+84912345678";
-    }
-    if (widget.name === "Téléphone") {
-      return "+84912345678";
-    }
-    if (widget.name === "Mail") {
-      return "email@example.com";
-    }
-    return "https://linkedin.com/in/username";
-  };
+  // Manage base URL behavior and placeholder
+  const { handleUrlChange, getPlaceholderText } = useSocialMediaUrl({
+    selectedSocialMedia: {
+      icon: widget.icon,
+      name: widget.name,
+      image: widget.image,
+    },
+    initialUrl: widget.url,
+    form,
+  });
 
   const onSubmit = (data: UpdateWidgetFormValues) => {
     if (onUpdate) {
@@ -109,8 +109,9 @@ const UpdatePersonalWidget = ({
           render={({ field, fieldState: { error } }) => (
             <BaseInput
               {...field}
+              onChange={handleUrlChange()}
               className="h-[38px]"
-              placeholder={getPlaceholder()}
+              placeholder={getPlaceholderText(widget.name)}
               error={error?.message}
             />
           )}

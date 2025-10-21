@@ -10,7 +10,6 @@ import { ExcelColumn, exportToExcel } from "@/utils/export-excel";
 import { formatDateTime } from "@/utils/format-date-time";
 
 type Lead = {
-  id: string;
   nom: string;
   prenom: string;
   email: string;
@@ -24,7 +23,7 @@ interface ClientExportButtonProps {
   fileName?: string;
 }
 
-const ClientExportButton = ({
+const ProspectsExportButton = ({
   fileName = "Prospects",
 }: ClientExportButtonProps) => {
   const [loading, setLoading] = useState(false);
@@ -33,7 +32,6 @@ const ClientExportButton = ({
   const fetchAllLeads = async (): Promise<Lead[]> => {
     const res = await TeamActions.GetLeads();
     const rows: Lead[] = res.payload.data.map((item) => ({
-      id: item._id,
       nom: item.lastName,
       prenom: item.firstName,
       email: item.email,
@@ -57,14 +55,13 @@ const ClientExportButton = ({
       const rows = await fetchAllLeads();
 
       const columns: ExcelColumn[] = [
-        { header: "ID", key: "id", width: 30 },
         { header: "Nom", key: "nom", width: 20 },
         { header: "Prénom", key: "prenom", width: 20 },
         { header: "Email", key: "email", width: 30 },
         { header: "Téléphone", key: "telephone", width: 20 },
+        { header: "Date de rencontre", key: "date", width: 25 },
         { header: "Adresse", key: "adresse", width: 30 },
         { header: "Lieu de recontre", key: "adresseRdv", width: 30 },
-        { header: "Date de rencontre", key: "date", width: 25 },
       ];
 
       await exportToExcel({
@@ -88,4 +85,4 @@ const ClientExportButton = ({
   );
 };
 
-export default ClientExportButton;
+export default ProspectsExportButton;

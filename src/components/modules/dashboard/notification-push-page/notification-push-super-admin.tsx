@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
@@ -13,8 +12,16 @@ import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { Switch } from "@/components/ui/switch";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import {
+  NOTIFICATION_STATUS,
+  NotificationStatus,
+} from "@/services/notification/types";
+import { NotificationAdminActions } from "@/services/notification-admin/actions";
+import { CreateNotificationAdminRequest } from "@/services/notification-admin/types";
+import { formatDateTime } from "@/utils/format-date-time";
 
 import SelectButton from "../_components/select-button";
 import TabSuperAdmin, {
@@ -34,15 +41,25 @@ type SendTo = {
 };
 
 const NotificationPushSuperAdmin = () => {
-  const location = useLocation();
+  const handleError = useHandleError();
+  const [searchParams] = useSearchParams();
+
   const [openOptionCalendar, setOpenOptionCalendar] = useState(false);
   const [openCalendar, setOpenCalendar] = useState(false);
-  const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
+  const [scheduledDate, setScheduledDate] = useState<string | undefined>(
+    undefined,
+  );
+  const [isSwitchManuallyOff, setIsSwitchManuallyOff] = useState(false);
+
   const [activeButton, setActiveButton] = useState<string | null>(null);
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
 
   const [openSenTo, setOpenSenTo] = useState(false);
   const [selectedSenTo, setSelectedSenTo] = useState<SendTo[]>([]);
+
+  const notificationId = searchParams.get("notification_id") || "";
+  const isSchedulingActive =
+    openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
 
   const navigate = useNavigate();
 
@@ -50,28 +67,73 @@ const NotificationPushSuperAdmin = () => {
     handleSubmit,
     control,
     formState: { isSubmitting: isLoading },
+    reset,
   } = useForm<NotificationPushFormValues>({
     resolver: zodResolver(notificationPushSchema),
     defaultValues: {
-      title: location.state?.title || "",
-      description: location.state?.content || "",
+      title: "",
+      description: "",
     },
   });
 
-  const onSubmit = (buttonName: string) => async (data: any) => {
-    try {
-      setActiveButton(buttonName);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      console.log("data", {
+  const onSubmit =
+    (buttonName: string, status: NotificationStatus, isDate: boolean) =>
+    async (data: NotificationPushFormValues) => {
+      const dataRequestCreate: CreateNotificationAdminRequest = {
         ...data,
-        sendTo: selectedSenTo,
-        scheduledDate: scheduledDate,
-      });
-      navigate(RouteNames.Notifications);
-    } finally {
-      setActiveButton(null);
-    }
-  };
+        status: status,
+        sendAt: isDate ? scheduledDate : undefined,
+      };
+
+      const dataRequestUpdate: CreateNotificationAdminRequest = {
+        ...data,
+        status: status,
+        sendAt: isDate ? scheduledDate : null,
+      };
+
+      if (notificationId) {
+        try {
+          setActiveButton(buttonName);
+          await NotificationAdminActions.UpdateNotificationAdmin(
+            notificationId,
+            dataRequestUpdate,
+          );
+
+          if (status === NOTIFICATION_STATUS.SENT) {
+            toast.success("Notification envoyé");
+          } else {
+            toast.success("Notification mis à jour");
+          }
+
+          navigate(RouteNames.Notifications);
+        } catch (error) {
+          handleError(error);
+        } finally {
+          setActiveButton(null);
+        }
+        return;
+      }
+
+      try {
+        setActiveButton(buttonName);
+        const res =
+          await NotificationAdminActions.CreateNotificationAdmin(
+            dataRequestCreate,
+          );
+
+        if (res.payload.status === NOTIFICATION_STATUS.SENT) {
+          toast.success("Notification envoyé");
+        } else {
+          toast.success("Notification créée avec succès");
+        }
+
+        navigate(RouteNames.Notifications);
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setActiveButton(null);
+      }
+    };
 
   const handleAddTag = (type: TabSuperAdminType, quantity: number) => {
     if (selectedSenTo.some((item) => item.type === type)) {
@@ -90,36 +152,47 @@ const NotificationPushSuperAdmin = () => {
     );
   };
 
-  const handleCloseCalendar = () => {
+  const onCloseCalendar = () => {
     setOpenCalendar(false);
   };
 
-  const handleCloseDeleteCard = () => {
+  const onCloseDeleteCard = () => {
     setIsOpenDeleteCard(false);
   };
 
   const handleDelete = async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await NotificationAdminActions.DeleteNotificationAdmin(notificationId);
       toast.success("Le notification a été supprimé");
+      navigate(RouteNames.Notifications);
     } catch (error) {
-      console.log(error);
-      toast.error("Impossible de supprimer la notification");
+      handleError(error);
     }
   };
 
   useEffect(() => {
-    if (location.state?.id) {
-      setSelectedSenTo([
-        {
-          type: "client",
-          quantity: 1858,
-        },
-        {
-          type: "dealer",
-          quantity: 20,
-        },
-      ]);
+    const fetchNotificationDetail = async () => {
+      try {
+        const res =
+          await NotificationAdminActions.GetNotificationAdminDetail(
+            notificationId,
+          );
+        reset({
+          title: res.payload.title,
+          description: res.payload.description,
+        });
+        setScheduledDate(res.payload.sendAt);
+        if (res.payload.sendAt) {
+          setIsSwitchManuallyOff(false);
+        }
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    if (notificationId) {
+      fetchNotificationDetail();
+      return;
     }
   }, []);
 
@@ -212,13 +285,13 @@ const NotificationPushSuperAdmin = () => {
                 <TabSuperAdmin type="dealer" />
                 <TabUser quantity={26} className="border-none p-0 text-xs" />
               </div>
-              <div
+              {/* <div
                 className="flex items-center justify-between"
                 onClick={() => handleAddTag("popup", 26)}
               >
                 <TabSuperAdmin type="popup" />
                 <TabUser quantity={26} className="border-none p-0 text-xs" />
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -226,27 +299,31 @@ const NotificationPushSuperAdmin = () => {
         <div
           className={cn(
             "input-border mt-4 flex flex-col border bg-[#FFFFFF0D] p-3 transition-all duration-300 ease-in-out",
-            openOptionCalendar
+            isSchedulingActive
               ? "max-h-[95px] rounded-[14px]"
               : "max-h-[54px] overflow-hidden rounded-[18px]",
           )}
         >
           <div className="flex translate-y-1 items-center justify-between">
             <p className="text-sm font-medium text-lavenderGray">
-              Programmer l’envoi
+              Programmer l'envoi
             </p>
             <Switch
               className="h-4 w-[28px]"
-              checked={openOptionCalendar}
-              onCheckedChange={setOpenOptionCalendar}
+              checked={isSchedulingActive}
+              onCheckedChange={(val) => {
+                setOpenOptionCalendar(val);
+                setIsSwitchManuallyOff(!val);
+              }}
             />
           </div>
           <SelectButton
-            title="Date et heure"
+            title={
+              scheduledDate ? formatDateTime(scheduledDate) : "Date et heure"
+            }
             className={cn(
               "mt-4 transition-opacity duration-300 ease-in-out",
-
-              openOptionCalendar ? "opacity-100" : "opacity-0",
+              isSchedulingActive ? "opacity-100" : "opacity-0",
             )}
             onClick={() => setOpenCalendar(true)}
           />
@@ -259,7 +336,9 @@ const NotificationPushSuperAdmin = () => {
             name="draft"
             className="h-[38px]"
             isLoading={isLoading && activeButton === "draft"}
-            onClick={handleSubmit(onSubmit("draft"))}
+            onClick={handleSubmit(
+              onSubmit("draft", NOTIFICATION_STATUS.DRAFT, isSchedulingActive),
+            )}
           >
             <div className="text-quaternary flex items-center gap-1">
               <AppIcon src="/assets/sheet-icon.svg#id" width={18} height={18} />
@@ -273,8 +352,16 @@ const NotificationPushSuperAdmin = () => {
             type="button"
             name="send"
             className="h-[38px]"
-            isLoading={isLoading && activeButton === "send"}
-            onClick={handleSubmit(onSubmit("send"))}
+            isLoading={isLoading && activeButton === "sent"}
+            onClick={handleSubmit(
+              onSubmit(
+                "sent",
+                isSchedulingActive && scheduledDate
+                  ? NOTIFICATION_STATUS.SCHEDULED
+                  : NOTIFICATION_STATUS.SENT,
+                !!isSchedulingActive,
+              ),
+            )}
           >
             <div className="flex items-center gap-1">
               <AppIcon
@@ -287,7 +374,7 @@ const NotificationPushSuperAdmin = () => {
             </div>
           </CommonButton>
         </div>
-        {location.state?.id && (
+        {notificationId && (
           <CommonButton
             variant="destructive"
             type="button"
@@ -303,28 +390,29 @@ const NotificationPushSuperAdmin = () => {
       {openCalendar && (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
-          onClick={handleCloseCalendar}
+          onClick={onCloseCalendar}
         >
           <div onClick={(e) => e.stopPropagation()}>
             <CalendarModal
-              onClose={handleCloseCalendar}
+              onClose={onCloseCalendar}
               onConfirm={(date) => {
-                setScheduledDate(date);
+                setScheduledDate(date.toISOString());
                 setOpenCalendar(false);
               }}
+              defaultDate={scheduledDate ? new Date(scheduledDate) : undefined}
             />
           </div>
         </div>
       )}
 
-      <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
+      <Overlay isOpen={isOpenDeleteCard} onClose={onCloseDeleteCard} />
       <DeleteCard
         className={cn(
           "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
           isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
         )}
         title="Supprimer la notification"
-        onClose={handleCloseDeleteCard}
+        onClose={onCloseDeleteCard}
         handleDelete={handleDelete}
       />
     </div>

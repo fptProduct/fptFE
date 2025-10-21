@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
@@ -13,17 +13,20 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
-import { TeamActions } from "@/services/team/actions";
+import { ClientActions } from "@/services/clients/actions";
+import type { Clients } from "@/services/clients/types";
+import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
-// import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
+import ClientsExportButton from "./clients-export-button";
 import TableData from "./table-data";
 
 export interface Item {
   id: string;
   accountHolder: string;
+  date: string;
   accountId: string;
   subcription: number;
   plan: string;
@@ -32,7 +35,6 @@ export interface Item {
   notificationSent: number;
   modelsCreated: number;
   CAGenerated: number;
-  date: string;
 }
 
 const fromDefault: string | undefined = undefined;
@@ -41,268 +43,7 @@ const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
 
-const fakeData: Item[] = [
-  {
-    id: "1",
-    accountHolder: "Jean Dupont",
-    accountId: "GWC001",
-    subcription: 1,
-    plan: "Premium",
-    gloWavePublished: 15,
-    cardPVC: 3,
-    notificationSent: 8,
-    modelsCreated: 12,
-    CAGenerated: 2500,
-    date: "15/01/2024",
-  },
-  {
-    id: "2",
-    accountHolder: "Marie Martin",
-    accountId: "GWC002",
-    subcription: 2,
-    plan: "Basic",
-    gloWavePublished: 8,
-    cardPVC: 1,
-    notificationSent: 5,
-    modelsCreated: 6,
-    CAGenerated: 1200,
-    date: "14/01/2024",
-  },
-  {
-    id: "3",
-    accountHolder: "Pierre Durand",
-    accountId: "GWC003",
-    subcription: 1,
-    plan: "Premium",
-    gloWavePublished: 22,
-    cardPVC: 5,
-    notificationSent: 12,
-    modelsCreated: 18,
-    CAGenerated: 3200,
-    date: "13/01/2024",
-  },
-  {
-    id: "4",
-    accountHolder: "Sophie Bernard",
-    accountId: "GWC004",
-    subcription: 3,
-    plan: "Enterprise",
-    gloWavePublished: 35,
-    cardPVC: 8,
-    notificationSent: 20,
-    modelsCreated: 25,
-    CAGenerated: 4500,
-    date: "12/01/2024",
-  },
-  {
-    id: "5",
-    accountHolder: "Lucas Moreau",
-    accountId: "GWC005",
-    subcription: 1,
-    plan: "Basic",
-    gloWavePublished: 6,
-    cardPVC: 2,
-    notificationSent: 3,
-    modelsCreated: 4,
-    CAGenerated: 800,
-    date: "11/01/2024",
-  },
-  {
-    id: "6",
-    accountHolder: "Emma Petit",
-    accountId: "GWC006",
-    subcription: 2,
-    plan: "Premium",
-    gloWavePublished: 18,
-    cardPVC: 4,
-    notificationSent: 10,
-    modelsCreated: 14,
-    CAGenerated: 2800,
-    date: "10/01/2024",
-  },
-  {
-    id: "7",
-    accountHolder: "Thomas Roux",
-    accountId: "GWC007",
-    subcription: 1,
-    plan: "Basic",
-    gloWavePublished: 9,
-    cardPVC: 1,
-    notificationSent: 4,
-    modelsCreated: 7,
-    CAGenerated: 1100,
-    date: "09/01/2024",
-  },
-  {
-    id: "8",
-    accountHolder: "Julie Blanc",
-    accountId: "GWC008",
-    subcription: 2,
-    plan: "Premium",
-    gloWavePublished: 25,
-    cardPVC: 6,
-    notificationSent: 15,
-    modelsCreated: 20,
-    CAGenerated: 3600,
-    date: "08/01/2024",
-  },
-  {
-    id: "9",
-    accountHolder: "Antoine Garcia",
-    accountId: "GWC009",
-    subcription: 3,
-    plan: "Enterprise",
-    gloWavePublished: 42,
-    cardPVC: 10,
-    notificationSent: 25,
-    modelsCreated: 32,
-    CAGenerated: 5200,
-    date: "07/01/2024",
-  },
-  {
-    id: "10",
-    accountHolder: "Camille Lopez",
-    accountId: "GWC010",
-    subcription: 1,
-    plan: "Basic",
-    gloWavePublished: 7,
-    cardPVC: 2,
-    notificationSent: 3,
-    modelsCreated: 5,
-    CAGenerated: 900,
-    date: "06/01/2024",
-  },
-  {
-    id: "11",
-    accountHolder: "Nicolas Simon",
-    accountId: "GWC011",
-    subcription: 2,
-    plan: "Premium",
-    gloWavePublished: 16,
-    cardPVC: 3,
-    notificationSent: 9,
-    modelsCreated: 13,
-    CAGenerated: 2400,
-    date: "05/01/2024",
-  },
-  {
-    id: "12",
-    accountHolder: "Laura Michel",
-    accountId: "GWC012",
-    subcription: 1,
-    plan: "Basic",
-    gloWavePublished: 11,
-    cardPVC: 2,
-    notificationSent: 6,
-    modelsCreated: 8,
-    CAGenerated: 1400,
-    date: "04/01/2024",
-  },
-  {
-    id: "13",
-    accountHolder: "Maxime David",
-    accountId: "GWC013",
-    subcription: 3,
-    plan: "Enterprise",
-    gloWavePublished: 38,
-    cardPVC: 9,
-    notificationSent: 22,
-    modelsCreated: 28,
-    CAGenerated: 4800,
-    date: "03/01/2024",
-  },
-  {
-    id: "14",
-    accountHolder: "Chloé Robert",
-    accountId: "GWC014",
-    subcription: 2,
-    plan: "Premium",
-    gloWavePublished: 20,
-    cardPVC: 5,
-    notificationSent: 12,
-    modelsCreated: 16,
-    CAGenerated: 3000,
-    date: "02/01/2024",
-  },
-  {
-    id: "15",
-    accountHolder: "Alexandre Thomas",
-    accountId: "GWC015",
-    subcription: 1,
-    plan: "Basic",
-    gloWavePublished: 5,
-    cardPVC: 1,
-    notificationSent: 2,
-    modelsCreated: 3,
-    CAGenerated: 600,
-    date: "01/01/2024",
-  },
-  {
-    id: "16",
-    accountHolder: "Manon Richard",
-    accountId: "GWC016",
-    subcription: 2,
-    plan: "Premium",
-    gloWavePublished: 19,
-    cardPVC: 4,
-    notificationSent: 11,
-    modelsCreated: 15,
-    CAGenerated: 2700,
-    date: "31/12/2023",
-  },
-  {
-    id: "17",
-    accountHolder: "Hugo Leroy",
-    accountId: "GWC017",
-    subcription: 1,
-    plan: "Basic",
-    gloWavePublished: 8,
-    cardPVC: 2,
-    notificationSent: 4,
-    modelsCreated: 6,
-    CAGenerated: 1000,
-    date: "30/12/2023",
-  },
-  {
-    id: "18",
-    accountHolder: "Léa Moreau",
-    accountId: "GWC018",
-    subcription: 3,
-    plan: "Enterprise",
-    gloWavePublished: 45,
-    cardPVC: 11,
-    notificationSent: 28,
-    modelsCreated: 35,
-    CAGenerated: 5800,
-    date: "29/12/2023",
-  },
-  {
-    id: "19",
-    accountHolder: "Baptiste Petit",
-    accountId: "GWC019",
-    subcription: 2,
-    plan: "Premium",
-    gloWavePublished: 17,
-    cardPVC: 4,
-    notificationSent: 10,
-    modelsCreated: 14,
-    CAGenerated: 2600,
-    date: "28/12/2023",
-  },
-  {
-    id: "20",
-    accountHolder: "Océane Bernard",
-    accountId: "GWC020",
-    subcription: 1,
-    plan: "Basic",
-    gloWavePublished: 12,
-    cardPVC: 3,
-    notificationSent: 7,
-    modelsCreated: 9,
-    CAGenerated: 1600,
-    date: "27/12/2023",
-  },
-];
+// Removed fake data - only using real data from BE
 
 const CustomerAccountsPage = () => {
   const { control } = useForm();
@@ -320,7 +61,7 @@ const CustomerAccountsPage = () => {
   const [data, setData] = useState<Item[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const currentPage = getCurrentPage();
-  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const [isOpenBlockCard, setIsOpenBlockCard] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState<{
     from: string | undefined;
     to: string | undefined;
@@ -373,56 +114,55 @@ const CustomerAccountsPage = () => {
     }
   };
 
-  // const fetchGetLeads = async (currentPage: number = 1) => {
-  //   const res = await TeamActions.GetLeads({
-  //     page: currentPage,
-  //     limit: PAGE_SIZE,
-  //     q: debouncedSearch,
-  //     startAt: selectedDateRange.from
-  //       ? toYearMonthDay(selectedDateRange.from)
-  //       : undefined,
-  //     endAt: selectedDateRange.to
-  //       ? toYearMonthDay(selectedDateRange.to)
-  //       : undefined,
-  //   });
-  //   const data = res.payload.data.map((item) => ({
-  //     id: item._id,
-  //     nom: item.lastName,
-  //     prenom: item.firstName,
-  //     email: item.email,
-  //     telephone: item.phoneNumber,
-  //     date: toDayMonthYear(item.createdAt),
-  //   }));
-  //   setData(data);
-  //   setTotalItems(res.payload.total);
-  // };
+  const fetchGetClients = useCallback(
+    async (currentPage: number = 1) => {
+      const res = await ClientActions.GetClients({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        q: debouncedSearch,
+        startAt: selectedDateRange.from
+          ? toYearMonthDay(selectedDateRange.from)
+          : undefined,
+        endAt: selectedDateRange.to
+          ? toYearMonthDay(selectedDateRange.to)
+          : undefined,
+      });
+      const data = res.payload.data.map((client: Clients) => ({
+        id: client._id,
+        accountHolder: `${client.firstName} ${client.lastName}`,
+        date: toDayMonthYear(client.createdAt),
+        accountId: client.userId,
+        subcription: client.countTeamMembers,
+        plan: "",
+        gloWavePublished: client.countGlowaves,
+        cardPVC: 0,
+        notificationSent: client.notificationsSent,
+        modelsCreated: client.countTemplates,
+        CAGenerated: 0,
+      }));
+      setData(data);
+      setTotalItems(res.payload.total);
+    },
+    [debouncedSearch, selectedDateRange.from, selectedDateRange.to],
+  );
 
-  const fetchData = async () => {
-    // Fake data for testing
-
-    // setData(res.payload.data);
-    // setTotalItems(res.payload.total);
-    setData(fakeData);
-    setTotalItems(20);
-  };
   const handleDeleteUser = async () => {
     const dataRequest = {
-      leadIds: selectedItems,
+      clientIds: selectedItems,
     };
     try {
-      await TeamActions.DeleteLead(dataRequest);
-      toast.success("Les éléments sélectionnés ont été supprimés.");
+      await ClientActions.BlockClients(dataRequest);
+      toast.success("Les éléments sélectionnés ont été bloqués.");
       setSelectedItems([]);
-      setIsOpenDeleteCard(false);
-      // fetchGetLeads();
-      fetchData();
+      setIsOpenBlockCard(false);
+      fetchGetClients();
       setSearchParams({ page: "1" });
     } catch (error) {
       handleError(error);
     }
   };
-  const handleCloseDeleteCard = () => {
-    setIsOpenDeleteCard(false);
+  const handleCloseBlockCard = () => {
+    setIsOpenBlockCard(false);
   };
 
   const handleDateRangeChange = (
@@ -439,9 +179,8 @@ const CustomerAccountsPage = () => {
   };
 
   useEffect(() => {
-    // fetchGetLeads(currentPage);
-    fetchData();
-  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
+    fetchGetClients(currentPage);
+  }, [currentPage, debouncedSearch, selectedDateRange, fetchGetClients]);
 
   return (
     <div className="bg-black">
@@ -540,27 +279,14 @@ const CustomerAccountsPage = () => {
           <div className="flex h-[33px] gap-2">
             <ButtonAction
               icon={
-                <AppIcon
-                  src="/assets/delete-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
+                <AppIcon src="/assets/lock-red.svg" width={14} height={14} />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
-              onClick={() => setIsOpenDeleteCard(true)}
+              onClick={() => setIsOpenBlockCard(true)}
               disabled={selectedItems.length === 0}
             />
 
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/share-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-              className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
+            <ClientsExportButton />
           </div>
         </div>
       </div>
@@ -581,20 +307,19 @@ const CustomerAccountsPage = () => {
           setSearchParams={setSearchParams}
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
-          // fetchGetLeads={fetchGetLeads}
-          fetchGetLeads={fetchData}
+          fetchGetLeads={fetchGetClients}
         />
       </div>
 
       <>
-        <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
+        <Overlay isOpen={isOpenBlockCard} onClose={handleCloseBlockCard} />
         <DeleteCard
           className={cn(
             "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
-            isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
+            isOpenBlockCard ? "opacity-100" : "pointer-events-none opacity-0",
           )}
           title="Supprimer les éléments sélectionnés"
-          onClose={handleCloseDeleteCard}
+          onClose={handleCloseBlockCard}
           handleDelete={handleDeleteUser}
         />
       </>

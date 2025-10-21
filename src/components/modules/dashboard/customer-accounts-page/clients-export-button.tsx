@@ -1,0 +1,100 @@
+import { useState } from "react";
+import toast from "react-hot-toast";
+
+import AppIcon from "@/components/app/app-icon";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { ClientActions } from "@/services/clients/actions";
+import { ExcelColumn, exportToExcel } from "@/utils/export-excel";
+import { toDayMonthYear } from "@/utils/format-date-time";
+
+import ButtonAction from "../_components/button-action";
+
+type Customer = {
+  createdAt: string;
+  firstName: string;
+  lastName: string;
+  userId: string;
+  countTeamMembers: number;
+  countGlowaves: number;
+  countTemplates: number;
+  notificationsSent: number;
+};
+
+interface AdminExportButtonProps {
+  fileName?: string;
+}
+
+const ClientsExportButton = ({
+  fileName = "Clients",
+}: AdminExportButtonProps) => {
+  const [loading, setLoading] = useState(false);
+  const handleError = useHandleError();
+
+  const fetchAllClients = async (): Promise<Customer[]> => {
+    const res = await ClientActions.GetClients();
+    return res.payload.data;
+  };
+
+  const handleExport = async () => {
+    setLoading(true);
+    try {
+      const rows = await fetchAllClients();
+      if (!rows || rows.length === 0) {
+        toast.error("Aucune donnée à exporter!");
+        return;
+      }
+
+      const excelData = rows.map((item) => ({
+        date: toDayMonthYear(item.createdAt),
+        prenom: item.firstName,
+        nom: item.lastName,
+        userId: item.userId,
+        countTeamMembers: item.countTeamMembers,
+        countGlowaves: item.countGlowaves,
+        countTemplates: item.countTemplates,
+        notificationsSent: item.notificationsSent,
+      }));
+
+      const columns: ExcelColumn[] = [
+        { header: "Date de création", key: "date", width: 25 },
+        { header: "Prénom", key: "prenom", width: 20 },
+        { header: "Nom", key: "nom", width: 20 },
+        { header: "ID Utilisateur", key: "userId", width: 25 },
+        { header: "Abonnement", key: "countTeamMembers", width: 25 },
+        { header: "Plan", key: "plan", width: 25 },
+        { header: "GloWave publiées", key: "countGlowaves", width: 25 },
+        { header: "Carte PVC", key: "cardPVC", width: 25 },
+        {
+          header: "Notification envoyées",
+          key: "notificationsSent",
+          width: 25,
+        },
+        { header: "Modèles créés", key: "countTemplates", width: 25 },
+        { header: "CA généré", key: "CAGenerated", width: 25 },
+      ];
+
+      await exportToExcel({
+        data: excelData,
+        fileName: `${fileName}.xlsx`,
+        sheetName: "Clients",
+        columns,
+      });
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <ButtonAction
+      icon={<AppIcon src="/assets/share-icon.svg#id" width={14} height={14} />}
+      className="h-full w-[33px] rounded-xl border text-lavenderGray"
+      onClick={handleExport}
+      disabled={loading}
+    />
+  );
+};
+
+export default ClientsExportButton;

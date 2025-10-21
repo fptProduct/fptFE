@@ -35,6 +35,14 @@ export type IUser = {
     glowaveEmail: boolean;
     glowaveFCM: boolean;
   };
+  adminRole: "ADMIN" | "MONITOR";
+  isSaleAccount: boolean;
+  userType: string;
+  stripeDiscount: {
+    id: string;
+    name: string;
+    discount: number;
+  };
 };
 
 export type IUserUpdate = {
@@ -46,6 +54,7 @@ export type IUserUpdate = {
   country?: string | null;
   city?: string | null;
   postalCode?: string | null;
+  referralParent?: string | null;
 };
 
 export type BuyMemberShipRequest = {
@@ -171,6 +180,34 @@ export type GetReferralResponse = {
   message: string;
   payload: {
     data: ReferralItem[];
+    total: number;
+  };
+};
+
+// get referral commission
+export type ReferralCommissionItem = {
+  _id: string;
+  amount: number;
+  transactionParent: {
+    user: {
+      _id: string;
+      email: string;
+      firstName: string;
+      lastName: string;
+    };
+  };
+  createdAt: string;
+};
+export type GetReferralCommissionRequest = {
+  limit: number;
+  page: number;
+};
+
+export type GetReferralCommissionResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: ReferralCommissionItem[];
     total: number;
   };
 };

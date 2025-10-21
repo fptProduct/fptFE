@@ -10,6 +10,7 @@ import TitleCommon from "@/components/common/title";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
+import { AppActions } from "@/services/app/actions";
 import {
   additionalAddressValidate,
   addressValidate,
@@ -75,9 +76,11 @@ const PopupProfile = ({
     try {
       await UserActions.UpdateMe(dataRequest);
       toast.success("Profil mis à jour avec succès");
+      AppActions.removeLSReferralCode();
 
       const res = await UserActions.GetMe();
       UserActions.setState({ user: res.payload });
+
       onClose();
       onComplete();
     } catch (error: any) {

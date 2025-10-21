@@ -9,7 +9,7 @@ import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
-import { getValidatedUserRole, USER_ROLES } from "@/utils/get-role";
+import { useUserStores } from "@/services/user/stores";
 
 // import ButtonAction from "../_components/button-action";
 import ButtonNavigate from "../_components/button-navigate";
@@ -45,14 +45,22 @@ const tabsAdmin = [
 const NotificationsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const user = useUserStores((state) => state.user!);
 
-  const role = getValidatedUserRole();
-  const currentTab = role === USER_ROLES.SUPER_ADMIN ? tabsAdmin : tabs;
+  const currentTab = user.adminRole ? tabsAdmin : tabs;
 
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
-  const initialTab = (queryParams.get("tab") as TabType) || currentTab[0].id;
-  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+
+  const queryTab = (queryParams.get("tab") as TabType) || null;
+  const isValidTab = queryTab
+    ? currentTab.some((t) => t.id === queryTab)
+    : false;
+
+  const [activeTab, setActiveTab] = useState<TabType>(
+    isValidTab ? (queryTab as TabType) : currentTab[0].id,
+  );
+
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const debouncedSearchHandler = useMemo(
@@ -62,6 +70,15 @@ const NotificationsPage = () => {
       }, 400),
     [],
   );
+
+  useEffect(() => {
+    if (!queryTab || !isValidTab) {
+      const params = new URLSearchParams(location.search);
+      params.set("tab", currentTab[0].id);
+      navigate(`?${params.toString()}`, { replace: true });
+      setActiveTab(currentTab[0].id);
+    }
+  }, [queryTab, isValidTab, tabs, location.search]);
 
   useEffect(() => {
     return () => {
@@ -80,7 +97,7 @@ const NotificationsPage = () => {
   };
 
   const handleRedirect = (tab: TabType) => () => {
-    if (tab === "notification") {
+    if (tab === "notification" || tab === "news") {
       navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
     } else {
       navigate(`${RouteNames.NotificationModel}?tab=${tab}`);
@@ -152,10 +169,13 @@ const NotificationsPage = () => {
             }
           /> */}
         </form>
-        {role === USER_ROLES.SUPER_ADMIN ? (
+        {user.adminRole ? (
           <div className="mt-[30px] w-full">
             {activeTab === "news" ? (
-              <NewsNotification activeTab={activeTab} />
+              <NewsNotification
+                activeTab={activeTab}
+                search={debouncedSearch}
+              />
             ) : (
               <MarketingNotification activeTab={activeTab} />
             )}

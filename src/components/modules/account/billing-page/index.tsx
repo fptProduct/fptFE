@@ -45,7 +45,7 @@ const BillingPage = () => {
     setSearchParams({ tab });
   };
   return (
-    <div className="mx-auto mt-8 max-w-[1052px] px-6">
+    <div className="mt-8">
       <div className="mx-auto max-w-[560px]">
         <h4 className="text-xl font-semibold">Facturation</h4>
         <p className="text-sm font-medium text-lavenderGray">
@@ -100,7 +100,7 @@ const BillingPage = () => {
           ))}
         </div>
       </div>
-      <div className="mt-[30px]">
+      <div className="mx-auto mt-[30px] max-w-[1100px] p-0 md:px-6">
         {activeTab === "billing" ? <ModifyBilling /> : <Subscription />}
       </div>
     </div>

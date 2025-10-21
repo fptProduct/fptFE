@@ -49,7 +49,6 @@ interface TableDataProps {
   setSearchParams: (params: { [key: string]: string }) => void;
   isAllSelected(): boolean;
   handleSelectAll: (checked: boolean) => void;
-  fetchGetLeads: () => void;
 }
 
 const TableData = ({

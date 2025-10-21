@@ -8,6 +8,7 @@ import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 
+import useHandleError from "@/hooks/use-handle-error";
 import {
   additionalAddressValidate,
   addressValidate,
@@ -19,6 +20,8 @@ import {
   lastNameValidate,
   postalCodeValidate,
 } from "@/services/app/validate";
+import { SalesActions } from "@/services/sales/actions";
+import { CreateSaleAccountRequest } from "@/services/sales/types";
 import { optionalEmpty } from "@/utils/optional-empty-validation";
 
 import ButtonNavigate from "../_components/button-navigate";
@@ -54,10 +57,13 @@ export type accountFormValues = z.infer<typeof accountSchema>;
 
 interface ResellerAccountProps {
   setIsChoosingCreationMode: React.Dispatch<React.SetStateAction<boolean>>;
+  onSuccess?: () => void;
 }
 const ResellerAccount = ({
   setIsChoosingCreationMode,
+  onSuccess,
 }: ResellerAccountProps) => {
+  const handleError = useHandleError();
   const {
     control,
     handleSubmit,
@@ -84,8 +90,25 @@ const ResellerAccount = ({
   };
 
   const onSubmit = async (data: accountFormValues) => {
-    console.log(data);
-    setIsChoosingCreationMode(true);
+    const dataRequest: CreateSaleAccountRequest = {
+      email: data.email,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      companyName: data.companyName,
+      address: data.address,
+      additionalAddress: data.additionalAddress,
+      country: data.country,
+      city: data.city,
+      postalCode: data.postalCode,
+    };
+
+    try {
+      await SalesActions.CreateSaleAccount(dataRequest);
+      setIsChoosingCreationMode(true);
+      onSuccess?.();
+    } catch (error: any) {
+      handleError(error);
+    }
   };
 
   return (

@@ -5,16 +5,21 @@ import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import { Spinner } from "@/components/common/loading";
 
 import Profile from "@/assets/sheet.svg"; // icon upload
 import { cn } from "@/lib/utils";
 import { IconActions } from "@/services/icon/actions";
 import { type Icon } from "@/services/icon/types";
+import { UploadActions } from "@/services/upload-image/actions";
 import { handleError } from "@/utils";
 
 const ACCEPTED_TYPES = ["application/pdf"];
 
 interface PersonalWidgetPdfProps {
+  mode?: "create" | "edit";
+  initialTitle?: string;
+  initialUrl?: string;
   onBackToRoot?: () => void;
   onBackToCard?: () => void;
   onWidgetAdded?: (widget: {
@@ -23,18 +28,31 @@ interface PersonalWidgetPdfProps {
     url: string;
     image: string;
   }) => void;
+  onUpdate?: (widget: {
+    icon: string;
+    name: string;
+    url: string;
+    image: string;
+  }) => void;
 }
 
 const PersonalWidgetPdf = ({
+  mode = "create",
+  initialTitle,
+  initialUrl,
   onBackToRoot,
   onBackToCard,
   onWidgetAdded,
+  onUpdate,
 }: PersonalWidgetPdfProps) => {
-  const { control, handleSubmit } = useForm();
+  const { control, handleSubmit } = useForm({
+    defaultValues: { title: initialTitle || "" },
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const [pdfIcon, setPdfIcon] = useState<Icon | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   // Fetch icons to get the PDF icon (id + image)
   useEffect(() => {
@@ -50,23 +68,47 @@ const PersonalWidgetPdf = ({
     fetchIcons();
   }, []);
 
-  const onSubmit = (data: any) => {
-    if (!selectedFile) {
+  const onSubmit = async (data: any) => {
+    if (mode === "create" && !selectedFile) {
       return;
     }
 
-    const widgetData = {
-      icon: pdfIcon?._id || "",
-      name: data.title,
-      url: URL.createObjectURL(selectedFile),
-      image: pdfIcon?.image || "",
-    };
+    try {
+      setIsUploading(true);
 
-    // Call onWidgetAdded with the widget data
-    onWidgetAdded?.(widgetData);
+      let resolvedUrl = initialUrl || "";
 
-    // Navigate back to root after adding widget
-    onBackToRoot?.();
+      // Upload file if it's a new file (both create and edit modes)
+      if (selectedFile) {
+        const res = await UploadActions.UploadFile(selectedFile);
+        const uploadedUrl = res?.payload?.[0];
+        if (uploadedUrl) {
+          resolvedUrl = uploadedUrl;
+        }
+      }
+
+      const widgetData = {
+        icon: pdfIcon?._id || "",
+        name: data.title,
+        url: resolvedUrl,
+        image: pdfIcon?.image || "",
+      };
+
+      if (mode === "edit") {
+        onUpdate?.(widgetData);
+        onBackToRoot?.();
+        return;
+      }
+
+      onWidgetAdded?.(widgetData);
+
+      // Navigate back to root after adding widget
+      onBackToRoot?.();
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,6 +129,13 @@ const PersonalWidgetPdf = ({
     setTimeout(() => {
       onBackToRoot?.();
     }, 300);
+  };
+
+  const handleClearFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   return (
@@ -133,31 +182,44 @@ const PersonalWidgetPdf = ({
         </div>
 
         {/* Upload area */}
-        <div
-          className="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#6B5A7A] bg-GunmetalGray/30 p-6 backdrop-blur-md"
-          onClick={() => fileInputRef.current?.click()}
-          onDrop={handleDrop}
-          onDragOver={(e) => e.preventDefault()}
-        >
-          <div className="mb-2 text-4xl text-[#A18AFF]">
-            <img src={Profile} alt="Profile" className="size-[32px]" />
+        <div className="relative">
+          <div
+            className={cn(
+              "mt-6 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#6B5A7A] bg-GunmetalGray/30 p-6 backdrop-blur-md",
+              isUploading && "pointer-events-none opacity-50",
+            )}
+            onClick={() => !isUploading && fileInputRef.current?.click()}
+            onDrop={handleDrop}
+            onDragOver={(e) => e.preventDefault()}
+          >
+            <div className="mb-2 text-4xl text-[#A18AFF]">
+              <img src={Profile} alt="Profile" className="size-[32px]" />
+            </div>
+            <div className="mb-[10px] text-center text-textMeglowave">
+              Sélectionnez le fichier à télécharger, ou faites-le
+              glisser-déposer
+            </div>
+            <div className="text-[10px] text-textMeglowave">
+              Types de fichiers acceptés : PDF
+            </div>
+            {selectedFile ? (
+              <div className="mt-2 text-xs text-white">{selectedFile.name}</div>
+            ) : null}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={ACCEPTED_TYPES.join(",")}
+              className="hidden"
+              onChange={handleFileChange}
+              disabled={isUploading}
+            />
           </div>
-          <div className="mb-[10px] text-center text-textMeglowave">
-            Sélectionnez le fichier à télécharger, ou faites-le glisser-déposer
-          </div>
-          <div className="text-[10px] text-textMeglowave">
-            Types de fichiers acceptés : PDF
-          </div>
-          {selectedFile && (
-            <div className="mt-2 text-xs text-white">{selectedFile.name}</div>
+
+          {isUploading && (
+            <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/50 backdrop-blur-sm">
+              <Spinner size={24} className="text-white" />
+            </div>
           )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={ACCEPTED_TYPES.join(",")}
-            className="hidden"
-            onChange={handleFileChange}
-          />
         </div>
 
         {/* button */}
@@ -166,7 +228,7 @@ const PersonalWidgetPdf = ({
             variant="quaternary"
             className="flex-1 text-base font-normal"
             type="button"
-            onClick={() => setSelectedFile(null)}
+            onClick={handleClearFile}
           >
             Effacer
           </CommonButton>
@@ -174,10 +236,12 @@ const PersonalWidgetPdf = ({
             variant="secondary"
             className="flex-1"
             type="submit"
-            disabled={!selectedFile}
+            disabled={isUploading}
           >
             <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
-            <span className="text-base font-normal">Ajouter votre widget</span>
+            <span className="text-base font-normal">
+              {mode === "edit" ? "Mettre à jour" : "Ajouter votre widget"}
+            </span>
           </CommonButton>
         </div>
       </div>

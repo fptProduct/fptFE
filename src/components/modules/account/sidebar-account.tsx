@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import type { Variants } from "framer-motion";
 import { motion } from "framer-motion";
@@ -5,6 +6,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
 import ButtonReturn from "../dashboard/_components/button-return";
 
@@ -12,7 +14,7 @@ interface SidebarAccountProps {
   className?: string;
 }
 
-const NAVIGATION_LINKS = [
+const NAVIGATION_LINKS_USER = [
   {
     to: RouteNames.Profile,
     label: "Profil",
@@ -20,6 +22,21 @@ const NAVIGATION_LINKS = [
   {
     to: RouteNames.Billing,
     label: "Facturation",
+  },
+  // {
+  //   to: RouteNames.DashBoard,
+  //   label: "Suivie de commande",
+  // },
+  {
+    to: RouteNames.ManageNotifications,
+    label: "Notifications",
+  },
+];
+
+const NAVIGATION_LINKS_SUPER_ADMIN = [
+  {
+    to: RouteNames.Profile,
+    label: "Profil",
   },
   // {
   //   to: RouteNames.DashBoard,
@@ -46,7 +63,18 @@ const linkVariants: Variants = {
 };
 
 const SidebarAccount = ({ className }: SidebarAccountProps) => {
+  const user = useUserStores((state) => state.user!);
   const navigate = useNavigate();
+
+  const currentNavigationLinks = useMemo(() => {
+    switch (true) {
+      case user.adminRole === "ADMIN":
+        return NAVIGATION_LINKS_SUPER_ADMIN;
+      default:
+        return NAVIGATION_LINKS_USER;
+    }
+  }, [user.adminRole]);
+
   const handleLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
@@ -65,7 +93,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
     >
       <ButtonReturn onClick={handleRedirect} />
       <nav className="mt-[15px] flex flex-col space-y-2">
-        {NAVIGATION_LINKS.map((item) => (
+        {currentNavigationLinks.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

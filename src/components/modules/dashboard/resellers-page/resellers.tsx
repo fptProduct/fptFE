@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
@@ -13,11 +19,12 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
-import { TeamActions } from "@/services/team/actions";
+import { SalesActions } from "@/services/sales/actions";
+import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
-// import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import ButtonAction from "../_components/button-action";
 
+import ResellerExportButton from "./reseller-export-button";
 import TableData from "./table-data";
 
 export interface ItemResellers {
@@ -38,230 +45,11 @@ const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
 
-const fakeData: ItemResellers[] = [
-  {
-    id: "1",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "2",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "3",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "4",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "5",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "6",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "7",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "8",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "9",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "10",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "11",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "12",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "13",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "14",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "15",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "16",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "17",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "18",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "19",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-  {
-    id: "20",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    activeCustomers: 12,
-    trialVersion: 2,
-    cardPVC: 421,
-    commissionPaid: 450,
-    commissionCollected: 900,
-    date: "2024-01-15",
-  },
-];
+export interface ResellersRef {
+  refreshData: () => void;
+}
 
-const Resellers = () => {
+const Resellers = forwardRef<ResellersRef>((_, ref) => {
   const { control } = useForm();
   const { isCollapsed } = useDashboard();
   const handleError = useHandleError();
@@ -277,7 +65,7 @@ const Resellers = () => {
   const [data, setData] = useState<ItemResellers[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const currentPage = getCurrentPage();
-  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const [isOpenBlockCard, setIsOpenBlockCard] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState<{
     from: string | undefined;
     to: string | undefined;
@@ -330,56 +118,57 @@ const Resellers = () => {
     }
   };
 
-  // const fetchGetLeads = async (currentPage: number = 1) => {
-  //   const res = await TeamActions.GetLeads({
-  //     page: currentPage,
-  //     limit: PAGE_SIZE,
-  //     q: debouncedSearch,
-  //     startAt: selectedDateRange.from
-  //       ? toYearMonthDay(selectedDateRange.from)
-  //       : undefined,
-  //     endAt: selectedDateRange.to
-  //       ? toYearMonthDay(selectedDateRange.to)
-  //       : undefined,
-  //   });
-  //   const data = res.payload.data.map((item) => ({
-  //     id: item._id,
-  //     nom: item.lastName,
-  //     prenom: item.firstName,
-  //     email: item.email,
-  //     telephone: item.phoneNumber,
-  //     date: toDayMonthYear(item.createdAt),
-  //   }));
-  //   setData(data);
-  //   setTotalItems(res.payload.total);
-  // };
-
-  const fetchData = async () => {
-    // Fake data for testing
-
-    // setData(res.payload.data);
-    // setTotalItems(res.payload.total);
-    setData(fakeData);
-    setTotalItems(20);
+  const fetchGetSaleAccount = async (currentPage: number = 1) => {
+    const res = await SalesActions.GetSaleAccount({
+      page: currentPage,
+      limit: PAGE_SIZE,
+      q: debouncedSearch,
+      startAt: selectedDateRange.from
+        ? toYearMonthDay(selectedDateRange.from)
+        : undefined,
+      endAt: selectedDateRange.to
+        ? toYearMonthDay(selectedDateRange.to)
+        : undefined,
+    });
+    const data = res.payload.data.map((item) => ({
+      id: item._id,
+      accountHolder: `${item.firstName} ${item.lastName}`,
+      accountId: item.userId,
+      activeCustomers: 0,
+      trialVersion: 0,
+      cardPVC: 0,
+      commissionPaid: 0,
+      commissionCollected: 0,
+      date: toDayMonthYear(item.createdAt),
+    }));
+    setData(data);
+    setTotalItems(res.payload.total);
   };
-  const handleDeleteUser = async () => {
+
+  useImperativeHandle(ref, () => ({
+    refreshData: () => {
+      fetchGetSaleAccount(1);
+      setSearchParams({ page: "1" });
+    },
+  }));
+
+  const handleBlockUser = async () => {
     const dataRequest = {
-      leadIds: selectedItems,
+      saleIds: selectedItems,
     };
     try {
-      await TeamActions.DeleteLead(dataRequest);
-      toast.success("Les éléments sélectionnés ont été supprimés.");
+      await SalesActions.BlockSaleAccount(dataRequest);
+      toast.success("Les éléments sélectionnés ont été bloqués.");
       setSelectedItems([]);
-      setIsOpenDeleteCard(false);
-      // fetchGetLeads();
-      fetchData();
+      setIsOpenBlockCard(false);
+      fetchGetSaleAccount();
       setSearchParams({ page: "1" });
     } catch (error) {
       handleError(error);
     }
   };
-  const handleCloseDeleteCard = () => {
-    setIsOpenDeleteCard(false);
+  const handleCloseBlockCard = () => {
+    setIsOpenBlockCard(false);
   };
 
   const handleDateRangeChange = (
@@ -396,8 +185,7 @@ const Resellers = () => {
   };
 
   useEffect(() => {
-    // fetchGetLeads(currentPage);
-    fetchData();
+    fetchGetSaleAccount(currentPage);
   }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
 
   return (
@@ -489,27 +277,14 @@ const Resellers = () => {
           <div className="flex h-[33px] gap-2">
             <ButtonAction
               icon={
-                <AppIcon
-                  src="/assets/delete-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
+                <AppIcon src="/assets/lock-red.svg" width={14} height={14} />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
-              onClick={() => setIsOpenDeleteCard(true)}
+              onClick={() => setIsOpenBlockCard(true)}
               disabled={selectedItems.length === 0}
             />
 
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/share-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-              className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
+            <ResellerExportButton />
           </div>
         </div>
       </div>
@@ -530,25 +305,26 @@ const Resellers = () => {
           setSearchParams={setSearchParams}
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
-          // fetchGetLeads={fetchGetLeads}
-          fetchGetLeads={fetchData}
         />
       </div>
 
       <>
-        <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
+        <Overlay isOpen={isOpenBlockCard} onClose={handleCloseBlockCard} />
         <DeleteCard
           className={cn(
             "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
-            isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
+            isOpenBlockCard ? "opacity-100" : "pointer-events-none opacity-0",
           )}
-          title="Supprimer les éléments sélectionnés"
-          onClose={handleCloseDeleteCard}
-          handleDelete={handleDeleteUser}
+          title="Bloquer les éléments sélectionnés"
+          titleButton="Oui, bloquer"
+          onClose={handleCloseBlockCard}
+          handleDelete={handleBlockUser}
         />
       </>
     </div>
   );
-};
+});
+
+Resellers.displayName = "Resellers";
 
 export default Resellers;
