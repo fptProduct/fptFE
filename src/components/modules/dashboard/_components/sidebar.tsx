@@ -20,6 +20,7 @@ import Parrainage from "@/assets/Parrainage.svg";
 import Prospects from "@/assets/Prospects.svg";
 import Question from "@/assets/Question.svg";
 import Seller from "@/assets/seller-icon.svg";
+import Shop from "@/assets/shop-icon.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
@@ -59,6 +60,12 @@ const NAVIGATION_LINKS_USER = [
     icon: Prospects,
     label: "Prospects",
     alt: "Prospects",
+  },
+  {
+    to: RouteNames.Shop,
+    icon: Shop,
+    label: "Shop",
+    alt: "Shop",
   },
   {
     to: RouteNames.Statistiques,
@@ -104,6 +111,12 @@ const NAVIGATION_LINKS_SALE = [
     icon: Prospects,
     label: "Prospects",
     alt: "Prospects",
+  },
+  {
+    to: RouteNames.Shop,
+    icon: Shop,
+    label: "Shop",
+    alt: "Shop",
   },
   {
     to: RouteNames.Statistiques,
