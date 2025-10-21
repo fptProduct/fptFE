@@ -11,7 +11,7 @@ const Historical = ({ name, daytime, price }: HistoricalProps) => {
         <p className="text-xs font-medium text-lavenderGray">{daytime}</p>
       </div>
       <div className="card-border-2 card-border-6 rounded-xl px-3 py-2">
-        <p className="text-sm font-medium text-Green">{price}</p>
+        <p className="text-sm font-medium text-Green">{price}€</p>
       </div>
     </div>
   );
