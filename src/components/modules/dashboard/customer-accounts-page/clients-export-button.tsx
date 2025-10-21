@@ -11,19 +11,21 @@ import { toDayMonthYear } from "@/utils/format-date-time";
 import ButtonAction from "../_components/button-action";
 
 type Customer = {
-  _id: string;
-  email: string;
+  createdAt: string;
   firstName: string;
   lastName: string;
   userId: string;
-  createdAt: string;
+  countTeamMembers: number;
+  countGlowaves: number;
+  countTemplates: number;
+  notificationsSent: number;
 };
 
 interface AdminExportButtonProps {
   fileName?: string;
 }
 
-const AdminExportButton = ({
+const ClientsExportButton = ({
   fileName = "Clients",
 }: AdminExportButtonProps) => {
   const [loading, setLoading] = useState(false);
@@ -31,15 +33,7 @@ const AdminExportButton = ({
 
   const fetchAllClients = async (): Promise<Customer[]> => {
     const res = await ClientActions.GetClients();
-    const rows: Customer[] = res.payload.data.map((item) => ({
-      _id: item._id,
-      email: item.email,
-      firstName: item.firstName,
-      lastName: item.lastName,
-      userId: item.userId,
-      createdAt: item.createdAt,
-    }));
-    return rows;
+    return res.payload.data;
   };
 
   const handleExport = async () => {
@@ -52,21 +46,32 @@ const AdminExportButton = ({
       }
 
       const excelData = rows.map((item) => ({
-        id: item._id,
-        nom: item.lastName,
-        prenom: item.firstName,
-        email: item.email,
-        userId: item.userId,
         date: toDayMonthYear(item.createdAt),
+        prenom: item.firstName,
+        nom: item.lastName,
+        userId: item.userId,
+        countTeamMembers: item.countTeamMembers,
+        countGlowaves: item.countGlowaves,
+        countTemplates: item.countTemplates,
+        notificationsSent: item.notificationsSent,
       }));
 
       const columns: ExcelColumn[] = [
         { header: "Date de création", key: "date", width: 25 },
-        { header: "ID", key: "id", width: 30 },
         { header: "Prénom", key: "prenom", width: 20 },
         { header: "Nom", key: "nom", width: 20 },
-        { header: "Email", key: "email", width: 30 },
         { header: "ID Utilisateur", key: "userId", width: 25 },
+        { header: "Abonnement", key: "countTeamMembers", width: 25 },
+        { header: "Plan", key: "plan", width: 25 },
+        { header: "GloWave publiées", key: "countGlowaves", width: 25 },
+        { header: "Carte PVC", key: "cardPVC", width: 25 },
+        {
+          header: "Notification envoyées",
+          key: "notificationsSent",
+          width: 25,
+        },
+        { header: "Modèles créés", key: "countTemplates", width: 25 },
+        { header: "CA généré", key: "CAGenerated", width: 25 },
       ];
 
       await exportToExcel({
@@ -92,4 +97,4 @@ const AdminExportButton = ({
   );
 };
 
-export default AdminExportButton;
+export default ClientsExportButton;

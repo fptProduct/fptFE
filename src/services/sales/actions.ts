@@ -19,7 +19,7 @@ export const SalesActions = {
     return res.data;
   },
 
-  GetSaleAccount: async (data: GetSaleAccountRequest) => {
+  GetSaleAccount: async (data?: GetSaleAccountRequest) => {
     const res = await axios.get<GetSaleAccountResponse>(
       SaleEndPoints.GetSaleAccount,
       {

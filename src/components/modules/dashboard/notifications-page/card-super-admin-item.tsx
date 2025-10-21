@@ -100,8 +100,8 @@ const CardSuperAdminItem = ({ card, type, tab }: CardSuperAdminItemProps) => {
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <TabSuperAdmin type="client" />
         <TabSuperAdmin type="dealer" />
-        <TabSuperAdmin type="popup" />
-        <TabUser quantity={1876} />
+        {/* <TabSuperAdmin type="popup" /> */}
+        <TabUser quantity={0} />
       </div>
 
       {type !== NOTIFICATION_STATUS.SENT && (
