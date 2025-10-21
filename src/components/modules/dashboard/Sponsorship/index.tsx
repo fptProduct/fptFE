@@ -8,7 +8,13 @@ import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { UserActions } from "@/services/user/actions";
-import { GetReferralRequest, ReferralItem } from "@/services/user/types";
+import {
+  GetReferralCommissionRequest,
+  GetReferralRequest,
+  ReferralCommissionItem,
+  ReferralItem,
+} from "@/services/user/types";
+import { convertDateFormat } from "@/utils/format-date-time";
 
 // import PushTestPage from "../../push-test";
 import NavBar from "../_components/navbar";
@@ -17,24 +23,6 @@ import Historical from "./historical";
 import InProgress from "./in-progress";
 import ReferralCard from "./referral-card";
 import WalletCard from "./wallet-card";
-
-const HISTORICAL = [
-  {
-    name: "Kevin Estre",
-    daytime: "19 mai 2025",
-    price: "20€",
-  },
-  {
-    name: "Kevin Estre",
-    daytime: "19 mai 2025",
-    price: "20€",
-  },
-  {
-    name: "Kevin Estre",
-    daytime: "19 mai 2025",
-    price: "20€",
-  },
-];
 
 export interface SponsorshipProps {
   name: string;
@@ -61,7 +49,20 @@ const Sponsorship = () => {
     page: 1,
     totalPages: 0,
   });
+
+  const [referralCommissionList, setReferralCommissionList] = useState<{
+    data: ReferralCommissionItem[];
+    page: number;
+    totalPages: number;
+  }>({
+    data: [],
+    page: 1,
+    totalPages: 0,
+  });
+
   const [isLoadingReferral, setIsLoadingReferral] = useState(false);
+  const [isLoadingReferralCommission, setIsLoadingReferralCommission] =
+    useState(false);
 
   useEffect(() => {
     const fetchReferralList = async () => {
@@ -84,7 +85,28 @@ const Sponsorship = () => {
       }
     };
 
+    const fetchReferralCommissionList = async () => {
+      const dataRequest: GetReferralCommissionRequest = {
+        limit: LIMIT,
+        page: referralCommissionList.page,
+      };
+      try {
+        setIsLoadingReferralCommission(true);
+        const res = await UserActions.GetReferralCommission(dataRequest);
+        setReferralCommissionList((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsLoadingReferralCommission(false);
+      }
+    };
+
     fetchReferralList();
+    fetchReferralCommissionList();
   }, []);
 
   return (
@@ -157,16 +179,39 @@ const Sponsorship = () => {
             Historique
           </h2>
           <div className="flex flex-col gap-3">
-            {/* In Progress Sponsorships */}
-            {HISTORICAL.map((item) => (
+            {isLoadingReferralCommission && <Loading />}
+            {!isLoadingReferralCommission &&
+              referralCommissionList.data.length === 0 && (
+                <p className="text-center text-sm font-medium text-lavenderGray">
+                  Aucun parrainage historique.
+                </p>
+              )}
+            {referralCommissionList.data.map((item) => (
               <Historical
-                key={item.name}
-                name={item.name}
-                daytime={item.daytime}
-                price={item.price}
+                key={item._id}
+                name={
+                  item.transactionParent.user.firstName +
+                  " " +
+                  item.transactionParent.user.lastName
+                }
+                daytime={convertDateFormat(item.createdAt)}
+                price={item.amount.toLocaleString("fr-FR")}
               />
             ))}
           </div>
+
+          {/* pagination */}
+          {referralCommissionList.totalPages > 0 && (
+            <div className="mt-3 flex justify-center">
+              <Pagination
+                currentPage={referralCommissionList.page}
+                totalPages={referralCommissionList.totalPages}
+                onPageChange={(p) =>
+                  setReferralList((prev) => ({ ...prev, page: p }))
+                }
+              />
+            </div>
+          )}
         </div>
       </div>
     </>

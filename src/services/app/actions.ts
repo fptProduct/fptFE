@@ -48,5 +48,6 @@ export const AppActions = {
     AppActions.removeAccessToken();
     AppActions.removePrivateToken();
     AppActions.removeRefreshToken();
+    AppActions.removeLSReferralCode();
   },
 };

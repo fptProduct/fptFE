@@ -32,7 +32,9 @@ const WalletCard = () => {
       </p>
 
       {/* Amount */}
-      <p className="text-[35px] font-semibold leading-[30.2px]">€{wallet}</p>
+      <p className="text-[35px] font-semibold leading-[30.2px]">
+        €{wallet.toLocaleString("fr-FR")}
+      </p>
 
       {/* Buttons */}
       <div className="mt-[26px] grid grid-cols-1 gap-[10px] md:grid-cols-2">
