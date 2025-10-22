@@ -1,6 +1,6 @@
 import { loadSavedManifest, updateManifestWithIcon } from "./updateManifest";
 
-const IMAGE_DEFAULT = "/icons/LOGO.png";
+const IMAGE_DEFAULT = "/icons/LOGO-512.png";
 export function isPWASupported(): boolean {
   if (isPWAInstalled()) {
     return true;
