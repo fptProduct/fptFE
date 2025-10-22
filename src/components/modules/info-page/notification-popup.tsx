@@ -185,7 +185,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
                   item.isRead,
                   item._id,
                   item.notification.sendType,
-                  item.sendData.glowave,
+                  item.sendData?.glowave,
                 )
               }
             >

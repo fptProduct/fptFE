@@ -170,7 +170,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
                   item.isRead,
                   item._id,
                   item.notification.sendType,
-                  item.sendData.glowave,
+                  item.sendData?.glowave,
                 );
               }}
             >

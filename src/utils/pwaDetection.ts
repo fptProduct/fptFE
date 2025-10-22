@@ -1,5 +1,6 @@
 import { loadSavedManifest, updateManifestWithIcon } from "./updateManifest";
 
+const IMAGE_DEFAULT = "/icons/LOGO.png";
 export function isPWASupported(): boolean {
   if (isPWAInstalled()) {
     return true;
@@ -94,10 +95,7 @@ export function initializePWA() {
     // Setup install prompt
     setupPWAInstallPrompt();
 
-    updateManifestWithIcon(
-      "https://cdn-icons-png.freepik.com/512/9709/9709605.png",
-      "GloWave",
-    );
+    updateManifestWithIcon(IMAGE_DEFAULT, "GloWave");
 
     // Log PWA status
     // console.log("PWA Status:", {
