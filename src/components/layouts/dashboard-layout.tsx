@@ -52,12 +52,10 @@ const DashboardLayout = () => {
     referralParent: "",
   });
 
-  const isAdmin = user.userType === "R";
-
   const hasPopup =
     !isComplete &&
     (!user.isUpdatedProfile ||
-      (!user.isMembership && !user.isInMembershipTeam && !isAdmin));
+      (!user.isMembership && !user.isInMembershipTeam && !user.adminRole));
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
@@ -148,14 +146,14 @@ const DashboardLayout = () => {
                   user.isUpdatedProfile &&
                   !user.isMembership &&
                   !user.isInMembershipTeam &&
-                  !isAdmin)) && (
+                  !user.adminRole)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
                   <PopupSubscription onComplete={handleSubscriptionComplete} />
                 </div>
               )}
 
               {/* Popup GenMe */}
-              {showGenMePopup && !isAdmin && (
+              {showGenMePopup && !user.adminRole && (
                 <PopupGenMe onClose={handleGenMeComplete} />
               )}
             </div>
