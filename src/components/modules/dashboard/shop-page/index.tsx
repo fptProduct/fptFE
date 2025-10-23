@@ -33,7 +33,7 @@ const ShopPage = () => {
         </div>
       </NavBar>
 
-      <div className="px-[120px] py-8">
+      <div className="mx-auto max-w-[980px] px-4 py-8">
         <div>
           <h3 className="text-xl font-semibold text-white">Shop</h3>
           <p className="text-sm font-medium text-lavenderGray">
@@ -43,7 +43,7 @@ const ShopPage = () => {
         </div>
 
         {/* card PVC */}
-        <div className="mt-[30px] flex gap-4">
+        <div className="mt-[30px] flex justify-center gap-4 sm:justify-start">
           <CardPVC
             title="Carte PVC"
             description="Une carte de visite en PVC, QR code et puce NFC intégrée."

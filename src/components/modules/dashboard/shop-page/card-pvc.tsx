@@ -14,8 +14,11 @@ const ProductCard = ({
   onClick,
 }: ProductCardProps) => {
   return (
-    <div className="w-[316px] cursor-pointer" onClick={() => onClick?.(price)}>
-      <div className="card-border-2 rounded-xl px-[58px] py-3">
+    <div
+      className="flex-1 cursor-pointer sm:w-[316px] sm:flex-none"
+      onClick={() => onClick?.(price)}
+    >
+      <div className="card-border-2 rounded-xl py-3 flex-center">
         <AppIcon src="/assets/card-pvc-icon.svg" width={200} height={158} />
       </div>
       <div className="mt-3 flex flex-col gap-1">

@@ -76,7 +76,7 @@ const CardPVCPreview = () => {
       <div className="flex flex-col lg:min-h-screen lg:flex-row">
         {/* right preview */}
         <div className="flex-1 overflow-y-auto">
-          <div className="px-20 pb-[24px] pt-[60px]">
+          <div className="mx-auto max-w-[600px] px-4 pb-[24px] pt-[60px]">
             <TitleCommon
               className="mb-6 text-start text-[34px] font-bold leading-[34px]"
               title="Carte PVC"
@@ -166,49 +166,47 @@ const CardPVCPreview = () => {
           </div>
         </div>
         {/* left preview */}
-        <div className="background-iphone min-h-scree hidden md:block md:min-h-0">
-          <div className="sticky top-0 min-h-screen p-[15px]">
+        <div className="background-iphone overflow-x-auto md:min-h-0">
+          <div className="sticky top-0 p-[15px]">
             <p className="text-xs font-medium text-lavenderGray">Preview</p>
-            <div className="flex h-full items-center justify-center pb-20">
-              <div className="flex w-[300px] justify-center py-5 xl:w-[430px]">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="cart-glowave-gradient relative h-[230px] w-[350px] rounded-xl flex-center">
-                    <AppIcon
-                      src="/assets/logo-glowave.svg"
-                      width={133}
-                      height={33}
-                    />
-                    <AppIcon
-                      src="/assets/wave-icon.svg"
-                      width={15}
-                      height={12}
-                      className="absolute right-5 top-5"
-                    />
+            <div className="w-full py-5 text-center lg:w-[400px] xl:w-[430px]">
+              <div className="flex flex-row items-center gap-4 overflow-x-auto scrollbar-hide lg:flex-col">
+                <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
+                  <AppIcon
+                    src="/assets/logo-glowave.svg"
+                    width={133}
+                    height={33}
+                  />
+                  <AppIcon
+                    src="/assets/wave-icon.svg"
+                    width={15}
+                    height={12}
+                    className="absolute right-5 top-5"
+                  />
+                </div>
+
+                <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
+                  <AppIcon
+                    src="/assets/logo-color.svg"
+                    width={133}
+                    height={33}
+                  />
+
+                  <div className="absolute left-5 top-4 flex flex-col gap-1">
+                    <p className="text-[15.32px] font-normal text-white">
+                      {formValues.name || "Prénom Nom"}
+                    </p>
+                    <p className="text-[10.66px] font-bold text-lightPurple">
+                      {formValues.subtitle || "Entreprise"}
+                    </p>
                   </div>
 
-                  <div className="cart-glowave-gradient relative h-[230px] w-[350px] rounded-xl flex-center">
-                    <AppIcon
-                      src="/assets/logo-color.svg"
-                      width={133}
-                      height={33}
-                    />
-
-                    <div className="absolute left-5 top-4 flex flex-col gap-1">
-                      <p className="text-[15.32px] font-normal text-white">
-                        {formValues.name || "Prénom Nom"}
-                      </p>
-                      <p className="text-[10.66px] font-bold text-lightPurple">
-                        {formValues.subtitle || "Entreprise"}
-                      </p>
-                    </div>
-
-                    <AppIcon
-                      src="/assets/qr-icon.svg"
-                      width={64}
-                      height={64}
-                      className="absolute bottom-5 right-5"
-                    />
-                  </div>
+                  <AppIcon
+                    src="/assets/qr-icon.svg"
+                    width={64}
+                    height={64}
+                    className="absolute bottom-5 right-5"
+                  />
                 </div>
               </div>
             </div>
