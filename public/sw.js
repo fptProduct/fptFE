@@ -8,6 +8,7 @@ const urlsToCache = [
   "/favicon.ico",
   "/icons/LOGO-512.png",
   "/icons/LOGO-192.png",
+  "/icons/LOGO-180.png",
 ];
 
 // Install event
