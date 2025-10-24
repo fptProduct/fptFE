@@ -28,7 +28,6 @@ function InitLayout({ children }: { children: React.ReactNode }) {
 
       await delay(1000);
 
-      // create FCM
       if (accessToken) {
         setAxiosToken(accessToken);
 
@@ -43,18 +42,23 @@ function InitLayout({ children }: { children: React.ReactNode }) {
           .finally(() =>
             AppActions.setState({ status: AppStatus.INITIALIZED }),
           );
+      } else {
+        AppActions.setState({ status: AppStatus.INITIALIZED });
+      }
 
-        try {
-          const timeoutPromise = new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error("FCM timeout")), 10000),
-          );
+      try {
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("FCM timeout")), 10000),
+        );
 
-          const fcmToken = await Promise.race([
-            requestPermission(),
-            timeoutPromise,
-          ]);
+        const fcmToken = await Promise.race([
+          requestPermission(),
+          timeoutPromise,
+        ]);
 
-          if (fcmToken) {
+        if (fcmToken) {
+          AppActions.setFcmToken(fcmToken);
+          if (accessToken) {
             try {
               await MessageTopicActions.SubscribeMessageTopic(fcmToken);
               // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -62,11 +66,9 @@ function InitLayout({ children }: { children: React.ReactNode }) {
               // console.warn("FCM subscription failed:", error);
             }
           }
-        } catch (error) {
-          console.warn("FCM initialization failed:", error);
         }
-      } else {
-        AppActions.setState({ status: AppStatus.INITIALIZED });
+      } catch (error) {
+        console.warn("FCM initialization failed:", error);
       }
     };
 

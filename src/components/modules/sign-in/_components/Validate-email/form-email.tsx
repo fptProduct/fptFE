@@ -96,9 +96,10 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
         navigate(RouteNames.DashBoard, { replace: true });
       }
 
-      const fcmToken = await requestPermission();
+      const fcmToken = AppActions.getFcmToken() || (await requestPermission());
 
       if (fcmToken) {
+        AppActions.setFcmToken(fcmToken);
         try {
           await MessageTopicActions.SubscribeMessageTopic(fcmToken);
           // eslint-disable-next-line @typescript-eslint/no-unused-vars

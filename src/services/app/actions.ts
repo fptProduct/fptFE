@@ -2,6 +2,7 @@ import queryString from "query-string";
 
 import {
   AccessToken,
+  FcmToken,
   PrivateToken,
   ReferralCode,
   ReferralCodeQuery,
@@ -43,6 +44,11 @@ export const AppActions = {
   // Locale
   setLocale: (locale: string) => localStorage.setItem("locale", locale),
   getLocale: () => localStorage.getItem("locale"),
+
+  // FCM Token
+  setFcmToken: (token: string = "") => localStorage.setItem(FcmToken, token),
+  getFcmToken: () => localStorage.getItem(FcmToken),
+  removeFcmToken: () => localStorage.removeItem(FcmToken),
 
   logout: () => {
     AppActions.removeAccessToken();
