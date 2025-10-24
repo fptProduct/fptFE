@@ -4,8 +4,10 @@ import { setAxiosToken } from "@/lib/axios";
 import { MessageTopicActions } from "../message-topic/actions";
 import { UserActions } from "../user/actions";
 
+import { AppActions } from "./actions";
+
 export const Logout = async () => {
-  const fcmToken = await requestPermission();
+  const fcmToken = AppActions.getFcmToken() || (await requestPermission());
 
   if (fcmToken) {
     try {

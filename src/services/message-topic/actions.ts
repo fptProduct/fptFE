@@ -2,7 +2,11 @@ import axios, { axiosWithoutInterceptor } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 
 import { MesageTopicEndPoints } from "./constants";
-import { SubscribeMessageTopicResponse } from "./types";
+import {
+  SubscribeGlowaveRequest,
+  SubscribeMessageTopicResponse,
+  UnSubscribeGlowaveRequest,
+} from "./types";
 
 export const MessageTopicActions = {
   SubscribeMessageTopic: async (fcm: string) => {
@@ -28,6 +32,16 @@ export const MessageTopicActions = {
           fcmToken: fcm,
         },
       );
+    return res.data;
+  },
+
+  SubscribeGlowave: async (data: SubscribeGlowaveRequest) => {
+    const res = await axios.post(MesageTopicEndPoints.SubscribeGlowave, data);
+    return res.data;
+  },
+
+  UnSubscribeGlowave: async (data: UnSubscribeGlowaveRequest) => {
+    const res = await axios.post(MesageTopicEndPoints.UnSubscribeGlowave, data);
     return res.data;
   },
 };
