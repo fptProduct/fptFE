@@ -34,7 +34,7 @@ export interface HistoricalProps {
   price: string;
 }
 
-const LIMIT = 20;
+const LIMIT = 6;
 
 const Sponsorship = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -85,6 +85,10 @@ const Sponsorship = () => {
       }
     };
 
+    fetchReferralList();
+  }, [referralList.page]);
+
+  useEffect(() => {
     const fetchReferralCommissionList = async () => {
       const dataRequest: GetReferralCommissionRequest = {
         limit: LIMIT,
@@ -105,9 +109,8 @@ const Sponsorship = () => {
       }
     };
 
-    fetchReferralList();
     fetchReferralCommissionList();
-  }, []);
+  }, [referralCommissionList.page]);
 
   return (
     <>
@@ -207,7 +210,7 @@ const Sponsorship = () => {
                 currentPage={referralCommissionList.page}
                 totalPages={referralCommissionList.totalPages}
                 onPageChange={(p) =>
-                  setReferralList((prev) => ({ ...prev, page: p }))
+                  setReferralCommissionList((prev) => ({ ...prev, page: p }))
                 }
               />
             </div>
