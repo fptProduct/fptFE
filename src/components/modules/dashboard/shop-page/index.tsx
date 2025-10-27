@@ -8,14 +8,20 @@ import { RouteNames } from "@/services/app/route-names";
 import NavBar from "../_components/navbar";
 
 import CardPVC from "./card-pvc";
+import { getAllProducts } from "./products-data";
 
 const ShopPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const navigate = useNavigate();
-  const onClickNavigate = (price: string) => {
-    navigate(`${RouteNames.Shop}/${RouteNames.CardPVCPreview}`, {
-      state: { price },
-    });
+
+  const onClickNavigate = (productId: string) => {
+    navigate(
+      `${RouteNames.Shop}/${RouteNames.CardPVCPreview}?productId=${productId}`,
+    );
+  };
+
+  const handleNavigateToCart = () => {
+    navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
   };
 
   return (
@@ -26,14 +32,17 @@ const ShopPage = () => {
             <p className="text-lg font-semibold">Shop</p>
           </div>
 
-          <div className="flex items-center gap-1 p-[6px]">
+          <div
+            className="flex cursor-pointer items-center gap-1 p-[6px] hover:text-white"
+            onClick={handleNavigateToCart}
+          >
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
-            <p className="text-sm font-medium text-lavenderGray">Panier</p>
+            <p className="text-sm font-medium text-lavenderGray">shop</p>
           </div>
         </div>
       </NavBar>
 
-      <div className="px-[120px] py-8">
+      <div className="mx-auto max-w-[980px] px-4 py-8">
         <div>
           <h3 className="text-xl font-semibold text-white">Shop</h3>
           <p className="text-sm font-medium text-lavenderGray">
@@ -42,14 +51,16 @@ const ShopPage = () => {
           </p>
         </div>
 
-        {/* card PVC */}
-        <div className="mt-[30px] flex gap-4">
-          <CardPVC
-            title="Carte PVC"
-            description="Une carte de visite en PVC, QR code et puce NFC intégrée."
-            price="39,90"
-            onClick={onClickNavigate}
-          />
+        <div className="mt-[30px] flex flex-wrap justify-center gap-4 sm:justify-start">
+          {getAllProducts().map((product) => (
+            <CardPVC
+              key={product.id}
+              title={product.name}
+              description={product.description}
+              price={product.price}
+              onClick={() => onClickNavigate(product.id)}
+            />
+          ))}
         </div>
       </div>
     </>

@@ -420,6 +420,10 @@ button:focus-visible {
   background-color: rgba(255, 255, 255, 0.03);
 }
 
+.background-card-5 {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
 .card-social {
   background-color: rgba(255, 255, 255, 0.12);
 }
@@ -452,6 +456,14 @@ button:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+.custom-border {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.custom-border-2 {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .pagination-gradient {
   background: linear-gradient(
     180deg,
@@ -462,6 +474,12 @@ button:focus-visible {
 
 .cart-glowave-gradient {
   background: linear-gradient(113.02deg, #1a1a1a 0%, #0a001a 50%, #0d0d0d 100%);
+}
+
+.gradient-border {
+  border: 2px solid;
+  border: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%) 1;
+  border-radius: 12px;
 }
 
 .pagination-shadow {
