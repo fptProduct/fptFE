@@ -1,6 +1,16 @@
+import { useState } from "react";
+
+import AppIcon from "@/components/app/app-icon";
+import CommonButton from "@/components/common/button";
+import Overlay from "@/components/common/overlay";
+
+import AddAddressPopup from "./add-address-popup";
+import AddressItem from "./address-item";
 import CardBilling from "./card-billing";
 
 const ModifyBilling = () => {
+  const [isOpenAddAddressPopup, setIsOpenAddAddressPopup] = useState(false);
+  const [idAddess, setIdAddess] = useState("");
   return (
     <div className="mx-auto max-w-[560px]">
       <div className="space-y-3">
@@ -21,15 +31,53 @@ const ModifyBilling = () => {
           type="see"
         />
       </div>
-      {/* <div className="mt-[30px] flex items-center justify-between">
+      <div className="mt-[30px] flex items-center justify-between">
         <p className="text-base font-medium text-lavenderGray">
           Adresse de livraison
         </p>
-        <CommonButton variant="secondary" className="flex gap-1">
+        <CommonButton
+          variant="secondary"
+          className="flex gap-1"
+          onClick={() => {
+            setIsOpenAddAddressPopup(true);
+            setIdAddess("");
+          }}
+        >
           <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
           <span className="text-base">Ajouter</span>
         </CommonButton>
-      </div> */}
+      </div>
+      <div className="mb-[100px] mt-[30px] grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+        <AddressItem
+          setIdAddess={setIdAddess}
+          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
+        />
+        <AddressItem
+          setIdAddess={setIdAddess}
+          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
+        />
+        <AddressItem
+          setIdAddess={setIdAddess}
+          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
+        />
+        <AddressItem
+          setIdAddess={setIdAddess}
+          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
+        />
+      </div>
+
+      <>
+        <Overlay
+          isOpen={isOpenAddAddressPopup}
+          onClose={() => setIsOpenAddAddressPopup(false)}
+        />
+        <AddAddressPopup
+          className="fixed left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2"
+          isOpen={isOpenAddAddressPopup}
+          onClose={() => setIsOpenAddAddressPopup(false)}
+          id={idAddess}
+        />
+      </>
     </div>
   );
 };
