@@ -117,8 +117,6 @@ const InfoPage = () => {
         dataRequest = AppActions.getFcmToken();
       }
 
-      console.log("dataRequest", dataRequest);
-
       try {
         const res = await GlowaveActions.GetDetailGlowave(
           id as string,
@@ -251,6 +249,14 @@ const InfoPage = () => {
           setIsLoadingFollow(false);
         }
       }
+    }
+  };
+
+  const onClickWidget = async (widgetId: string) => {
+    try {
+      await GlowaveActions.ClickWidget(id as string, widgetId);
+    } catch (error) {
+      handleError(error);
     }
   };
 
@@ -517,6 +523,7 @@ const InfoPage = () => {
                   backgroundColor: selectedWidgetBgColor,
                   color: selectedIconColor,
                 }}
+                onClick={() => onClickWidget(widget._id)}
               >
                 <SvgIcon
                   url={widget.icon.image}
