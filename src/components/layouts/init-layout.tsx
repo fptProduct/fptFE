@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { requestPermission } from "@/fcm";
 // import useHandleError from "@/hooks/use-handle-error";
-import { setAxiosToken } from "@/lib/axios";
+import { setAxiosToken, setAxiosTokenWithoutInterceptor } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
@@ -30,6 +30,7 @@ function InitLayout({ children }: { children: React.ReactNode }) {
 
       if (accessToken) {
         setAxiosToken(accessToken);
+        setAxiosTokenWithoutInterceptor(accessToken);
 
         UserActions.GetMe()
           .then((r) => UserActions.setState({ user: r.payload }))

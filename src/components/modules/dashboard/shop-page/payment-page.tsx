@@ -101,9 +101,15 @@ const PaymentPage = () => {
         </div>
 
         {/* Order Items */}
-        <div className="">
-          <OrderItemsList items={cartItems} />
-        </div>
+        {cartItems.length === 0 ? (
+          <div className="flex-center">
+            <p className="text-lavenderGray">Votre panier est vide</p>
+          </div>
+        ) : (
+          <div className="">
+            <OrderItemsList items={cartItems} />
+          </div>
+        )}
 
         {/* Payment and Delivery Info */}
         <div className="my-6">

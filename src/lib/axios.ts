@@ -131,3 +131,12 @@ export const setAxiosToken = (token: string | null) => {
     delete axios.defaults.headers.common["Authorization"];
   }
 };
+
+export const setAxiosTokenWithoutInterceptor = (token: string | null) => {
+  if (token) {
+    axiosWithoutInterceptor.defaults.headers.common["Authorization"] =
+      `Bearer ${token}`;
+  } else {
+    delete axiosWithoutInterceptor.defaults.headers.common["Authorization"];
+  }
+};

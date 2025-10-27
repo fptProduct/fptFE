@@ -1,5 +1,4 @@
 import axios, { axiosWithoutInterceptor } from "@/lib/axios";
-import { AppActions } from "@/services/app/actions";
 
 import { MesageTopicEndPoints } from "./constants";
 import {
@@ -21,9 +20,6 @@ export const MessageTopicActions = {
   UnSubscribeMessageTopic: async (fcm: string) => {
     // Use axiosWithoutInterceptor to avoid 401 loop when logging out
     // Set token from AppActions to ensure token is available when logging out
-    const token = AppActions.getAccessToken() || "";
-    axiosWithoutInterceptor.defaults.headers.common["Authorization"] =
-      `Bearer ${token}`;
 
     const res =
       await axiosWithoutInterceptor.post<SubscribeMessageTopicResponse>(
