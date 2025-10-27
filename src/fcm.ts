@@ -12,6 +12,8 @@ export async function requestPermission() {
       "/firebase-messaging-sw.js",
     );
 
+    await navigator.serviceWorker.ready;
+
     const token = await getToken(messaging, {
       vapidKey: import.meta.env.VITE_PUBLIC_VAPID_KEY,
       serviceWorkerRegistration: registration,

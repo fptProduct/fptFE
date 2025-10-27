@@ -25,6 +25,7 @@ export default defineConfig({
         "favicon.ico",
         "apple-touch-icon.png",
         "masked-icon.svg",
+        "icons/LOGO-180.png",
       ],
       injectRegister: "auto",
       workbox: {
@@ -55,14 +56,14 @@ export default defineConfig({
         lang: "fr",
         icons: [
           {
-            src: "icons/IMGPNG.png",
+            src: "icons/LOGO-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "any",
           },
           {
-            src: "icons/ADDRESSPNG.png",
-            sizes: "225x225",
+            src: "icons/LOGO-192.png",
+            sizes: "192x192",
             type: "image/png",
             purpose: "any",
           },
