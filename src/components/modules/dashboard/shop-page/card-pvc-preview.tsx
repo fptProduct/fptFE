@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +16,8 @@ import { RouteNames } from "@/services/app/route-names";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
+import { useCart } from "./cart-context";
+import { getDefaultProduct, getProductById } from "./products-data";
 import SelectorGloWave from "./selector-glowave";
 import {
   CardPVCPreviewModelFormValues,
@@ -30,15 +32,23 @@ const CardPVCPreview = () => {
   });
   const [selectedGloWave, setSelectedGloWave] = useState<string | null>(null);
 
-  type LocationState = { price: string };
-
   const navigate = useNavigate();
   const location = useLocation();
-  const { price } = location.state as LocationState;
+  const { addToCart, cartItems } = useCart();
+
+  // Get productId from URL
+  const searchParams = new URLSearchParams(location.search);
+  const productId = searchParams.get("productId") || "pvc-card-1";
+
+  const currentProduct = getProductById(productId) || getDefaultProduct();
+
+  const [basePrice, setBasePrice] = useState<number>(currentProduct.price);
+  const [price, setPrice] = useState(basePrice);
+
+  const { isCollapsed, setIsCollapsed } = useDashboard();
   const handleRedirect = () => {
     navigate(RouteNames.Shop);
   };
-  const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const { control, getValues } = useForm<CardPVCPreviewModelFormValues>({
     resolver: zodResolver(cardPVCPreviewModelSchema),
@@ -48,27 +58,65 @@ const CardPVCPreview = () => {
     },
   });
 
+  const formatPrice = (value: number) => {
+    return value.toFixed(2).replace(".", ",");
+  };
+
   const handleSubmit = () => {
     const formData = getValues();
-    const orderData = {
+
+    // add item to cart
+    addToCart({
+      productId: currentProduct.id,
+      productName: currentProduct.name,
       glowave: selectedGloWave,
       name: formData.name,
       subtitle: formData.subtitle,
       quantity: quantity,
-      price: price,
-    };
+      unitPrice: basePrice,
+      totalPrice: price,
+    });
 
-    console.log("Commander Data:", orderData);
+    console.log("Item added to cart:", {
+      productId: currentProduct.id,
+      productName: currentProduct.name,
+      glowave: selectedGloWave,
+      name: formData.name,
+      subtitle: formData.subtitle,
+      quantity: quantity,
+      unitPrice: basePrice,
+      totalPrice: price,
+    });
+
+    // Navigate to cart page
+    navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
   };
+
+  // Update base price when productId changes
+  useEffect(() => {
+    const newProduct = getProductById(productId) || getDefaultProduct();
+    setBasePrice(newProduct.price);
+  }, [productId]);
+
+  // Udate price when quantity changes
+  useEffect(() => {
+    setPrice(basePrice * quantity);
+  }, [quantity, basePrice]);
+
   return (
     <div>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">Shop</p>
-          <div className="flex cursor-pointer items-center gap-1 p-[6px]">
+          <div
+            className="flex cursor-pointer items-center gap-1 p-[6px] hover:text-white"
+            onClick={() => navigate(`${RouteNames.Shop}/${RouteNames.Cart}`)}
+          >
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
-            <p className="text-sm font-medium text-lavenderGray">Panier</p>
+            <p className="text-sm font-medium text-lavenderGray">
+              Panier {cartItems.length > 0 && `(${cartItems.length})`}
+            </p>
           </div>
         </div>
       </NavBar>
@@ -76,10 +124,10 @@ const CardPVCPreview = () => {
       <div className="flex flex-col lg:min-h-screen lg:flex-row">
         {/* right preview */}
         <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[600px] px-4 pb-[24px] pt-[60px]">
+          <div className="mx-auto max-w-[600px] px-4 py-4 lg:pb-[24px] lg:pt-[60px]">
             <TitleCommon
               className="mb-6 text-start text-[34px] font-bold leading-[34px]"
-              title="Carte PVC"
+              title={currentProduct.name}
             />
 
             {/* Selector GloWave */}
@@ -149,7 +197,7 @@ const CardPVCPreview = () => {
                 <QuantityCounter value={quantity} onChange={setQuantity} />
                 <div className="flex items-end gap-1">
                   <p className="text-[22px] font-semibold leading-[30.2px]">
-                    {price}€
+                    {formatPrice(price)}€
                   </p>
                   <p className="text-xs font-semibold leading-[20px]">HT</p>
                 </div>
@@ -192,7 +240,7 @@ const CardPVCPreview = () => {
                     height={33}
                   />
 
-                  <div className="absolute left-5 top-4 flex flex-col gap-1">
+                  <div className="absolute left-5 top-4 flex flex-col items-start gap-1">
                     <p className="text-[15.32px] font-normal text-white">
                       {formValues.name || "Prénom Nom"}
                     </p>

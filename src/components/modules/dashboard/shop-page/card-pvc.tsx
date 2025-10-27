@@ -3,8 +3,8 @@ import AppIcon from "@/components/app/app-icon";
 type ProductCardProps = {
   title: string;
   description: string;
-  price: string;
-  onClick?: (price: string) => void;
+  price: number;
+  onClick?: () => void;
 };
 
 const ProductCard = ({
@@ -16,7 +16,7 @@ const ProductCard = ({
   return (
     <div
       className="flex-1 cursor-pointer sm:w-[316px] sm:flex-none"
-      onClick={() => onClick?.(price)}
+      onClick={onClick}
     >
       <div className="card-border-2 rounded-xl py-3 flex-center">
         <AppIcon src="/assets/card-pvc-icon.svg" width={200} height={158} />
