@@ -22,6 +22,7 @@ import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
 import { NotificationActions } from "@/services/notification/actions";
 import { CreateNotificationTemplateRequest } from "@/services/notification/types";
 
+import NotFoundPage from "../../not-found-page";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 import SelectAttached, {
@@ -44,6 +45,7 @@ const NotificationModelPage = () => {
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const [status, setStatus] = useState<number | null>(null);
 
   const navigate = useNavigate();
   const queryParams = new URLSearchParams(location.search);
@@ -143,8 +145,12 @@ const NotificationModelPage = () => {
           title: res.payload.title,
           description: res.payload.description,
         });
-      } catch (error) {
-        handleError(error);
+      } catch (error: any) {
+        if (error.response?.status === 404) {
+          setStatus(error.response?.status);
+        } else {
+          handleError(error);
+        }
       }
     };
 
@@ -154,6 +160,14 @@ const NotificationModelPage = () => {
 
     fetchAttached();
   }, []);
+
+  if (status === 404) {
+    return (
+      <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-black">
+        <NotFoundPage />
+      </div>
+    );
+  }
 
   return (
     <div>

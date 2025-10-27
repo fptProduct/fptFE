@@ -2,6 +2,7 @@ import axios from "@/lib/axios";
 
 import { GlowaveEndPoints } from "./constants";
 import {
+  ClickWidgetResponse,
   CreateExchangeRequest,
   CreateExchangeResponse,
   CreateGlowaveRequest,
@@ -192,6 +193,16 @@ export const GlowaveActions = {
   ShareGlowave: async (id: string) => {
     const res = await axios.post<ShareGlowaveResponse>(
       GlowaveEndPoints.ShareGlowave.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  ClickWidget: async (glowaveId: string, widgetId: string) => {
+    const res = await axios.post<ClickWidgetResponse>(
+      GlowaveEndPoints.ClickWidget.replace(":id", glowaveId),
+      {
+        widgetId,
+      },
     );
     return res.data;
   },
