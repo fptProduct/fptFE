@@ -4,11 +4,14 @@ import { useNavigate } from "react-router";
 import AppIcon from "@/components/app/app-icon";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { RadioGroup } from "@/components/ui/radio-group";
 
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
 
+import AddAddressPopup from "../../account/billing-page/add-address-popup";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
@@ -32,6 +35,13 @@ const AddressPage = () => {
   const { cartItems, updateQuantity, removeFromCart } = useCart();
 
   const [selectedAddress, setSelectedAddress] = useState<string>("1");
+  const [isOpenAddAddressPopup, setIsOpenAddAddressPopup] = useState(false);
+
+  const handleOpenPopup = () => {
+    setIsOpenAddAddressPopup(true);
+  };
+
+  useLockScroll(isOpenAddAddressPopup);
 
   const addresses: Address[] = [
     {
@@ -72,7 +82,7 @@ const AddressPage = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
-          <p className="text-lg font-semibold text-white">Panier</p>
+          <p className="text-lg font-semibold text-white">Shop</p>
           <div className="flex items-center gap-1 p-[6px]">
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
             <p className="text-sm font-medium text-lavenderGray">Panier</p>
@@ -111,11 +121,24 @@ const AddressPage = () => {
                   ))}
                 </RadioGroup>
               </div>
-              <div className="my-3 text-end">
+
+              <div className="my-3 text-end" onClick={handleOpenPopup}>
                 <button className="text-sm font-medium text-electricPurple">
                   Ajouter une nouvelle adresse
                 </button>
               </div>
+
+              <>
+                <Overlay
+                  isOpen={isOpenAddAddressPopup}
+                  onClose={() => setIsOpenAddAddressPopup(false)}
+                />
+                <AddAddressPopup
+                  className="fixed left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2"
+                  isOpen={isOpenAddAddressPopup}
+                  onClose={() => setIsOpenAddAddressPopup(false)}
+                />
+              </>
 
               {/* Payment Method */}
               <PaymentMethod />

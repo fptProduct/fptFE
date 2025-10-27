@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,6 +35,7 @@ const CardPVCPreview = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { addToCart, cartItems } = useCart();
+  const { isCollapsed, setIsCollapsed } = useDashboard();
 
   // Get productId from URL
   const searchParams = new URLSearchParams(location.search);
@@ -42,10 +43,9 @@ const CardPVCPreview = () => {
 
   const currentProduct = getProductById(productId) || getDefaultProduct();
 
-  const [basePrice, setBasePrice] = useState<number>(currentProduct.price);
-  const [price, setPrice] = useState(basePrice);
+  const basePrice = currentProduct.price;
+  const newPrice = basePrice * quantity;
 
-  const { isCollapsed, setIsCollapsed } = useDashboard();
   const handleRedirect = () => {
     navigate(RouteNames.Shop);
   };
@@ -74,7 +74,7 @@ const CardPVCPreview = () => {
       subtitle: formData.subtitle,
       quantity: quantity,
       unitPrice: basePrice,
-      totalPrice: price,
+      totalPrice: newPrice,
     });
 
     console.log("Item added to cart:", {
@@ -85,23 +85,12 @@ const CardPVCPreview = () => {
       subtitle: formData.subtitle,
       quantity: quantity,
       unitPrice: basePrice,
-      totalPrice: price,
+      totalPrice: newPrice,
     });
 
     // Navigate to cart page
     navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
   };
-
-  // Update base price when productId changes
-  useEffect(() => {
-    const newProduct = getProductById(productId) || getDefaultProduct();
-    setBasePrice(newProduct.price);
-  }, [productId]);
-
-  // Udate price when quantity changes
-  useEffect(() => {
-    setPrice(basePrice * quantity);
-  }, [quantity, basePrice]);
 
   return (
     <div>
@@ -197,7 +186,7 @@ const CardPVCPreview = () => {
                 <QuantityCounter value={quantity} onChange={setQuantity} />
                 <div className="flex items-end gap-1">
                   <p className="text-[22px] font-semibold leading-[30.2px]">
-                    {formatPrice(price)}€
+                    {formatPrice(newPrice)}€
                   </p>
                   <p className="text-xs font-semibold leading-[20px]">HT</p>
                 </div>
