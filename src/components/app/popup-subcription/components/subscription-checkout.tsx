@@ -69,8 +69,10 @@ const SubscriptionCheckout = ({
 
     // Find the discount for the current billing type
     const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
-    const discountInfo = stripeDiscount.find(d => d.paymentType === paymentType);
-    
+    const discountInfo = stripeDiscount.find(
+      (d) => d.paymentType === paymentType,
+    );
+
     if (!discountInfo?.discount) return originalPrice;
 
     const discountPercentage = discountInfo.discount / 100;
@@ -78,7 +80,8 @@ const SubscriptionCheckout = ({
   };
 
   const discountedPrice = calculateDiscountedPrice(currentPrice);
-  const finalPrice = discountedPrice !== currentPrice ? discountedPrice : currentPrice;
+  const finalPrice =
+    discountedPrice !== currentPrice ? discountedPrice : currentPrice;
 
   const elementOptions = useMemo(
     () => ({
@@ -96,10 +99,6 @@ const SubscriptionCheckout = ({
     }),
     [],
   );
-
-  // Price per unit is provided as currentPrice from parent
-
-  // Annual total calculation removed from UI usage; keeping pricingPlan for API billing type
 
   const getCardIcon = (type: string | null) => {
     const found = PAYMENT_CARDS.find((c) => c.type === type);
@@ -201,15 +200,18 @@ const SubscriptionCheckout = ({
     }
   };
   return (
-    <div className="mx-0 my-5 sm:mx-14">
+    <div className="mx-0 my-5 mt-[108px] sm:mx-14">
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
           {(() => {
             const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
-            const discountInfo = stripeDiscount?.find(d => d.paymentType === paymentType);
-            const hasDiscount = discountInfo?.discount && discountInfo.discount > 0;
-            
+            const discountInfo = stripeDiscount?.find(
+              (d) => d.paymentType === paymentType,
+            );
+            const hasDiscount =
+              discountInfo?.discount && discountInfo.discount > 0;
+
             return hasDiscount ? (
               <div className="flex items-end gap-2">
                 {/* Original price with strikethrough */}
@@ -268,9 +270,12 @@ const SubscriptionCheckout = ({
           <div className="flex items-end gap-[6px] pt-3">
             {(() => {
               const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
-              const discountInfo = stripeDiscount?.find(d => d.paymentType === paymentType);
-              const hasDiscount = discountInfo?.discount && discountInfo.discount > 0;
-              
+              const discountInfo = stripeDiscount?.find(
+                (d) => d.paymentType === paymentType,
+              );
+              const hasDiscount =
+                discountInfo?.discount && discountInfo.discount > 0;
+
               return hasDiscount ? (
                 <div className="flex items-end gap-2">
                   {/* Original price with strikethrough */}
