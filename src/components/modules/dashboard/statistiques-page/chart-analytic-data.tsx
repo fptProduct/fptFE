@@ -16,7 +16,7 @@ export interface ChartRow {
 export interface ChartAnalyticMeta {
   totalClicks: string;
   growthPercent: string;
-  growthStatus: "positive" | "negative" | "neutral";
+  growthStatus: "UP" | "DOWN" | "NONE";
   subtitle: string;
   tableHeaders: string[];
 }
@@ -24,7 +24,7 @@ export interface ChartAnalyticMeta {
 export const chartAnalyticMeta: ChartAnalyticMeta = {
   totalClicks: "1,352",
   growthPercent: "12.5%",
-  growthStatus: "positive",
+  growthStatus: "UP",
   subtitle: "Total de clics",
   tableHeaders: [
     "List of widgets",
