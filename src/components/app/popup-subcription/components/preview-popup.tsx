@@ -25,10 +25,9 @@ interface PreviewPopupProps {
   pricingPlan: boolean;
   quantity: number;
   stripeDiscount?: {
-    id: string;
-    name: string;
+    paymentType: "MONTHLY" | "YEARLY";
     discount: number;
-  };
+  }[];
 }
 
 const PreviewPopup = ({
