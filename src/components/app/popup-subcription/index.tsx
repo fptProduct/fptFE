@@ -12,11 +12,26 @@ import { useUserStores } from "@/services/user/stores";
 
 interface PopupSubscriptionProps {
   onComplete?: () => void;
+  onEnterCheckout?: () => void;
+  onExitCheckout?: () => void;
 }
 
-const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
+interface PopupSubscriptionControlledProps {
+  isCheckout?: boolean;
+  setCheckout?: (value: boolean) => void;
+}
+
+const PopupSubscription = ({
+  onComplete,
+  onEnterCheckout,
+  onExitCheckout,
+  isCheckout,
+  setCheckout,
+}: PopupSubscriptionProps & PopupSubscriptionControlledProps) => {
   const [activeTab, setActiveTab] = useState<TabType>("Monthly");
-  const [check, setCheck] = useState(false);
+  const [internalCheck, setInternalCheck] = useState(false);
+  const check = isCheckout !== undefined ? isCheckout : internalCheck;
+  const setCheckState = setCheckout ?? setInternalCheck;
   const [selectedPlan, setSelectedPlan] = useState<PlanType>("premium");
   const navigate = useNavigate();
   const { user } = useUserStores();
@@ -48,7 +63,8 @@ const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
               return;
             }
             setSelectedPlan(plan);
-            setCheck(true);
+            setCheckState(true);
+            onEnterCheckout?.();
           }}
         />
       ) : (
@@ -59,6 +75,7 @@ const PopupSubscription = ({ onComplete }: PopupSubscriptionProps) => {
           onSuccess={() => {
             navigate(RouteNames.DashBoard);
             onComplete?.();
+            onExitCheckout?.();
           }}
           stripeDiscount={user?.stripeDiscount}
         />

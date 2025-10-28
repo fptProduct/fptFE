@@ -186,6 +186,7 @@ const SubscriptionPricing = ({
               type="basic"
               onSelect={() => handleSelectPlan("basic")}
               stripeDiscount={user?.stripeDiscount}
+              billingType={activeTab}
             />
           ) : (
             <Packages
@@ -200,6 +201,7 @@ const SubscriptionPricing = ({
               type="basic"
               onSelect={() => handleSelectPlan("basic")}
               stripeDiscount={user?.stripeDiscount}
+              billingType={activeTab}
             />
           )}
           {/* Packages Premium */}
@@ -227,6 +229,7 @@ const SubscriptionPricing = ({
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
                 stripeDiscount={user?.stripeDiscount}
+                billingType={activeTab}
               />
             ) : (
               <Packages
@@ -241,6 +244,7 @@ const SubscriptionPricing = ({
                 type="premium"
                 onSelect={() => handleSelectPlan("premium")}
                 stripeDiscount={user?.stripeDiscount}
+                billingType={activeTab}
               />
             )}
           </div>
