@@ -20,7 +20,6 @@ import useHandleError from "@/hooks/use-handle-error";
 import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
 import { useUserStores } from "@/services/user/stores";
-import { formatCurrency } from "@/utils/format-currency";
 
 import { PAYMENT_CARDS } from "./payment-cards";
 import PaymentMethod from "./payment-method";
@@ -33,10 +32,9 @@ interface SubscriptionCheckoutProps {
   selectedPlan?: PlanType;
   onSuccess?: () => void;
   stripeDiscount?: {
-    id: string;
-    name: string;
+    paymentType: "MONTHLY" | "YEARLY";
     discount: number;
-  };
+  }[];
 }
 
 const SubscriptionCheckout = ({
@@ -67,14 +65,23 @@ const SubscriptionCheckout = ({
 
   // Calculate discounted price if stripeDiscount exists
   const calculateDiscountedPrice = (originalPrice: number): number => {
-    if (!stripeDiscount?.discount) return originalPrice;
+    if (!stripeDiscount || stripeDiscount.length === 0) return originalPrice;
 
-    const discountPercentage = stripeDiscount.discount / 100;
+    // Find the discount for the current billing type
+    const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
+    const discountInfo = stripeDiscount.find(
+      (d) => d.paymentType === paymentType,
+    );
+
+    if (!discountInfo?.discount) return originalPrice;
+
+    const discountPercentage = discountInfo.discount / 100;
     return originalPrice * (1 - discountPercentage);
   };
 
   const discountedPrice = calculateDiscountedPrice(currentPrice);
-  const finalPrice = stripeDiscount?.discount ? discountedPrice : currentPrice;
+  const finalPrice =
+    discountedPrice !== currentPrice ? discountedPrice : currentPrice;
 
   const elementOptions = useMemo(
     () => ({
@@ -92,10 +99,6 @@ const SubscriptionCheckout = ({
     }),
     [],
   );
-
-  // Price per unit is provided as currentPrice from parent
-
-  // Annual total calculation removed from UI usage; keeping pricingPlan for API billing type
 
   const getCardIcon = (type: string | null) => {
     const found = PAYMENT_CARDS.find((c) => c.type === type);
@@ -197,53 +200,44 @@ const SubscriptionCheckout = ({
     }
   };
   return (
-    <div className="mx-0 my-5 sm:mx-14">
+    <div className="mx-0 my-5 mt-[108px] sm:mx-14">
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
-          {stripeDiscount?.discount ? (
-            <div className="flex items-end gap-2">
-              {/* Original price with strikethrough */}
-              <span className="text-3xl font-bold text-lavenderGray line-through">
-                {formatCurrency({
-                  value: currentPrice * quantity,
-                  currency: "€",
-                  isPrefix: false,
-                  isWithoutSpace: false,
-                  options: {
+          {(() => {
+            const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
+            const discountInfo = stripeDiscount?.find(
+              (d) => d.paymentType === paymentType,
+            );
+            const hasDiscount =
+              discountInfo?.discount && discountInfo.discount > 0;
+
+            return hasDiscount ? (
+              <div className="flex items-end gap-2">
+                {/* Original price with strikethrough */}
+                <span className="text-3xl font-bold text-lavenderGray line-through">
+                  {new Intl.NumberFormat("fr-FR", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
-                  },
-                })}
-              </span>
-              {/* Discounted price */}
+                  }).format(currentPrice * quantity) + " €"}
+                </span>
+                {/* Discounted price */}
+                <span className="title-gradient text-5xl font-bold text-white">
+                  {new Intl.NumberFormat("fr-FR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }).format(finalPrice * quantity) + " €"}
+                </span>
+              </div>
+            ) : (
               <span className="title-gradient text-5xl font-bold text-white">
-                {formatCurrency({
-                  value: finalPrice * quantity,
-                  currency: "€",
-                  isPrefix: false,
-                  isWithoutSpace: false,
-                  options: {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  },
-                })}
-              </span>
-            </div>
-          ) : (
-            <span className="title-gradient text-5xl font-bold text-white">
-              {formatCurrency({
-                value: finalPrice * quantity,
-                currency: "€",
-                isPrefix: false,
-                isWithoutSpace: false,
-                options: {
+                {new Intl.NumberFormat("fr-FR", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
-                },
-              })}
-            </span>
-          )}
+                }).format(finalPrice * quantity) + " €"}
+              </span>
+            );
+          })()}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
             /{pricingPlan ? "an" : "mois"}
           </span>
@@ -274,64 +268,55 @@ const SubscriptionCheckout = ({
           </div>
 
           <div className="flex items-end gap-[6px] pt-3">
-            {stripeDiscount?.discount ? (
-              <div className="flex items-end gap-2">
-                {/* Original price with strikethrough */}
-                <div className="flex items-end gap-[6px]">
-                  <p className="text-2xl font-medium text-lavenderGray line-through">
-                    {formatCurrency({
-                      value: currentPrice,
-                      currency: "€",
-                      isPrefix: false,
-                      isWithoutSpace: false,
-                      options: {
+            {(() => {
+              const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
+              const discountInfo = stripeDiscount?.find(
+                (d) => d.paymentType === paymentType,
+              );
+              const hasDiscount =
+                discountInfo?.discount && discountInfo.discount > 0;
+
+              return hasDiscount ? (
+                <div className="flex items-end gap-2">
+                  {/* Original price with strikethrough */}
+                  <div className="flex items-end gap-[6px]">
+                    <p className="text-2xl font-medium text-lavenderGray line-through">
+                      {new Intl.NumberFormat("fr-FR", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
-                      },
-                    })}
-                  </p>
-                  <p className="text-sm font-medium text-lavenderGray">
-                    /{pricingPlan ? "an" : "mois"}
-                  </p>
+                      }).format(currentPrice) + " €"}
+                    </p>
+                    <p className="text-sm font-medium text-lavenderGray">
+                      /{pricingPlan ? "an" : "mois"}
+                    </p>
+                  </div>
+                  {/* Discounted price */}
+                  <div className="flex items-end gap-[6px]">
+                    <p className="text-3xl font-medium text-white">
+                      {new Intl.NumberFormat("fr-FR", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      }).format(finalPrice) + " €"}
+                    </p>
+                    <p className="text-base font-medium text-lavenderGray">
+                      /{pricingPlan ? "an" : "mois"}
+                    </p>
+                  </div>
                 </div>
-                {/* Discounted price */}
-                <div className="flex items-end gap-[6px]">
+              ) : (
+                <>
                   <p className="text-3xl font-medium text-white">
-                    {formatCurrency({
-                      value: finalPrice,
-                      currency: "€",
-                      isPrefix: false,
-                      isWithoutSpace: false,
-                      options: {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      },
-                    })}
+                    {new Intl.NumberFormat("fr-FR", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }).format(finalPrice) + " €"}
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
                     /{pricingPlan ? "an" : "mois"}
                   </p>
-                </div>
-              </div>
-            ) : (
-              <>
-                <p className="text-3xl font-medium text-white">
-                  {formatCurrency({
-                    value: finalPrice,
-                    currency: "€",
-                    isPrefix: false,
-                    isWithoutSpace: false,
-                    options: {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    },
-                  })}
-                </p>
-                <p className="text-base font-medium text-lavenderGray">
-                  /{pricingPlan ? "an" : "mois"}
-                </p>
-              </>
-            )}
+                </>
+              );
+            })()}
           </div>
 
           {/* Removed annual total display to always show monthly pricing in UI */}

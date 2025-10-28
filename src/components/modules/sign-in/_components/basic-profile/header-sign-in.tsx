@@ -8,9 +8,16 @@ import { UserActions } from "@/services/user/actions";
 interface HeaderSignInProps {
   email?: string;
   className?: string;
+  isInCheckoutStep?: boolean;
+  handleNavigatePricing?: () => void;
 }
 
-const HeaderSignIn = ({ email = "", className = "" }: HeaderSignInProps) => {
+const HeaderSignIn = ({
+  email = "",
+  className = "",
+  isInCheckoutStep = false,
+  handleNavigatePricing,
+}: HeaderSignInProps) => {
   const navigate = useNavigate();
   const handleLogout = () => {
     UserActions.Logout();
@@ -31,9 +38,15 @@ const HeaderSignIn = ({ email = "", className = "" }: HeaderSignInProps) => {
       <div className="gap-2 flex-center">
         <button
           className="text-sm text-lavenderGray transition-colors hover:text-white"
-          onClick={handleLogout}
+          onClick={() => {
+            if (isInCheckoutStep) {
+              handleNavigatePricing?.();
+            } else {
+              handleLogout();
+            }
+          }}
         >
-          Se déconnecter
+          {isInCheckoutStep ? "Changer l’abonnement" : "Se déconnecter"}
         </button>
       </div>
     </header>
