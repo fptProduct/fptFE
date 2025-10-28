@@ -38,6 +38,7 @@ export const useDashboard = () => {
 const DashboardLayout = () => {
   const user = useUserStores((state) => state.user!);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isInCheckoutStep, setIsInCheckoutStep] = useState(false);
   const [showProfilePopup, setShowProfilePopup] = useState(false);
   const [showSubscriptionPopup, setShowSubscriptionPopup] = useState(false);
   const [showGenMePopup, setShowGenMePopup] = useState(false);
@@ -52,23 +53,23 @@ const DashboardLayout = () => {
     referralParent: "",
   });
 
-  const isAdmin = user.userType === "R";
-
   const hasPopup =
     !isComplete &&
     (!user.isUpdatedProfile ||
-      (!user.isMembership && !user.isInMembershipTeam && !isAdmin));
+      (!user.isMembership && !user.isInMembershipTeam && !user.adminRole));
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
   const handleProfileComplete = () => {
     setShowProfilePopup(false);
     setShowSubscriptionPopup(true);
+    setIsInCheckoutStep(false);
   };
 
   const handleSubscriptionComplete = () => {
     setShowGenMePopup(true);
     setShowSubscriptionPopup(false);
+    setIsInCheckoutStep(false);
   };
 
   const handleGenMeComplete = async () => {
@@ -115,6 +116,10 @@ const DashboardLayout = () => {
             <HeaderSignIn
               className="fixed top-0 z-50 w-full"
               email={user?.email}
+              isInCheckoutStep={isInCheckoutStep}
+              handleNavigatePricing={() => {
+                setIsInCheckoutStep(false);
+              }}
             />
             <div className="flex min-h-full items-center justify-center">
               {/* Popup recommended */}
@@ -148,14 +153,20 @@ const DashboardLayout = () => {
                   user.isUpdatedProfile &&
                   !user.isMembership &&
                   !user.isInMembershipTeam &&
-                  !isAdmin)) && (
+                  !user.adminRole)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
-                  <PopupSubscription onComplete={handleSubscriptionComplete} />
+                  <PopupSubscription
+                    onComplete={handleSubscriptionComplete}
+                    onEnterCheckout={() => setIsInCheckoutStep(true)}
+                    onExitCheckout={() => setIsInCheckoutStep(false)}
+                    isCheckout={isInCheckoutStep}
+                    setCheckout={setIsInCheckoutStep}
+                  />
                 </div>
               )}
 
               {/* Popup GenMe */}
-              {showGenMePopup && !isAdmin && (
+              {showGenMePopup && !user.adminRole && (
                 <PopupGenMe onClose={handleGenMeComplete} />
               )}
             </div>

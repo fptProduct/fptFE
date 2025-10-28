@@ -428,3 +428,13 @@ export type ShareGlowaveResponse = {
     _id: string;
   };
 };
+
+// click widget
+export type ClickWidgetResponse = {
+  status: number;
+  message: string;
+  payload: {
+    glowaveId: string;
+    widgetId: string;
+  };
+};

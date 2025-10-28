@@ -16,10 +16,10 @@ interface PackagesProps {
   type?: Packages;
   onSelect?: (type: Packages) => void;
   stripeDiscount?: {
-    id: string;
-    name: string;
+    paymentType: "MONTHLY" | "YEARLY";
     discount: number;
-  };
+  }[];
+  billingType?: "Monthly" | "Annually";
 }
 
 const Packages = ({
@@ -34,19 +34,31 @@ const Packages = ({
   type = "free",
   onSelect,
   stripeDiscount,
+  billingType = "Monthly",
 }: PackagesProps) => {
   // Calculate discounted price if stripeDiscount exists
-  const calculateDiscountedPrice = (originalPrice: string): string => {
-    if (!stripeDiscount?.discount) return originalPrice;
+  const calculateDiscountedPrice = (
+    originalPrice: string,
+    billingType: "Monthly" | "Annually",
+  ): string => {
+    if (!stripeDiscount || stripeDiscount.length === 0) return originalPrice;
+
+    // Find the discount for the current billing type
+    const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
+    const discountInfo = stripeDiscount.find(
+      (d) => d.paymentType === paymentType,
+    );
+
+    if (!discountInfo?.discount) return originalPrice;
 
     const price = parseFloat(originalPrice.replace(",", "."));
-    const discountPercentage = stripeDiscount.discount / 100;
+    const discountPercentage = discountInfo.discount / 100;
     const discountedPrice = price * (1 - discountPercentage);
 
     return discountedPrice.toFixed(2).replace(".", ",");
   };
 
-  const discountedPrice = calculateDiscountedPrice(price);
+  const discountedPrice = calculateDiscountedPrice(price, billingType);
 
   return (
     <div
@@ -67,37 +79,46 @@ const Packages = ({
             </div>
           )}
         </div>
-        {stripeDiscount?.discount ? (
-          <div className="flex items-center gap-4 pt-3">
-            {/* Original price with strikethrough */}
-            <div className="flex items-end gap-[6px]">
-              <p className="text-2xl font-medium text-lavenderGray line-through">
-                {price}€
-              </p>
-              <p className="text-base font-medium text-lavenderGray">
-                {description}
-              </p>
+        {(() => {
+          const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
+          const discountInfo = stripeDiscount?.find(
+            (d) => d.paymentType === paymentType,
+          );
+          const hasDiscount =
+            discountInfo?.discount && discountInfo.discount > 0;
+
+          return hasDiscount ? (
+            <div className="flex items-center gap-4 pt-3">
+              {/* Original price with strikethrough */}
+              <div className="flex items-end gap-[6px]">
+                <p className="text-2xl font-medium text-lavenderGray line-through">
+                  {price}€
+                </p>
+                <p className="text-base font-medium text-lavenderGray">
+                  {description}
+                </p>
+              </div>
+              {/* Discounted price */}
+              <div className="flex items-end gap-[6px]">
+                <p className="text-3xl font-medium text-white">
+                  {discountedPrice}€
+                </p>
+                <p className="text-base font-medium text-lavenderGray">
+                  {description}
+                </p>
+              </div>
             </div>
-            {/* Discounted price */}
-            <div className="flex items-end gap-[6px]">
-              <p className="text-3xl font-medium text-white">
-                {discountedPrice}€
-              </p>
-              <p className="text-base font-medium text-lavenderGray">
-                {description}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="flex items-end gap-[6px] pt-3">
-              <p className="text-3xl font-medium text-white">{price}€</p>
-              <p className="text-base font-medium text-lavenderGray">
-                {description}
-              </p>
-            </div>
-          </>
-        )}
+          ) : (
+            <>
+              <div className="flex items-end gap-[6px] pt-3">
+                <p className="text-3xl font-medium text-white">{price}€</p>
+                <p className="text-base font-medium text-lavenderGray">
+                  {description}
+                </p>
+              </div>
+            </>
+          );
+        })()}
 
         {subDescription && (
           <p className="pb-4 pt-1 text-sm font-medium text-lavenderGray">

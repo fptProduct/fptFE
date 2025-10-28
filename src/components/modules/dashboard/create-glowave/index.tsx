@@ -23,6 +23,7 @@ import {
 import { useMembershipStore } from "@/services/membership/stores";
 import { UploadActions } from "@/services/upload-image/actions";
 
+import NotFoundPage from "../../not-found-page";
 import ButtonAction from "../_components/button-action";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
@@ -85,6 +86,7 @@ const CreateGlowave = () => {
   const [modelName, setModelName] = useState<string>(location.state?.modelName);
   const [showPreview, setShowPreview] = useState(false);
   const [glowaveIdFormat, setGlowaveIdFormat] = useState("");
+  const [status, setStatus] = useState<number | null>(null);
 
   // glowave id
   const id = searchParams.get("glowave_id") || "";
@@ -238,8 +240,12 @@ const CreateGlowave = () => {
 
           // glowave id format
           setGlowaveIdFormat(glowaveData.glowaveId);
-        } catch (err) {
-          handleError(err);
+        } catch (err: any) {
+          if (err.response?.status === 404) {
+            setStatus(err.response?.status);
+          } else {
+            handleError(err);
+          }
         }
       };
       fetchGlowaveDetails();
@@ -334,8 +340,12 @@ const CreateGlowave = () => {
 
           // glowave id format
           setGlowaveIdFormat(glowaveTemplatesData.glowaveTemplateId);
-        } catch (err) {
-          handleError(err);
+        } catch (err: any) {
+          if (err.response?.status === 404) {
+            setStatus(err.response?.status);
+          } else {
+            handleError(err);
+          }
         }
       };
       fetchGlowaveTemplatesDetail();
@@ -416,8 +426,12 @@ const CreateGlowave = () => {
               glowaveTemplatesData.contact.value.isPublished || false,
             );
           }
-        } catch (err) {
-          handleError(err);
+        } catch (err: any) {
+          if (err.response?.status === 404) {
+            setStatus(err.response?.status);
+          } else {
+            handleError(err);
+          }
         }
       };
       fetchGlowaveTemplatesDetail();
@@ -888,6 +902,10 @@ const CreateGlowave = () => {
         return null;
     }
   };
+
+  if (status === 404) {
+    return <NotFoundPage />;
+  }
 
   return (
     <>

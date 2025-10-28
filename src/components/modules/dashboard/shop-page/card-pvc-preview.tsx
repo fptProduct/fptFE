@@ -16,6 +16,8 @@ import { RouteNames } from "@/services/app/route-names";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
+import { useCart } from "./cart-context";
+import { getDefaultProduct, getProductById } from "./products-data";
 import SelectorGloWave from "./selector-glowave";
 import {
   CardPVCPreviewModelFormValues,
@@ -30,15 +32,23 @@ const CardPVCPreview = () => {
   });
   const [selectedGloWave, setSelectedGloWave] = useState<string | null>(null);
 
-  type LocationState = { price: string };
-
   const navigate = useNavigate();
   const location = useLocation();
-  const { price } = location.state as LocationState;
+  const { addToCart, cartItems } = useCart();
+  const { isCollapsed, setIsCollapsed } = useDashboard();
+
+  // Get productId from URL
+  const searchParams = new URLSearchParams(location.search);
+  const productId = searchParams.get("productId") || "pvc-card-1";
+
+  const currentProduct = getProductById(productId) || getDefaultProduct();
+
+  const basePrice = currentProduct.price;
+  const newPrice = basePrice * quantity;
+
   const handleRedirect = () => {
     navigate(RouteNames.Shop);
   };
-  const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const { control, getValues } = useForm<CardPVCPreviewModelFormValues>({
     resolver: zodResolver(cardPVCPreviewModelSchema),
@@ -48,27 +58,54 @@ const CardPVCPreview = () => {
     },
   });
 
+  const formatPrice = (value: number) => {
+    return value.toFixed(2).replace(".", ",");
+  };
+
   const handleSubmit = () => {
     const formData = getValues();
-    const orderData = {
+
+    // add item to cart
+    addToCart({
+      productId: currentProduct.id,
+      productName: currentProduct.name,
       glowave: selectedGloWave,
       name: formData.name,
       subtitle: formData.subtitle,
       quantity: quantity,
-      price: price,
-    };
+      unitPrice: basePrice,
+      totalPrice: newPrice,
+    });
 
-    console.log("Commander Data:", orderData);
+    console.log("Item added to cart:", {
+      productId: currentProduct.id,
+      productName: currentProduct.name,
+      glowave: selectedGloWave,
+      name: formData.name,
+      subtitle: formData.subtitle,
+      quantity: quantity,
+      unitPrice: basePrice,
+      totalPrice: newPrice,
+    });
+
+    // Navigate to cart page
+    navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
   };
+
   return (
     <div>
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">Shop</p>
-          <div className="flex cursor-pointer items-center gap-1 p-[6px]">
+          <div
+            className="flex cursor-pointer items-center gap-1 p-[6px] hover:text-white"
+            onClick={() => navigate(`${RouteNames.Shop}/${RouteNames.Cart}`)}
+          >
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
-            <p className="text-sm font-medium text-lavenderGray">Panier</p>
+            <p className="text-sm font-medium text-lavenderGray">
+              Panier {cartItems.length > 0 && `(${cartItems.length})`}
+            </p>
           </div>
         </div>
       </NavBar>
@@ -76,10 +113,10 @@ const CardPVCPreview = () => {
       <div className="flex flex-col lg:min-h-screen lg:flex-row">
         {/* right preview */}
         <div className="flex-1 overflow-y-auto">
-          <div className="px-20 pb-[24px] pt-[60px]">
+          <div className="mx-auto max-w-[600px] px-4 py-4 lg:pb-[24px] lg:pt-[60px]">
             <TitleCommon
               className="mb-6 text-start text-[34px] font-bold leading-[34px]"
-              title="Carte PVC"
+              title={currentProduct.name}
             />
 
             {/* Selector GloWave */}
@@ -149,7 +186,7 @@ const CardPVCPreview = () => {
                 <QuantityCounter value={quantity} onChange={setQuantity} />
                 <div className="flex items-end gap-1">
                   <p className="text-[22px] font-semibold leading-[30.2px]">
-                    {price}€
+                    {formatPrice(newPrice)}€
                   </p>
                   <p className="text-xs font-semibold leading-[20px]">HT</p>
                 </div>
@@ -166,49 +203,47 @@ const CardPVCPreview = () => {
           </div>
         </div>
         {/* left preview */}
-        <div className="background-iphone min-h-scree hidden md:block md:min-h-0">
-          <div className="sticky top-0 min-h-screen p-[15px]">
+        <div className="background-iphone overflow-x-auto md:min-h-0">
+          <div className="sticky top-0 p-[15px]">
             <p className="text-xs font-medium text-lavenderGray">Preview</p>
-            <div className="flex h-full items-center justify-center pb-20">
-              <div className="flex w-[300px] justify-center py-5 xl:w-[430px]">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="cart-glowave-gradient relative h-[230px] w-[350px] rounded-xl flex-center">
-                    <AppIcon
-                      src="/assets/logo-glowave.svg"
-                      width={133}
-                      height={33}
-                    />
-                    <AppIcon
-                      src="/assets/wave-icon.svg"
-                      width={15}
-                      height={12}
-                      className="absolute right-5 top-5"
-                    />
+            <div className="w-full py-5 text-center lg:w-[400px] xl:w-[430px]">
+              <div className="flex flex-row items-center gap-4 overflow-x-auto scrollbar-hide lg:flex-col">
+                <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
+                  <AppIcon
+                    src="/assets/logo-glowave.svg"
+                    width={133}
+                    height={33}
+                  />
+                  <AppIcon
+                    src="/assets/wave-icon.svg"
+                    width={15}
+                    height={12}
+                    className="absolute right-5 top-5"
+                  />
+                </div>
+
+                <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
+                  <AppIcon
+                    src="/assets/logo-color.svg"
+                    width={133}
+                    height={33}
+                  />
+
+                  <div className="absolute left-5 top-4 flex flex-col items-start gap-1">
+                    <p className="text-[15.32px] font-normal text-white">
+                      {formValues.name || "Prénom Nom"}
+                    </p>
+                    <p className="text-[10.66px] font-bold text-lightPurple">
+                      {formValues.subtitle || "Entreprise"}
+                    </p>
                   </div>
 
-                  <div className="cart-glowave-gradient relative h-[230px] w-[350px] rounded-xl flex-center">
-                    <AppIcon
-                      src="/assets/logo-color.svg"
-                      width={133}
-                      height={33}
-                    />
-
-                    <div className="absolute left-5 top-4 flex flex-col gap-1">
-                      <p className="text-[15.32px] font-normal text-white">
-                        {formValues.name || "Prénom Nom"}
-                      </p>
-                      <p className="text-[10.66px] font-bold text-lightPurple">
-                        {formValues.subtitle || "Entreprise"}
-                      </p>
-                    </div>
-
-                    <AppIcon
-                      src="/assets/qr-icon.svg"
-                      width={64}
-                      height={64}
-                      className="absolute bottom-5 right-5"
-                    />
-                  </div>
+                  <AppIcon
+                    src="/assets/qr-icon.svg"
+                    width={64}
+                    height={64}
+                    className="absolute bottom-5 right-5"
+                  />
                 </div>
               </div>
             </div>

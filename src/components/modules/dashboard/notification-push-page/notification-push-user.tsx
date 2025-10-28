@@ -26,6 +26,7 @@ import {
 } from "@/services/notification/types";
 import { formatDateTime } from "@/utils/format-date-time";
 
+import NotFoundPage from "../../not-found-page";
 import SelectAttached, {
   SelectAttachedType,
 } from "../_components/select-attached";
@@ -54,6 +55,7 @@ const NotificationPushUser = () => {
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
+  const [status, setStatus] = useState<number | null>(null);
 
   const notificationId = searchParams.get("notification_id") || "";
   const notificationTemplateId =
@@ -203,8 +205,12 @@ const NotificationPushUser = () => {
         if (res.payload.sendAt) {
           setIsSwitchManuallyOff(false);
         }
-      } catch (error) {
-        handleError(error);
+      } catch (error: any) {
+        if (error.response?.status === 404) {
+          setStatus(error.response?.status);
+        } else {
+          handleError(error);
+        }
       }
     };
 
@@ -218,8 +224,12 @@ const NotificationPushUser = () => {
           title: res.payload.title,
           description: res.payload.description,
         });
-      } catch (error) {
-        handleError(error);
+      } catch (error: any) {
+        if (error.response?.status === 404) {
+          setStatus(error.response?.status);
+        } else {
+          handleError(error);
+        }
       }
     };
 
@@ -235,6 +245,14 @@ const NotificationPushUser = () => {
       return;
     }
   }, []);
+
+  if (status === 404) {
+    return (
+      <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-black">
+        <NotFoundPage />
+      </div>
+    );
+  }
 
   return (
     <div className="px-4 py-8 md:px-0">

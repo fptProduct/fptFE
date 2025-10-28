@@ -35,11 +35,11 @@ const QrPopup = ({
 
   //share glowave
   const onShareCLickGlowave = async () => {
+    navigator.clipboard.writeText(`${URL_QR}/info/${id}`);
+    toast.success("Lien partagé et copié");
+
     try {
       await GlowaveActions.ShareGlowave(id);
-
-      navigator.clipboard.writeText(`${URL_QR}/info/${id}`);
-      toast.success("Lien partagé et copié");
     } catch (error) {
       handleError(error);
     }

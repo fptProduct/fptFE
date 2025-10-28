@@ -19,3 +19,12 @@ export type SubscribeMessageTopicResponse = {
 };
 
 export type UnSubscribeMessageTopicResponse = SubscribeMessageTopicResponse;
+
+// subscribe glowave
+export type SubscribeGlowaveRequest = {
+  fcmToken: string;
+  glowaveId: string;
+};
+
+// unsubscribe glowave
+export type UnSubscribeGlowaveRequest = SubscribeGlowaveRequest;

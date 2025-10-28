@@ -18,6 +18,8 @@ import {
   SocialNetworkDetail,
   WidgetDetail,
 } from "@/services/glowave/types";
+import { MessageTopicActions } from "@/services/message-topic/actions";
+import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { getColorScheme } from "@/utils/colorScheme";
@@ -43,7 +45,7 @@ const currentPath = `${location.pathname}${location.search}${location.hash}`;
 
 const InfoPage = () => {
   const handleError = useHandleError();
-  const { user } = useUserStores.getState();
+  const user = useUserStores((state) => state.user!);
   const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -79,6 +81,8 @@ const InfoPage = () => {
 
   const [totalNotification, setTotalNotification] = useState(0);
 
+  const [isLoadingFollow, setIsLoadingFollow] = useState(false);
+
   const handleNotification = (newCount: number) => {
     setTotalNotification(newCount);
   };
@@ -105,8 +109,19 @@ const InfoPage = () => {
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
+      let dataRequest: string | undefined | null;
+
+      if (user) {
+        dataRequest = undefined;
+      } else {
+        dataRequest = AppActions.getFcmToken();
+      }
+
       try {
-        const res = await GlowaveActions.GetDetailGlowave(id as string);
+        const res = await GlowaveActions.GetDetailGlowave(
+          id as string,
+          dataRequest,
+        );
         setBasicInfo({
           _id: res.payload._id,
           slug: res.payload.slug,
@@ -199,14 +214,49 @@ const InfoPage = () => {
   const onFollowing = async () => {
     if (user) {
       try {
+        setIsLoadingFollow(true);
         const res = await GlowaveActions.FollowGlowave(id as string);
         setIsFollowing(res.payload.isFollowing);
       } catch (error: any) {
         handleError(error);
+      } finally {
+        setIsLoadingFollow(false);
       }
     } else {
-      localStorage.setItem(CURRENT_PATH, currentPath);
-      navigate(RouteNames.SignIn);
+      const dataRequest: SubscribeGlowaveRequest = {
+        fcmToken: AppActions.getFcmToken() as string,
+        glowaveId: id as string,
+      };
+
+      if (isFollowing) {
+        try {
+          setIsLoadingFollow(true);
+          await MessageTopicActions.UnSubscribeGlowave(dataRequest);
+          setIsFollowing(false);
+        } catch (error: any) {
+          handleError(error);
+        } finally {
+          setIsLoadingFollow(false);
+        }
+      } else {
+        try {
+          setIsLoadingFollow(true);
+          await MessageTopicActions.SubscribeGlowave(dataRequest);
+          setIsFollowing(true);
+        } catch (error: any) {
+          handleError(error);
+        } finally {
+          setIsLoadingFollow(false);
+        }
+      }
+    }
+  };
+
+  const onClickWidget = async (widgetId: string) => {
+    try {
+      await GlowaveActions.ClickWidget(id as string, widgetId);
+    } catch (error) {
+      handleError(error);
     }
   };
 
@@ -393,6 +443,7 @@ const InfoPage = () => {
               "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
+              isLoadingFollow && "pointer-events-none opacity-80",
             )}
             onClick={onFollowing}
           >
@@ -472,6 +523,7 @@ const InfoPage = () => {
                   backgroundColor: selectedWidgetBgColor,
                   color: selectedIconColor,
                 }}
+                onClick={() => onClickWidget(widget._id)}
               >
                 <SvgIcon
                   url={widget.icon.image}
