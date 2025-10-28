@@ -11,4 +11,6 @@ export const UserEndPoints = {
   GetWallet: "/client/me/wallet",
   GetReferrals: "/client/me/referral-children",
   GetReferralCommission: "/client/me/commissions",
+  ReferralStatistics: "/client/me/dashboard/referral-children",
+  CommissionsStatistics: "/client/me/dashboard/commissions",
 };

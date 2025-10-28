@@ -7,6 +7,8 @@ import { useUserStores } from "./stores";
 import {
   BuyMemberShipRequest,
   BuyMemberShipResponse,
+  CommissionsStatisticsRequest,
+  CommissionsStatisticsResponse,
   DeleteUserResponse,
   GetNotificationRequest,
   GetNotificationResponse,
@@ -20,6 +22,8 @@ import {
   NotificationSettingRequest,
   NotificationSettingResponse,
   ReadNotificationResponse,
+  ReferralStatisticsRequest,
+  ReferralStatisticsResponse,
 } from "./types";
 
 export const UserActions = {
@@ -112,6 +116,26 @@ export const UserActions = {
   GetReferralCommission: async (data: GetReferralCommissionRequest) => {
     const res = await axios.get<GetReferralCommissionResponse>(
       UserEndPoints.GetReferralCommission,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  ReferralStatistics: async (data: ReferralStatisticsRequest) => {
+    const res = await axios.get<ReferralStatisticsResponse>(
+      UserEndPoints.ReferralStatistics,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  CommissionsStatistics: async (data: CommissionsStatisticsRequest) => {
+    const res = await axios.get<CommissionsStatisticsResponse>(
+      UserEndPoints.CommissionsStatistics,
       {
         params: data,
       },

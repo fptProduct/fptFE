@@ -18,7 +18,7 @@ import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 import NavBar from "../_components/navbar";
 import ChartKpi from "../statistiques-page/chart-kpi";
 
-const getTrendColor = (trend: Trend) => {
+export const getTrendColor = (trend: Trend) => {
   switch (trend) {
     case "UP":
       return "success";

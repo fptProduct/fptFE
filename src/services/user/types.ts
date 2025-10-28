@@ -1,4 +1,5 @@
 import type { ISuccessApi } from "../app/types";
+import { Statistics } from "../dashboard/types";
 
 export type IUserResponse = ISuccessApi<IUser>;
 
@@ -211,3 +212,19 @@ export type GetReferralCommissionResponse = {
     total: number;
   };
 };
+
+// referral statistics
+export type ReferralStatisticsRequest = {
+  startAt: string;
+  endAt: string;
+};
+
+export type ReferralStatisticsResponse = {
+  status: number;
+  message: string;
+  payload: Statistics;
+};
+
+// commission statistics
+export type CommissionsStatisticsRequest = ReferralStatisticsRequest;
+export type CommissionsStatisticsResponse = ReferralStatisticsResponse;
