@@ -229,3 +229,80 @@ export type ReferralStatisticsResponse = {
 // commission statistics
 export type CommissionsStatisticsRequest = ReferralStatisticsRequest;
 export type CommissionsStatisticsResponse = ReferralStatisticsResponse;
+
+// create delivery address
+export type DeliveryAddress = {
+  _id: string;
+  user: string;
+  firstName: string;
+  lastName: string;
+  companyName: string;
+  address: string;
+  additionalAddress: string;
+  country: string;
+  city: string;
+  postalCode: string;
+  isDefault: boolean;
+};
+
+export type CreateDeliveryAddressRequest = {
+  firstName: string;
+  lastName: string;
+  companyName?: string;
+  address: string;
+  additionalAddress?: string;
+  country: string;
+  city: string;
+  postalCode?: string;
+  isDefault?: boolean;
+};
+
+export type CreateDeliveryAddressResponse = {
+  status: number;
+  message: string;
+  payload: DeliveryAddress;
+};
+
+export type GetDeliveryAddressResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: DeliveryAddress[];
+    total: number;
+  };
+};
+
+// get delivery address detail
+export type GetDeliveryAddressDetailResponse = {
+  status: number;
+  message: string;
+  payload: DeliveryAddress;
+};
+
+// update delivery address
+export type UpdateDeliveryAddressRequest = {
+  firstName: string;
+  lastName: string;
+  companyName?: string | null;
+  address: string;
+  additionalAddress?: string | null;
+  country: string;
+  city: string;
+  postalCode?: string | null;
+  isDefault?: boolean;
+};
+
+export type UpdateDeliveryAddressResponse = CreateDeliveryAddressResponse;
+
+// delete delivery address
+
+export type DeleteDeliveryAddressRequest = {
+  addressIds: string[];
+};
+export type DeleteDeliveryAddressResponse = {
+  status: number;
+  message: string;
+  payload: {
+    deletedCount: number;
+  };
+};

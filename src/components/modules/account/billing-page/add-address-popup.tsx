@@ -1,40 +1,49 @@
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
-// import useHandleFormError from "@/hooks/use-handle-form-error";
+import useHandleError from "@/hooks/use-handle-error";
+import useHandleFormError from "@/hooks/use-handle-form-error";
 import { cn } from "@/lib/utils";
+import { UserActions } from "@/services/user/actions";
+import {
+  CreateDeliveryAddressRequest,
+  UpdateDeliveryAddressRequest,
+} from "@/services/user/types";
 
 // import { UserActions } from "@/services/user/actions";
 import {
-  ProfileFormValues,
-  profileSchema,
-} from "../profile-page/validate-profile";
+  DeliveryAddressFormValues,
+  deliveryAddressSchema,
+} from "./validate-delivery-address";
 
 interface AddAddressPopupProps {
   isOpen?: boolean;
   onClose?: () => void;
   className?: string;
   id?: string;
+  fetchDeliveryAddress?: () => Promise<void>;
 }
 const AddAddressPopup = ({
   isOpen,
   onClose,
   className,
   id,
+  fetchDeliveryAddress,
 }: AddAddressPopupProps) => {
   const {
     handleSubmit,
     control,
     formState: { isSubmitting: isLoading },
     reset,
-    // ...form
-  } = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
+    ...form
+  } = useForm<DeliveryAddressFormValues>({
+    resolver: zodResolver(deliveryAddressSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
@@ -47,20 +56,30 @@ const AddAddressPopup = ({
     },
   });
 
-  // const handleError = useHandleFormError();
+  const handleFormError = useHandleFormError();
+  const handleError = useHandleError();
 
   useEffect(() => {
+    const fetchAddressDetail = async () => {
+      try {
+        const res = await UserActions.GetDeliveryAddressDetail(id as string);
+        reset({
+          firstName: res.payload.firstName,
+          lastName: res.payload.lastName,
+          companyName: res.payload.companyName,
+          address: res.payload.address,
+          additionalAddress: res.payload.additionalAddress,
+          country: res.payload.country,
+          city: res.payload.city,
+          postalCode: res.payload.postalCode,
+        });
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     if (id) {
-      reset({
-        firstName: "Kévin",
-        lastName: "Estre",
-        companyName: "",
-        address: "Dr. Ing. h.c. F. Porsche AG",
-        additionalAddress: "",
-        country: "France",
-        city: "Paris",
-        postalCode: "111",
-      });
+      fetchAddressDetail();
     } else {
       reset({
         firstName: "",
@@ -75,28 +94,49 @@ const AddAddressPopup = ({
     }
   }, [isOpen, reset, id]);
 
-  const onSubmit = async (data: ProfileFormValues) => {
-    // const dataRequest: IUserUpdate = {
-    //   firstName: data.firstName,
-    //   lastName: data.lastName,
-    //   companyName: data.companyName ? data.companyName : null,
-    //   address: data.address ? data.address : null,
-    //   additionalAddress: data.additionalAddress ? data.additionalAddress : null,
-    //   country: data.country ? data.country : null,
-    //   city: data.city ? data.city : null,
-    //   postalCode: data.postalCode ? data.postalCode : null,
-    // };
+  const onSubmit = async (data: DeliveryAddressFormValues) => {
+    const dataRequest: CreateDeliveryAddressRequest = {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      companyName: data.companyName,
+      address: data.address,
+      additionalAddress: data.additionalAddress,
+      country: data.country,
+      city: data.city,
+      postalCode: data.postalCode,
+    };
 
-    // try {
-    //   await UserActions.UpdateMe(dataRequest);
-    //   toast.success("Profil mis à jour avec succès");
-    //   fetchGetUser();
-    //   onClose?.();
-    // } catch (error: any) {
-    //   handleError(form as any, error);
-    // }
+    const dataUpdateRequest: UpdateDeliveryAddressRequest = {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      companyName: data.companyName ? data.companyName : null,
+      address: data.address,
+      additionalAddress: data.additionalAddress ? data.additionalAddress : null,
+      country: data.country,
+      city: data.city,
+      postalCode: data.postalCode ? data.postalCode : null,
+    };
 
-    console.log(data);
+    if (id) {
+      try {
+        await UserActions.UpdateDeliveryAddress(id, dataUpdateRequest);
+        toast.success("Adresse de livraison mis à jour");
+        fetchDeliveryAddress?.();
+        onClose?.();
+      } catch (error: any) {
+        handleFormError(form as any, error);
+      }
+      return;
+    }
+
+    try {
+      await UserActions.CreateDeliveryAddress(dataRequest);
+      toast.success("Adresse de livraison ajoutée");
+      fetchDeliveryAddress?.();
+      onClose?.();
+    } catch (error: any) {
+      handleFormError(form as any, error);
+    }
   };
 
   const handleCancel = () => {

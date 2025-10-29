@@ -9,7 +9,12 @@ import {
   BuyMemberShipResponse,
   CommissionsStatisticsRequest,
   CommissionsStatisticsResponse,
+  CreateDeliveryAddressRequest,
+  CreateDeliveryAddressResponse,
+  DeleteDeliveryAddressRequest,
   DeleteUserResponse,
+  GetDeliveryAddressDetailResponse,
+  GetDeliveryAddressResponse,
   GetNotificationRequest,
   GetNotificationResponse,
   GetReferralCommissionRequest,
@@ -24,6 +29,8 @@ import {
   ReadNotificationResponse,
   ReferralStatisticsRequest,
   ReferralStatisticsResponse,
+  UpdateDeliveryAddressRequest,
+  UpdateDeliveryAddressResponse,
 } from "./types";
 
 export const UserActions = {
@@ -140,6 +147,46 @@ export const UserActions = {
         params: data,
       },
     );
+    return res.data;
+  },
+
+  CreateDeliveryAddress: async (data: CreateDeliveryAddressRequest) => {
+    const res = await axios.post<CreateDeliveryAddressResponse>(
+      UserEndPoints.CreateDeliveryAddress,
+      data,
+    );
+    return res.data;
+  },
+
+  GetDeliveryAddress: async () => {
+    const res = await axios.get<GetDeliveryAddressResponse>(
+      UserEndPoints.GetDeliveryAddress,
+    );
+    return res.data;
+  },
+
+  GetDeliveryAddressDetail: async (id: string) => {
+    const res = await axios.get<GetDeliveryAddressDetailResponse>(
+      UserEndPoints.GetDeliveryAddressDetail.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  UpdateDeliveryAddress: async (
+    id: string,
+    data: UpdateDeliveryAddressRequest,
+  ) => {
+    const res = await axios.put<UpdateDeliveryAddressResponse>(
+      UserEndPoints.UpdateDeliveryAddress.replace(":id", id),
+      data,
+    );
+    return res.data;
+  },
+
+  DeleteDeliveryAddress: async (data: DeleteDeliveryAddressRequest) => {
+    const res = await axios.delete(UserEndPoints.DeleteDeliveryAddress, {
+      data,
+    });
     return res.data;
   },
 };
