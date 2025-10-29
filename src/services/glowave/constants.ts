@@ -18,4 +18,5 @@ export const GlowaveEndPoints = {
   CreateExchangeGlowave: "/client/glowaves/:id/leads",
   ShareGlowave: "/client/glowaves/:id/share",
   ClickWidget: "/client/glowaves/:id/widget-click",
+  OnInstallation: "/client/glowaves/:id/installation",
 };

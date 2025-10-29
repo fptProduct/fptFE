@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
@@ -22,6 +23,7 @@ import { MessageTopicActions } from "@/services/message-topic/actions";
 import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
+import { isMobileOrTabletSafari } from "@/utils/check-ios";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
@@ -260,6 +262,19 @@ const InfoPage = () => {
     }
   };
 
+  const onInstall = async () => {
+    setShowPwaPopup(true);
+
+    if (isMobileOrTabletSafari()) {
+      try {
+        await GlowaveActions.OnInstallation(id as string);
+        toast.success("Installation ios + 1");
+      } catch (error) {
+        handleError(error);
+      }
+    }
+  };
+
   if (status === 404 || status === 400) {
     return <NotFoundPage />;
   }
@@ -418,8 +433,7 @@ const InfoPage = () => {
               btnBg,
               textMain,
             )}
-            onClick={() => setShowPwaPopup(true)}
-            // onClick={handleInstallClick}
+            onClick={onInstall}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
