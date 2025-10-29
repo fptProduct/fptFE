@@ -8,17 +8,38 @@ import { cn } from "@/lib/utils";
 import { chartAnalyticMeta, chartAnalyticRows } from "./chart-analytic-data";
 import MiniLineChart from "./mini-line-analytic";
 
+const tableHeaders = [
+  "List of widgets",
+  "Types de widgets",
+  "Nombre de clic par widget",
+];
+
+const getGrowthIcon = (status: string) => {
+  switch (status) {
+    case "UP":
+      return "solar:arrow-right-up-linear";
+    case "DOWN":
+      return "solar:arrow-right-down-linear";
+    default:
+      return "solar:arrow-right-linear";
+  }
+};
+
 const ChartAnalytic = () => {
-  const getGrowthIcon = (status: string) => {
-    switch (status) {
-      case "positive":
-        return "solar:arrow-right-up-linear";
-      case "neutral":
-        return "solar:arrow-right-linear";
-      default:
-        return "solar:arrow-right-down-linear";
-    }
-  };
+  // const [widgetStatistics, setWidgetStatistics] = useState<WidgetStaticis>({
+  //   _id: "",
+  //   totalViews: 0,
+  //   widgets: [
+  //     {
+  //       _id: "",
+  //       icon: {
+  //         name: "",
+  //         image: "",
+  //       },
+  //       totalClicked: 0,
+  //     },
+  //   ],
+  // });
 
   const growthIcon = getGrowthIcon(chartAnalyticMeta.growthStatus);
 
@@ -34,22 +55,24 @@ const ChartAnalytic = () => {
             <div
               className={cn(
                 "flex items-center gap-1 rounded-3xl px-2 py-1",
-                chartAnalyticMeta.growthStatus === "positive" && [
-                  "text-green-400",
-                  "bg-[rgba(45,_141,_77,_0.2)]",
+                chartAnalyticMeta.growthStatus === "UP" && [
+                  "text-[#17c964]",
+                  "bg-[#17c96433]",
                 ],
-                chartAnalyticMeta.growthStatus === "negative" && [
-                  "text-red-400",
-                  "bg-[rgba(139,_53,_53,_0.2)]",
+                chartAnalyticMeta.growthStatus === "DOWN" && [
+                  "text-[#f54180]",
+                  "bg-[#f3126033]",
                 ],
-                chartAnalyticMeta.growthStatus === "neutral" && [
-                  "text-yellow-400",
-                  "bg-[rgba(141,_134,_45,_0.2)]",
+                chartAnalyticMeta.growthStatus === "NONE" && [
+                  "text-[#e4e4e7]",
+                  "bg-[#3f3f4666]",
                 ],
               )}
             >
               <Icon height={16} width={16} icon={growthIcon} />
-              <span className="text-sm">{chartAnalyticMeta.growthPercent}</span>
+              <span className="text-sm font-medium">
+                {chartAnalyticMeta.growthPercent}
+              </span>
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -63,7 +86,7 @@ const ChartAnalytic = () => {
             <ColGroup list={[222, 382, 382, 222]} />
             <thead>
               <tr className="border-b border-border [border-bottom:1px_dashed_#2f3846]">
-                {chartAnalyticMeta.tableHeaders.map((header, index) => (
+                {tableHeaders.map((header, index) => (
                   <th
                     key={index}
                     className={cn(

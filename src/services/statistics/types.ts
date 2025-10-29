@@ -25,3 +25,23 @@ export type AudienceResponse = {
     }[];
   };
 };
+
+// widget statistics
+export type WidgetStaticis = {
+  _id: string;
+  totalViews: number;
+  widgets: {
+    _id: string;
+    icon: {
+      name: string;
+      image: string;
+    };
+    totalClicked: number;
+  }[];
+};
+
+export type WidgetStatisticsResponse = {
+  status: number;
+  message: string;
+  payload: WidgetStaticis[];
+};
