@@ -13,7 +13,7 @@ import logo from "@/assets/Logo.svg";
 import { requestPermission } from "@/fcm";
 // import useHandleError from "@/hooks/use-handle-error";
 import useHandleFormError from "@/hooks/use-handle-form-error";
-import { setAxiosToken } from "@/lib/axios";
+import { setAxiosToken, setAxiosTokenWithoutInterceptor } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
@@ -81,6 +81,8 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
     try {
       const res = await AuthActions.VerifyCode(data.email, data.code);
       setAxiosToken(res.payload.accessToken);
+      setAxiosTokenWithoutInterceptor(res.payload.accessToken);
+
       AppActions.setAccessToken(res.payload.accessToken);
       AppActions.setRefreshToken(res.payload.refreshToken);
 
