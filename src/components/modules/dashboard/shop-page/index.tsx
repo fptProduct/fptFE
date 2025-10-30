@@ -1,18 +1,42 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
+import { Loading } from "@/components/common/loading";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
+import { ProductsActions } from "@/services/products/actions";
+import { products as ProductType } from "@/services/products/types";
 
 import NavBar from "../_components/navbar";
 
 import CardPVC from "./card-pvc";
-import { getAllProducts } from "./products-data";
 
 const ShopPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const navigate = useNavigate();
+  const handleError = useHandleError();
+
+  const [products, setProducts] = useState<ProductType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setIsLoading(true);
+        const response = await ProductsActions.getProducts();
+        setProducts(response.payload.data);
+      } catch (err: any) {
+        handleError(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   const onClickNavigate = (productId: string) => {
     navigate(
@@ -51,17 +75,27 @@ const ShopPage = () => {
           </p>
         </div>
 
-        <div className="mt-[30px] flex flex-wrap justify-center gap-4 sm:justify-start">
-          {getAllProducts().map((product) => (
-            <CardPVC
-              key={product.id}
-              title={product.name}
-              description={product.description}
-              price={product.price}
-              onClick={() => onClickNavigate(product.id)}
-            />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="mt-[30px] flex justify-center">
+            <Loading />
+          </div>
+        ) : (
+          <div className="mt-[30px] flex flex-wrap justify-center gap-4 sm:justify-start">
+            {products?.map((product) => (
+              <CardPVC
+                key={product._id}
+                title={product.name}
+                description={product.description}
+                price={product.price}
+                onClick={() => onClickNavigate(product._id)}
+              />
+            )) || (
+              <div className="text-center text-lavenderGray">
+                <p>Aucun produit disponible</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </>
   );
