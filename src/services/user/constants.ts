@@ -13,4 +13,9 @@ export const UserEndPoints = {
   GetReferralCommission: "/client/me/commissions",
   ReferralStatistics: "/client/me/dashboard/referral-children",
   CommissionsStatistics: "/client/me/dashboard/commissions",
+  CreateDeliveryAddress: "/client/me/addresses",
+  GetDeliveryAddress: "/client/me/addresses",
+  GetDeliveryAddressDetail: "/client/me/addresses/:id",
+  UpdateDeliveryAddress: "/client/me/addresses/:id",
+  DeleteDeliveryAddress: "/client/me/addresses",
 };

@@ -1,16 +1,40 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import Overlay from "@/components/common/overlay";
+
+import useHandleError from "@/hooks/use-handle-error";
+import { UserActions } from "@/services/user/actions";
+import { DeliveryAddress } from "@/services/user/types";
 
 import AddAddressPopup from "./add-address-popup";
 import AddressItem from "./address-item";
 import CardBilling from "./card-billing";
 
 const ModifyBilling = () => {
+  const handleError = useHandleError();
+
   const [isOpenAddAddressPopup, setIsOpenAddAddressPopup] = useState(false);
   const [idAddess, setIdAddess] = useState("");
+
+  const [listDeliveryAddress, setListDeliveryAddress] = useState<
+    DeliveryAddress[]
+  >([]);
+
+  const fetchDeliveryAddress = async () => {
+    try {
+      const res = await UserActions.GetDeliveryAddress();
+      setListDeliveryAddress(res.payload.data);
+    } catch (error: any) {
+      handleError(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDeliveryAddress();
+  }, []);
+
   return (
     <div className="mx-auto max-w-[560px]">
       <div className="space-y-3">
@@ -48,22 +72,15 @@ const ModifyBilling = () => {
         </CommonButton>
       </div>
       <div className="mb-[100px] mt-[30px] grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-        <AddressItem
-          setIdAddess={setIdAddess}
-          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
-        />
-        <AddressItem
-          setIdAddess={setIdAddess}
-          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
-        />
-        <AddressItem
-          setIdAddess={setIdAddess}
-          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
-        />
-        <AddressItem
-          setIdAddess={setIdAddess}
-          setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
-        />
+        {listDeliveryAddress.map((address) => (
+          <AddressItem
+            key={address._id}
+            address={address}
+            setIdAddess={setIdAddess}
+            setIsOpenAddAddressPopup={setIsOpenAddAddressPopup}
+            fetchDeliveryAddress={fetchDeliveryAddress}
+          />
+        ))}
       </div>
 
       <>
@@ -76,6 +93,7 @@ const ModifyBilling = () => {
           isOpen={isOpenAddAddressPopup}
           onClose={() => setIsOpenAddAddressPopup(false)}
           id={idAddess}
+          fetchDeliveryAddress={fetchDeliveryAddress}
         />
       </>
     </div>
