@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
@@ -16,11 +16,13 @@ import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
 import AddressSelection from "./address-selection";
-import { useCart } from "./cart-context";
 import CartItem from "./cart-item";
 import OrderSummary from "./order-summary";
 import PaymentMethod from "./payment-method";
 import ProgressBar from "./progress-bar";
+import { useCartData } from "./use-cart-data";
+import { useDeleteCart } from "./use-delete-cart";
+import { useUpdateCartQuantity } from "./use-update-cart-quantity";
 
 interface Address {
   id: string;
@@ -32,7 +34,10 @@ interface Address {
 const AddressPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const navigate = useNavigate();
-  const { cartItems, updateQuantity, removeFromCart } = useCart();
+
+  const { items, setItems, getCart } = useCartData();
+  const { updateQuantity } = useUpdateCartQuantity(setItems);
+  const { deleteCart } = useDeleteCart(setItems);
 
   const [selectedAddress, setSelectedAddress] = useState<string>("1");
   const [isOpenAddAddressPopup, setIsOpenAddAddressPopup] = useState(false);
@@ -40,6 +45,10 @@ const AddressPage = () => {
   const handleOpenPopup = () => {
     setIsOpenAddAddressPopup(true);
   };
+
+  useEffect(() => {
+    getCart();
+  }, [getCart]);
 
   useLockScroll(isOpenAddAddressPopup);
 
@@ -150,19 +159,29 @@ const AddressPage = () => {
                 title="Votre commande"
                 className="text-base text-white"
               />
-              {cartItems.length === 0 ? (
+              {items.length === 0 ? (
                 <div className="mt-3 flex-center">
                   <p className="text-lavenderGray">Votre panier est vide</p>
                 </div>
               ) : (
                 <div className="member-background card-border-5 mt-3 rounded-[18px]">
-                  {cartItems.map((item, index) => (
+                  {items.map((item, index) => (
                     <CartItem
-                      key={item.id}
-                      item={item}
+                      key={item._id}
+                      item={{
+                        id: item._id,
+                        productId: item.product._id,
+                        productName: item.product.name,
+                        glowave: item.glowave?.name ?? null,
+                        name: item.title,
+                        subtitle: item.subTitle,
+                        quantity: item.quantity,
+                        unitPrice: item.product.price,
+                        totalPrice: item.product.price * item.quantity,
+                      }}
                       onUpdateQuantity={updateQuantity}
-                      onRemove={removeFromCart}
-                      isLast={index === cartItems.length - 1}
+                      onRemove={deleteCart}
+                      isLast={index === items.length - 1}
                       className="px-3 py-[18px]"
                       classNameInfo="gap-[2px]"
                       classFlex="flex-row lg:flex-col xl:flex-row"
@@ -172,7 +191,19 @@ const AddressPage = () => {
                 </div>
               )}
 
-              <OrderSummary items={cartItems} />
+              <OrderSummary
+                items={items.map((item) => ({
+                  id: item._id,
+                  productId: item.product._id,
+                  productName: item.product.name,
+                  glowave: item.glowave?.name ?? null,
+                  name: item.title,
+                  subtitle: item.subTitle,
+                  quantity: item.quantity,
+                  unitPrice: item.product.price,
+                  totalPrice: item.product.price * item.quantity,
+                }))}
+              />
 
               <CommonButton
                 variant="primary"

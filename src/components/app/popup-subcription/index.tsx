@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
 import SubscriptionCheckout from "@/components/app/popup-subcription/components/subscription-checkout";
@@ -6,8 +7,11 @@ import SubscriptionPricing, {
   PlanType,
   TabType,
 } from "@/components/app/popup-subcription/components/subscription-pricing";
+import { Loading } from "@/components/common/loading";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
+import { MembershipActions } from "@/services/membership/actions";
 import { useUserStores } from "@/services/user/stores";
 
 interface PopupSubscriptionProps {
@@ -33,8 +37,10 @@ const PopupSubscription = ({
   const check = isCheckout !== undefined ? isCheckout : internalCheck;
   const setCheckState = setCheckout ?? setInternalCheck;
   const [selectedPlan, setSelectedPlan] = useState<PlanType>("premium");
+  const [isLoadingTrial, setIsLoadingTrial] = useState(false);
   const navigate = useNavigate();
   const { user } = useUserStores();
+  const handleError = useHandleError();
 
   const getMonthlyDisplayed = (plan: PlanType, tab: TabType) => {
     if (plan === "free") return 0;
@@ -50,16 +56,39 @@ const PopupSubscription = ({
 
   const currentPrice = getMonthlyDisplayed(selectedPlan, activeTab);
 
+  const handleSelectFreePlan = async () => {
+    setIsLoadingTrial(true);
+
+    try {
+      await MembershipActions.RegisterTrial();
+      toast.success("Essai gratuit activé avec succès!");
+      onComplete?.();
+    } catch (err: any) {
+      handleError(err);
+    } finally {
+      setIsLoadingTrial(false);
+    }
+  };
+
   return (
     <>
+      {/* Loading overlay for trial */}
+      {isLoadingTrial && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+          <div className="rounded-lg p-8 text-center">
+            <Loading className="mb-4" />
+            <p className="text-white">Activation de l'essai gratuit...</p>
+          </div>
+        </div>
+      )}
+
       {!check ? (
         <SubscriptionPricing
           activeTab={activeTab}
           onChangeTab={setActiveTab}
           onSelectPlan={(plan) => {
             if (plan === "free") {
-              navigate(RouteNames.DashBoard);
-              onComplete?.();
+              handleSelectFreePlan();
               return;
             }
             setSelectedPlan(plan);

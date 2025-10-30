@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
@@ -12,18 +12,27 @@ import { RouteNames } from "@/services/app/route-names";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
-import { useCart } from "./cart-context";
 import CartItem from "./cart-item";
 import OrderSummary from "./order-summary";
 import ProgressBar from "./progress-bar";
+import { useCartData } from "./use-cart-data";
+import { useDeleteCart } from "./use-delete-cart";
+import { useUpdateCartQuantity } from "./use-update-cart-quantity";
 
 const CartPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const navigate = useNavigate();
-  const { cartItems, updateQuantity, removeFromCart } = useCart();
+
+  const { items, setItems, getCart } = useCartData();
+  const { updateQuantity } = useUpdateCartQuantity(setItems);
+  const { deleteCart } = useDeleteCart(setItems);
 
   const [coupon, setCoupon] = useState<string>("");
   const [showCouponInput, setShowCouponInput] = useState<boolean>(true);
+
+  useEffect(() => {
+    getCart();
+  }, [getCart]);
 
   const handlePlaceOrder = () => {
     navigate(`${RouteNames.Shop}/${RouteNames.Address}`);
@@ -68,19 +77,29 @@ const CartPage = () => {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             {/* Left Panel - Cart Items */}
             <div className="lg:col-span-2">
-              {cartItems.length === 0 ? (
+              {items.length === 0 ? (
                 <div className="flex-center">
                   <p className="text-lavenderGray">Votre panier est vide</p>
                 </div>
               ) : (
                 <div className="member-background card-border-5 rounded-[18px]">
-                  {cartItems.map((item, index) => (
+                  {items.map((item, index) => (
                     <CartItem
-                      key={item.id}
-                      item={item}
+                      key={item._id}
+                      item={{
+                        id: item._id,
+                        productId: item.product._id,
+                        productName: item.product.name,
+                        glowave: item.glowave.name,
+                        name: item.title,
+                        subtitle: item.subTitle,
+                        quantity: item.quantity,
+                        unitPrice: item.product.price,
+                        totalPrice: item.product.price * item.quantity,
+                      }}
                       onUpdateQuantity={updateQuantity}
-                      onRemove={removeFromCart}
-                      isLast={index === cartItems.length - 1}
+                      onRemove={deleteCart}
+                      isLast={index === items.length - 1}
                     />
                   ))}
                 </div>
@@ -153,7 +172,18 @@ const CartPage = () => {
                   </div>
                 </div>
               )}
-              <OrderSummary items={cartItems} />
+              <OrderSummary
+                items={items.map((item) => ({
+                  id: item._id,
+                  productName: item.product.name,
+                  glowave: item.glowave.name,
+                  name: item.title,
+                  subtitle: item.subTitle,
+                  quantity: item.quantity,
+                  unitPrice: item.product.price,
+                  totalPrice: item.product.price * item.quantity,
+                }))}
+              />
               <CommonButton
                 variant="primary"
                 className="w-full"

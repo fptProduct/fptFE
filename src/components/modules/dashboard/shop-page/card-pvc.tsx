@@ -24,7 +24,13 @@ const ProductCard = ({
       <div className="mt-3 flex flex-col gap-1">
         <h3 className="text-lg font-semibold">{title}</h3>
         <p className="text-sm font-medium text-lavenderGray">{description}</p>
-        <p>{price}€</p>
+        <p>
+          {price.toLocaleString("fr-FR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}
+          €
+        </p>
       </div>
     </div>
   );

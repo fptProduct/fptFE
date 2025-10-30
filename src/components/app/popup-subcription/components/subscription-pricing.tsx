@@ -72,8 +72,8 @@ const SubscriptionPricing = ({
 
   const getButtonText = (plan: PlanType): string => {
     if (!hasMembership) {
-      if (plan === "free") return "Commencer";
-      return "Essai gratuit";
+      if (plan === "free") return "Essai gratuit";
+      return "Commencer";
     }
 
     if (isCurrentPackage(plan)) return "Votre abonnement";

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
@@ -10,17 +10,21 @@ import { RouteNames } from "@/services/app/route-names";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
-import { useCart } from "./cart-context";
 import OrderDetails from "./order-details";
 import OrderItemsList from "./order-items-list";
 import PaymentDeliveryInfo from "./payment-delivery-info";
 import PaymentOrderSummary from "./payment-order-summary";
+import { useCartData } from "./use-cart-data";
 
 const PaymentPage = () => {
-  const { cartItems, clearCart } = useCart();
   const [isCollapsed, setIsCollapsed] = useState(false);
-
   const navigate = useNavigate();
+
+  const { items, setItems, getCart } = useCartData();
+
+  useEffect(() => {
+    getCart();
+  }, [getCart]);
 
   const orderData = {
     orderId: "2000025469849",
@@ -38,7 +42,7 @@ const PaymentPage = () => {
   };
 
   const handleContinueShopping = () => {
-    clearCart();
+    setItems([]); // clear local cart after payment
     navigate(RouteNames.Shop);
   };
 
@@ -101,13 +105,25 @@ const PaymentPage = () => {
         </div>
 
         {/* Order Items */}
-        {cartItems.length === 0 ? (
+        {items.length === 0 ? (
           <div className="flex-center">
             <p className="text-lavenderGray">Votre panier est vide</p>
           </div>
         ) : (
           <div className="">
-            <OrderItemsList items={cartItems} />
+            <OrderItemsList
+              items={items.map((it) => ({
+                id: it._id,
+                productId: it.product._id,
+                productName: it.product.name,
+                glowave: it.glowave?.name ?? null,
+                name: it.title,
+                subtitle: it.subTitle,
+                quantity: it.quantity,
+                unitPrice: it.product.price,
+                totalPrice: it.product.price * it.quantity,
+              }))}
+            />
           </div>
         )}
 
@@ -121,7 +137,19 @@ const PaymentPage = () => {
 
         {/* Order Summary */}
         <div>
-          <PaymentOrderSummary items={cartItems} />
+          <PaymentOrderSummary
+            items={items.map((it) => ({
+              id: it._id,
+              productId: it.product._id,
+              productName: it.product.name,
+              glowave: it.glowave?.name ?? null,
+              name: it.title,
+              subtitle: it.subTitle,
+              quantity: it.quantity,
+              unitPrice: it.product.price,
+              totalPrice: it.product.price * it.quantity,
+            }))}
+          />
         </div>
       </div>
     </div>
