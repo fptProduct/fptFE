@@ -1,6 +1,6 @@
 import { Line, LineChart, ResponsiveContainer } from "recharts";
 
-import { MiniChartDataPoint } from "./chart-analytic-data";
+import { MiniChartDataPoint } from "./chart-analytic";
 
 interface MiniLineChartProps {
   data: MiniChartDataPoint[];
@@ -15,9 +15,9 @@ const MiniLineChart = ({ data, changeType }: MiniLineChartProps) => {
       case "negative":
         return "#f87171";
       case "neutral":
-        return "#facc15";
+        return "#e5e7eb";
       default:
-        return "#9ca3af";
+        return "#e5e7eb";
     }
   };
 
