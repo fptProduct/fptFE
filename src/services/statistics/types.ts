@@ -26,22 +26,49 @@ export type AudienceResponse = {
   };
 };
 
-// widget statistics
-export type WidgetStaticis = {
+// widget overview
+export type WidgetOverviewRequest = {
+  icons?: string;
+  startAt: string;
+  endAt: string;
+};
+
+export type WidgetOverview = {
+  total: number;
+  percentageChange: number;
+  trend: Trend;
+  widgets: string[];
+};
+
+export type WidgetOverviewResponse = {
+  status: number;
+  message: string;
+  payload: WidgetOverview;
+};
+
+// widget statistics detail
+export type WidgetStatistics = {
   _id: string;
+  icon: {
+    name: string;
+    image: string;
+  };
+  visit: number;
   totalViews: number;
-  widgets: {
-    _id: string;
-    icon: {
-      name: string;
-      image: string;
-    };
-    totalClicked: number;
+  trend: Trend;
+  data: {
+    date: string;
+    value: number;
   }[];
+};
+
+export type WidgetStatisticsRequest = {
+  startAt: string;
+  endAt: string;
 };
 
 export type WidgetStatisticsResponse = {
   status: number;
   message: string;
-  payload: WidgetStaticis[];
+  payload: WidgetStatistics;
 };
