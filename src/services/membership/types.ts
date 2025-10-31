@@ -86,3 +86,9 @@ export type CancelMembershipResponse = {
     id: string;
   };
 };
+
+//register trial
+export type RegisterTrialResponse = {
+  status: number;
+  message: string;
+};

@@ -153,7 +153,8 @@ const DashboardLayout = () => {
                   user.isUpdatedProfile &&
                   !user.isMembership &&
                   !user.isInMembershipTeam &&
-                  !user.adminRole)) && (
+                  !user.adminRole &&
+                  !user.hasRegisteredTrial)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
                   <PopupSubscription
                     onComplete={handleSubscriptionComplete}

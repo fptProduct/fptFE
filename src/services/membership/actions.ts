@@ -56,4 +56,12 @@ export const MembershipActions = {
     );
     return res.data;
   },
+
+  // Register trial
+  RegisterTrial: async () => {
+    const res = await axios.post<MembershipResponse>(
+      MembershipEndPoints.RegisterTrial,
+    );
+    return res.data;
+  },
 };

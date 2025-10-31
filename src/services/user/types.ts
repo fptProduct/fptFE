@@ -20,6 +20,7 @@ export type IUser = {
   postalCode: string;
   isMembership: false;
   isInMembershipTeam: false;
+  hasRegisteredTrial: false;
   isVerified: false;
   team: string;
   userId: string;

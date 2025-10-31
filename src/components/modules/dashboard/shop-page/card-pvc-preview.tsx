@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -11,13 +12,17 @@ import QuantityCounter from "@/components/common/quantity-counter";
 import TitleCommon from "@/components/common/title";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
+import { CartActions } from "@/services/cart/actions";
+import type { CartRequest } from "@/services/cart/types";
+import { ProductsActions } from "@/services/products/actions";
+import type { products as ProductType } from "@/services/products/types";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
-import { useCart } from "./cart-context";
-import { getDefaultProduct, getProductById } from "./products-data";
+// import { useCart } from "./cart-context";
 import SelectorGloWave from "./selector-glowave";
 import {
   CardPVCPreviewModelFormValues,
@@ -34,16 +39,37 @@ const CardPVCPreview = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { addToCart, cartItems } = useCart();
+  // const { cartItems } = useCart();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const handleError = useHandleError();
 
   // Get productId from URL
   const searchParams = new URLSearchParams(location.search);
-  const productId = searchParams.get("productId") || "pvc-card-1";
+  const productId = searchParams.get("productId");
 
-  const currentProduct = getProductById(productId) || getDefaultProduct();
+  const [currentProduct, setCurrentProduct] = useState<ProductType | null>(
+    null,
+  );
 
-  const basePrice = currentProduct.price;
+  useEffect(() => {
+    const loadProduct = async () => {
+      if (!productId) {
+        navigate(RouteNames.Shop);
+        return;
+      }
+      try {
+        const res = await ProductsActions.getProductsDetail(productId);
+        setCurrentProduct(res.payload);
+      } catch (err: any) {
+        handleError(err);
+        navigate(RouteNames.Shop);
+      }
+    };
+
+    loadProduct();
+  }, [productId, navigate]);
+
+  const basePrice = currentProduct?.price || 0;
   const newPrice = basePrice * quantity;
 
   const handleRedirect = () => {
@@ -62,34 +88,26 @@ const CardPVCPreview = () => {
     return value.toFixed(2).replace(".", ",");
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const formData = getValues();
 
-    // add item to cart
-    addToCart({
-      productId: currentProduct.id,
-      productName: currentProduct.name,
-      glowave: selectedGloWave,
-      name: formData.name,
-      subtitle: formData.subtitle,
-      quantity: quantity,
-      unitPrice: basePrice,
-      totalPrice: newPrice,
-    });
+    if (!currentProduct || !selectedGloWave) return;
 
-    console.log("Item added to cart:", {
-      productId: currentProduct.id,
-      productName: currentProduct.name,
+    const payload: CartRequest = {
       glowave: selectedGloWave,
-      name: formData.name,
-      subtitle: formData.subtitle,
+      product: currentProduct._id,
+      title: formData.name,
+      subTitle: formData.subtitle,
       quantity: quantity,
-      unitPrice: basePrice,
-      totalPrice: newPrice,
-    });
+    };
 
-    // Navigate to cart page
-    navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
+    try {
+      await CartActions.AddCart(payload);
+      toast.success("Ajouté au panier avec succès");
+      navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
+    } catch (err: any) {
+      handleError(err);
+    }
   };
 
   return (
@@ -103,9 +121,7 @@ const CardPVCPreview = () => {
             onClick={() => navigate(`${RouteNames.Shop}/${RouteNames.Cart}`)}
           >
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
-            <p className="text-sm font-medium text-lavenderGray">
-              Panier {cartItems.length > 0 && `(${cartItems.length})`}
-            </p>
+            <p className="text-sm font-medium text-lavenderGray">Panier</p>
           </div>
         </div>
       </NavBar>
@@ -116,7 +132,7 @@ const CardPVCPreview = () => {
           <div className="mx-auto max-w-[600px] px-4 py-4 lg:pb-[24px] lg:pt-[60px]">
             <TitleCommon
               className="mb-6 text-start text-[34px] font-bold leading-[34px]"
-              title={currentProduct.name}
+              title={currentProduct?.name || ""}
             />
 
             {/* Selector GloWave */}
@@ -188,7 +204,7 @@ const CardPVCPreview = () => {
                   <p className="text-[22px] font-semibold leading-[30.2px]">
                     {formatPrice(newPrice)}€
                   </p>
-                  <p className="text-xs font-semibold leading-[20px]">HT</p>
+                  <p className="text-xs font-semibold leading-[22px]">HT</p>
                 </div>
               </div>
             </div>

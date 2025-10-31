@@ -1,6 +1,6 @@
 export interface CartItem {
   id: string;
-  productId: string;
+  productId?: string;
   productName: string;
   glowave: string | null;
   name: string;

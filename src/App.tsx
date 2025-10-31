@@ -46,7 +46,6 @@ import ProspectsPage from "./components/modules/dashboard/prospects-page/index.t
 import ResellersPage from "./components/modules/dashboard/resellers-page/index.tsx";
 import AddressPage from "./components/modules/dashboard/shop-page/address-page.tsx";
 import CardPVCPreview from "./components/modules/dashboard/shop-page/card-pvc-preview.tsx";
-import { CartProvider } from "./components/modules/dashboard/shop-page/cart-context";
 import CartPage from "./components/modules/dashboard/shop-page/cart-page.tsx";
 import ShopPage from "./components/modules/dashboard/shop-page/index.tsx";
 import PaymentPage from "./components/modules/dashboard/shop-page/payment-page.tsx";
@@ -209,11 +208,7 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Shop,
-            element: (
-              <CartProvider>
-                <Outlet />
-              </CartProvider>
-            ),
+            element: <Outlet />, // removed CartProvider wrapper
             children: [
               {
                 index: true,
