@@ -1,0 +1,137 @@
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
+import { Image as KonvaImage, Layer, Stage, Text } from "react-konva";
+import QRCode from "react-qrcode-logo";
+import useImage from "use-image";
+
+import { dataURLtoFile } from "@/utils/data-url-to-file";
+
+const imgWidth = 350;
+const imgHeight = 230;
+
+interface ExportCardProps {
+  text1: string;
+  text2: string;
+  glowaveId: string;
+}
+
+export interface ExportCardHandle {
+  handleExport: () => Promise<File | undefined>;
+}
+
+const URL_QR = window.location.origin;
+
+const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
+  ({ text1, text2, glowaveId }, ref) => {
+    const stageRef = useRef<any>(null);
+    const qrRef = useRef<any>(null);
+    const [qrSrc, setQrSrc] = useState("");
+
+    const [bgImage] = useImage("/assets/card-image.png");
+
+    const [qrImage] = useImage(qrSrc);
+
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        const canvas = qrRef.current?.canvasRef?.current;
+        if (canvas) {
+          const dataUrl = canvas.toDataURL("image/png");
+          setQrSrc(dataUrl);
+        }
+      }, 300);
+      return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+      document.fonts.ready.then(() => {
+        stageRef.current?.batchDraw();
+      });
+    }, []);
+
+    const handleExport = async () => {
+      if (!stageRef.current) return;
+      await document.fonts.ready;
+
+      if (!qrSrc) {
+        const canvas = qrRef.current?.canvasRef?.current;
+        if (canvas) {
+          setQrSrc(canvas.toDataURL("image/png"));
+        } else {
+          console.warn("QR not ready, please try again!");
+          return;
+        }
+      }
+
+      stageRef.current.batchDraw();
+      const uri = stageRef.current.toDataURL({ pixelRatio: 2 });
+      const file = dataURLtoFile(uri, "card_pvc.png");
+      return file;
+    };
+
+    useImperativeHandle(ref, () => ({ handleExport }));
+
+    return (
+      <div>
+        <div className="hidden">
+          <QRCode
+            ref={qrRef}
+            value={`${URL_QR}/info/${glowaveId}`}
+            size={150}
+            logoImage="/assets/logo-qr.svg"
+            logoWidth={30}
+            logoHeight={30}
+            logoOpacity={1}
+            logoPadding={5}
+            removeQrCodeBehindLogo={true}
+            ecLevel="H"
+          />
+        </div>
+
+        <Stage width={imgWidth} height={imgHeight} ref={stageRef}>
+          <Layer>
+            {bgImage && (
+              <KonvaImage image={bgImage} width={imgWidth} height={imgHeight} />
+            )}
+
+            <Text
+              x={20}
+              y={16}
+              text={text1}
+              fontSize={16}
+              fontWeight={400}
+              fill="#ECE4FF"
+              fontFamily="Manrope"
+            />
+
+            <Text
+              x={20}
+              y={37}
+              text={text2}
+              fontSize={11}
+              fontWeight={700}
+              fill="#A673FF"
+              fontFamily="Manrope"
+            />
+
+            {qrImage && (
+              <KonvaImage
+                image={qrImage}
+                x={266}
+                y={144}
+                width={64}
+                height={64}
+              />
+            )}
+          </Layer>
+        </Stage>
+      </div>
+    );
+  },
+);
+
+export default ExportCard;
