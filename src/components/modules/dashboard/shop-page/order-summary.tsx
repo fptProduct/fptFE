@@ -1,10 +1,13 @@
+import { cn } from "@/lib/utils";
+
 import { CartItem } from "./cart-types";
 
 interface OrderSummaryProps {
   items: CartItem[];
+  className?: string;
 }
 
-const OrderSummary = ({ items }: OrderSummaryProps) => {
+const OrderSummary = ({ items, className }: OrderSummaryProps) => {
   const formatPrice = (value: number) => {
     return value.toFixed(2).replace(".", ",");
   };
@@ -14,8 +17,10 @@ const OrderSummary = ({ items }: OrderSummaryProps) => {
 
   return (
     <>
-      <div className="my-6">
-        <h3 className="mb-3 text-base font-medium text-white">Total panier</h3>
+      <div className="mb-6">
+        <h3 className={cn("mb-3 text-base font-medium text-white", className)}>
+          Total panier
+        </h3>
         <div className="background-card-2 card-border-3 rounded-[18px] p-3">
           {/* Order Summary */}
           <div className="">
@@ -38,18 +43,18 @@ const OrderSummary = ({ items }: OrderSummaryProps) => {
             </div>
 
             {/* Coupon */}
-            <div className="mt-2 flex items-center justify-between text-sm">
+            {/* <div className="mt-2 flex items-center justify-between text-sm">
               <span className="text-sm font-medium text-lavenderGray">
                 Coupon
               </span>
               <span className="text-base font-medium text-emerald">
                 -99,75€€
               </span>
-            </div>
+            </div> */}
 
             {/* Shipping */}
             <div className="mt-2 flex items-center justify-between text-sm">
-              <span className="text-sm font-medium text-lavenderGray">
+              <span className="flex-1 text-sm font-medium text-lavenderGray">
                 Frais de livraison
               </span>
               <span className="text-base font-medium text-white">

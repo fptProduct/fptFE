@@ -76,19 +76,20 @@ const CardPVCPreview = () => {
     navigate(RouteNames.Shop);
   };
 
-  const { control, getValues } = useForm<CardPVCPreviewModelFormValues>({
-    resolver: zodResolver(cardPVCPreviewModelSchema),
-    defaultValues: {
-      name: "",
-      subtitle: "",
-    },
-  });
+  const { control, getValues, handleSubmit } =
+    useForm<CardPVCPreviewModelFormValues>({
+      resolver: zodResolver(cardPVCPreviewModelSchema),
+      defaultValues: {
+        name: "",
+        subtitle: "",
+      },
+    });
 
   const formatPrice = (value: number) => {
     return value.toFixed(2).replace(".", ",");
   };
 
-  const handleSubmit = async () => {
+  const onSubmit = async () => {
     const formData = getValues();
 
     if (!currentProduct || !selectedGloWave) return;
@@ -212,7 +213,7 @@ const CardPVCPreview = () => {
             <CommonButton
               variant="primary"
               className="mt-6"
-              onClick={handleSubmit}
+              onClick={handleSubmit(onSubmit)}
             >
               <span className="text-base">Commander</span>
             </CommonButton>

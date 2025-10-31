@@ -41,18 +41,27 @@ const OrderItemsList = ({ items }: OrderItemsListProps) => {
                     </p>
                   </div>
                   <div className="gap-1 flex-center">
-                    <AppIcon src="/assets/logo.svg" width={12} height={12} />
+                    <AppIcon
+                      src="/assets/info-icon.svg"
+                      width={12}
+                      height={12}
+                    />
                     {item.subtitle && (
-                      <p className="text-xs font-medium text-lavenderGray">
-                        {item.name}, {item.subtitle}
-                      </p>
+                      <>
+                        <p className="text-xs font-medium text-lavenderGray">
+                          {item.name},
+                        </p>
+                        <p className="text-xs font-medium text-lavenderGray">
+                          {item.subtitle}
+                        </p>
+                      </>
                     )}
                   </div>
                 </div>
               </div>
 
               {/* Price and Quantity */}
-              <div className="flex-1 text-left sm:text-right">
+              <div className="text-left sm:text-right">
                 <p className="mb-1 text-sm font-medium text-white">
                   {formatPrice(item.unitPrice)}€
                 </p>

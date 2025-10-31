@@ -6,6 +6,11 @@ interface Address {
   id: string;
   name: string;
   address: string;
+  companyName?: string;
+  additionalAddress?: string;
+  city?: string;
+  country?: string;
+  postalCode?: string;
   isDefault?: boolean;
 }
 
@@ -22,7 +27,10 @@ const AddressSelection = ({ address, isLast }: AddressSelectionProps) => {
       <RadioGroupItem value={address.id} className="card-border-3" />
       <div className="flex-1">
         <h3 className="text-base font-semibold text-white">{address.name}</h3>
-        <p className="text-sm text-lavenderGray">{address.address}</p>
+        <p className="text-sm text-lavenderGray">
+          {address.address}, {address.additionalAddress} {address.postalCode}{" "}
+          {address.city}, {address.country}
+        </p>
       </div>
     </div>
   );

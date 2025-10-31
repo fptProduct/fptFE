@@ -73,7 +73,7 @@ export type MembershipOverviewResponse = {
     voucher: string | null;
     amount: number;
     stripeSubscriptionId: string;
-    stripePriceId: PriceId;
+    subscriptionPriceId: PriceId;
     createdAt: string;
   };
 };

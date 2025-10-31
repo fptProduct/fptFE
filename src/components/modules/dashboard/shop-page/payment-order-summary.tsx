@@ -1,17 +1,12 @@
-import { CartItem } from "./cart-types";
-
 interface OrderSummaryProps {
-  items: CartItem[];
-  couponDiscount?: number;
+  originalAmount: number;
+  amount: number;
 }
 
-const OrderSummary = ({ items, couponDiscount = 99.75 }: OrderSummaryProps) => {
+const OrderSummary = ({ originalAmount, amount }: OrderSummaryProps) => {
   const formatPrice = (value: number) => {
     return value.toFixed(2).replace(".", ",");
   };
-
-  const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
-  const total = subtotal - couponDiscount;
 
   return (
     <div className="background-card-2 card-border-3 rounded-[18px] p-6">
@@ -21,15 +16,7 @@ const OrderSummary = ({ items, couponDiscount = 99.75 }: OrderSummaryProps) => {
           Coût des articles
         </span>
         <span className="text-base font-medium text-white">
-          {formatPrice(subtotal)}€
-        </span>
-      </div>
-
-      {/* Coupon discount */}
-      <div className="mt-[10px] flex justify-between text-sm">
-        <span className="text-sm font-medium text-lavenderGray">Coupon</span>
-        <span className="text-base font-medium text-emerald">
-          -{formatPrice(couponDiscount)}€
+          {formatPrice(originalAmount)}€
         </span>
       </div>
 
@@ -48,7 +35,7 @@ const OrderSummary = ({ items, couponDiscount = 99.75 }: OrderSummaryProps) => {
         <div className="flex justify-between text-lg font-semibold">
           <span className="text-white">Total</span>
           <span className="text-base font-medium text-white">
-            {formatPrice(total)}€
+            {formatPrice(amount)}€
           </span>
         </div>
       </div>

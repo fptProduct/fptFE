@@ -241,7 +241,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   return (
     <div
       className={cn(
-        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
+        "pagination-background fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
         isCollapsed
           ? "w-[var-(--sidebar-collapsed-width)]"
           : "w-[var(--sidebar-full-width)]",
@@ -290,7 +290,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
               "flex items-center gap-3 rounded-[6px] px-2 py-[6px] text-white transition-all duration-200",
               "hover:bg-lavenderGray/20 hover:shadow-md",
               // check route
-              location.pathname.startsWith(link.to) && "bg-GunmetalGray",
+              location.pathname.startsWith(link.to) && "background-card-2",
             )}
           >
             <img
