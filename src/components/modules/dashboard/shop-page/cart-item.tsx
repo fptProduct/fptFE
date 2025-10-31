@@ -13,6 +13,7 @@ interface CartItemProps {
   classNameInfo?: string;
   classFlex?: string;
   classWidth?: string;
+  classGap?: string;
 }
 
 const CartItem = ({
@@ -24,6 +25,7 @@ const CartItem = ({
   classNameInfo,
   classFlex,
   classWidth,
+  classGap,
 }: CartItemProps) => {
   const formatPrice = (value: number) => {
     return value.toFixed(2).replace(".", ",");
@@ -45,7 +47,7 @@ const CartItem = ({
         </div>
 
         {/* Product details */}
-        <div className="flex w-full flex-col gap-[23px]">
+        <div className={cn("flex w-full flex-col gap-[23px]", classGap)}>
           <div>
             <div className="mb-1 flex items-center justify-between">
               <h3 className="text-base font-semibold text-white">
@@ -60,10 +62,7 @@ const CartItem = ({
               </button>
             </div>
             <div
-              className={cn(
-                "flex flex-wrap items-center gap-x-2",
-                classNameInfo,
-              )}
+              className={cn("flex flex-col items-start gap-x-2", classNameInfo)}
             >
               <div className="gap-1 flex-center">
                 <AppIcon src="/assets/logo.svg" width={12} height={12} />
@@ -72,9 +71,11 @@ const CartItem = ({
                 </p>
               </div>
               <div className="gap-1 flex-center">
-                <AppIcon src="/assets/logo.svg" width={12} height={12} />
+                <div className="h-3 w-3">
+                  <AppIcon src="/assets/info-icon.svg" width={14} height={12} />
+                </div>
                 {item.subtitle && (
-                  <p className="text-xs font-medium text-lavenderGray">
+                  <p className="text-xs font-medium leading-3 text-lavenderGray">
                     {item.name}, {item.subtitle}
                   </p>
                 )}

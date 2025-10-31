@@ -23,20 +23,21 @@ interface MembershipStore {
 const getPlanTypeFromPriceId = (
   stripePriceId: PriceId | null,
 ): "free" | "basic" | "premium" => {
-  if (!stripePriceId) return "free";
+  const id = (stripePriceId ?? "").trim() as PriceId | "";
+  if (!id) return "free";
 
-  const basicPriceIds = [
+  const basicPriceIds: PriceId[] = [
     "price_1SDHDzBqUyG9ERI1WUXLJGjq", // Glowave Basic Monthly
     "price_1SDH2ABqUyG9ERI1sq01lrLT", // Glowave Basic Yearly
   ];
 
-  const premiumPriceIds = [
+  const premiumPriceIds: PriceId[] = [
     "price_1SDHEdBqUyG9ERI1GheObSUh", // Glowave Premium Monthly
     "price_1SDHAaBqUyG9ERI1m32ES89g", // Glowave Premium Yearly
   ];
 
-  if (basicPriceIds.includes(stripePriceId)) return "basic";
-  if (premiumPriceIds.includes(stripePriceId)) return "premium";
+  if (basicPriceIds.includes(id as PriceId)) return "basic";
+  if (premiumPriceIds.includes(id as PriceId)) return "premium";
   return "free";
 };
 
@@ -56,7 +57,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
       set({
         usedGlowave: res.payload.usedGlowave,
         totalGlowave: res.payload.totalGlowave,
-        stripePriceId: res.payload.stripePriceId,
+        stripePriceId: res.payload.subscriptionPriceId,
         paymentType: res.payload.paymentType,
         pricing: res.payload.pricing,
         expiredAt: res.payload.expiredAt,

@@ -72,14 +72,14 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
         )}
       >
         <div className="relative">
-          <div className="absolute inset-0 bg-GunmetalGray/30 backdrop-blur-md" />
-          <div className="relative flex flex-col gap-1 p-2">
+          <div className="background-card-4 input-border filter-blur absolute inset-0" />
+          <div className="relative flex flex-col gap-1 p-[10px]">
             {visibleItems.map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
                 className={cn(
-                  "rounded-lg px-4 py-2 text-sm transition-colors hover:bg-lavenderGray/20",
+                  "rounded-lg px-2 py-[6px] text-sm transition-colors hover:bg-lavenderGray/20",
                   item.className,
                 )}
                 onClick={item.onClick}

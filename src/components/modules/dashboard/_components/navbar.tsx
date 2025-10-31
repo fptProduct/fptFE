@@ -18,7 +18,7 @@ const NavBar = ({
   return (
     <div
       className={cn(
-        "sticky top-0 z-20 flex h-[72px] items-center gap-[10px] border-b border-GunmetalGray bg-black px-3 transition-all duration-200",
+        "pagination-background custom-border filter-blur sticky top-0 z-20 flex h-[72px] items-center gap-[10px] border-b px-3 transition-all duration-200",
         className,
       )}
     >
