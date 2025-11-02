@@ -109,11 +109,8 @@ const ChartAnalytic = () => {
           }),
         );
 
-        console.log(results);
-
         const map: Record<string, WidgetStatistics> = {};
         results.forEach((entry) => {
-          console.log(entry);
           if (entry) {
             const [id, stats] = entry;
             map[id] = stats;

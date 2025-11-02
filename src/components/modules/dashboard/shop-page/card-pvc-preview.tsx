@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
+import ExportCard, { ExportCardHandle } from "@/components/app/export-card";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
@@ -18,6 +19,7 @@ import { CartActions } from "@/services/cart/actions";
 import type { CartRequest } from "@/services/cart/types";
 import { ProductsActions } from "@/services/products/actions";
 import type { products as ProductType } from "@/services/products/types";
+import { UploadActions } from "@/services/upload-image/actions";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
@@ -50,6 +52,8 @@ const CardPVCPreview = () => {
   const [currentProduct, setCurrentProduct] = useState<ProductType | null>(
     null,
   );
+
+  const cardRef = useRef<ExportCardHandle>(null);
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -90,9 +94,23 @@ const CardPVCPreview = () => {
   };
 
   const onSubmit = async () => {
+    let cardImage = "";
     const formData = getValues();
 
     if (!currentProduct || !selectedGloWave) return;
+
+    const uri = await cardRef.current?.handleExport();
+    if (uri) {
+      try {
+        const res = await UploadActions.UploadFile(uri);
+        const uploadedUrl = res?.payload?.[0];
+        if (uploadedUrl) {
+          cardImage = uploadedUrl;
+        }
+      } catch (err: any) {
+        handleError(err);
+      }
+    }
 
     const payload: CartRequest = {
       glowave: selectedGloWave,
@@ -100,6 +118,7 @@ const CardPVCPreview = () => {
       title: formData.name,
       subTitle: formData.subtitle,
       quantity: quantity,
+      cardImage: cardImage,
     };
 
     try {
@@ -233,13 +252,13 @@ const CardPVCPreview = () => {
                   />
                   <AppIcon
                     src="/assets/wave-icon.svg"
-                    width={15}
-                    height={12}
+                    width={18}
+                    height={18}
                     className="absolute right-5 top-5"
                   />
                 </div>
 
-                <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
+                {/* <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
                   <AppIcon
                     src="/assets/logo-color.svg"
                     width={133}
@@ -261,7 +280,13 @@ const CardPVCPreview = () => {
                     height={64}
                     className="absolute bottom-5 right-5"
                   />
-                </div>
+                </div> */}
+                <ExportCard
+                  ref={cardRef}
+                  text1={formValues.name || "Prénom Nom"}
+                  text2={formValues.subtitle || "Entreprise"}
+                  glowaveId={selectedGloWave || ""}
+                />
               </div>
             </div>
           </div>
