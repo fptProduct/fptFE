@@ -46,7 +46,7 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         asChild
-        className="flex items-center justify-between gap-3"
+        className="flex cursor-pointer items-center justify-between gap-3"
       >
         <div className="card-border-5 select-gradient w-[190px] justify-between rounded-xl px-3 py-2 text-sm font-medium text-white">
           {selected || "Choix de la GloWave"}

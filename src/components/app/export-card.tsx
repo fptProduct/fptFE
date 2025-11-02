@@ -45,7 +45,7 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
         }
       }, 300);
       return () => clearTimeout(timer);
-    }, []);
+    }, [glowaveId]);
 
     useEffect(() => {
       document.fonts.ready.then(() => {
@@ -68,7 +68,9 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
       }
 
       stageRef.current.batchDraw();
-      const uri = stageRef.current.toDataURL({ pixelRatio: 2 });
+      const uri = stageRef.current.toDataURL({
+        pixelRatio: 2,
+      });
       const file = dataURLtoFile(uri, "card_pvc.png");
       return file;
     };
@@ -80,6 +82,7 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
         <div className="hidden">
           <QRCode
             ref={qrRef}
+            key={glowaveId}
             value={`${URL_QR}/info/${glowaveId}`}
             size={150}
             logoImage="/assets/logo-qr.svg"
@@ -103,19 +106,19 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
               y={16}
               text={text1}
               fontSize={16}
-              fontWeight={400}
               fill="#ECE4FF"
               fontFamily="Manrope"
+              fontStyle="normal"
             />
 
             <Text
               x={20}
-              y={37}
+              y={38}
               text={text2}
               fontSize={11}
-              fontWeight={700}
               fill="#A673FF"
               fontFamily="Manrope"
+              fontStyle="bold"
             />
 
             {qrImage && (
