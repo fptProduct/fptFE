@@ -78,6 +78,7 @@ export default {
         DarkBurgundy: "#16101B",
         LavenderMist: "#DBCDFF",
         crimsonRed: "#881337",
+        paleLavender: "#F4F0FF",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

@@ -12,7 +12,7 @@ import {
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
-import Mes from "@/assets/logo-icon.svg";
+import Mes from "@/assets/logo-glowave-icon.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
 import Notification from "@/assets/Notfication.svg";
@@ -250,17 +250,17 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {/* Header */}
       <div className="relative">
         <div
-          className="mb-[15px] flex cursor-pointer items-center gap-2 rounded-[6px] bg-deepPurple px-2 py-[6px] transition-all duration-200 hover:bg-opacity-80 hover:shadow-lg"
+          className="background-card-4 hover:background-card-5 mb-[15px] flex cursor-pointer items-center gap-[10px] rounded-[6px] px-2 py-[6px] transition-all duration-200"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <img
             src={Logo}
             alt="logo"
-            className="size-[18px] transition-transform duration-200 hover:scale-110"
+            className="size-[18px] transition-transform duration-200"
           />
           {!isCollapsed && (
-            <>
-              <span className="line-clamp-1 flex-1 break-all text-sm text-white/80">
+            <div className="flex items-center gap-[5px]">
+              <span className="line-clamp-1 flex-1 break-all text-sm text-white">
                 {user.email}
               </span>
               <img
@@ -271,7 +271,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                   isDropdownOpen && "rotate-90",
                 )}
               />
-            </>
+            </div>
           )}
         </div>
         <UserDropdown

@@ -31,6 +31,8 @@ interface SubscriptionCheckoutProps {
   currentPrice: number;
   selectedPlan?: PlanType;
   onSuccess?: () => void;
+  onNavigateBack?: () => void;
+  subDescription?: string;
   stripeDiscount?: {
     paymentType: "MONTHLY" | "YEARLY";
     discount: number;
@@ -42,6 +44,8 @@ const SubscriptionCheckout = ({
   currentPrice,
   selectedPlan,
   onSuccess,
+  onNavigateBack,
+  subDescription,
   stripeDiscount,
 }: SubscriptionCheckoutProps) => {
   const stripe = useStripe();
@@ -260,7 +264,7 @@ const SubscriptionCheckout = ({
                   ? "Premium"
                   : "Free"}
             </h3>
-            <div className="flex items-center gap-[2px] rounded-full border-2 border-lightPurple bg-shadowPurple px-2 py-[6px] text-sm font-normal">
+            <div className="background-purple flex items-center gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal">
               <span className="gradient-text text-sm font-medium">
                 {pricingPlan ? "Facturé annuellement" : "Facturé mensuellement"}
               </span>
@@ -319,12 +323,18 @@ const SubscriptionCheckout = ({
             })()}
           </div>
 
+          {pricingPlan && subDescription && (
+            <p className="mt-1 text-sm font-semibold text-lavenderGray">
+              {subDescription}
+            </p>
+          )}
+
           {/* Removed annual total display to always show monthly pricing in UI */}
 
-          <div className="fading-line mt-4"></div>
+          <div className="fading-line mx-10 mt-6"></div>
 
           <div className="flex items-center justify-between pt-6">
-            <h3 className="text-base font-medium text-white">
+            <h3 className="text-base font-medium text-paleLavender">
               GloWave à publier
             </h3>
             <QuantityCounter value={quantity} onChange={setQuantity} />
@@ -490,6 +500,7 @@ const SubscriptionCheckout = ({
                     className="w-full"
                     type="button"
                     disabled={isLoading}
+                    onClick={onNavigateBack}
                   >
                     Sans méthode de paiement
                   </CommonButton>
@@ -581,6 +592,7 @@ const SubscriptionCheckout = ({
                     className="w-full"
                     type="button"
                     disabled={isLoading}
+                    onClick={onNavigateBack}
                   >
                     Sans méthode de paiement
                   </CommonButton>

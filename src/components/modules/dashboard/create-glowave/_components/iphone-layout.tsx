@@ -47,7 +47,7 @@ const IphoneLayout = ({
   widgetTextColor = "#ffffff",
   id,
 }: IphoneLayoutProps) => {
-  const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
+  const { textMain, textLight, btnBg, avatarBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
@@ -83,13 +83,13 @@ const IphoneLayout = ({
         >
           <div
             className={cn(
-              "flex w-full items-center justify-between px-4",
+              "flex w-full items-start justify-between px-4",
               textMain,
             )}
           >
             <button
               className={cn(
-                "relative rounded-full border p-2",
+                "relative h-6 w-6 rounded-full border flex-center",
                 isNotificationPreview && "pointer-events-none cursor-default",
                 btnBg,
                 borderDark,
@@ -98,33 +98,18 @@ const IphoneLayout = ({
                 setIsNotificationPreview(true);
               }}
             >
-              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={12} />
 
-              <div className="absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white">
+              <div className="absolute -right-[7px] -top-[5px] size-4 rounded-full bg-crimsonBloom pt-[1px] text-[10px] text-white flex-center">
                 3
               </div>
             </button>
-            <button
-              className={cn(
-                "rounded-full border p-2",
-                isQrPopup && "pointer-events-none cursor-default",
-                btnBg,
-                borderDark,
-              )}
-              onClick={() => {
-                setIsQrPopup(true);
-              }}
-            >
-              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
-            </button>
-          </div>
-          {/* All Content - Scrollable */}
-          <div className="flex w-full flex-col items-center pb-6">
             {/* App Icon */}
             <div
               className={cn(
-                "flex size-16 items-center justify-center rounded-full",
-                btnBg,
+                "flex size-20 items-center justify-center rounded-full",
+                textLight,
+                avatarBg,
               )}
             >
               {avatar ? (
@@ -134,27 +119,57 @@ const IphoneLayout = ({
                   className="size-full rounded-full object-cover"
                 />
               ) : (
-                <img src={Picture} alt="appIcon" className="size-8" />
+                <SvgIcon
+                  url={Picture}
+                  width="32px"
+                  height="32px"
+                  alt="appIcon"
+                  className="size-8"
+                />
               )}
             </div>
 
+            <button
+              className={cn(
+                "h-6 w-6 rounded-full border flex-center",
+                isQrPopup && "pointer-events-none cursor-default",
+                btnBg,
+                borderDark,
+              )}
+              onClick={() => {
+                setIsQrPopup(true);
+              }}
+            >
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={12} />
+            </button>
+          </div>
+          {/* All Content - Scrollable */}
+          <div className="flex w-full flex-col items-center px-4 pb-6">
             {/* App Title */}
             <h2
               className={cn(
-                "max-w-[200px] truncate text-center text-lg font-medium",
+                "mt-3 max-w-[200px] truncate text-center text-lg font-semibold",
                 textMain,
               )}
             >
-              {name}
+              {name || "Votre titre de l'application"}
             </h2>
-            <p className={cn("max-w-[100px] truncate text-sm", textSecondary)}>
-              {bio}
+            <p
+              className={cn(
+                "max-w-[100px] truncate text-sm font-medium",
+                textLight,
+              )}
+            >
+              {bio || "Votre bio ici..."}
             </p>
 
             {/* Selected Social Networks */}
             {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
               <div
-                className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
+                className={cn(
+                  "mt-2 flex items-center gap-2 text-sm",
+                  textLight,
+                )}
               >
                 {selectedSocialNetworks.slice(0, 5).map((item) => (
                   <SvgIcon
@@ -175,7 +190,7 @@ const IphoneLayout = ({
             )}
 
             {/* Action Buttons */}
-            <div className="mt-6 flex w-full flex-col space-y-3 px-4">
+            <div className="mt-6 flex w-full flex-col space-y-3">
               <button
                 className={cn(
                   "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
@@ -252,7 +267,7 @@ const IphoneLayout = ({
 
             {/* widgets */}
             {widgets && widgets.length > 0 && (
-              <div className="mt-4 flex w-full flex-col gap-2 px-4">
+              <div className="mt-4 flex w-full flex-col gap-2">
                 {widgets.map((widget, id) => (
                   <div
                     key={id}

@@ -77,7 +77,7 @@ const DashboardPage = () => {
   };
 
   const onOrderCard = () => {
-    console.log("Commander une carte PVC");
+    navigate(RouteNames.Shop);
   };
 
   const onSponsorship = () => {
