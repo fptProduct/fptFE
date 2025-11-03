@@ -27,6 +27,7 @@ interface PersonalWidgetProps {
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => void;
 }
 
@@ -62,6 +63,7 @@ const PersonalWidget = ({
       name: data.title,
       url: data.url,
       image: selectedIconImage,
+      _id: undefined,
     };
 
     // Call onWidgetAdded with the widget data

@@ -19,6 +19,7 @@ interface UpdatePersonalWidgetProps {
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   };
   onClose?: () => void;
   onUpdate?: (updatedWidget: {
@@ -26,6 +27,7 @@ interface UpdatePersonalWidgetProps {
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => void;
 }
 
@@ -61,6 +63,7 @@ const UpdatePersonalWidget = ({
         name: data.name,
         url: data.url,
         image: widget.image,
+        _id: widget._id,
       });
       onClose?.();
     }

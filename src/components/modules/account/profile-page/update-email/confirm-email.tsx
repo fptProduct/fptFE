@@ -64,12 +64,11 @@ const ConfirmEmail = ({
     try {
       await UserActions.VerifyNewEmail(data.email, data.code);
       toast.success("Votre adresse email a bien été mise à jour");
-
       fetchGetUser();
+      onClose?.();
     } catch (error: any) {
       handleError(form as any, error);
     }
-    onClose?.();
   };
 
   const handleCancel = () => {
