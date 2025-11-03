@@ -101,9 +101,20 @@ const PopupSubscription = ({
           pricingPlan={activeTab === "Annually"}
           currentPrice={currentPrice}
           selectedPlan={selectedPlan}
+          subDescription={
+            activeTab === "Annually" && selectedPlan !== "free"
+              ? selectedPlan === "basic"
+                ? "Prélèvement annuel de 49,50€"
+                : "Prélèvement annuel de 89,50€"
+              : undefined
+          }
           onSuccess={() => {
             navigate(RouteNames.DashBoard);
             onComplete?.();
+            onExitCheckout?.();
+          }}
+          onNavigateBack={() => {
+            setCheckState(false);
             onExitCheckout?.();
           }}
           stripeDiscount={user?.stripeDiscount}

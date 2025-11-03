@@ -81,7 +81,7 @@ export const postalCodeValidate = z
 export const phoneNumberValidate = z
   .string()
   .trim()
-  .max(25, "Le numéro de téléphone ne doit pas dépasser 25 chiffres")
+  .max(15, "Le numéro de téléphone ne doit pas dépasser 15 chiffres")
   .regex(PHONE_NUMBER_REGEX, "Numéro de téléphone invalide");
 
 export const urlValidate = z

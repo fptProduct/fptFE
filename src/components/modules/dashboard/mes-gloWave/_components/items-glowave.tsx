@@ -95,7 +95,7 @@ const GloWaveItem = ({
       <CardGradient className="p-3" isDark={type === "offline"}>
         <div className="">
           {/* avatar infor */}
-          <div className="flex-col gap-3 md:flex md:flex-row md:gap-4">
+          <div className="flex-col items-center gap-3 md:flex md:flex-row md:gap-4">
             {/* avatar */}
             <div className="h-[459px] w-full shrink-0 sm:h-[250px] md:size-20">
               <img
@@ -110,23 +110,23 @@ const GloWaveItem = ({
             </div>
 
             {/* info */}
-            <div className="mt-3 flex w-full items-start justify-between xl:w-[200px]">
+            <div className="flex w-full items-start justify-between xl:w-[200px]">
               <div className="flex flex-col">
                 {/* online */}
                 <div className="flex">
                   <p
                     className={cn(
-                      "rounded-[50px] border px-2 py-1 text-xs md:py-1",
+                      "rounded-[50px] border px-2 py-1 text-[10px] font-medium md:py-1",
                       isOnline
                         ? "border-emerald text-emerald"
-                        : "border-red-500 text-red-500",
+                        : "border-crimsonBloom text-crimsonBloom",
                     )}
                   >
                     {isOnline ? "En ligne" : "Hors ligne"}
                   </p>
                 </div>
                 {/* name */}
-                <h3 className="line-clamp-1 text-lg font-medium text-white md:text-lg">
+                <h3 className="line-clamp-1 text-lg font-semibold text-white md:text-lg">
                   {name}
                 </h3>
                 {/* id */}
@@ -141,7 +141,9 @@ const GloWaveItem = ({
                     toast.success("ID copié");
                   }}
                 >
-                  <p className="text-xs text-lavenderGray">{glowaveIdFormat}</p>
+                  <p className="text-xs font-medium text-lavenderGray">
+                    {glowaveIdFormat}
+                  </p>
                   <img src={save} alt="save" className="size-[14px]" />
                 </div>
               </div>
@@ -173,7 +175,7 @@ const GloWaveItem = ({
                 setOpenInvite(true);
               }}
             >
-              <p>Utilisateurs</p>
+              <p className="text-base font-medium text-white">Utilisateurs</p>
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-1">
                   {listUtilisateur.map((u) => {
@@ -205,17 +207,21 @@ const GloWaveItem = ({
             </button>
 
             {/* user info */}
-            <div className="mt-3 flex items-center gap-4">
-              <div className="flex items-center gap-1">
+            <div className="mt-3 flex items-center gap-3">
+              <div className="flex items-center gap-[6px]">
                 <img src={view} alt="view" />
-                <span className="text-sm">{totalViews} vues</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <img src={User} alt="view" className="size-4" />
-                <span className="text-sm">{totalFollowers}</span>
-                <span className="text-sm">
-                  {totalFollowers === 0 ? "abonné" : "abonnés"}
+                <span className="text-sm font-medium text-lavenderGray">
+                  {totalViews} vues
                 </span>
+              </div>
+              <div className="flex items-center gap-[6px]">
+                <img src={User} alt="view" className="size-4" />
+                <div className="text-sm font-medium text-lavenderGray">
+                  <span className="text-sm">{totalFollowers} </span>
+                  <span className="text-sm">
+                    {totalFollowers === 0 ? "abonné" : "abonnés"}
+                  </span>
+                </div>
               </div>
             </div>
 

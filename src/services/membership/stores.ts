@@ -57,7 +57,8 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
       set({
         usedGlowave: res.payload.usedGlowave,
         totalGlowave: res.payload.totalGlowave,
-        stripePriceId: res.payload.subscriptionPriceId,
+        stripePriceId:
+          res.payload.stripePriceId || res.payload.subscriptionPriceId,
         paymentType: res.payload.paymentType,
         pricing: res.payload.pricing,
         expiredAt: res.payload.expiredAt,

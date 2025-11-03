@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import AppIcon from "../app/app-icon";
+
 interface QuantityCounterProps {
   value?: number;
   onChange?: (value: number) => void;
@@ -31,8 +33,9 @@ const QuantityCounter = ({
   return (
     <div className="background-quantity card-border-5 flex items-center justify-between rounded-xl px-3 py-2">
       <button onClick={decrease} className="text-lavenderGray">
-        -
+        <AppIcon src="/assets/minus-icon.svg" width={14} height={14} />
       </button>
+
       <input
         type="number"
         value={quantity}
@@ -43,12 +46,12 @@ const QuantityCounter = ({
           );
           setQuantity(newValue);
         }}
-        className="no-arrow w-10 border-none bg-transparent text-center outline-none"
+        className="no-arrow w-[46px] border-none bg-transparent text-center outline-none"
         min={min}
         max={max}
       />
       <button onClick={increase} className="text-lavenderGray">
-        +
+        <AppIcon src="/assets/plus-gray-icon.svg#id" width={14} height={14} />
       </button>
     </div>
   );
