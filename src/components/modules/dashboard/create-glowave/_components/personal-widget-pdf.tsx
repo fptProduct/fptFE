@@ -20,6 +20,7 @@ interface PersonalWidgetPdfProps {
   mode?: "create" | "edit";
   initialTitle?: string;
   initialUrl?: string;
+  initialId?: string | undefined;
   onBackToRoot?: () => void;
   onBackToCard?: () => void;
   onWidgetAdded?: (widget: {
@@ -27,12 +28,14 @@ interface PersonalWidgetPdfProps {
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => void;
   onUpdate?: (widget: {
     icon: string;
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => void;
 }
 
@@ -40,6 +43,7 @@ const PersonalWidgetPdf = ({
   mode = "create",
   initialTitle,
   initialUrl,
+  initialId,
   onBackToRoot,
   onBackToCard,
   onWidgetAdded,
@@ -92,6 +96,7 @@ const PersonalWidgetPdf = ({
         name: data.title,
         url: resolvedUrl,
         image: pdfIcon?.image || "",
+        _id: mode === "create" ? undefined : initialId,
       };
 
       if (mode === "edit") {

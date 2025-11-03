@@ -160,6 +160,7 @@ const CreateGlowave = () => {
       name: string;
       url: string;
       image: string;
+      _id: string | undefined;
     }[]
   >([]);
 
@@ -220,6 +221,7 @@ const CreateGlowave = () => {
                 name: w.name || "",
                 url: w.value || "",
                 image: w.icon.image || "",
+                _id: w._id || "",
               })),
             );
           }
@@ -309,6 +311,7 @@ const CreateGlowave = () => {
                 name: w.name || "",
                 url: w.value || "",
                 image: w.icon.image || "",
+                _id: w._id || "",
               })),
             );
           }
@@ -410,6 +413,7 @@ const CreateGlowave = () => {
                 name: w.name || "",
                 url: w.value || "",
                 image: w.icon.image || "",
+                _id: w._id || "",
               })),
             );
           }
@@ -505,6 +509,49 @@ const CreateGlowave = () => {
       isPublished: isPublished,
     };
 
+    const submitDataUpdateGlowave: CreateGlowaveRequest = {
+      glowavesTemplate: glowaveTemplateId,
+      // profil
+      name: formValues.name.trim(),
+      bio: formValues.bio?.trim(),
+      avatar: preview,
+      // design
+      config: {
+        name: appName.trim(),
+        themeColor: selectedBgColor.toUpperCase(),
+        widgetColor: selectedWidgetBgColor,
+        logoColor: selectedIconColor,
+        logo: previewPwa || "",
+      },
+      // contact
+
+      contact: {
+        firstName: contact.firstName?.trim() || undefined,
+        lastName: contact.lastName?.trim() || undefined,
+        phoneNumber: contact.phoneNumber?.trim() || undefined,
+        email: contact.email?.trim() || undefined,
+        isPublished: contactEnabled,
+      },
+
+      // social networks
+      socialNetworks: selectedSocialNetworks.map((sn) => ({
+        icon: sn.icon,
+        value: sn.url,
+        isPublished: true,
+      })),
+
+      // widgets
+      widgets: widgets.map((w, idx) => ({
+        icon: w.icon,
+        name: w.name,
+        value: w.url,
+        position: idx,
+        isPublished: true,
+        _id: w._id,
+      })),
+      isPublished: isPublished,
+    };
+
     const submitDataTemplate: CreateGlowaveTemplatesRequest = {
       templateName: modelName?.trim(),
       avatar: {
@@ -575,6 +622,79 @@ const CreateGlowave = () => {
 
       isPublished: isPublished,
     };
+
+    const submitDataUpdateTemplate: CreateGlowaveTemplatesRequest = {
+      templateName: modelName?.trim(),
+      avatar: {
+        value: preview,
+        isLocked: lockStates.avatar,
+      },
+      name: {
+        value: formValues.name.trim(),
+        isLocked: lockStates.name,
+      },
+      bio: {
+        value: formValues.bio?.trim(),
+        isLocked: lockStates.bio,
+      },
+      socialNetworks: {
+        value: selectedSocialNetworks.map((sn) => ({
+          icon: sn.icon,
+          value: sn.url,
+          isPublished: true,
+        })),
+        isLocked: lockStates.socialNetworks,
+      },
+      widgets: {
+        value: widgets.map((w, idx) => ({
+          icon: w.icon,
+          name: w.name,
+          value: w.url,
+          position: idx,
+          isPublished: true,
+          _id: w._id,
+        })),
+        isLocked: lockStates.widgets,
+      },
+      config: {
+        value: {
+          name: {
+            value: appName.trim(),
+            isLocked: lockStates.designTitle,
+          },
+          themeColor: {
+            value: selectedBgColor.toUpperCase(),
+            isLocked: lockStates.designColor,
+          },
+          widgetColor: {
+            value: selectedWidgetBgColor,
+            isLocked: lockStates.designColor,
+          },
+          logoColor: {
+            value: selectedIconColor,
+            isLocked: lockStates.designColor,
+          },
+          logo: {
+            value: previewPwa || "",
+            isLocked: lockStates.designPreview,
+          },
+        },
+      },
+
+      contact: {
+        value: {
+          firstName: contact.firstName?.trim() || undefined,
+          lastName: contact.lastName?.trim() || undefined,
+          phoneNumber: contact.phoneNumber?.trim() || undefined,
+          email: contact.email?.trim() || undefined,
+          isPublished: contactEnabled,
+        },
+        isLocked: lockStates.contact,
+      },
+
+      isPublished: isPublished,
+    };
+
     if (profileMode === "glowave" && !isEditMode) {
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
@@ -605,9 +725,13 @@ const CreateGlowave = () => {
       }
       return;
     }
+
     if (profileMode === "glowave" && isEditMode && id) {
       try {
-        const res = await GlowaveActions.UpdateGlowave(id, submitDataGlowave);
+        const res = await GlowaveActions.UpdateGlowave(
+          id,
+          submitDataUpdateGlowave,
+        );
         toast.success("Glowave mis à jour avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
         if (res.payload.isPublished) {
@@ -626,7 +750,7 @@ const CreateGlowave = () => {
       try {
         await GlowaveActions.UpdateGlowaveTemplates(
           glowaveTemplateId,
-          submitDataTemplate,
+          submitDataUpdateTemplate,
         );
         toast.success("Glowave template mis à jour avec succès");
         navigate(`${RouteNames.MesGloWave}?tab=model`);

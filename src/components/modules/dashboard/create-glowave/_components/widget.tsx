@@ -39,10 +39,17 @@ interface WidgetProps {
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }>;
   setSavedWidgets: React.Dispatch<
     React.SetStateAction<
-      Array<{ icon: string; name: string; url: string; image: string }>
+      Array<{
+        icon: string;
+        name: string;
+        url: string;
+        image: string;
+        _id: string | undefined;
+      }>
     >
   >;
   // Lock state props
@@ -81,6 +88,7 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   } | null>(null);
   const [search, setSearch] = useState("");
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
@@ -172,6 +180,7 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => {
     setSavedWidgets((prev) => [...prev, widget]);
   };
@@ -185,6 +194,7 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => {
     // Determine if this widget is a PDF by looking up icon name
     const iconInfo = icons.find((i) => i._id === widget.icon);
@@ -204,6 +214,7 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => {
     setSavedWidgets((prev) =>
       prev.map((widget) =>
@@ -232,6 +243,7 @@ const WidgetPage = ({
         mode={editingWidget ? "edit" : "create"}
         initialTitle={editingWidget?.name}
         initialUrl={editingWidget?.url}
+        initialId={editingWidget?._id}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
@@ -505,6 +517,7 @@ const WidgetPage = ({
                       name: widget.name,
                       url: widget.url,
                       image: widget.image,
+                      _id: widget._id,
                     }}
                     onDelete={() =>
                       !isFieldDisabled("widgets") && handleWidgetDeleted(index)

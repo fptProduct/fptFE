@@ -16,13 +16,18 @@ import {
 } from "./validate-input";
 
 interface AddSocialProps {
-  selectedSocialMedia?: { icon: string; name: string; image: string } | null;
+  selectedSocialMedia?: {
+    icon: string;
+    name: string;
+    image: string;
+  } | null;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: {
     icon: string;
     name: string;
     image: string;
     url: string;
+    _id: string | undefined;
   }) => void;
 }
 
@@ -64,6 +69,7 @@ const AddSocial = ({
         name: selectedSocialMedia.name,
         image: selectedSocialMedia.image || "",
         url: data.url,
+        _id: undefined,
       });
       onBackToRoot?.();
     }

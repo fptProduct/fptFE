@@ -78,23 +78,15 @@ export const getFormErrors = (error: any): IErrorForm[] => {
   if (error instanceof AxiosError) {
     const data = error.response?.data;
 
-    // If the API returns an array of errors
-    if (Array.isArray(data?.errors)) {
-      return data.errors;
-    }
-
-    // If the API returns a key and a message
-    if (data?.key) {
-      return [
-        {
-          key: data.key,
-          message: data.message,
-          param: data.key,
-          location: "",
-          msg: data.message,
-          value: "",
-        },
-      ];
+    if (Array.isArray(data?.errors) && data.errors.length > 0) {
+      return data.errors.map((err: any) => ({
+        key: err.key || data.key || "ERROR",
+        message: err.msg || err.message || "",
+        param: err.param || "",
+        location: err.location || "",
+        msg: err.msg || err.message || "",
+        value: err.value || "",
+      }));
     }
   }
 
@@ -118,12 +110,24 @@ export const setFormErrorsOrHandleError = (
   form: UseFormReturn<any>,
   t: (key: string) => string,
 ) => {
-  const errors = getFormErrors(error);
-  if (errors.length) {
-    setFormErrors(errors, form, t);
-  } else {
-    handleError(error);
+  if (error instanceof AxiosError) {
+    const data = error.response?.data;
+
+    if (Array.isArray(data?.errors) && data.errors.length > 0) {
+      const errors = getFormErrors(error);
+      if (errors.length) {
+        setFormErrors(errors, form, t);
+        return;
+      }
+    }
+
+    if (data?.key && data?.message && !Array.isArray(data?.errors)) {
+      handleError(error, data.key, t);
+      return;
+    }
   }
+
+  handleError(error);
 };
 
 export const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
