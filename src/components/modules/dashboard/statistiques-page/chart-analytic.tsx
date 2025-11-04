@@ -13,6 +13,7 @@ import {
   WidgetStatistics,
   WidgetStatisticsRequest,
 } from "@/services/statistics/types";
+import { useUserStores } from "@/services/user/stores";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import MiniLineChart from "./mini-line-analytic";
@@ -51,6 +52,7 @@ const getTrend = (trend: Trend) => {
 };
 
 const ChartAnalytic = () => {
+  const user = useUserStores((state) => state.user!);
   const handleError = useHandleError();
   const { startAt, endAt } = getLastThirtyDaysRange();
 
@@ -80,7 +82,9 @@ const ChartAnalytic = () => {
       }
     };
 
-    fetchWidgetOverview();
+    if (!user.adminRole) {
+      fetchWidgetOverview();
+    }
   }, []);
 
   useEffect(() => {

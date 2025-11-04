@@ -43,8 +43,6 @@ const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
 
-// Removed fake data - only using real data from BE
-
 const CustomerAccountsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -200,7 +198,7 @@ const CustomerAccountsPage = () => {
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
+        <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
             <div
               className="block cursor-pointer md:hidden"
@@ -291,12 +289,7 @@ const CustomerAccountsPage = () => {
         </div>
       </div>
 
-      <div
-        className={cn(
-          "mt-[58px] bg-blackViolet lg:pb-0",
-          data.length === 20 && "pb-14",
-        )}
-      >
+      <div className={cn("mb-[65px] mt-[58px] bg-blackViolet lg:mb-0")}>
         <TableData
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}

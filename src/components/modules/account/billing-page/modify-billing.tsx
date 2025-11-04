@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
+import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
@@ -21,13 +22,17 @@ const ModifyBilling = () => {
   const [listDeliveryAddress, setListDeliveryAddress] = useState<
     DeliveryAddress[]
   >([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const fetchDeliveryAddress = async () => {
     try {
+      setIsLoading(true);
       const res = await UserActions.GetDeliveryAddress();
       setListDeliveryAddress(res.payload.data);
     } catch (error: any) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -72,6 +77,7 @@ const ModifyBilling = () => {
         </CommonButton>
       </div>
       <div className="mb-[100px] mt-[30px] grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+        {isLoading && <Loading className="col-span-2" />}
         {listDeliveryAddress.map((address) => (
           <AddressItem
             key={address._id}
