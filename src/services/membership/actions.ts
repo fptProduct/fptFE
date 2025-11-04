@@ -3,11 +3,14 @@ import axios from "@/lib/axios";
 import { MembershipEndPoints } from "./constants";
 import {
   CancelMembershipResponse,
+  GetPaymentMethodResponse,
   MembershipOverviewResponse,
   MembershipRequest,
   MembershipResponse,
   PreviewChangeMembershipRequest,
   PreviewChangeMembershipResponse,
+  UpdatePaymentMethodRequest,
+  UpdatePaymentMethodResponse,
 } from "./types";
 
 export const MembershipActions = {
@@ -61,6 +64,26 @@ export const MembershipActions = {
   RegisterTrial: async () => {
     const res = await axios.post<MembershipResponse>(
       MembershipEndPoints.RegisterTrial,
+    );
+    return res.data;
+  },
+
+  // Get payment method
+  GetPaymentMethod: async (params?: {
+    paymentMethodType?: "card" | "sepa_debit";
+  }) => {
+    const res = await axios.get<GetPaymentMethodResponse>(
+      MembershipEndPoints.GetPaymentMethod,
+      { params: { type: params?.paymentMethodType } },
+    );
+    return res.data;
+  },
+
+  // Update payment method
+  UpdatePaymentMethod: async (data: UpdatePaymentMethodRequest) => {
+    const res = await axios.post<UpdatePaymentMethodResponse>(
+      MembershipEndPoints.UpdatePaymentMethod,
+      data,
     );
     return res.data;
   },

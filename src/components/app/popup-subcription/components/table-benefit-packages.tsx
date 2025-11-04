@@ -2,7 +2,11 @@ import CommonButton from "@/components/common/button";
 
 import { basicData, freeData, premiumData } from "./package-data";
 
-const TableBenefitPackages = () => {
+interface TableBenefitPackagesProps {
+  onSelectPlan?: (plan: "free" | "basic" | "premium") => void;
+}
+
+const TableBenefitPackages = ({ onSelectPlan }: TableBenefitPackagesProps) => {
   type IconType = "check" | "whiteCheck" | "cancel";
 
   const iconMap: Record<IconType, string> = {
@@ -51,8 +55,11 @@ const TableBenefitPackages = () => {
               </div>
             ))}
             <div className="flex-center">
-              <button className="background-iphone card-border-8 m-6 w-full rounded-xl p-2">
-                Commencer
+              <button
+                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
+                onClick={() => onSelectPlan?.("free")}
+              >
+                Essai gratuit
               </button>
             </div>
           </div>

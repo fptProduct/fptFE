@@ -209,16 +209,6 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   };
 
   useEffect(() => {
-    if (!user.adminRole) {
-      fetchMembership();
-    }
-
-    if (user) {
-      setTotalNotification(user.notificationUnreadCount);
-    } else {
-      setTotalNotification(0);
-    }
-
     const token = AppActions.getAccessToken();
 
     const socket = getSocket();

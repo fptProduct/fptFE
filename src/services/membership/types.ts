@@ -93,3 +93,21 @@ export type RegisterTrialResponse = {
   status: number;
   message: string;
 };
+
+// Update payment method
+export type GetPaymentMethodResponse = {
+  status: number;
+  message: string;
+  payload: {
+    clientSecret: string;
+  };
+};
+
+export type UpdatePaymentMethodRequest = {
+  paymentMethodId: string;
+};
+
+export type UpdatePaymentMethodResponse = {
+  status: number;
+  message: string;
+};
