@@ -266,9 +266,12 @@ const SubscriptionPricing = ({
             </p>
           </div>
 
-          <button className="background-iphone card-border-8 mt-3 w-[250px] rounded-xl py-2 flex-center sm:mt-0">
+          <a
+            className="background-iphone card-border-8 mt-3 w-[250px] cursor-pointer rounded-xl py-2 flex-center sm:mt-0"
+            href={`mailto:${import.meta.env.VITE_EMAIL_CONTACT}`}
+          >
             Contactez-nous
-          </button>
+          </a>
         </div>
       )}
 
