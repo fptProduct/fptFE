@@ -70,6 +70,10 @@ export type ContactType = {
   phoneNumber?: string;
   email?: string;
 };
+
+const LOGO_DEFAULT =
+  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2025/11/68f1d1ee26ee06b7b35b0e98-176224187485544vy1d.png";
+
 const CreateGlowave = () => {
   const handleError = useHandleError();
   const { setGlowaves } = useMembershipStore();
@@ -129,7 +133,7 @@ const CreateGlowave = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const [activeTab, setActiveTab] = useState<TabType>("profil");
-  const [previewPwa, setPreviewPwa] = useState<string | null>(null);
+  const [previewPwa, setPreviewPwa] = useState(LOGO_DEFAULT);
   const [preview, setPreview] = useState<string | undefined>(undefined);
   const [formValues, setFormValues] = useState<{ name: string; bio?: string }>({
     name: "",
@@ -198,7 +202,7 @@ const CreateGlowave = () => {
             setSelectedIconColor(
               glowaveData.config.logoColor || selectedIconColor,
             );
-            setPreviewPwa(glowaveData.config.logo || null);
+            setPreviewPwa(glowaveData.config.logo);
           }
 
           // social networks
@@ -288,7 +292,7 @@ const CreateGlowave = () => {
               glowaveTemplatesData.config.value.logoColor.value ||
                 selectedIconColor,
             );
-            setPreviewPwa(glowaveTemplatesData.config.value.logo.value || null);
+            setPreviewPwa(glowaveTemplatesData.config.value.logo.value);
           }
 
           // social networks
@@ -390,7 +394,7 @@ const CreateGlowave = () => {
               glowaveTemplatesData.config.value.logoColor.value ||
                 selectedIconColor,
             );
-            setPreviewPwa(glowaveTemplatesData.config.value.logo.value || null);
+            setPreviewPwa(glowaveTemplatesData.config.value.logo.value);
           }
 
           // social networks
