@@ -31,6 +31,9 @@ import {
   cardPVCPreviewModelSchema,
 } from "./validate-form-card-pvc-preview";
 
+const FRONT_CARD_DEFAULT =
+  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2025/11/68f1d1ee26ee06b7b35b0e98-1762228421654ro3xz8.png";
+
 const CardPVCPreview = () => {
   const [quantity, setQuantity] = useState(1);
   const [formValues, setFormValues] = useState({
@@ -97,7 +100,12 @@ const CardPVCPreview = () => {
     let cardImage = "";
     const formData = getValues();
 
-    if (!currentProduct || !selectedGloWave) return;
+    if (!currentProduct) return;
+
+    if (!selectedGloWave) {
+      toast.error("Veuillez choisir une GloWave");
+      return;
+    }
 
     const uri = await cardRef.current?.handleExport();
     if (uri) {
@@ -113,12 +121,13 @@ const CardPVCPreview = () => {
     }
 
     const payload: CartRequest = {
-      glowave: selectedGloWave,
+      glowave: selectedGloWave || "",
       product: currentProduct._id,
       title: formData.name,
       subTitle: formData.subtitle,
       quantity: quantity,
-      cardImage: cardImage,
+      frontCard: FRONT_CARD_DEFAULT,
+      backCard: cardImage,
     };
 
     try {

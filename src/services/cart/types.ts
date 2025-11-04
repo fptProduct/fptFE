@@ -16,7 +16,8 @@ export type CartRequest = {
   title: string;
   subTitle: string;
   quantity: number;
-  cardImage: string;
+  frontCard: string;
+  backCard: string;
 };
 
 export type CartItem = {
