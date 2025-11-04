@@ -32,7 +32,7 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
     const qrRef = useRef<any>(null);
     const [qrSrc, setQrSrc] = useState("");
 
-    const [bgImage] = useImage("/assets/card-image.png");
+    const [bgImage] = useImage("/assets/card-back-image.png");
 
     const [qrImage] = useImage(qrSrc);
 
