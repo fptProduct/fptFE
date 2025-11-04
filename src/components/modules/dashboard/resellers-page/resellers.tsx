@@ -198,7 +198,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
+        <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
             <div
               className="block cursor-pointer md:hidden"
@@ -291,8 +291,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
 
       <div
         className={cn(
-          "mt-[130px] bg-blackViolet md:mt-[58px] lg:pb-0",
-          data.length === 20 && "pb-14",
+          "mb-[65px] mt-[130px] bg-blackViolet md:mt-[58px] lg:mb-0",
         )}
       >
         <TableData

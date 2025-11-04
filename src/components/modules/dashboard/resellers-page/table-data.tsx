@@ -170,7 +170,7 @@ const TableData = ({
       </Table>
 
       {/* Pagination */}
-      <div className="sticky bottom-[63px] flex h-[47px] w-full items-center justify-between border-t bg-blackViolet px-4 py-2 lg:bottom-0">
+      <div className="sticky bottom-0 flex h-[47px] w-full items-center justify-between border-t bg-blackViolet px-4 py-2">
         <div className="hidden flex-1 sm:block"></div>
         {data.length > 0 && (
           <Pagination

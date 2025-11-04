@@ -380,7 +380,7 @@ const Commission = () => {
   }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
 
   return (
-    <div className="bg-black">
+    <div className="bg-black pb-[0.5px] md:pb-0">
       <div
         className={cn(
           "fixed left-0 right-0 top-[144px] z-30 md:top-[72px]",
@@ -389,7 +389,7 @@ const Commission = () => {
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
+        <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
             <div
               className="block cursor-pointer md:hidden"
@@ -495,8 +495,7 @@ const Commission = () => {
 
       <div
         className={cn(
-          "mt-[130px] bg-blackViolet md:mt-[58px] lg:pb-0",
-          data.length === 20 && "pb-14",
+          "mb-[64px] mt-[130px] bg-blackViolet md:mt-[58px] lg:mb-0",
         )}
       >
         <TransactionTableData
