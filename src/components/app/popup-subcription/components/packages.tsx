@@ -73,7 +73,7 @@ const Packages = ({
             {title}
           </h3>
           {badge && (
-            <div className="flex items-center gap-[2px] rounded-full border-2 border-lightPurple bg-shadowPurple px-2 py-[6px] text-sm font-normal">
+            <div className="background-purple flex items-center gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal">
               <img src="/assets/check-percent-icon.svg" alt="percent-icon" />
               <span className="gradient-text text-sm font-medium">{badge}</span>
             </div>
@@ -151,7 +151,7 @@ const Packages = ({
         {features.map((feature, index) => (
           <div key={index} className="flex items-center gap-3">
             <img src="/assets/check-icon.svg" alt="check-icon" />
-            <span className="text-sm font-medium leading-[120%] tracking-[-4.5%] text-white">
+            <span className="text-sm font-medium leading-[120%] tracking-[-4.5%] text-paleLavender">
               {feature}
             </span>
           </div>

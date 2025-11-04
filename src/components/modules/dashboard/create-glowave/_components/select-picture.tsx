@@ -194,6 +194,9 @@ const SelectPicture = ({
   const handleClear = () => {
     setTempSelection(null);
     setPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     onClear();
   };
 

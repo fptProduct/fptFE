@@ -7,6 +7,7 @@ import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { cn } from "@/lib/utils";
+import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
@@ -42,7 +43,7 @@ const PreviewLayout = ({
   id,
   onClose,
 }: PreviewLayoutProps) => {
-  const { textMain, textSecondary, btnBg, btnLightBg, borderDark } =
+  const { textMain, textLight, btnBg, avatarBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
 
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
@@ -56,7 +57,7 @@ const PreviewLayout = ({
       style={{ backgroundColor }}
     >
       {/* Header */}
-      <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 bg-black px-[15px] py-5">
+      <div className="flex flex-shrink-0 items-center justify-between border-b bg-black px-[15px] py-5">
         <p className="flex items-center gap-2 text-sm font-medium">
           <img src={Logo} alt="logo" className="size-[18px]" />
           Voici votre GloWave.
@@ -68,24 +69,21 @@ const PreviewLayout = ({
       </div>
 
       {/* Content */}
-      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto px-3 py-6 pb-24 scrollbar-hide">
+      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto px-3 py-[28px] pb-24 scrollbar-hide">
         <div
-          className={cn(
-            "flex w-full items-center justify-between px-4",
-            textMain,
-          )}
+          className={cn("flex w-full items-start justify-between", textMain)}
         >
           <div className="relative">
             <button
               className={cn(
-                "rounded-full border p-2",
+                "h-6 w-6 rounded-full border flex-center",
                 btnBg,
                 borderDark,
                 isNotificationPreview && "pointer-events-none cursor-default",
               )}
               onClick={() => setIsNotificationPreview(true)}
             >
-              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={12} />
             </button>
 
             <div className="absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white">
@@ -100,12 +98,75 @@ const PreviewLayout = ({
               </div>
             )}
           </div>
+          {/* App Icon */}
+          <div className="flex flex-col items-center">
+            <div
+              className={cn(
+                "flex size-20 items-center justify-center rounded-full",
+                textLight,
+                avatarBg,
+              )}
+            >
+              {preview ? (
+                <img
+                  src={preview}
+                  alt="appIcon"
+                  className="size-full rounded-full object-cover"
+                />
+              ) : (
+                <SvgIcon
+                  url={Picture}
+                  width="32px"
+                  height="32px"
+                  alt="appIcon"
+                  className="size-8"
+                />
+              )}
+            </div>
+
+            {/* App Title */}
+            <h2
+              className={cn("mt-3 text-center text-lg font-semibold", textMain)}
+            >
+              {name || "Votre titre de l'application"}
+            </h2>
+            <p className={cn("text-sm font-medium", textLight)}>
+              {bio || "Votre bio ici..."}
+            </p>
+
+            {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
+              <div
+                className={cn(
+                  "mt-4 flex items-center gap-2 text-sm",
+                  textLight,
+                )}
+              >
+                {selectedSocialNetworks.slice(0, 5).map((item) => (
+                  <SvgIcon
+                    key={item.name}
+                    url={item.image}
+                    alt={item.name}
+                    className="size-5 cursor-not-allowed"
+                  />
+                ))}
+                {selectedSocialNetworks.length > 5 && (
+                  <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
+                    ...
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
           <div className="relative">
             <button
-              className={cn("rounded-full border p-2", btnBg, borderDark)}
+              className={cn(
+                "h-6 w-6 rounded-full border flex-center",
+                btnBg,
+                borderDark,
+              )}
               onClick={() => setIsQrPopup(true)}
             >
-              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={12} />
             </button>
             {isQrPopup && (
               <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-max w-[276px] rounded-2xl">
@@ -119,55 +180,9 @@ const PreviewLayout = ({
             )}
           </div>
         </div>
-        {/* App Icon */}
-        <div className="flex flex-col items-center">
-          <div
-            className={cn(
-              "flex size-16 items-center justify-center rounded-full",
-              btnBg,
-            )}
-          >
-            {preview ? (
-              <img
-                src={preview}
-                alt="appIcon"
-                className="size-full rounded-full object-cover"
-              />
-            ) : (
-              <img src={Picture} alt="appIcon" className="size-8" />
-            )}
-          </div>
-
-          {/* App Title */}
-          <h2 className={cn("mt-4 text-center text-xl font-medium", textMain)}>
-            {name}
-          </h2>
-          <p className={cn("text-sm", textSecondary)}>{bio}</p>
-
-          {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
-            <div
-              className={cn("mt-2 flex items-center gap-2 text-sm", textMain)}
-            >
-              {selectedSocialNetworks.slice(0, 5).map((item) => (
-                <img
-                  alt={item.name}
-                  key={item.name}
-                  src={item.image}
-                  // alt={item.name}
-                  className="size-5 cursor-not-allowed"
-                />
-              ))}
-              {selectedSocialNetworks.length > 5 && (
-                <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
-                  ...
-                </span>
-              )}
-            </div>
-          )}
-        </div>
 
         {/* Action Buttons */}
-        <div className="mt-8 flex w-full flex-col space-y-3">
+        <div className="mt-6 flex w-full flex-col space-y-3">
           <button
             className={cn(
               "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
@@ -198,7 +213,7 @@ const PreviewLayout = ({
               textMain,
             )}
           >
-            <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
+            <AppIcon src="/assets/bell-icon.svg#id" width={20} height={20} />
             <p className={cn("text-sm font-medium", textMain)}>
               Activer les notifications
             </p>

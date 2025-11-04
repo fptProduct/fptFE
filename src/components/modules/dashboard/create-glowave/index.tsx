@@ -1239,7 +1239,7 @@ const CreateGlowave = () => {
         }}
         onConfirm={() => {
           setShowConfirmPopup(false);
-          navigate(RouteNames.Dumb);
+          navigate(RouteNames.Shop);
         }}
       />
       {showPreview && (
