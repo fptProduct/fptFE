@@ -242,7 +242,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     } else {
       setTotalNotification(0);
     }
-  }, [user]);
+  }, []);
 
   return (
     <div

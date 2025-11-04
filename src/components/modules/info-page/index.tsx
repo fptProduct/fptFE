@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
@@ -274,7 +273,6 @@ const InfoPage = () => {
     if (isMobileOrTabletSafari()) {
       try {
         await GlowaveActions.OnInstallation(id as string);
-        toast.success("Installation ios + 1");
       } catch (error) {
         handleError(error);
       }
@@ -430,7 +428,7 @@ const InfoPage = () => {
               <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-max w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsPopupOpen(false)}
-                  className="h-full w-full !bg-transparent"
+                  className="h-max w-full !bg-transparent"
                   id={basicInfo._id}
                 />
               </div>
