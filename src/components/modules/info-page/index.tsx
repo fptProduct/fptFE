@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
@@ -274,7 +273,6 @@ const InfoPage = () => {
     if (isMobileOrTabletSafari()) {
       try {
         await GlowaveActions.OnInstallation(id as string);
-        toast.success("Installation ios + 1");
       } catch (error) {
         handleError(error);
       }
