@@ -24,6 +24,7 @@ const BillingPage = () => {
   const {
     totalGlowave,
     pricing,
+    amount,
     expiredAt,
     getPlanDisplayName,
     getPaymentPeriod,
@@ -75,7 +76,7 @@ const BillingPage = () => {
               </p>
 
               <p>
-                {totalGlowave} GloWave : {pricing ? `${pricing}€` : "Gratuit"}
+                {totalGlowave} GloWave : {amount ? `${amount}€` : "Gratuit"}
               </p>
             </div>
           </div>

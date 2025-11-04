@@ -276,7 +276,7 @@ const SubscriptionPricing = ({
       {user?.isMembership && (
         <div className="pb-16 flex-center lg:pb-0">
           <button
-            className={`my-6 rounded-xl border bg-crimsonRed px-[20px] py-2 text-sm font-medium text-blackViolet ${
+            className={`my-6 rounded-xl bg-maroonRed px-[20px] py-2 text-sm font-medium text-blackViolet transition-colors duration-300 ease-in-out hover:bg-crimsonRed ${
               isCancelling ? "cursor-not-allowed opacity-50" : ""
             }`}
             onClick={handleCancelMembership}
@@ -305,7 +305,7 @@ const SubscriptionPricing = ({
           </div>
 
           <div id="benefitPackages" className="">
-            <TableBenefitPackages />
+            <TableBenefitPackages onSelectPlan={handleSelectPlan} />
           </div>
         </>
       )}

@@ -209,16 +209,6 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
   };
 
   useEffect(() => {
-    if (!user.adminRole) {
-      fetchMembership();
-    }
-
-    if (user) {
-      setTotalNotification(user.notificationUnreadCount);
-    } else {
-      setTotalNotification(0);
-    }
-
     const token = AppActions.getAccessToken();
 
     const socket = getSocket();
@@ -237,6 +227,22 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       socket.off("unread_notification", handleNotification);
     };
   }, []);
+
+  // Fetch membership when location changes to dashboard
+  useEffect(() => {
+    if (!user.adminRole && location.pathname === RouteNames.DashBoard) {
+      fetchMembership();
+    }
+  }, [location.pathname, user.adminRole, fetchMembership]);
+
+  // Set notification count on mount
+  useEffect(() => {
+    if (user) {
+      setTotalNotification(user.notificationUnreadCount);
+    } else {
+      setTotalNotification(0);
+    }
+  }, [user]);
 
   return (
     <div

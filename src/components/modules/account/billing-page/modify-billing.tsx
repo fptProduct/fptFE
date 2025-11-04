@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
+import SubscriptionCheckoutPopup from "@/components/app/popup-subcription/components/subscription-checkout-popup";
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
 import { DeliveryAddress } from "@/services/user/types";
 
@@ -15,9 +18,12 @@ import CardBilling from "./card-billing";
 
 const ModifyBilling = () => {
   const handleError = useHandleError();
+  const navigate = useNavigate();
 
   const [isOpenAddAddressPopup, setIsOpenAddAddressPopup] = useState(false);
   const [idAddess, setIdAddess] = useState("");
+  const [isOpenPaymentPopup, setIsOpenPaymentPopup] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   const [listDeliveryAddress, setListDeliveryAddress] = useState<
     DeliveryAddress[]
@@ -47,6 +53,7 @@ const ModifyBilling = () => {
           title="Mode de paiement"
           desc="Changez votre mode de paiement"
           icon="/assets/wallet-icon.svg#id"
+          onClick={() => setIsOpenPaymentPopup(true)}
         />
         <CardBilling
           title="Information de facturation"
@@ -58,6 +65,7 @@ const ModifyBilling = () => {
           desc="Voir les factures"
           icon="/assets/sheet-icon.svg#id"
           type="see"
+          onClick={() => navigate(RouteNames.Invoices)}
         />
       </div>
       <div className="mt-[30px] flex items-center justify-between">
@@ -101,6 +109,28 @@ const ModifyBilling = () => {
           id={idAddess}
           fetchDeliveryAddress={fetchDeliveryAddress}
         />
+      </>
+
+      {/* Payment popup */}
+      <>
+        <Overlay
+          isOpen={isOpenPaymentPopup}
+          onClose={() => setIsOpenPaymentPopup(false)}
+        />
+        {isProcessingPayment && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+            <Loading />
+          </div>
+        )}
+        {isOpenPaymentPopup && (
+          <div className="fixed left-1/2 top-1/2 z-40 w-full max-w-[520px] -translate-x-1/2 -translate-y-1/2 px-4">
+            <SubscriptionCheckoutPopup
+              onSuccess={() => setIsOpenPaymentPopup(false)}
+              onNavigateBack={() => setIsOpenPaymentPopup(false)}
+              onLoadingChange={setIsProcessingPayment}
+            />
+          </div>
+        )}
       </>
     </div>
   );

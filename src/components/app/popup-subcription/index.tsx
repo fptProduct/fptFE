@@ -10,8 +10,10 @@ import SubscriptionPricing, {
 import { Loading } from "@/components/common/loading";
 
 import useHandleError from "@/hooks/use-handle-error";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
 import { MembershipActions } from "@/services/membership/actions";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 interface PopupSubscriptionProps {
@@ -40,7 +42,9 @@ const PopupSubscription = ({
   const [isLoadingTrial, setIsLoadingTrial] = useState(false);
   const navigate = useNavigate();
   const { user } = useUserStores();
+  const { fetchMembership } = useMembershipStore();
   const handleError = useHandleError();
+  useLockScroll(check);
 
   const getMonthlyDisplayed = (plan: PlanType, tab: TabType) => {
     if (plan === "free") return 0;
@@ -61,7 +65,9 @@ const PopupSubscription = ({
 
     try {
       await MembershipActions.RegisterTrial();
+      await fetchMembership();
       toast.success("Essai gratuit activé avec succès!");
+      navigate(RouteNames.DashBoard);
       onComplete?.();
     } catch (err: any) {
       handleError(err);
@@ -108,7 +114,8 @@ const PopupSubscription = ({
                 : "Prélèvement annuel de 89,50€"
               : undefined
           }
-          onSuccess={() => {
+          onSuccess={async () => {
+            await fetchMembership();
             navigate(RouteNames.DashBoard);
             onComplete?.();
             onExitCheckout?.();
