@@ -428,7 +428,7 @@ const InfoPage = () => {
               <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-max w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsPopupOpen(false)}
-                  className="h-full w-full !bg-transparent"
+                  className="h-max w-full !bg-transparent"
                   id={basicInfo._id}
                 />
               </div>

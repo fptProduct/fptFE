@@ -26,7 +26,7 @@ const ContactPopup = ({ onClose, contactData }: ContactPopupProps) => {
   return (
     <div
       ref={contactRef}
-      className="background-calendar filter-blur mx-auto h-full w-full max-w-sm overflow-y-auto rounded-2xl p-3 scrollbar-hide sm:max-w-md"
+      className="background-calendar filter-blur mx-auto h-max w-full max-w-sm overflow-y-auto rounded-2xl p-3 scrollbar-hide sm:max-w-md"
     >
       <div className={cn("flex items-center justify-between")}>
         <p className="text-base font-medium text-white">

@@ -238,6 +238,22 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     };
   }, []);
 
+  // Fetch membership when location changes to dashboard
+  useEffect(() => {
+    if (!user.adminRole && location.pathname === RouteNames.DashBoard) {
+      fetchMembership();
+    }
+  }, [location.pathname, user.adminRole, fetchMembership]);
+
+  // Set notification count on mount
+  useEffect(() => {
+    if (user) {
+      setTotalNotification(user.notificationUnreadCount);
+    } else {
+      setTotalNotification(0);
+    }
+  }, []);
+
   return (
     <div
       className={cn(
