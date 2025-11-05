@@ -62,7 +62,7 @@ const ManageNotificationsPage = () => {
   }, []);
 
   return (
-    <div className="mx-auto mt-8 max-w-[560px]">
+    <div className="mx-auto my-8 max-w-[560px]">
       <h4 className="text-xl font-semibold">Notifications</h4>
       <p className="text-sm font-medium text-lavenderGray">
         Gérez la manière dont vous serez notifié

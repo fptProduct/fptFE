@@ -30,6 +30,7 @@ interface IphoneLayoutProps {
     name: string;
     url: string;
     image: string;
+    position?: number;
   }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
@@ -268,28 +269,29 @@ const IphoneLayout = ({
             {/* widgets */}
             {widgets && widgets.length > 0 && (
               <div className="mt-4 flex w-full flex-col gap-2">
-                {widgets.map((widget, id) => (
-                  <div
-                    key={id}
-                    className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center text-white"
-                    style={{
-                      backgroundColor: widgetBackgroundColor,
-                      color: widgetTextColor,
-                    }}
-                  >
-                    <SvgIcon
-                      key={widget.name}
-                      url={widget.image}
-                      alt={widget.name}
-                      width="24"
-                      height="24"
-                      className="absolute left-4 top-1/2 size-5 -translate-y-1/2 cursor-not-allowed"
-                    />
-                    <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
-                      {widget.name}
-                    </span>
-                  </div>
-                ))}
+                {[...widgets]
+                  .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+                  .map((widget, index) => (
+                    <div
+                      key={`${widget.name}-${widget.url}-${index}`}
+                      className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center text-white"
+                      style={{
+                        backgroundColor: widgetBackgroundColor,
+                        color: widgetTextColor,
+                      }}
+                    >
+                      <SvgIcon
+                        url={widget.image}
+                        alt={widget.name}
+                        width="24"
+                        height="24"
+                        className="absolute left-4 top-1/2 size-5 -translate-y-1/2 cursor-not-allowed"
+                      />
+                      <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
+                        {widget.name}
+                      </span>
+                    </div>
+                  ))}
               </div>
             )}
           </div>

@@ -40,6 +40,7 @@ interface WidgetProps {
     url: string;
     image: string;
     _id: string | undefined;
+    position?: number;
   }>;
   setSavedWidgets: React.Dispatch<
     React.SetStateAction<
@@ -49,6 +50,7 @@ interface WidgetProps {
         url: string;
         image: string;
         _id: string | undefined;
+        position?: number;
       }>
     >
   >;
@@ -182,7 +184,10 @@ const WidgetPage = ({
     image: string;
     _id: string | undefined;
   }) => {
-    setSavedWidgets((prev) => [...prev, widget]);
+    setSavedWidgets((prev) => {
+      const newPosition = prev.length;
+      return [...prev, { ...widget, position: newPosition }];
+    });
   };
 
   const handleWidgetDeleted = (index: number) => {
@@ -230,9 +235,17 @@ const WidgetPage = ({
     const { active, over } = event;
     if (active && over && active.id !== over.id) {
       setSavedWidgets((items) => {
-        const oldIndex = items.findIndex((_, i) => i === active.id);
-        const newIndex = items.findIndex((_, i) => i === over.id);
-        return arrayMove(items, oldIndex, newIndex);
+        const sorted = [...items].sort(
+          (a, b) => (a.position ?? 0) - (b.position ?? 0),
+        );
+        const oldIndex = sorted.findIndex((_, i) => i === active.id);
+        const newIndex = sorted.findIndex((_, i) => i === over.id);
+        const moved = arrayMove(sorted, oldIndex, newIndex);
+        // Update position sau khi move
+        return moved.map((item, idx) => ({
+          ...item,
+          position: idx,
+        }));
       });
     }
   };
@@ -508,26 +521,31 @@ const WidgetPage = ({
               strategy={verticalListSortingStrategy}
             >
               <div className="mb-16 mt-6 space-y-4 sm:mb-0">
-                {widgets.map((widget, index) => (
-                  <SortableWidgetCard
-                    key={index}
-                    id={index}
-                    widget={{
-                      icon: widget.icon,
-                      name: widget.name,
-                      url: widget.url,
-                      image: widget.image,
-                      _id: widget._id,
-                    }}
-                    onDelete={() =>
-                      !isFieldDisabled("widgets") && handleWidgetDeleted(index)
-                    }
-                    onEdit={
-                      isFieldDisabled("widgets") ? undefined : handleWidgetEdit
-                    }
-                    disabled={isFieldDisabled("widgets")}
-                  />
-                ))}
+                {[...widgets]
+                  .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+                  .map((widget, index) => (
+                    <SortableWidgetCard
+                      key={index}
+                      id={index}
+                      widget={{
+                        icon: widget.icon,
+                        name: widget.name,
+                        url: widget.url,
+                        image: widget.image,
+                        _id: widget._id,
+                      }}
+                      onDelete={() =>
+                        !isFieldDisabled("widgets") &&
+                        handleWidgetDeleted(index)
+                      }
+                      onEdit={
+                        isFieldDisabled("widgets")
+                          ? undefined
+                          : handleWidgetEdit
+                      }
+                      disabled={isFieldDisabled("widgets")}
+                    />
+                  ))}
               </div>
             </SortableContext>
           </DndContext>

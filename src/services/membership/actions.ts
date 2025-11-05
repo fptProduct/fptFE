@@ -69,12 +69,9 @@ export const MembershipActions = {
   },
 
   // Get payment method
-  GetPaymentMethod: async (params?: {
-    paymentMethodType?: "card" | "sepa_debit";
-  }) => {
+  GetPaymentMethod: async () => {
     const res = await axios.get<GetPaymentMethodResponse>(
       MembershipEndPoints.GetPaymentMethod,
-      { params: { type: params?.paymentMethodType } },
     );
     return res.data;
   },

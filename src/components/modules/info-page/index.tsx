@@ -538,27 +538,29 @@ const InfoPage = () => {
         {/* widgets */}
         {widgets && widgets.length > 0 && (
           <div className="mt-4 flex w-full flex-col gap-2">
-            {widgets.map((widget, idx) => (
-              <a
-                href={widget.value}
-                target="_blank"
-                key={idx}
-                className="relative rounded-xl px-4 py-3 text-center text-white"
-                style={{
-                  backgroundColor: selectedWidgetBgColor,
-                  color: selectedIconColor,
-                }}
-                onClick={() => onClickWidget(widget._id)}
-              >
-                <SvgIcon
-                  url={widget.icon.image}
-                  width="20"
-                  height="20"
-                  className="absolute left-4 top-1/2 -translate-y-1/2"
-                />
-                <span className="flex-1 text-sm">{widget.name}</span>
-              </a>
-            ))}
+            {[...widgets]
+              .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+              .map((widget, idx) => (
+                <a
+                  href={widget.value}
+                  target="_blank"
+                  key={idx}
+                  className="relative rounded-xl px-4 py-3 text-center text-white"
+                  style={{
+                    backgroundColor: selectedWidgetBgColor,
+                    color: selectedIconColor,
+                  }}
+                  onClick={() => onClickWidget(widget._id)}
+                >
+                  <SvgIcon
+                    url={widget.icon.image}
+                    width="20"
+                    height="20"
+                    className="absolute left-4 top-1/2 -translate-y-1/2"
+                  />
+                  <span className="flex-1 text-sm">{widget.name}</span>
+                </a>
+              ))}
           </div>
         )}
       </div>
