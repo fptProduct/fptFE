@@ -87,7 +87,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
   return (
     <div
       className={cn(
-        "input-border fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r bg-almostTransparentWhite p-3",
+        "input-border fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r bg-[#140e1a] p-3",
         className,
       )}
     >

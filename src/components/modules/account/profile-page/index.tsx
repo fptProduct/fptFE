@@ -96,7 +96,7 @@ const ProfilePage = () => {
       </div>
 
       <div
-        className="ml-auto mt-[60px] h-[38px] w-[193px] rounded-xl bg-crimsonRed flex-center"
+        className="ml-auto mt-[60px] h-[38px] w-[193px] cursor-pointer rounded-xl bg-maroonRed transition-colors duration-300 ease-in-out flex-center hover:bg-crimsonRed"
         onClick={() => setIsOpenDelete(true)}
       >
         <span className="text-base font-normal text-blackViolet">

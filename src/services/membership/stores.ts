@@ -9,6 +9,7 @@ interface MembershipStore {
   stripePriceId: PriceId | null;
   paymentType: "MONTHLY" | "YEARLY" | null;
   pricing: number | null;
+  amount: number | null;
   expiredAt: string | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
@@ -47,6 +48,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   stripePriceId: null,
   paymentType: null,
   pricing: null,
+  amount: null,
   expiredAt: null,
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
@@ -61,6 +63,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
           res.payload.stripePriceId || res.payload.subscriptionPriceId,
         paymentType: res.payload.paymentType,
         pricing: res.payload.pricing,
+        amount: res.payload.amount,
         expiredAt: res.payload.expiredAt,
       });
     } catch (error) {
