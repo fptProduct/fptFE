@@ -142,6 +142,7 @@ const SubscriptionPricing = ({
       </p>
       {/* button navigate */}
       <div
+        id="packagesSection"
         className={cn(
           "mx-auto flex h-[42px] w-[295px] items-center gap-1 rounded-full border-2 border-lightGray p-1",
           !user?.isMembership ? "mb-[42px] xl:mb-[85px]" : "mb-[42px]",
@@ -308,7 +309,7 @@ const SubscriptionPricing = ({
           </div>
 
           <div id="benefitPackages" className="">
-            <TableBenefitPackages onSelectPlan={handleSelectPlan} />
+            <TableBenefitPackages />
           </div>
         </>
       )}

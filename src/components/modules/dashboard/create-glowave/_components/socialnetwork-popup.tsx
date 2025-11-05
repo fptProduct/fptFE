@@ -56,7 +56,7 @@ const SocialNetworkPopup = ({
   return (
     <>
       <Overlay isOpen={isOpen} onClose={() => onClose?.()} />
-      <div className="fixed left-1/2 top-1/2 z-50 w-[400px] -translate-x-1/2 -translate-y-1/2">
+      <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2">
         {/* Popup Content */}
         <div className="relative w-full rounded-xl bg-darkGrape/50 p-6 backdrop-blur-md">
           {/* Header */}
