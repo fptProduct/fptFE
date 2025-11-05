@@ -180,9 +180,10 @@ const FOOTER_MENU_ITEMS = [
 
 interface SideBarProps {
   isCollapsed: boolean;
+  className?: string;
 }
 // Navigation links based on user role
-const SideBar = ({ isCollapsed }: SideBarProps) => {
+const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   const location = useLocation();
   const user = useUserStores((state) => state.user!);
   const { totalGlowave, fetchMembership, getPlanDisplayName } =
@@ -230,10 +231,10 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
 
   // Fetch membership when location changes to dashboard
   useEffect(() => {
-    if (!user.adminRole && location.pathname === RouteNames.DashBoard) {
+    if (!user.adminRole) {
       fetchMembership();
     }
-  }, [location.pathname, user.adminRole, fetchMembership]);
+  }, [user.adminRole, fetchMembership]);
 
   // Set notification count on mount
   useEffect(() => {
@@ -248,6 +249,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     <div
       className={cn(
         "pagination-background fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
+        className,
         isCollapsed
           ? "w-[var-(--sidebar-collapsed-width)]"
           : "w-[var(--sidebar-full-width)]",
@@ -265,7 +267,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
             className="size-[18px] transition-transform duration-200"
           />
           {!isCollapsed && (
-            <div className="flex items-center gap-[5px]">
+            <div className="flex flex-1 items-center justify-between">
               <span className="line-clamp-1 flex-1 break-all text-sm text-white">
                 {user.email}
               </span>

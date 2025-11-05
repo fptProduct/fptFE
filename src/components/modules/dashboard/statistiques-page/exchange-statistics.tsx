@@ -26,7 +26,7 @@ const ExchangeStatistics = () => {
     suffix: "échanges",
     type: "number",
     change: 0,
-    changeType: "positive",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });
