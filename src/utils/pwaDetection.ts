@@ -26,8 +26,6 @@ export function isPWAInstalled(): boolean {
 }
 
 let deferredPrompt: any;
-let userAcceptedInstall = false;
-let installStartTime = 0;
 
 export function setupPWAInstallPrompt() {
   window.addEventListener("beforeinstallprompt", (e) => {
@@ -40,22 +38,7 @@ export function setupPWAInstallPrompt() {
 
   window.addEventListener("appinstalled", () => {
     console.log("PWA installed successfully");
-    if (userAcceptedInstall) {
-      const timeSinceInstallStart = Date.now() - installStartTime;
-      console.log(`Time since install start: ${timeSinceInstallStart}ms`);
-
-      if (timeSinceInstallStart >= 2000) {
-        alert("PWA installed successfully!");
-        userAcceptedInstall = false; // Reset flag
-      } else {
-        setTimeout(() => {
-          alert("PWA installed successfully!");
-          userAcceptedInstall = false; // Reset flag
-        }, 4000 - timeSinceInstallStart);
-      }
-    }
     deferredPrompt = null;
-
     window.dispatchEvent(new CustomEvent("pwa-installed"));
   });
 }
@@ -69,8 +52,6 @@ export function showPWAInstallPrompt(): Promise<boolean> {
       deferredPrompt.userChoice.then((choiceResult: any) => {
         if (choiceResult.outcome === "accepted") {
           console.log("User accepted PWA install");
-          userAcceptedInstall = true;
-          installStartTime = Date.now();
           resolve(true);
         } else {
           console.log("User dismissed PWA install");
@@ -126,11 +107,6 @@ export function isServiceWorkerActive(): boolean {
   }
 
   return "serviceWorker" in navigator;
-}
-
-export function setUserAcceptedInstall() {
-  userAcceptedInstall = true;
-  installStartTime = Date.now();
 }
 
 export { deferredPrompt };
