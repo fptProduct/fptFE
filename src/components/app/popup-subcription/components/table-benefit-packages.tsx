@@ -2,17 +2,20 @@ import CommonButton from "@/components/common/button";
 
 import { basicData, freeData, premiumData } from "./package-data";
 
-interface TableBenefitPackagesProps {
-  onSelectPlan?: (plan: "free" | "basic" | "premium") => void;
-}
-
-const TableBenefitPackages = ({ onSelectPlan }: TableBenefitPackagesProps) => {
+const TableBenefitPackages = () => {
   type IconType = "check" | "whiteCheck" | "cancel";
 
   const iconMap: Record<IconType, string> = {
     check: "/assets/check-icon.svg",
     whiteCheck: "/assets/check-white-icon.svg",
     cancel: "/assets/cancel-icon.svg",
+  };
+
+  const scrollToPackages = () => {
+    const element = document.getElementById("packagesSection");
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
   return (
     <>
@@ -56,8 +59,8 @@ const TableBenefitPackages = ({ onSelectPlan }: TableBenefitPackagesProps) => {
             ))}
             <div className="flex-center">
               <button
+                onClick={scrollToPackages}
                 className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
-                onClick={() => onSelectPlan?.("free")}
               >
                 Essai gratuit
               </button>
@@ -101,7 +104,10 @@ const TableBenefitPackages = ({ onSelectPlan }: TableBenefitPackagesProps) => {
             ))}
 
             <div className="flex-center">
-              <button className="background-iphone card-border-8 m-6 w-full rounded-xl p-2">
+              <button
+                onClick={scrollToPackages}
+                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
+              >
                 Commencer
               </button>
             </div>
@@ -139,7 +145,11 @@ const TableBenefitPackages = ({ onSelectPlan }: TableBenefitPackagesProps) => {
               ))}
 
               <div className="flex-center">
-                <CommonButton className="m-6 w-full py-1" variant="primary">
+                <CommonButton
+                  onClick={scrollToPackages}
+                  className="m-6 w-full py-1"
+                  variant="primary"
+                >
                   Commencer
                 </CommonButton>
               </div>

@@ -37,6 +37,9 @@ interface PersonalWidgetPdfProps {
     image: string;
     _id: string | undefined;
   }) => void;
+
+  onDelete?: (index: number) => void;
+  deleteIndex?: number;
 }
 
 const PersonalWidgetPdf = ({
@@ -48,6 +51,8 @@ const PersonalWidgetPdf = ({
   onBackToCard,
   onWidgetAdded,
   onUpdate,
+  onDelete,
+  deleteIndex,
 }: PersonalWidgetPdfProps) => {
   const { control, handleSubmit } = useForm({
     defaultValues: { title: initialTitle || "" },
@@ -143,6 +148,13 @@ const PersonalWidgetPdf = ({
     }
   };
 
+  const handleDelete = () => {
+    if (onDelete && deleteIndex !== undefined) {
+      onDelete(deleteIndex);
+      onBackToRoot?.();
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div
@@ -228,15 +240,33 @@ const PersonalWidgetPdf = ({
         </div>
 
         {/* button */}
-        <div className="mt-6 flex justify-between gap-4">
-          <CommonButton
-            variant="quaternary"
-            className="flex-1 text-base font-normal"
-            type="button"
-            onClick={handleClearFile}
-          >
-            Effacer
-          </CommonButton>
+        <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row">
+          {mode === "edit" && onDelete && deleteIndex !== undefined ? (
+            // Button Supprimer for edit of profile
+            <CommonButton
+              variant="quaternary"
+              className="flex-1 text-base font-normal"
+              type="button"
+              onClick={handleDelete}
+            >
+              <AppIcon
+                src="/assets/delete-icon.svg#id"
+                width={18}
+                height={18}
+              />
+              <span>Supprimer</span>
+            </CommonButton>
+          ) : (
+            // Button Effacer defaut
+            <CommonButton
+              variant="quaternary"
+              className="flex-1 text-base font-normal"
+              type="button"
+              onClick={handleClearFile}
+            >
+              Effacer
+            </CommonButton>
+          )}
           <CommonButton
             variant="secondary"
             className="flex-1"

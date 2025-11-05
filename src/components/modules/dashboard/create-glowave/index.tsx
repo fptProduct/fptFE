@@ -165,6 +165,7 @@ const CreateGlowave = () => {
       url: string;
       image: string;
       _id: string | undefined;
+      position?: number;
     }[]
   >([]);
 
@@ -226,6 +227,7 @@ const CreateGlowave = () => {
                 url: w.value || "",
                 image: w.icon.image || "",
                 _id: w._id || "",
+                position: w.position,
               })),
             );
           }
@@ -316,6 +318,7 @@ const CreateGlowave = () => {
                 url: w.value || "",
                 image: w.icon.image || "",
                 _id: w._id || "",
+                position: w.position,
               })),
             );
           }
@@ -418,6 +421,7 @@ const CreateGlowave = () => {
                 url: w.value || "",
                 image: w.icon.image || "",
                 _id: w._id || "",
+                position: w.position,
               })),
             );
           }
