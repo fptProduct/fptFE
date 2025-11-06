@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
+import { detectIncognito } from "detect-incognito";
 
 import AppIcon from "@/components/app/app-icon";
 import PwaInstallButton from "@/components/common/pwa-install-button";
@@ -25,6 +27,7 @@ import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
 import { getColorScheme } from "@/utils/colorScheme";
+import { isPWAInstalled } from "@/utils/pwaDetection";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
@@ -219,6 +222,36 @@ const InfoPage = () => {
   };
 
   const onFollowing = async () => {
+    const isSafari = isMobileOrTabletSafari();
+    const isStandalone = isPWAInstalled();
+
+    if (!isSafari && !isStandalone) {
+      try {
+        const result = await detectIncognito();
+        if (result.isPrivate) {
+          toast.error(
+            "Les notifications ne sont pas prises en charge en mode navigation privée. Veuillez utiliser le mode de navigation normal",
+          );
+          return;
+        }
+      } catch (error) {
+        console.warn("detectIncognito check failed:", error);
+      }
+    }
+    if (isSafari && !isStandalone) {
+      toast.error(
+        "Pour recevoir des notifications, veuillez installer l'application",
+      );
+      return;
+    }
+
+    if (!AppActions.getFcmToken()) {
+      toast.error(
+        "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+      );
+      return;
+    }
+
     if (user) {
       try {
         setIsLoadingFollow(true);

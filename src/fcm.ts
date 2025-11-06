@@ -1,9 +1,18 @@
 import { deleteToken, getToken } from "firebase/messaging";
 
+import { isMobileOrTabletSafari } from "./utils/check-ios";
+import { isPWAInstalled } from "./utils/pwaDetection";
 // import { onMessage } from "firebase/messaging";
 import { messaging } from "./firebase";
 
 export async function requestPermission() {
+  const isIOSSafari = isMobileOrTabletSafari();
+  const isStandalone = isPWAInstalled();
+
+  if (isIOSSafari && !isStandalone) {
+    return null;
+  }
+
   const permission = await Notification.requestPermission();
 
   if (permission === "granted") {
@@ -22,6 +31,7 @@ export async function requestPermission() {
     return token;
   } else {
     console.warn("Notification permission not granted.");
+
     return null;
   }
 }
