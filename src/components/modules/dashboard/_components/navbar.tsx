@@ -1,4 +1,5 @@
 import Burger from "@/assets/burger.svg";
+import useCheckAdmin from "@/hooks/use-check-admin";
 import { cn } from "@/lib/utils";
 
 interface NavBarProps {
@@ -15,10 +16,12 @@ const NavBar = ({
   children,
   className,
 }: NavBarProps) => {
+  const isAdminMode = useCheckAdmin();
   return (
     <div
       className={cn(
-        "pagination-background custom-border sticky top-0 z-20 flex h-[72px] items-center gap-[10px] border-b px-3 transition-all duration-200",
+        "pagination-background custom-border sticky z-20 flex h-[72px] items-center gap-[10px] border-b px-3 transition-all duration-200",
+        isAdminMode ? "top-[43px]" : "top-0",
         className,
       )}
     >

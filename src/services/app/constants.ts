@@ -5,6 +5,7 @@ export const AccessToken = AppName + "_access_token";
 export const RefreshToken = AppName + "_refresh_token";
 export const ReferralCode = AppName + "_referral_code";
 export const PrivateToken = AppName + "_private_token";
+export const AdminToken = AppName + "_A_token";
 export const FcmToken = AppName + "_fcm_token";
 export const ReferralCodeQuery = "referralCode";
 

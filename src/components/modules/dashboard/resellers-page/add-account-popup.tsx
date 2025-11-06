@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { useUserStores } from "@/services/user/stores";
+
 import ChooseCreationMode from "./choose-creation-mode";
 import ResellerAccount from "./reseller-account";
 import { TabType } from ".";
@@ -14,14 +16,16 @@ const AddAccountPopup = ({
   setActiveTab,
   onSuccess,
 }: AddAccountPopupProps) => {
+  const user = useUserStores((state) => state.user!);
   const [isChoosingCreationMode, setIsChoosingCreationMode] = useState(false);
+  const [impersonationToken, setImpersonationToken] = useState("");
 
   return (
     <div className="fixed inset-0 z-50 h-screen bg-blackViolet">
       <div className="flex justify-between px-[15px] py-[18px]">
         <div className="flex items-center gap-[10px]">
           <img src="/assets/logo-color.svg#id" alt="" className="size-6" />
-          <p className="text-sm font-medium text-lavenderGray">SuperAdmin</p>
+          <p className="text-sm font-medium text-lavenderGray">{user.email}</p>
         </div>
 
         <button
@@ -36,9 +40,14 @@ const AddAccountPopup = ({
           <ResellerAccount
             setIsChoosingCreationMode={setIsChoosingCreationMode}
             onSuccess={onSuccess}
+            setImpersonationToken={setImpersonationToken}
           />
         ) : (
-          <ChooseCreationMode onClose={onClose} setActiveTab={setActiveTab} />
+          <ChooseCreationMode
+            onClose={onClose}
+            setActiveTab={setActiveTab}
+            impersonationToken={impersonationToken}
+          />
         )}
       </div>
     </div>

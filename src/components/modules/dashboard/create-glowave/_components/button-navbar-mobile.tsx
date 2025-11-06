@@ -3,6 +3,9 @@ import CommonButton from "@/components/common/button";
 import Optione from "@/assets/option.svg";
 import Share from "@/assets/share.svg";
 import View from "@/assets/view.svg";
+import useCheckAdmin from "@/hooks/use-check-admin";
+import { cn } from "@/lib/utils";
+
 interface ButtonNavbarMobileProps {
   setShowPreview: (value: boolean) => void;
   setShowOptionsPopup: (value: boolean) => void;
@@ -14,6 +17,8 @@ const ButtonNavbarMobile = ({
   setShowOptionsPopup,
   setShowQrPopup,
 }: ButtonNavbarMobileProps) => {
+  const isAdminMode = useCheckAdmin();
+
   const navButtons = [
     {
       id: "options",
@@ -41,7 +46,12 @@ const ButtonNavbarMobile = ({
   ];
 
   return (
-    <div className="fixed left-0 right-0 top-[72px] z-40 flex justify-center border-b border-boderSidebar bg-darkButton p-4 md:hidden">
+    <div
+      className={cn(
+        "fixed left-0 right-0 z-40 flex justify-center border-b border-boderSidebar bg-darkButton p-4 md:hidden",
+        isAdminMode ? "top-[115px]" : "top-[72px]",
+      )}
+    >
       <div className="flex w-full gap-4">
         {navButtons.map((button) => (
           <CommonButton

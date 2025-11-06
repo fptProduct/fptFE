@@ -44,7 +44,7 @@ const AudienceStatistics = () => {
     suffix: "vues",
     type: "number",
     change: 0,
-    changeType: "positive",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });
@@ -66,7 +66,7 @@ const AudienceStatistics = () => {
     suffix: "installations",
     type: "number",
     change: 0,
-    changeType: "negative",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });
@@ -77,7 +77,7 @@ const AudienceStatistics = () => {
     suffix: "abonnés",
     type: "number",
     change: 0,
-    changeType: "negative",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });

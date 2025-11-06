@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import Choice from "@/components/app/popup-gen-me/components/choice";
 import TitleCommon from "@/components/common/title";
 
+import { AppActions } from "@/services/app/actions";
 import { RouteNames } from "@/services/app/route-names";
 
 import { TabType } from ".";
@@ -10,13 +11,30 @@ import { TabType } from ".";
 interface ChooseCreationModeProps {
   onClose: () => void;
   setActiveTab: (tab: TabType) => void;
+  impersonationToken: string;
 }
 const ChooseCreationMode = ({
   onClose,
   setActiveTab,
+  impersonationToken,
 }: ChooseCreationModeProps) => {
   const queryParams = new URLSearchParams(location.search);
   const navigate = useNavigate();
+
+  const onChoose = (type: string) => {
+    AppActions.setAdminToken(AppActions.getAccessToken() || "");
+    AppActions.setAccessToken(impersonationToken);
+
+    if (type === "glowave") {
+      window.location.href = "/mes-gloWave/create?mode=glowave";
+      return;
+    }
+
+    if (type === "model") {
+      window.location.href = "/mes-gloWave/create?mode=model";
+      return;
+    }
+  };
 
   return (
     <div className="h-max max-h-full w-[500px] px-5 sm:px-0">
@@ -34,7 +52,7 @@ const ChooseCreationMode = ({
           title="Créer une GloWave"
           desc="Créez votre GloWave à partir de zéro."
           onClick={() => {
-            // TODO
+            onChoose("glowave");
           }}
         />
         <Choice
@@ -42,7 +60,7 @@ const ChooseCreationMode = ({
           title="Créer un modèle"
           desc="Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs."
           onClick={() => {
-            // TODO
+            onChoose("model");
           }}
         />
         <Choice
