@@ -4,10 +4,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
+import NavbarModeAdmin from "@/components/app/navbar-mode-admin";
 import BaseInput from "@/components/common/base-input";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 
 import Burger from "@/assets/burger.svg";
+import useCheckAdmin from "@/hooks/use-check-admin";
 // import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
@@ -64,6 +66,8 @@ const InvoicesPage = () => {
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const isAdminMode = useCheckAdmin();
 
   const navigate = useNavigate();
 
@@ -133,9 +137,12 @@ const InvoicesPage = () => {
 
   return (
     <div className="bg-black">
+      {isAdminMode && <NavbarModeAdmin />}
+
       <div
         className={cn(
-          "pagination-background fixed left-0 top-0 z-30 hidden h-screen flex-col border-r border-GunmetalGray bg-[#FFFFFF05] px-3 py-3 transition-all duration-300 lg:flex",
+          "pagination-background fixed left-0 z-30 hidden h-screen flex-col border-r border-GunmetalGray bg-[#FFFFFF05] px-3 py-3 transition-all duration-300 lg:flex",
+          isAdminMode ? "top-[43px]" : "top-0",
           isCollapsed ? "w-[97px]" : "w-[220px]",
         )}
       >
@@ -145,12 +152,14 @@ const InvoicesPage = () => {
       <main
         className={cn(
           "dashboard-gradient min-h-screen transition-all duration-200",
+          isAdminMode && "pt-[43px]",
           isCollapsed ? "lg:ml-[97px]" : "lg:ml-[220px]",
         )}
       >
         <div
           className={cn(
-            "pagination-background custom-border filter-blur sticky top-0 z-20 flex h-[72px] items-center gap-[10px] border-b px-3 transition-all duration-200",
+            "pagination-background custom-border filter-blur sticky z-20 flex h-[72px] items-center gap-[10px] border-b px-3 transition-all duration-200",
+            isAdminMode ? "top-[43px]" : "top-0",
           )}
         >
           {/* Burger icon */}

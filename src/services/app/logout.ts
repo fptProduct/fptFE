@@ -1,4 +1,4 @@
-import { requestPermission } from "@/fcm";
+// import { requestPermission } from "@/fcm";
 import { setAxiosToken, setAxiosTokenWithoutInterceptor } from "@/lib/axios";
 
 import { MessageTopicActions } from "../message-topic/actions";
@@ -9,7 +9,7 @@ import { AppActions } from "./actions";
 export const Logout = async () => {
   UserActions.Logout();
 
-  const fcmToken = AppActions.getFcmToken() || (await requestPermission());
+  const fcmToken = AppActions.getFcmToken();
 
   if (fcmToken) {
     try {

@@ -10,7 +10,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
+import { SalesActions } from "@/services/sales/actions";
 
 import { ItemResellers } from "./resellers";
 
@@ -62,11 +65,25 @@ const TableData = ({
   isAllSelected,
   handleSelectAll,
 }: TableDataProps) => {
+  const handleError = useHandleError();
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
     setSearchParams({ page: validPage.toString() });
+  };
+
+  const onControl = async (id: string) => {
+    try {
+      const res = await SalesActions.GetSaleDetail(id);
+
+      AppActions.setAdminToken(AppActions.getAccessToken() || "");
+      AppActions.setAccessToken(res.payload.impersonationToken);
+
+      window.location.href = "/dashboard";
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   return (
@@ -154,8 +171,14 @@ const TableData = ({
                   <p
                     className={cn(
                       "min-w-[150px] text-sm font-medium break-word-table",
-                      col.key === "accountId" && "text-lightPurple",
+                      col.key === "accountId" &&
+                        "cursor-pointer text-lightPurple",
                     )}
+                    onClick={
+                      col.key === "accountId"
+                        ? () => onControl(row.id)
+                        : undefined
+                    }
                   >
                     {row[col.key]}{" "}
                     {(col.key === "commissionPaid" ||

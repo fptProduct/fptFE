@@ -8,6 +8,7 @@ import {
   CreateSaleAccountResponse,
   GetSaleAccountRequest,
   GetSaleAccountResponse,
+  GetSaleDetailResponse,
 } from "./types";
 
 export const SalesActions = {
@@ -33,6 +34,13 @@ export const SalesActions = {
     const res = await axios.put<BLockSaleAccountResponse>(
       SaleEndPoints.BlockSaleAccount,
       data,
+    );
+    return res.data;
+  },
+
+  GetSaleDetail: async (id: string) => {
+    const res = await axios.get<GetSaleDetailResponse>(
+      SaleEndPoints.GetSaleDetail.replace(":id", id),
     );
     return res.data;
   },
