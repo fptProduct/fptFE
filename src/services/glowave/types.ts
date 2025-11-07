@@ -7,6 +7,7 @@ export type SocialNetworks = {
 
 export type Widgets = {
   icon: string;
+  totalViews: number;
   name: string;
   value: string;
   position: number;
@@ -211,6 +212,7 @@ export type WidgetDetail = {
   position: number;
   isPublished: boolean;
   _id: string;
+  totalViews?: number;
 };
 
 export type ConfigDetail = {

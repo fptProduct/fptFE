@@ -166,6 +166,7 @@ const CreateGlowave = () => {
       image: string;
       _id: string | undefined;
       position?: number;
+      totalViews?: number;
     }[]
   >([]);
 
@@ -228,6 +229,7 @@ const CreateGlowave = () => {
                 image: w.icon.image || "",
                 _id: w._id || "",
                 position: w.position,
+                totalViews: w.totalViews,
               })),
             );
           }
@@ -510,6 +512,7 @@ const CreateGlowave = () => {
       widgets: widgets.map((w, idx) => ({
         icon: w.icon,
         name: w.name,
+        totalViews: 0,
         value: w.url,
         position: idx,
         isPublished: true,
@@ -552,6 +555,7 @@ const CreateGlowave = () => {
       widgets: widgets.map((w, idx) => ({
         icon: w.icon,
         name: w.name,
+        totalViews: w.totalViews ?? 0,
         value: w.url,
         position: idx,
         isPublished: true,

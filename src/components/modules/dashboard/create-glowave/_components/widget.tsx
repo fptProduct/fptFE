@@ -41,6 +41,7 @@ interface WidgetProps {
     image: string;
     _id: string | undefined;
     position?: number;
+    totalViews?: number;
   }>;
   setSavedWidgets: React.Dispatch<
     React.SetStateAction<
@@ -51,6 +52,7 @@ interface WidgetProps {
         image: string;
         _id: string | undefined;
         position?: number;
+        totalViews?: number;
       }>
     >
   >;
@@ -533,6 +535,7 @@ const WidgetPage = ({
                         url: widget.url,
                         image: widget.image,
                         _id: widget._id,
+                        totalViews: widget.totalViews,
                       }}
                       onDelete={() =>
                         !isFieldDisabled("widgets") &&
