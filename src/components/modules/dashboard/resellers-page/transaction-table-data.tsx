@@ -1,6 +1,6 @@
 import AppIcon from "@/components/app/app-icon";
 import Pagination from "@/components/common/pagination";
-import { Checkbox } from "@/components/ui/checkbox";
+// import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/table";
 
 import { cn } from "@/lib/utils";
+import { TransactionStatus } from "@/services/transaction/types";
+import checkTransactionStatus from "@/utils/check-transaction-status";
 
 import { ItemTransaction } from "./commission";
 
@@ -42,28 +44,28 @@ const columns: Column[] = [
 const dateColumn: Column = { key: "date", label: "Date création" };
 
 interface TransactionTableDataProps {
-  selectedItems: string[];
-  onSelectItem: (itemId: string, checked: boolean) => void;
+  // selectedItems: string[];
+  // onSelectItem: (itemId: string, checked: boolean) => void;
   currentPage: number;
   pageSize: number;
   totalItems: number;
   data: ItemTransaction[];
   setSearchParams: (params: { [key: string]: string }) => void;
-  isAllSelected(): boolean;
-  handleSelectAll: (checked: boolean) => void;
-  fetchGetLeads: () => void;
+  // isAllSelected(): boolean;
+  // handleSelectAll: (checked: boolean) => void;
+  // fetchSaleCommission: () => void;
 }
 
 const TransactionTableData = ({
-  selectedItems,
-  onSelectItem,
+  // selectedItems,
+  // onSelectItem,
   currentPage,
   pageSize,
   totalItems,
   data,
   setSearchParams,
-  isAllSelected,
-  handleSelectAll,
+  // isAllSelected,
+  // handleSelectAll,
 }: TransactionTableDataProps) => {
   const pageCount = Math.ceil(totalItems / pageSize);
 
@@ -79,25 +81,25 @@ const TransactionTableData = ({
         style={{ tableLayout: "fixed" }}
       >
         <colgroup>
-          <col className="w-[40px]" />
+          {/* <col className="w-[40px]" /> */}
           <col className="w-[150px]" />
           <col className="w-[220px]" />
           <col className="w-[160px]" />
           <col className="w-[152px]" />
           <col className="w-[152px]" />
           <col className="w-[164px]" />
-          <col className="w-[164px]" />
+          <col className="w-[200px]" />
         </colgroup>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {/* column checkbox */}
-            <TableHead className="input-border border-y px-0 py-3 text-center align-bottom text-sm text-lavenderGray">
+            {/* <TableHead className="input-border border-y px-0 py-3 text-center align-bottom text-sm text-lavenderGray">
               <Checkbox
                 className="border-whiteSmokeTransparent"
                 checked={isAllSelected()}
                 onCheckedChange={handleSelectAll}
               />
-            </TableHead>
+            </TableHead> */}
 
             {/* column date */}
             <TableHead className="input-border border-y p-3 align-bottom text-sm font-medium text-lavenderGray">
@@ -129,7 +131,7 @@ const TransactionTableData = ({
                     )}
                   >
                     <div>
-                      <p className="font-semibold">18500€</p>
+                      {/* <p className="font-semibold">18500€</p> */}
                       <p>{col.label}</p>
                     </div>
                   </TableHead>
@@ -152,7 +154,7 @@ const TransactionTableData = ({
           {data.map((row, index) => (
             <TableRow key={index} className="input-border border">
               {/* Cell checkbox */}
-              <TableCell className="input-border border-y px-0 text-center">
+              {/* <TableCell className="input-border border-y px-0 text-center">
                 <Checkbox
                   className="border-whiteSmokeTransparent"
                   checked={selectedItems.includes(row.id)}
@@ -160,7 +162,7 @@ const TransactionTableData = ({
                     onSelectItem(row.id, checked as boolean)
                   }
                 />
-              </TableCell>
+              </TableCell> */}
 
               {/* cell date */}
               <TableCell className="input-border border-y p-3 text-sm font-medium">
@@ -170,6 +172,9 @@ const TransactionTableData = ({
               {/* cell others */}
               {columns.map((col) => {
                 if (col.key === "status") {
+                  const { color, text } = checkTransactionStatus(
+                    row.status as TransactionStatus,
+                  );
                   return (
                     <TableCell
                       key={col.key}
@@ -178,9 +183,7 @@ const TransactionTableData = ({
                       <div
                         className={cn(
                           "input-border flex h-[27px] w-max items-center gap-[6px] rounded-xl border bg-glassWhite px-2 text-orangeYellow",
-                          row[col.key] === "pending"
-                            ? "text-orangeYellow"
-                            : "text-Green",
+                          color,
                         )}
                       >
                         <div
@@ -189,9 +192,7 @@ const TransactionTableData = ({
                             backgroundColor: "currentcolor",
                           }}
                         ></div>
-                        <p className="text-sm font-medium">
-                          {row[col.key] === "pending" ? "À payer" : "Payé"}
-                        </p>
+                        <p className="text-sm font-medium">{text}</p>
                       </div>
                     </TableCell>
                   );
@@ -207,7 +208,7 @@ const TransactionTableData = ({
                         col.key === "accountId" && "text-lightPurple",
                       )}
                     >
-                      {row[col.key]}
+                      {row[col.key]} {col.key === "commissionPaid" && "€"}
                     </p>
                   </TableCell>
                 );

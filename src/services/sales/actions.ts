@@ -8,6 +8,8 @@ import {
   CreateSaleAccountResponse,
   GetSaleAccountRequest,
   GetSaleAccountResponse,
+  GetSaleCommissionRequest,
+  GetSaleCommissionResponse,
   GetSaleDetailResponse,
 } from "./types";
 
@@ -41,6 +43,16 @@ export const SalesActions = {
   GetSaleDetail: async (id: string) => {
     const res = await axios.get<GetSaleDetailResponse>(
       SaleEndPoints.GetSaleDetail.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  GetSaleCommission: async (data: GetSaleCommissionRequest) => {
+    const res = await axios.get<GetSaleCommissionResponse>(
+      SaleEndPoints.GetSaleCommission,
+      {
+        params: data,
+      },
     );
     return res.data;
   },

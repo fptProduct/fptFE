@@ -114,32 +114,36 @@ const CustomerAccountsPage = () => {
 
   const fetchGetClients = useCallback(
     async (currentPage: number = 1) => {
-      const res = await ClientActions.GetClients({
-        page: currentPage,
-        limit: PAGE_SIZE,
-        q: debouncedSearch,
-        startAt: selectedDateRange.from
-          ? toYearMonthDay(selectedDateRange.from)
-          : undefined,
-        endAt: selectedDateRange.to
-          ? toYearMonthDay(selectedDateRange.to)
-          : undefined,
-      });
-      const data = res.payload.data.map((client: Clients) => ({
-        id: client._id,
-        accountHolder: `${client.firstName} ${client.lastName}`,
-        date: toDayMonthYear(client.createdAt),
-        accountId: client.userId,
-        subcription: client.countTeamMembers,
-        plan: "",
-        gloWavePublished: client.countGlowaves,
-        cardPVC: 0,
-        notificationSent: client.notificationsSent,
-        modelsCreated: client.countTemplates,
-        CAGenerated: 0,
-      }));
-      setData(data);
-      setTotalItems(res.payload.total);
+      try {
+        const res = await ClientActions.GetClients({
+          page: currentPage,
+          limit: PAGE_SIZE,
+          q: debouncedSearch,
+          startAt: selectedDateRange.from
+            ? toYearMonthDay(selectedDateRange.from)
+            : undefined,
+          endAt: selectedDateRange.to
+            ? toYearMonthDay(selectedDateRange.to)
+            : undefined,
+        });
+        const data = res.payload.data.map((client: Clients) => ({
+          id: client._id,
+          accountHolder: `${client.firstName} ${client.lastName}`,
+          date: toDayMonthYear(client.createdAt),
+          accountId: client.userId,
+          subcription: client.countTeamMembers,
+          plan: "",
+          gloWavePublished: client.countGlowaves,
+          cardPVC: 0,
+          notificationSent: client.notificationsSent,
+          modelsCreated: client.countTemplates,
+          CAGenerated: 0,
+        }));
+        setData(data);
+        setTotalItems(res.payload.total);
+      } catch (error) {
+        handleError(error);
+      }
     },
     [debouncedSearch, selectedDateRange.from, selectedDateRange.to],
   );

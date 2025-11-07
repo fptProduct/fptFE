@@ -1,12 +1,17 @@
+type Membership = {
+  totalGlowave: number;
+  expiredAt: string;
+  pricing: number;
+};
 interface InProgressProps {
   name: string;
-  isPaid: boolean;
+  isMembership: Membership;
 }
-const InProgress = ({ name, isPaid }: InProgressProps) => {
+const InProgress = ({ name, isMembership }: InProgressProps) => {
   return (
     <div className="card-border-2 card-border-5 flex items-center justify-between rounded-xl px-4 py-3">
       <p className="text-sm font-medium">{name}</p>
-      {isPaid && (
+      {isMembership && (
         <div className="background-card-3 card-border-5 rounded-xl px-3 py-2">
           <p className="text-sm font-medium">En attente</p>
         </div>

@@ -19,6 +19,8 @@ import {
   GetNotificationResponse,
   GetReferralCommissionRequest,
   GetReferralCommissionResponse,
+  // GetReferralCommissionRequest,
+  // GetReferralCommissionResponse,
   GetReferralRequest,
   GetReferralResponse,
   GetWalletResponse,

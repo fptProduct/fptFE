@@ -3,6 +3,8 @@ import axios from "@/lib/axios";
 import { TransactionEndPoints } from "./constants";
 import type {
   TransactionDetailResponse,
+  TransactionListRequest,
+  TransactionListResponse,
   TransactionRequest,
   TransactionResponse,
 } from "./types";
@@ -25,5 +27,15 @@ export const TransactionActions = {
       `${TransactionEndPoints.GetTransactionDetail}/${id}`,
     );
     return response.data;
+  },
+
+  GetTransactionList: async (data: TransactionListRequest) => {
+    const res = await axios.get<TransactionListResponse>(
+      TransactionEndPoints.GetTransactionList,
+      {
+        params: data,
+      },
+    );
+    return res.data;
   },
 };
