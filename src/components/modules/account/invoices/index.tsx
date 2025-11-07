@@ -10,11 +10,12 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 
 import Burger from "@/assets/burger.svg";
 import useCheckAdmin from "@/hooks/use-check-admin";
-// import useHandleError from "@/hooks/use-handle-error";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { TransactionActions } from "@/services/transaction/actions";
+import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
-// import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import ButtonReturn from "../../dashboard/_components/button-return";
 import SidebarIphone from "../../dashboard/_components/sidebar-mobile";
 
@@ -34,16 +35,9 @@ const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
 
-const dataFake: Item[] = Array.from({ length: 20 }, (_, i) => ({
-  id: i.toString(),
-  invoices: "Abonnement",
-  date: "01/01/2023",
-  status: "Paid",
-  amount: 25.9,
-}));
 const InvoicesPage = () => {
   const { control } = useForm();
-  // const handleError = useHandleError();
+  const handleError = useHandleError();
 
   const getCurrentPage = () => {
     const pageNum = parseInt(searchParams.get("page") || "1", 10);
@@ -51,10 +45,9 @@ const InvoicesPage = () => {
   };
 
   const [openSearch, setOpenSearch] = useState(false);
-  // const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
-  // const [data, setData] = useState<Item[]>([]);
-  // const [totalItems, setTotalItems] = useState(0);
+  const [data, setData] = useState<Item[]>([]);
+  const [totalItems, setTotalItems] = useState(0);
   const currentPage = getCurrentPage();
   const [selectedDateRange, setSelectedDateRange] = useState<{
     from: string | undefined;
@@ -86,37 +79,33 @@ const InvoicesPage = () => {
     };
   }, [debouncedSearchHandler]);
 
-  // const fetchGetClients = useCallback(
-  //   async (currentPage: number = 1) => {
-  //     const res = await ClientActions.GetClients({
-  //       page: currentPage,
-  //       limit: PAGE_SIZE,
-  //       q: debouncedSearch,
-  //       startAt: selectedDateRange.from
-  //         ? toYearMonthDay(selectedDateRange.from)
-  //         : undefined,
-  //       endAt: selectedDateRange.to
-  //         ? toYearMonthDay(selectedDateRange.to)
-  //         : undefined,
-  //     });
-  //     const data = res.payload.data.map((client: Clients) => ({
-  //       id: client._id,
-  //       accountHolder: `${client.firstName} ${client.lastName}`,
-  //       date: toDayMonthYear(client.createdAt),
-  //       accountId: client.userId,
-  //       subcription: client.countTeamMembers,
-  //       plan: "",
-  //       gloWavePublished: client.countGlowaves,
-  //       cardPVC: 0,
-  //       notificationSent: client.notificationsSent,
-  //       modelsCreated: client.countTemplates,
-  //       CAGenerated: 0,
-  //     }));
-  //     setData(data);
-  //     setTotalItems(res.payload.total);
-  //   },
-  //   [debouncedSearch, selectedDateRange.from, selectedDateRange.to],
-  // );
+  const fetchTransactionList = async (currentPage: number = 1) => {
+    try {
+      const res = await TransactionActions.GetTransactionList({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        q: debouncedSearch,
+        from: selectedDateRange.from
+          ? toYearMonthDay(selectedDateRange.from)
+          : undefined,
+        to: selectedDateRange.to
+          ? toYearMonthDay(selectedDateRange.to)
+          : undefined,
+        type: "SUBSCRIPTION",
+      });
+      const data = res.payload.data.map((item) => ({
+        id: item._id,
+        invoices: "Abonnement",
+        date: toDayMonthYear(item.createdAt),
+        status: item.status,
+        amount: item.amount,
+      }));
+      setData(data);
+      setTotalItems(res.payload.total);
+    } catch (error) {
+      handleError(error);
+    }
+  };
 
   const handleDateRangeChange = (
     from: Date | undefined,
@@ -132,7 +121,7 @@ const InvoicesPage = () => {
   };
 
   useEffect(() => {
-    // fetchGetClients(currentPage);
+    fetchTransactionList(currentPage);
   }, [currentPage, debouncedSearch, selectedDateRange]);
 
   return (
@@ -263,11 +252,9 @@ const InvoicesPage = () => {
           <TableData
             currentPage={currentPage}
             pageSize={PAGE_SIZE}
-            totalItems={dataFake.length}
-            data={dataFake}
+            totalItems={totalItems}
+            data={data}
             setSearchParams={setSearchParams}
-
-            // fetchGetLeads={fetchGetClients}
           />
         </div>
       </main>

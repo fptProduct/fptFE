@@ -3,4 +3,5 @@ export const SaleEndPoints = {
   GetSaleAccount: "/client/sales",
   BlockSaleAccount: "/client/sales",
   GetSaleDetail: "/client/sales/:id",
+  GetSaleCommission: "/client/transactions",
 };

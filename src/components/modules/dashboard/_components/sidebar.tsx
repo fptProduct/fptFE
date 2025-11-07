@@ -196,14 +196,14 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
 
   const currentNavigationLinks = useMemo(() => {
     switch (true) {
-      case user.isSaleAccount:
-        return NAVIGATION_LINKS_SALE;
-      case user.adminRole === "ADMIN":
+      case user.adminRole === "ADMIN" && user.userType === "R":
         return NAVIGATION_LINKS_SUPER_ADMIN;
+      case user.userType === "R":
+        return NAVIGATION_LINKS_SALE;
       default:
         return NAVIGATION_LINKS_USER;
     }
-  }, [user.adminRole, user.isSaleAccount]);
+  }, [user.adminRole, user.userType]);
 
   const handleNotification = (newCount: number) => {
     setTotalNotification(newCount);

@@ -1,28 +1,25 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 import { cn } from "@/lib/utils";
+import { ReferralCommissionItem } from "@/services/user/types";
+import getTransactionParentProduct from "@/utils/transaction-parent-product";
 
 export type ClientPaymentItemType = "inprogress" | "history";
 
 interface ClientPaymentItemProps {
-  avatar: string;
-  name: string;
-  birthday: string;
-  code: string;
-  packagePayment: string;
-  price: string;
+  referralCommission: ReferralCommissionItem;
   type: ClientPaymentItemType;
 }
 
 const ClientPaymentItem = ({
-  avatar,
-  name,
-  birthday,
-  code,
-  packagePayment,
-  price,
+  referralCommission,
   type,
 }: ClientPaymentItemProps) => {
+  const name =
+    referralCommission.transactionParent.user.firstName +
+    " " +
+    referralCommission.transactionParent.user.lastName;
+
   const initials = name
     ? name
         .split(" ")
@@ -37,7 +34,6 @@ const ClientPaymentItem = ({
       <div className="flex w-full flex-1 items-center justify-between md:w-auto md:flex-none">
         <div className="flex items-center gap-3">
           <Avatar className="size-6 md:size-9">
-            <AvatarImage src={avatar} alt={name || "User"} />
             <AvatarFallback className="bg-electricPurple text-xs font-medium text-black md:text-lg">
               {initials}
             </AvatarFallback>
@@ -45,12 +41,18 @@ const ClientPaymentItem = ({
 
           <div>
             <p className="text-sm font-medium">{name}</p>
-            <p className="text-xs font-medium text-lavenderGray">{birthday}</p>
+            <p className="text-xs font-medium text-lavenderGray">
+              {referralCommission.createdAt}
+            </p>
             <div
               className="hidden cursor-pointer items-center gap-1 text-xs text-lavenderGray md:flex"
-              onClick={() => navigator.clipboard.writeText(code)}
+              onClick={() =>
+                navigator.clipboard.writeText(
+                  referralCommission.transactionParent.user.userId,
+                )
+              }
             >
-              <span>{code}</span>
+              <span>{referralCommission.transactionParent.user.userId}</span>
               <img src="/assets/save-icon.svg" alt="copy" className="size-3" />
             </div>
           </div>
@@ -58,9 +60,13 @@ const ClientPaymentItem = ({
 
         <div
           className="flex cursor-pointer items-center gap-1 text-xs text-lavenderGray md:hidden"
-          onClick={() => navigator.clipboard.writeText(code)}
+          onClick={() =>
+            navigator.clipboard.writeText(
+              referralCommission.transactionParent.user.userId,
+            )
+          }
         >
-          <span>{code}</span>
+          <span>{referralCommission.transactionParent.user.userId}</span>
           <img src="/assets/save-icon.svg" alt="copy" className="size-3" />
         </div>
       </div>
@@ -68,7 +74,7 @@ const ClientPaymentItem = ({
       <div className="flex w-full flex-1 justify-between md:w-0">
         <div className="flex flex-1 items-center justify-start md:justify-center">
           <div className="card-border-2 card-border-5 flex w-[240px] items-center justify-center rounded-xl py-2 text-sm font-medium text-translucentWhite md:w-[160px]">
-            <p>{packagePayment}</p>
+            <p>{getTransactionParentProduct(referralCommission)}</p>
           </div>
         </div>
         {/* Right: Price */}
@@ -81,7 +87,7 @@ const ClientPaymentItem = ({
               : "border border-Green text-Green",
           )}
         >
-          {price}
+          {referralCommission.amount}€
         </div>
       </div>
     </div>

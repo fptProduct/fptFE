@@ -119,30 +119,34 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
   };
 
   const fetchGetSaleAccount = async (currentPage: number = 1) => {
-    const res = await SalesActions.GetSaleAccount({
-      page: currentPage,
-      limit: PAGE_SIZE,
-      q: debouncedSearch,
-      startAt: selectedDateRange.from
-        ? toYearMonthDay(selectedDateRange.from)
-        : undefined,
-      endAt: selectedDateRange.to
-        ? toYearMonthDay(selectedDateRange.to)
-        : undefined,
-    });
-    const data = res.payload.data.map((item) => ({
-      id: item._id,
-      accountHolder: `${item.firstName} ${item.lastName}`,
-      accountId: item.userId,
-      activeCustomers: 0,
-      trialVersion: 0,
-      cardPVC: 0,
-      commissionPaid: 0,
-      commissionCollected: 0,
-      date: toDayMonthYear(item.createdAt),
-    }));
-    setData(data);
-    setTotalItems(res.payload.total);
+    try {
+      const res = await SalesActions.GetSaleAccount({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        q: debouncedSearch,
+        startAt: selectedDateRange.from
+          ? toYearMonthDay(selectedDateRange.from)
+          : undefined,
+        endAt: selectedDateRange.to
+          ? toYearMonthDay(selectedDateRange.to)
+          : undefined,
+      });
+      const data = res.payload.data.map((item) => ({
+        id: item._id,
+        accountHolder: `${item.firstName} ${item.lastName}`,
+        accountId: item.userId,
+        activeCustomers: 0,
+        trialVersion: 0,
+        cardPVC: 0,
+        commissionPaid: 0,
+        commissionCollected: 0,
+        date: toDayMonthYear(item.createdAt),
+      }));
+      setData(data);
+      setTotalItems(res.payload.total);
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   useImperativeHandle(ref, () => ({

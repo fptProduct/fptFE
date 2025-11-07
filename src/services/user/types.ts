@@ -1,5 +1,13 @@
 import type { ISuccessApi } from "../app/types";
 import { Statistics } from "../dashboard/types";
+import {
+  CommissionType,
+  PVCProductItem,
+  SubscriptionType,
+  TransactionListRequest,
+  TransactionStatus,
+  TransactionType,
+} from "../transaction/types";
 
 export type IUserResponse = ISuccessApi<IUser>;
 
@@ -172,7 +180,14 @@ export type GetWalletResponse = {
 export type ReferralItem = {
   _id: string;
   email: string;
-  isPaid: boolean;
+  createdAt: string;
+  firstName: string;
+  lastName: string;
+  membership: {
+    totalGlowave: number;
+    expiredAt: string;
+    pricing: number;
+  };
 };
 export type GetReferralRequest = {
   limit: number;
@@ -188,23 +203,50 @@ export type GetReferralResponse = {
 };
 
 // get referral commission
+
 export type ReferralCommissionItem = {
   _id: string;
-  amount: number;
+  orderId: string;
+  type: TransactionType;
+  commissionType: CommissionType;
   transactionParent: {
+    _id: string;
+    orderId: string;
+    type: TransactionType;
     user: {
       _id: string;
       email: string;
+      userId: string;
       firstName: string;
       lastName: string;
     };
+    subscriptionType: SubscriptionType;
+    subscriptionPriceId: string;
+    subscriptionId: string;
+    subscriptionGlowave: number;
+    subscriptionUnitPrice: number;
+    subscriptionTeam: string;
+    status: TransactionStatus;
+    paymentMethod: "CARD";
+    originalAmount: number;
+    amount: number;
+    pvcProducts: PVCProductItem[];
+    createdAt: string;
   };
+  user: {
+    _id: string;
+    email: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
+  };
+  status: TransactionStatus;
+  originalAmount: number;
+  amount: number;
+  pvcProducts: PVCProductItem[];
   createdAt: string;
 };
-export type GetReferralCommissionRequest = {
-  limit: number;
-  page: number;
-};
+export type GetReferralCommissionRequest = TransactionListRequest;
 
 export type GetReferralCommissionResponse = {
   status: number;
