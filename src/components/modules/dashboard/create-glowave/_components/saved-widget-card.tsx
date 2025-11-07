@@ -10,6 +10,7 @@ interface SavedWidgetCardProps {
     url: string;
     image: string;
     _id: string | undefined;
+    totalViews?: number;
   };
   onDelete?: () => void;
   onEdit?: (widget: {
@@ -91,28 +92,36 @@ const SavedWidgetCard = ({
                   className="text-lavenderGray"
                 />
               </div>
-              <div className="flex items-center gap-2 sm:hidden">
-                <AppIcon
-                  src="/assets/chart-icon.svg#id"
-                  width={16}
-                  height={15}
-                />
-                <span className="text-sm font-medium text-lavenderGray">
-                  34 clicks
-                </span>
-              </div>
+              {widget.totalViews !== undefined && (
+                <div className="flex items-center gap-2 sm:hidden">
+                  <AppIcon
+                    src="/assets/chart-icon.svg#id"
+                    width={16}
+                    height={15}
+                  />
+                  <span className="text-sm font-medium text-lavenderGray">
+                    {widget.totalViews} clicks
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
           {/* Right side - Stats and actions */}
           <div className="flex items-start gap-2">
             {/* Stats */}
-            <div className="hidden items-center gap-2 sm:flex">
-              <AppIcon src="/assets/chart-icon.svg#id" width={16} height={15} />
-              <span className="text-sm font-medium text-lavenderGray">
-                34 clicks
-              </span>
-            </div>
+            {widget.totalViews !== undefined && (
+              <div className="hidden items-center gap-2 sm:flex">
+                <AppIcon
+                  src="/assets/chart-icon.svg#id"
+                  width={16}
+                  height={15}
+                />
+                <span className="text-sm font-medium text-lavenderGray">
+                  {widget.totalViews} click{widget.totalViews > 1 ? "s" : ""}
+                </span>
+              </div>
+            )}
 
             {/* Action buttons */}
             <div className="flex flex-col gap-2">

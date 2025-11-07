@@ -11,6 +11,7 @@ interface SortableWidgetCardProps {
     url: string;
     image: string;
     _id: string | undefined;
+    totalViews?: number;
   };
   onDelete?: () => void;
   onEdit?: (widget: {
