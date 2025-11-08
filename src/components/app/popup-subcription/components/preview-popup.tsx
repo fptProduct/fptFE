@@ -50,7 +50,7 @@ const PreviewPopup = ({
     if (!isOpen) return;
 
     const fetchPreviewData = async () => {
-      if (!selectedPlan || selectedPlan === "free") {
+      if (!selectedPlan || selectedPlan === "Free") {
         setPreviewData(null);
         return;
       }
@@ -59,7 +59,10 @@ const PreviewPopup = ({
 
       try {
         const billingType = pricingPlan ? "yearly" : "monthly";
-        const planConfig = getPlanConfig(selectedPlan, billingType);
+        const planConfig = getPlanConfig(
+          selectedPlan.toLowerCase(),
+          billingType,
+        );
 
         if (!planConfig) {
           throw new Error("Plan configuration not found");
@@ -82,13 +85,16 @@ const PreviewPopup = ({
   }, [isOpen, selectedPlan, pricingPlan, quantity]);
 
   const handleUpgradeMembership = async () => {
-    if (!selectedPlan || selectedPlan === "free" || !previewData) return;
+    if (!selectedPlan || selectedPlan === "Free" || !previewData) return;
 
     setIsUpdating(true);
 
     try {
       const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(selectedPlan, billingType);
+      const planConfig = getPlanConfig(
+        selectedPlan.toLowerCase(),
+        billingType,
+      );
 
       if (!planConfig) {
         throw new Error("Plan configuration not found");
