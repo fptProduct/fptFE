@@ -79,7 +79,7 @@ const UserExpiryInformationCard = ({
         <div className="mr-[5px]">
           <p className="text-sm font-medium">{name}</p>
           <p className="text-xs font-medium text-lavenderGray">{date}</p>
-          <div
+          <button
             className="flex cursor-pointer items-center gap-1 text-xs text-lavenderGray"
             onClick={() => {
               navigator.clipboard.writeText(userId);
@@ -88,7 +88,7 @@ const UserExpiryInformationCard = ({
           >
             <span>{userId}</span>
             <img src="/assets/save-icon.svg" alt="copy" className="size-3" />
-          </div>
+          </button>
         </div>
       </div>
       {/* Right: Status */}
