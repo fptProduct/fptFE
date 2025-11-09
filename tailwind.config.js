@@ -79,6 +79,7 @@ export default {
         LavenderMist: "#DBCDFF",
         maroonRed: "#881337",
         paleLavender: "#F4F0FF",
+        shadowGrape: "#140e1a",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",

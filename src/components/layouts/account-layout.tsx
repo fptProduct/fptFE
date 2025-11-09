@@ -24,8 +24,8 @@ const AccountLayout = () => {
       <SidebarIphone />
       <main
         className={cn(
-          "ml-0 min-h-screen min-w-0 flex-1 overflow-x-auto bg-blackViolet px-4 md:px-0 lg:ml-[220px]",
-          isAdminMode && "pt-[43px]",
+          "relative ml-0 min-h-screen min-w-0 flex-1 overflow-x-auto bg-blackViolet px-4 md:static md:px-0 lg:ml-[220px]",
+          isAdminMode && "pt-[43px] scrollbar-hide",
         )}
       >
         <NavbarAccountMobile className="mt-[62px] block lg:hidden" />

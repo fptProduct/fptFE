@@ -3,7 +3,7 @@ import { Statistics } from "../dashboard/types";
 import {
   CommissionType,
   PVCProductItem,
-  SubscriptionType,
+  TransactionItem,
   TransactionListRequest,
   TransactionStatus,
   TransactionType,
@@ -47,7 +47,7 @@ export type IUser = {
   };
   adminRole: "ADMIN" | "MONITOR";
   isSaleAccount: boolean;
-  userType: string;
+  userType: "C" | "R";
   stripeDiscount: [
     {
       paymentType: "MONTHLY" | "YEARLY";
@@ -183,6 +183,7 @@ export type ReferralItem = {
   createdAt: string;
   firstName: string;
   lastName: string;
+  userId: string;
   membership: {
     totalGlowave: number;
     expiredAt: string;
@@ -203,36 +204,12 @@ export type GetReferralResponse = {
 };
 
 // get referral commission
-
 export type ReferralCommissionItem = {
   _id: string;
   orderId: string;
   type: TransactionType;
   commissionType: CommissionType;
-  transactionParent: {
-    _id: string;
-    orderId: string;
-    type: TransactionType;
-    user: {
-      _id: string;
-      email: string;
-      userId: string;
-      firstName: string;
-      lastName: string;
-    };
-    subscriptionType: SubscriptionType;
-    subscriptionPriceId: string;
-    subscriptionId: string;
-    subscriptionGlowave: number;
-    subscriptionUnitPrice: number;
-    subscriptionTeam: string;
-    status: TransactionStatus;
-    paymentMethod: "CARD";
-    originalAmount: number;
-    amount: number;
-    pvcProducts: PVCProductItem[];
-    createdAt: string;
-  };
+  transactionParent: TransactionItem;
   user: {
     _id: string;
     email: string;
@@ -254,6 +231,7 @@ export type GetReferralCommissionResponse = {
   payload: {
     data: ReferralCommissionItem[];
     total: number;
+    totalAmount: number;
   };
 };
 
@@ -347,5 +325,23 @@ export type DeleteDeliveryAddressResponse = {
   message: string;
   payload: {
     deletedCount: number;
+  };
+};
+
+// in progress commission for sale
+export type InProgressCommissionForSaleRequest = {
+  limit: number;
+  page: number;
+};
+
+export type InProgressCommissionForSaleItem = TransactionItem;
+
+export type InProgressCommissionForSaleResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: InProgressCommissionForSaleItem[];
+    total: number;
+    totalAmount: number;
   };
 };

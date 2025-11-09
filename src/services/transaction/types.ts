@@ -64,6 +64,8 @@ export type PvcProductsDetail = {
   subTitle: string;
   quantity: number;
   unitPrice: number;
+  frontCard: string;
+  backCard: string;
 };
 
 export type TransactionDetail = {
@@ -100,7 +102,9 @@ export type SubscriptionType =
 export type CommissionType = "PVC" | "SUBSCRIPTION";
 
 export type PVCProductItem = {
-  productId: string;
+  _id: string;
+  glowave: Glowave;
+  product: Product;
   title: string;
   subTitle: string;
   quantity: number;
@@ -111,6 +115,7 @@ export type PVCProductItem = {
 
 // get list invoices
 export type TransactionItem = {
+  receiveAddress: ReceiveAddress;
   _id: string;
   orderId: string;
   type: TransactionType;
@@ -121,13 +126,18 @@ export type TransactionItem = {
     firstName: string;
     lastName: string;
   };
+  subscriptionTrial: boolean;
   subscriptionType: SubscriptionType;
+  subscriptionPriceId: string;
+  subscriptionId: string;
   subscriptionGlowave: number;
+  subscriptionUnitPrice: number;
+  subscriptionPaymentType: "MONTHLY" | "YEARLY";
   subscriptionTeam: {
     _id: string;
   };
-  subscriptionTrial: boolean;
   status: TransactionStatus;
+  paymentMethod: string;
   originalAmount: number;
   amount: number;
   pvcProducts: PVCProductItem[];
@@ -152,5 +162,6 @@ export type TransactionListResponse = {
   payload: {
     data: TransactionItem[];
     total: number;
+    totalAmount: number;
   };
 };

@@ -32,5 +32,6 @@ export const RouteNames = {
   CustomerAccounts: "/customer-accounts",
   Resellers: "/resellers",
   Invoices: "/invoices",
+  OrderTracking: "/order-tracking",
   NotFound: "*",
 };
