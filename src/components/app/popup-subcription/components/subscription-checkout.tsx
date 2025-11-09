@@ -20,6 +20,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 import { PAYMENT_CARDS } from "./payment-cards";
@@ -53,6 +54,7 @@ const SubscriptionCheckout = ({
   const elements = useElements();
   const handleError = useHandleError();
   const { user } = useUserStores();
+  const { isTrial } = useMembershipStore();
   const isMembership = Boolean(user?.isMembership);
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
@@ -119,7 +121,7 @@ const SubscriptionCheckout = ({
     try {
       // Get plan configuration
       const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(selectedPlan, billingType);
+      const planConfig = getPlanConfig(selectedPlan.toLowerCase(), billingType);
 
       if (!planConfig) {
         toast.error("Configuration du plan non trouvée");
@@ -264,11 +266,7 @@ const SubscriptionCheckout = ({
         <div className="rounded-[25px] bg-DarkBurgundy p-6">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h3 className="text-3xl font-bold text-white">
-              {selectedPlan === "basic"
-                ? "Basic"
-                : selectedPlan === "premium"
-                  ? "Premium"
-                  : "Free"}
+              {selectedPlan ?? "Free"}
             </h3>
             <div className="background-purple flex items-center gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal">
               <span className="gradient-text text-sm font-medium">
@@ -348,7 +346,7 @@ const SubscriptionCheckout = ({
         </div>
       </div>
 
-      {!isMembership && (
+      {(!isMembership || isTrial) && (
         <div className="glow-purple mx-auto max-w-[390px] rounded-[18px] border border-darkLavenderGrey bg-darkEggplant p-8 shadow-2xl sm:max-w-[460px]">
           <PaymentMethod
             method={method}
@@ -546,7 +544,7 @@ const SubscriptionCheckout = ({
         </div>
       )}
 
-      {isMembership && (
+      {isMembership && !isTrial && (
         <div className="mx-auto mb-[30px] max-w-[390px] sm:max-w-[460px]">
           <CommonButton
             variant="primary"
