@@ -10,7 +10,7 @@ import SubscriptionPricing, {
 import { Loading } from "@/components/common/loading";
 
 import useHandleError from "@/hooks/use-handle-error";
-import useLockScroll from "@/hooks/use-lock-scroll";
+// import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
 import { MembershipActions } from "@/services/membership/actions";
 import { useMembershipStore } from "@/services/membership/stores";
@@ -38,23 +38,23 @@ const PopupSubscription = ({
   const [internalCheck, setInternalCheck] = useState(false);
   const check = isCheckout !== undefined ? isCheckout : internalCheck;
   const setCheckState = setCheckout ?? setInternalCheck;
-  const [selectedPlan, setSelectedPlan] = useState<PlanType>("premium");
+  const [selectedPlan, setSelectedPlan] = useState<PlanType>("Premium");
   const [isLoadingTrial, setIsLoadingTrial] = useState(false);
   const navigate = useNavigate();
   const { user } = useUserStores();
   const { fetchMembership } = useMembershipStore();
   const handleError = useHandleError();
-  useLockScroll(check);
+  // useLockScroll(check);
 
   const getMonthlyDisplayed = (plan: PlanType, tab: TabType) => {
-    if (plan === "free") return 0;
+    if (plan === "Free") return 0;
     if (tab === "Annually") {
       // monthly-equivalent when billed annually
-      if (plan === "basic") return 4.13;
+      if (plan === "Basic") return 4.13;
       return 7.46;
     }
     // monthly price when billed monthly
-    if (plan === "basic") return 4.95;
+    if (plan === "Basic") return 4.95;
     return 8.95;
   };
 
@@ -93,7 +93,7 @@ const PopupSubscription = ({
           activeTab={activeTab}
           onChangeTab={setActiveTab}
           onSelectPlan={(plan) => {
-            if (plan === "free") {
+            if (plan === "Free") {
               handleSelectFreePlan();
               return;
             }
@@ -108,8 +108,8 @@ const PopupSubscription = ({
           currentPrice={currentPrice}
           selectedPlan={selectedPlan}
           subDescription={
-            activeTab === "Annually" && selectedPlan !== "free"
-              ? selectedPlan === "basic"
+            activeTab === "Annually" && selectedPlan !== "Free"
+              ? selectedPlan === "Basic"
                 ? "Prélèvement annuel de 49,50€"
                 : "Prélèvement annuel de 89,50€"
               : undefined

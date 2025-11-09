@@ -76,3 +76,15 @@ export function parseFormattedNumber(
 
   return Number(normalized);
 }
+
+export function formatEuroIntl(value: number | string): string {
+  if (value === null || value === undefined || value === "") return "";
+  const num =
+    typeof value === "string" ? Number(value.replace(",", ".")) : Number(value);
+  if (Number.isNaN(num)) return String(value);
+
+  return new Intl.NumberFormat("fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+}

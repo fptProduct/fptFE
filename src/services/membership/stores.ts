@@ -11,6 +11,7 @@ interface MembershipStore {
   pricing: number | null;
   amount: number | null;
   expiredAt: string | null;
+  isTrial: boolean | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
   setStripePriceId: (stripePriceId: PriceId) => void;
@@ -50,6 +51,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   pricing: null,
   amount: null,
   expiredAt: null,
+  isTrial: null,
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
   setStripePriceId: (stripePriceId) => set({ stripePriceId }),
@@ -65,6 +67,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         pricing: res.payload.pricing,
         amount: res.payload.amount,
         expiredAt: res.payload.expiredAt,
+        isTrial: res.payload.isTrial,
       });
     } catch (error) {
       console.log(error);
@@ -98,7 +101,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
     const { stripePriceId, paymentType } = get();
     const planType = getPlanTypeFromPriceId(stripePriceId);
 
-    if (!stripePriceId) return "free";
+    if (!stripePriceId) return "Free";
     return `${planType}-${paymentType?.toLowerCase() || ""}`;
   },
 }));
