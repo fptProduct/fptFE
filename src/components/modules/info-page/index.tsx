@@ -203,12 +203,7 @@ const InfoPage = () => {
   };
 
   const openExchangePopup = () => {
-    if (user) {
-      setIsExchangePopupOpen(true);
-    } else {
-      localStorage.setItem(CURRENT_PATH, currentPath);
-      navigate(RouteNames.SignIn);
-    }
+    setIsExchangePopupOpen(true);
   };
 
   const onEdit = () => {
