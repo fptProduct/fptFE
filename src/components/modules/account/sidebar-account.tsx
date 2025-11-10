@@ -77,7 +77,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
     }
   }, [user.adminRole]);
 
-  const onLogout = async () => {
+  const onLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
   };

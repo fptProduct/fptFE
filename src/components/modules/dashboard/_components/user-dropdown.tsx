@@ -25,7 +25,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
 
   if (!isOpen) return null;
 
-  const onLogout = async () => {
+  const onLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
     onClose();
