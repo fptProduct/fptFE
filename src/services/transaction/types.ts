@@ -4,6 +4,7 @@ export type ReceiveAddress = {
   lastName: string;
   companyName: string;
   additionalAddress: string;
+  address: string;
   country: string;
   city: string;
   postalCode: string;

@@ -14,13 +14,12 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 
-import { PAYMENT_CARDS } from "@/components/app/popup-subcription/components/payment-cards";
 import BaseLabel from "@/components/common/base-label";
 import { Loading } from "@/components/common/loading";
 
-import Card from "@/assets/card-icon-1.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { TransactionActions } from "@/services/transaction/actions";
+import { getCardIcon } from "@/utils/get-card-icon";
 
 type PaymentMethodProps = {
   selectedAddressId?: string;
@@ -61,11 +60,6 @@ const PaymentMethod = forwardRef<PaymentMethodRef, PaymentMethodProps>(
     const [formData, setFormData] = useState({
       card: { name: "" },
     });
-
-    const getCardIcon = (type: string | null) => {
-      const found = PAYMENT_CARDS.find((c) => c.type === type);
-      return found?.src ?? Card;
-    };
 
     const submitPayment = useCallback(async () => {
       if (!selectedAddressId) {
