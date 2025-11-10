@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -20,6 +21,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { profileGlowaveSchema } from "@/services/app/validate";
 import { IconActions } from "@/services/icon/actions";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import InformationSocialPopup from "./information-social-popup";
@@ -91,6 +93,7 @@ const Profil = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
+  const { tier } = useMembershipStore();
 
   const handleError = useHandleError();
 
@@ -234,6 +237,18 @@ const Profil = ({
   };
 
   const isModel = profileMode === "model";
+
+  const onAddLinkBio = () => {
+    if (
+      (tier === "FREE" && selectedSocialNetworks.length === 2) ||
+      (tier === "BASIC" && selectedSocialNetworks.length === 5)
+    ) {
+      toast.error("Vous avez atteint le nombre maximum de liens.");
+      return false;
+    }
+
+    return !isFieldDisabled("social") && setIsPopupOpen(true);
+  };
 
   return (
     <div className="">
@@ -470,9 +485,10 @@ const Profil = ({
                   ))}
                 </div>
                 <button
-                  onClick={() =>
-                    !isFieldDisabled("social") && setIsPopupOpen(true)
-                  }
+                  // onClick={() =>
+                  //   !isFieldDisabled("social") && setIsPopupOpen(true)
+                  // }
+                  onClick={onAddLinkBio}
                   disabled={isFieldDisabled("social")}
                   className={cn(
                     isModel && "opacity-50",
