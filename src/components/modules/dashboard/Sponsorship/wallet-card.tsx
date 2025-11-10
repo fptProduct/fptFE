@@ -32,16 +32,14 @@ const WalletCard = () => {
       </p>
 
       {/* Amount */}
-      <p className="text-[35px] font-semibold leading-[30.2px]">
-        €{wallet.toLocaleString("fr-FR")}
-      </p>
-
-      {/* Buttons */}
-      <div className="mt-[26px] grid grid-cols-1 gap-[10px] md:grid-cols-2">
-        <CommonButton variant="primary" className="flex-1">
-          Utiliser dans GloWave
-        </CommonButton>
-        <CommonButton variant="secondary" className="flex-1">
+      <div className="flex flex-col items-start justify-between md:flex-row md:items-center">
+        <p className="text-[35px] font-semibold leading-[30.2px]">
+          €{wallet.toLocaleString("fr-FR")}
+        </p>
+        <CommonButton
+          variant="primary"
+          className="mt-6 w-full md:mt-0 md:w-[263px]"
+        >
           Demander un retrait
         </CommonButton>
       </div>

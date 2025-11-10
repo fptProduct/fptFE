@@ -1,9 +1,8 @@
-import toast from "react-hot-toast";
-
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 
 import { useUserStores } from "@/services/user/stores";
+import { handleCopyReferralLink } from "@/utils/copy-referral-link";
 
 const URL_REFERRAL = window.location.origin;
 
@@ -79,19 +78,11 @@ const ReferralCard = () => {
             <p className="line-clamp-1 flex-1 break-all text-sm font-medium">
               {`${URL_REFERRAL}/dashboard?referralCode=${user!.referralCode}`}
             </p>
-            <div
-              className="cursor-pointer"
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  `${URL_REFERRAL}/dashboard?referralCode=${user!.referralCode}`,
-                );
-                toast.success("Lien copié");
-              }}
-            >
+            <div className="cursor-pointer" onClick={handleCopyReferralLink}>
               <AppIcon src="/assets/copy-icon.svg#id" width={18} height={18} />
             </div>
           </div>
-          <CommonButton>
+          <CommonButton onClick={handleCopyReferralLink}>
             <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <p className="text-base font-normal">Inviter</p>
           </CommonButton>
