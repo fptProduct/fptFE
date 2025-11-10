@@ -1,5 +1,9 @@
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
+
+import DeleteCard from "@/components/common/delete-card";
+import Overlay from "@/components/common/overlay";
 
 import useCheckAdmin from "@/hooks/use-check-admin";
 import { cn } from "@/lib/utils";
@@ -17,9 +21,11 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   const navigate = useNavigate();
   const isAdminMode = useCheckAdmin();
 
+  const [isOpenLogout, setIsOpenLogout] = useState(false);
+
   if (!isOpen) return null;
 
-  const handleLogout = () => {
+  const onLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
     onClose();
@@ -55,7 +61,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
       label: "Se déconnecter",
       to: "#",
       className: "text-white/80",
-      onClick: handleLogout,
+      onClick: () => setIsOpenLogout(true),
     },
   ];
 
@@ -66,7 +72,6 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   return createPortal(
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-
       <div
         className={cn(
           "fixed left-[10px] top-[50px] z-50",
@@ -93,6 +98,23 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
           </div>
         </div>
       </div>
+      <>
+        <Overlay
+          isOpen={isOpenLogout}
+          onClose={() => setIsOpenLogout(false)}
+          className="z-[9999]"
+        />
+        <DeleteCard
+          className={cn(
+            "fixed left-1/2 top-1/2 z-[10000] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
+            isOpenLogout ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+          title="Se déconnecter du compte"
+          onClose={() => setIsOpenLogout(false)}
+          handleDelete={onLogout}
+          titleButton="Oui, se déconnecter"
+        />
+      </>
     </>,
     document.body,
   );

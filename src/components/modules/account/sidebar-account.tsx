@@ -1,7 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { NavLink, useNavigate } from "react-router-dom";
 import type { Variants } from "framer-motion";
 import { motion } from "framer-motion";
+
+import DeleteCard from "@/components/common/delete-card";
+import Overlay from "@/components/common/overlay";
 
 import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
@@ -62,6 +66,8 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
   const user = useUserStores((state) => state.user!);
   const navigate = useNavigate();
 
+  const [isOpenLogout, setIsOpenLogout] = useState(false);
+
   const currentNavigationLinks = useMemo(() => {
     switch (true) {
       case user.adminRole === "ADMIN":
@@ -71,7 +77,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
     }
   }, [user.adminRole]);
 
-  const handleLogout = () => {
+  const onLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
   };
@@ -112,12 +118,34 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
       </nav>
       <div
         className="mt-2 cursor-pointer rounded-[6px] px-2 py-[6px] text-sm font-medium transition-all duration-300 hover:bg-faintWhite"
-        onClick={handleLogout}
+        onClick={() => setIsOpenLogout(true)}
       >
         <motion.p variants={linkVariants} initial="hidden" animate="visible">
           Se déconnecter
         </motion.p>
       </div>
+
+      {isOpenLogout &&
+        createPortal(
+          <>
+            <Overlay
+              isOpen={isOpenLogout}
+              onClose={() => setIsOpenLogout(false)}
+              className="z-[9999]"
+            />
+            <DeleteCard
+              className={cn(
+                "fixed left-1/2 top-1/2 z-[10000] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
+                isOpenLogout ? "opacity-100" : "pointer-events-none opacity-0",
+              )}
+              title="Se déconnecter du compte"
+              onClose={() => setIsOpenLogout(false)}
+              handleDelete={onLogout}
+              titleButton="Oui, se déconnecter"
+            />
+          </>,
+          document.body,
+        )}
     </div>
   );
 };
