@@ -54,6 +54,7 @@ export type IUser = {
       discount: number;
     },
   ];
+  tier: "FREE" | "BASIC" | "PREMIUM";
 };
 
 export type IUserUpdate = {

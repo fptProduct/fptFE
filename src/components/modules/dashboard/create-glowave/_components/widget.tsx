@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { closestCenter, DndContext } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -19,6 +20,7 @@ import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { IconActions } from "@/services/icon/actions";
 import { type Icon } from "@/services/icon/types";
+import { useMembershipStore } from "@/services/membership/stores";
 import { handleError } from "@/utils";
 import { useFieldDisabled } from "@/utils/disable-lock-role";
 import { searchItems } from "@/utils/filter-search";
@@ -96,6 +98,7 @@ const WidgetPage = ({
   } | null>(null);
   const [search, setSearch] = useState("");
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
+  const { tier } = useMembershipStore();
 
   useLockScroll(showPopup || showEditPopup);
 
@@ -300,6 +303,17 @@ const WidgetPage = ({
     search,
   );
 
+  const onAddWidget = () => {
+    if (
+      (tier === "FREE" && widgets.length === 3) ||
+      (tier === "BASIC" && widgets.length === 5)
+    ) {
+      toast.error("Vous avez atteint le nombre maximum de liens.");
+      return false;
+    }
+    return !isFieldDisabled("widgets") && setShowCard(true);
+  };
+
   return (
     <>
       <div className="relative transition-all duration-500">
@@ -339,7 +353,7 @@ const WidgetPage = ({
           >
             <CommonButton
               className="w-full"
-              onClick={() => !isFieldDisabled("widgets") && setShowCard(true)}
+              onClick={onAddWidget}
               disabled={isFieldDisabled("widgets")}
             >
               <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />

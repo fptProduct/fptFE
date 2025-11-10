@@ -180,7 +180,7 @@ const SubscriptionPricing = ({
           {activeTab === "Monthly" ? (
             <Packages
               title="Basic"
-              price="4,95"
+              price="49,50"
               description="/mois"
               buttonText={getButtonText("Basic")}
               features={FEATURES_BASIC}
@@ -194,9 +194,9 @@ const SubscriptionPricing = ({
             <Packages
               title="Basic"
               badge="2 mois offerts"
-              price="4,13"
+              price="41,25"
               description="/mois"
-              subDescription="Prélèvement annuel de 49,50€"
+              subDescription="Prélèvement annuel de 495€"
               buttonText={getButtonText("Basic")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
@@ -223,7 +223,7 @@ const SubscriptionPricing = ({
             {activeTab === "Monthly" ? (
               <Packages
                 title="Premium"
-                price="8,95"
+                price="89,50"
                 description="/mois"
                 buttonText={getButtonText("Premium")}
                 features={FEATURES_PREMIUM}
@@ -237,9 +237,9 @@ const SubscriptionPricing = ({
               <Packages
                 title="Premium"
                 badge="2 mois offerts"
-                price="7,46"
+                price="74,58"
                 description="/mois"
-                subDescription="Prélèvement annuel de 89,50€"
+                subDescription="Prélèvement annuel de 895€"
                 buttonText={getButtonText("Premium")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
