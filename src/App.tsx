@@ -33,6 +33,7 @@ import UserRoute from "./components/layouts/user-route.tsx";
 import BillingPage from "./components/modules/account/billing-page/index.tsx";
 import InvoicesPage from "./components/modules/account/invoices/index.tsx";
 import ManageNotificationsPage from "./components/modules/account/manage-notifications-page/index.tsx";
+import OrderTracking from "./components/modules/account/order-tracking-page/index.tsx";
 import ProfilePage from "./components/modules/account/profile-page/index.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import CustomerAccountsPage from "./components/modules/dashboard/customer-accounts-page/index.tsx";
@@ -323,6 +324,14 @@ const router = createBrowserRouter([
             element: (
               <UserRoute>
                 <BillingPage />
+              </UserRoute>
+            ),
+          },
+          {
+            path: RouteNames.OrderTracking,
+            element: (
+              <UserRoute>
+                <OrderTracking />
               </UserRoute>
             ),
           },

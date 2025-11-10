@@ -281,7 +281,11 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
           <div className="flex h-[33px] gap-2">
             <ButtonAction
               icon={
-                <AppIcon src="/assets/lock-red.svg" width={14} height={14} />
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={14}
+                  height={14}
+                />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
               onClick={() => setIsOpenBlockCard(true)}
@@ -318,8 +322,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
             "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
             isOpenBlockCard ? "opacity-100" : "pointer-events-none opacity-0",
           )}
-          title="Bloquer les éléments sélectionnés"
-          titleButton="Oui, bloquer"
+          title="Supprimer les éléments sélectionnés"
           onClose={handleCloseBlockCard}
           handleDelete={handleBlockUser}
         />

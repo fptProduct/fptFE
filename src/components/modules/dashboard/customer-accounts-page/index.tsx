@@ -281,7 +281,11 @@ const CustomerAccountsPage = () => {
           <div className="flex h-[33px] gap-2">
             <ButtonAction
               icon={
-                <AppIcon src="/assets/lock-red.svg" width={14} height={14} />
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={14}
+                  height={14}
+                />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
               onClick={() => setIsOpenBlockCard(true)}

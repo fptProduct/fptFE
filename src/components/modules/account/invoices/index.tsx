@@ -130,7 +130,7 @@ const InvoicesPage = () => {
 
       <div
         className={cn(
-          "pagination-background fixed left-0 z-30 hidden h-screen flex-col border-r border-GunmetalGray bg-[#FFFFFF05] px-3 py-3 transition-all duration-300 lg:flex",
+          "fixed left-0 z-30 hidden h-screen flex-col border-r border-GunmetalGray bg-shadowGrape px-3 py-3 transition-all duration-300 lg:flex",
           isAdminMode ? "top-[43px]" : "top-0",
           isCollapsed ? "w-[97px]" : "w-[220px]",
         )}
@@ -140,14 +140,14 @@ const InvoicesPage = () => {
       <SidebarIphone />
       <main
         className={cn(
-          "dashboard-gradient min-h-screen transition-all duration-200",
+          "min-h-screen bg-black transition-all duration-200",
           isAdminMode && "pt-[43px]",
           isCollapsed ? "lg:ml-[97px]" : "lg:ml-[220px]",
         )}
       >
         <div
           className={cn(
-            "pagination-background custom-border filter-blur sticky z-20 flex h-[72px] items-center gap-[10px] border-b px-3 transition-all duration-200",
+            "custom-border filter-blur sticky z-20 flex h-[72px] items-center gap-[10px] border-b bg-shadowGrape px-3 transition-all duration-200",
             isAdminMode ? "top-[43px]" : "top-0",
           )}
         >
@@ -240,13 +240,6 @@ const InvoicesPage = () => {
             </div>
           </div>
         </div>
-
-        <div
-          className={cn(
-            "fixed left-0 right-0 top-[72px] z-30",
-            isCollapsed ? "lg:ml-[97px]" : "lg:ml-[220px]",
-          )}
-        ></div>
 
         <div className={cn("mb-[65px] bg-blackViolet lg:mb-0")}>
           <TableData

@@ -1,7 +1,7 @@
 import {
   CommissionType,
   PVCProductItem,
-  SubscriptionType,
+  TransactionItem,
   TransactionListRequest,
   TransactionStatus,
   TransactionType,
@@ -96,30 +96,7 @@ export type SaleCommissionItem = {
   orderId: string;
   type: TransactionType;
   commissionType: CommissionType;
-  transactionParent: {
-    _id: string;
-    orderId: string;
-    type: TransactionType;
-    user: {
-      _id: string;
-      email: string;
-      userId: string;
-      firstName: string;
-      lastName: string;
-    };
-    subscriptionType: SubscriptionType;
-    subscriptionPriceId: string;
-    subscriptionId: string;
-    subscriptionGlowave: number;
-    subscriptionUnitPrice: number;
-    subscriptionTeam: string;
-    status: TransactionStatus;
-    paymentMethod: "CARD";
-    originalAmount: number;
-    amount: number;
-    pvcProducts: PVCProductItem[];
-    createdAt: string;
-  };
+  transactionParent: TransactionItem;
   user: {
     _id: string;
     email: string;
@@ -141,5 +118,6 @@ export type GetSaleCommissionResponse = {
   payload: {
     data: SaleCommissionItem[];
     total: number;
+    totalAmount: number;
   };
 };
