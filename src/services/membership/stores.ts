@@ -12,6 +12,7 @@ interface MembershipStore {
   amount: number | null;
   expiredAt: string | null;
   isTrial: boolean | null;
+  tier: "FREE" | "BASIC" | "PREMIUM";
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
   setStripePriceId: (stripePriceId: PriceId) => void;
@@ -52,6 +53,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   amount: null,
   expiredAt: null,
   isTrial: null,
+  tier: "FREE",
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
   setStripePriceId: (stripePriceId) => set({ stripePriceId }),
@@ -68,6 +70,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         amount: res.payload.amount,
         expiredAt: res.payload.expiredAt,
         isTrial: res.payload.isTrial,
+        tier: res.payload.tier,
       });
     } catch (error) {
       console.log(error);

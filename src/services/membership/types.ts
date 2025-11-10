@@ -76,6 +76,7 @@ export type MembershipOverviewResponse = {
     stripePriceId: PriceId;
     subscriptionPriceId: PriceId;
     createdAt: string;
+    tier: "FREE" | "BASIC" | "PREMIUM";
   };
 };
 
