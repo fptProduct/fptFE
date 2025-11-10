@@ -112,6 +112,7 @@ const BillingInformationPopup = ({
                         placeholder="Entrez votre prénom"
                         error={error?.message}
                         className="h-[35px] flex-1"
+                        disabled
                       />
                     </>
                   )}
@@ -137,6 +138,7 @@ const BillingInformationPopup = ({
                         placeholder="MM/YY"
                         error={error?.message}
                         className="h-[35px]"
+                        disabled
                       />
                     </>
                   )}
@@ -157,6 +159,7 @@ const BillingInformationPopup = ({
                         placeholder="Entrez votre email"
                         error={error?.message}
                         className="h-[35px]"
+                        disabled
                       />
                     </>
                   )}

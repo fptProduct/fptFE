@@ -5,7 +5,7 @@ import ModifyButton from "@/components/common/modify-button";
 interface CardBillingProps {
   type?: "modify" | "see";
   title: string;
-  desc: string;
+  desc?: string;
   icon: string;
   onClick?: () => void;
 }
