@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import { useParams } from "react-router";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
   deferredPrompt as globalDeferredPrompt,
-  setUserAcceptedInstall,
   showPWAInstallPrompt,
 } from "@/utils/pwaDetection";
 import { updateManifestWithIcon } from "@/utils/updateManifest";
@@ -58,7 +56,6 @@ const AndroidPwaInstallButton = ({
     const handleAppInstalled = async () => {
       try {
         await GlowaveActions.OnInstallation(id as string);
-        toast.success("Installation android + 1");
       } catch (error) {
         handleError(error);
       } finally {
@@ -96,7 +93,6 @@ const AndroidPwaInstallButton = ({
       const choiceResult = await localPrompt.userChoice;
       if (choiceResult.outcome === "accepted") {
         console.log("User accepted PWA install via local prompt");
-        setUserAcceptedInstall();
       } else {
         console.log("User dismissed PWA install via local prompt");
       }
