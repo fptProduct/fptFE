@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -7,6 +7,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
 import { Spinner } from "@/components/common/loading";
+import Overlay from "@/components/common/overlay";
 
 import ButtonAdd from "@/assets/button_add.svg";
 // import Cheveron from "@/assets/chevron-icon.svg";
@@ -15,11 +16,14 @@ import pen from "@/assets/pen-icon.svg";
 import picture from "@/assets/picture-icon.svg";
 // import Right from "@/assets/right.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { profileGlowaveSchema } from "@/services/app/validate";
+import { IconActions } from "@/services/icon/actions";
 import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import InformationSocialPopup from "./information-social-popup";
+import PersonalWidgetPdf from "./personal-widget-pdf";
 import SocialNetworkPopup from "./socialnetwork-popup";
 
 export type ProfileFormValues = z.infer<typeof profileGlowaveSchema>;
@@ -88,6 +92,8 @@ const Profil = ({
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
 
+  const handleError = useHandleError();
+
   const [selectedNetwork, setSelectedNetwork] = useState<{
     icon: string;
     name: string;
@@ -101,6 +107,25 @@ const Profil = ({
     url: string;
     index: number;
   } | null>(null);
+
+  const [pdfIconId, setPdfIconId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchPdfIcon = async () => {
+      try {
+        const res = await IconActions.GetListIcon();
+        const pdfIcon = res.payload.find(
+          (i: { name: string }) => i.name.toLowerCase() === "pdf",
+        );
+        if (pdfIcon) {
+          setPdfIconId(pdfIcon._id);
+        }
+      } catch (err) {
+        handleError(err);
+      }
+    };
+    fetchPdfIcon();
+  }, []);
 
   const { control } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileGlowaveSchema),
@@ -134,6 +159,43 @@ const Profil = ({
     }
     setSelectedNetwork(null);
     setIsPopupOpen(false);
+  };
+
+  const handlePdfWidgetAdded = (widget: {
+    icon: string;
+    name: string;
+    url: string;
+    image: string;
+    _id: string | undefined;
+  }) => {
+    if (onSocialNetworkAdd && selectedNetwork) {
+      onSocialNetworkAdd({
+        icon: widget.icon,
+        name: widget.name,
+        image: widget.image,
+        url: widget.url,
+      });
+    }
+    setSelectedNetwork(null);
+    setIsPopupOpen(false);
+  };
+
+  const handlePdfWidgetUpdate = (widget: {
+    icon: string;
+    name: string;
+    url: string;
+    image: string;
+    _id: string | undefined;
+  }) => {
+    if (onSocialNetworkUpdate && editingNetwork) {
+      onSocialNetworkUpdate(editingNetwork.index, {
+        icon: widget.icon,
+        name: widget.name,
+        image: widget.image,
+        url: widget.url,
+      });
+    }
+    setEditingNetwork(null);
   };
 
   const handleEditSocialNetwork = (index: number) => {
@@ -472,42 +534,99 @@ const Profil = ({
           )}
         />
 
+        {/* PDF Widget Popup - Add Mode */}
+        {selectedNetwork && pdfIconId && selectedNetwork.icon === pdfIconId && (
+          <>
+            <Overlay
+              isOpen={true}
+              onClose={() => {
+                setSelectedNetwork(null);
+                setIsPopupOpen(false);
+              }}
+            />
+            <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-[600px] -translate-x-1/2 -translate-y-1/2 px-4">
+              <PersonalWidgetPdf
+                mode="create"
+                onBackToCard={() => {
+                  setSelectedNetwork(null);
+                }}
+                onBackToRoot={() => {
+                  setSelectedNetwork(null);
+                  setIsPopupOpen(false);
+                }}
+                onWidgetAdded={handlePdfWidgetAdded}
+              />
+            </div>
+          </>
+        )}
+
         {/* Information Social Popup - Add Mode */}
-        {selectedNetwork && (
-          <InformationSocialPopup
-            selectedSocialMedia={selectedNetwork}
-            onBackToCard={() => {
-              setSelectedNetwork(null);
-            }}
-            onBackToRoot={() => {
-              setSelectedNetwork(null);
-              setIsPopupOpen(false);
-            }}
-            onWidgetAdded={handleSocialNetworkAdd}
-          />
+        {selectedNetwork &&
+          (!pdfIconId || selectedNetwork.icon !== pdfIconId) && (
+            <InformationSocialPopup
+              selectedSocialMedia={selectedNetwork}
+              onBackToCard={() => {
+                setSelectedNetwork(null);
+              }}
+              onBackToRoot={() => {
+                setSelectedNetwork(null);
+                setIsPopupOpen(false);
+              }}
+              onWidgetAdded={handleSocialNetworkAdd}
+            />
+          )}
+
+        {/* PDF Widget Popup - Edit Mode */}
+        {editingNetwork && pdfIconId && editingNetwork.icon === pdfIconId && (
+          <>
+            <Overlay
+              isOpen={true}
+              onClose={() => {
+                setEditingNetwork(null);
+              }}
+            />
+            <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-[600px] -translate-x-1/2 -translate-y-1/2 px-4">
+              <PersonalWidgetPdf
+                mode="edit"
+                initialTitle={editingNetwork.name}
+                initialUrl={editingNetwork.url}
+                initialId={undefined}
+                onBackToCard={() => {
+                  setEditingNetwork(null);
+                }}
+                onBackToRoot={() => {
+                  setEditingNetwork(null);
+                }}
+                onUpdate={handlePdfWidgetUpdate}
+                onDelete={onSocialNetworkDelete}
+                deleteIndex={editingNetwork.index}
+              />
+            </div>
+          </>
         )}
 
         {/* Information Social Popup - Edit Mode */}
-        {editingNetwork && (
-          <InformationSocialPopup
-            selectedSocialMedia={{
-              icon: editingNetwork.icon,
-              name: editingNetwork.name,
-              image: editingNetwork.image,
-            }}
-            initialUrl={editingNetwork.url}
-            editingIndex={editingNetwork.index}
-            isEditMode={true}
-            onBackToCard={() => {
-              setEditingNetwork(null);
-            }}
-            onBackToRoot={() => {
-              setEditingNetwork(null);
-            }}
-            onWidgetAdded={handleSocialNetworkUpdate}
-            onDeleteSocialNetwork={handleSocialNetworkDelete}
-          />
-        )}
+        {editingNetwork &&
+          (!pdfIconId || editingNetwork.icon !== pdfIconId) && (
+            <InformationSocialPopup
+              selectedSocialMedia={{
+                icon: editingNetwork.icon,
+                name: editingNetwork.name,
+                image: editingNetwork.image,
+              }}
+              initialUrl={editingNetwork.url}
+              editingIndex={editingNetwork.index}
+              isEditMode={true}
+              onBackToCard={() => {
+                setEditingNetwork(null);
+              }}
+              onBackToRoot={() => {
+                setEditingNetwork(null);
+              }}
+              onWidgetAdded={handleSocialNetworkUpdate}
+              onDeleteSocialNetwork={handleSocialNetworkDelete}
+            />
+          )}
       </div>
 
       {/* Left right chevron */}

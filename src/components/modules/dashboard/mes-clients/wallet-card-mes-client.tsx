@@ -1,7 +1,33 @@
+import { useEffect, useState } from "react";
+
 import AppIcon from "@/components/app/app-icon";
 import CardNotification from "@/components/common/card-notification";
 
-const WalletCardMesClient = () => {
+import useHandleError from "@/hooks/use-handle-error";
+import { UserActions } from "@/services/user/actions";
+
+interface WalletCardMesClientProps {
+  totalAmountInProgressCommission: number;
+}
+const WalletCardMesClient = ({
+  totalAmountInProgressCommission,
+}: WalletCardMesClientProps) => {
+  const handleError = useHandleError();
+  const [wallet, setWallet] = useState(0);
+
+  useEffect(() => {
+    const fetchWallet = async () => {
+      try {
+        const res = await UserActions.GetWallet();
+        setWallet(res.payload.wallet);
+      } catch (error: any) {
+        handleError(error);
+      }
+    };
+
+    fetchWallet();
+  }, []);
+
   return (
     <CardNotification className="my-[30px] p-3" shadow>
       {/* Header */}
@@ -16,12 +42,16 @@ const WalletCardMesClient = () => {
             <p className="block sm:hidden">Déjà</p>
             <p>Perçues</p>
           </div>
-          <p className="mt-1 text-[35px] font-semibold leading-none">2508€</p>
+          <p className="mt-1 text-[35px] font-semibold leading-none">
+            {wallet.toLocaleString("fr-FR")}€
+          </p>
         </div>
 
         <div className="flex-1 p-3 text-orangeYellow">
           <p className="text-xs font-medium">À percevoir</p>
-          <p className="mt-1 text-[35px] font-semibold leading-none">50€</p>
+          <p className="mt-1 text-[35px] font-semibold leading-none">
+            {totalAmountInProgressCommission.toLocaleString("fr-FR")}€
+          </p>
         </div>
       </div>
     </CardNotification>

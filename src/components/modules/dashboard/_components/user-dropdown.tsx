@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 
+import useCheckAdmin from "@/hooks/use-check-admin";
 import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
@@ -14,6 +15,7 @@ interface UserDropdownProps {
 const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   const user = useUserStores((state) => state.user!);
   const navigate = useNavigate();
+  const isAdminMode = useCheckAdmin();
 
   if (!isOpen) return null;
 
@@ -39,11 +41,11 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
       to: RouteNames.Billing,
       className: "text-white/80",
     },
-    // {
-    //   label: "Commande",
-    //   to: "#",
-    //   className: "text-white/80",
-    // },
+    {
+      label: "Suivie de commande",
+      to: RouteNames.OrderTracking,
+      className: "text-white/80",
+    },
     {
       label: "Notifications",
       to: RouteNames.ManageNotifications,
@@ -68,6 +70,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
       <div
         className={cn(
           "fixed left-[10px] top-[50px] z-50",
+          isAdminMode ? "top-[93px]" : "top-[50px]",
           "min-w-[var(--sidebar-full-width)] overflow-hidden rounded-xl border border-white/10",
         )}
       >

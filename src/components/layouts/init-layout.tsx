@@ -69,7 +69,10 @@ function InitLayout({ children }: { children: React.ReactNode }) {
           }
         }
       } catch (error) {
-        console.warn("FCM initialization failed:", error);
+        console.warn("FCM request failed:", error);
+        // toast.error(
+        //   "Les notifications ne peuvent pas être activées pour le moment. Veuillez actualiser la page et réessayer",
+        // );
       }
     };
 
@@ -86,7 +89,7 @@ function InitLayout({ children }: { children: React.ReactNode }) {
             break;
           }
           case "SYSTEM_NEWS": {
-            navigate(RouteNames.DashBoard);
+            navigate(RouteNames.Info.replace(":id", glowaveId as string));
             break;
           }
           case "NEW_EXCHANGE": {
@@ -102,7 +105,9 @@ function InitLayout({ children }: { children: React.ReactNode }) {
             break;
           }
           case "REFERAL_REWARD": {
-            navigate(RouteNames.DashBoard);
+            navigate(
+              `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
+            );
             break;
           }
           default:

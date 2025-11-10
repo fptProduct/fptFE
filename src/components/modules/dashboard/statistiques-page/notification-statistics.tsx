@@ -26,7 +26,7 @@ const NotificationStatistics = () => {
     suffix: "envoyées",
     type: "number",
     change: 0,
-    changeType: "positive",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });
@@ -49,7 +49,7 @@ const NotificationStatistics = () => {
     suffix: "",
     type: "percentage",
     change: 0,
-    changeType: "negative",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });

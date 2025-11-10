@@ -11,21 +11,22 @@ interface MembershipStore {
   pricing: number | null;
   amount: number | null;
   expiredAt: string | null;
+  isTrial: boolean | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
   setStripePriceId: (stripePriceId: PriceId) => void;
-  getMembershipType: () => "free" | "basic" | "premium";
+  getMembershipType: () => "Free" | "Basic" | "Premium";
   getPlanDisplayName: () => string;
   getPaymentPeriod: () => string;
   getCurrentPackage: () => string;
 }
 
 // Helper function to get plan type from stripePriceId
-const getPlanTypeFromPriceId = (
+export const getPlanTypeFromPriceId = (
   stripePriceId: PriceId | null,
-): "free" | "basic" | "premium" => {
+): "Free" | "Basic" | "Premium" => {
   const id = (stripePriceId ?? "").trim() as PriceId | "";
-  if (!id) return "free";
+  if (!id) return "Free";
 
   const basicPriceIds: PriceId[] = [
     "price_1SDHDzBqUyG9ERI1WUXLJGjq", // Glowave Basic Monthly
@@ -37,9 +38,9 @@ const getPlanTypeFromPriceId = (
     "price_1SDHAaBqUyG9ERI1m32ES89g", // Glowave Premium Yearly
   ];
 
-  if (basicPriceIds.includes(id as PriceId)) return "basic";
-  if (premiumPriceIds.includes(id as PriceId)) return "premium";
-  return "free";
+  if (basicPriceIds.includes(id as PriceId)) return "Basic";
+  if (premiumPriceIds.includes(id as PriceId)) return "Premium";
+  return "Free";
 };
 
 export const useMembershipStore = create<MembershipStore>((set, get) => ({
@@ -50,6 +51,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   pricing: null,
   amount: null,
   expiredAt: null,
+  isTrial: null,
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
   setStripePriceId: (stripePriceId) => set({ stripePriceId }),
@@ -65,6 +67,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         pricing: res.payload.pricing,
         amount: res.payload.amount,
         expiredAt: res.payload.expiredAt,
+        isTrial: res.payload.isTrial,
       });
     } catch (error) {
       console.log(error);
@@ -79,9 +82,9 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
     const planType = getPlanTypeFromPriceId(stripePriceId);
 
     switch (planType) {
-      case "basic":
+      case "Basic":
         return "Basic";
-      case "premium":
+      case "Premium":
         return "Premium";
       default:
         return "Free";
@@ -98,7 +101,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
     const { stripePriceId, paymentType } = get();
     const planType = getPlanTypeFromPriceId(stripePriceId);
 
-    if (!stripePriceId) return "free";
+    if (!stripePriceId) return "Free";
     return `${planType}-${paymentType?.toLowerCase() || ""}`;
   },
 }));

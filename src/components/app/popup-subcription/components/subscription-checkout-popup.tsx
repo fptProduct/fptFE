@@ -15,6 +15,7 @@ import CommonButton from "@/components/common/button";
 
 import Card from "@/assets/card-icon-1.svg";
 import useHandleError from "@/hooks/use-handle-error";
+import { cn } from "@/lib/utils";
 import { MembershipActions } from "@/services/membership/actions";
 
 import { PAYMENT_CARDS } from "./payment-cards";
@@ -116,11 +117,8 @@ const SubscriptionCheckoutPopup = ({
 
     try {
       // 1) Get client secret for setup intent
-      const getPaymentMethodResponse = await MembershipActions.GetPaymentMethod(
-        {
-          paymentMethodType: method === "carte" ? "card" : "sepa_debit",
-        },
-      );
+      const getPaymentMethodResponse =
+        await MembershipActions.GetPaymentMethod();
       const clientSecret = getPaymentMethodResponse.payload.clientSecret;
 
       if (!clientSecret) {
@@ -145,7 +143,12 @@ const SubscriptionCheckoutPopup = ({
 
       if (updatePaymentResponse.status === 200) {
         toast.success("Moyen de paiement mis à jour avec succès!");
-        onSuccess?.();
+        // Delay to allow Stripe cleanup finish
+        setTimeout(() => {
+          if (elements && stripe) {
+            onSuccess?.();
+          }
+        }, 300);
       } else {
         toast.error(
           updatePaymentResponse.message ||
@@ -161,199 +164,206 @@ const SubscriptionCheckoutPopup = ({
   return (
     <div className="glow-purple mx-auto max-w-[390px] rounded-[18px] border border-darkLavenderGrey bg-darkEggplant p-8 shadow-2xl sm:max-w-[460px]">
       <PaymentMethod method={method} setMethod={setMethod}>
-        {/* Carte */}
-        {method === "carte" && (
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            {/* card number */}
-            <div className="space-y-1">
-              <BaseLabel title="Numéro de carte" />
-              <div className="relative">
-                <CardNumberElement
-                  options={elementOptions}
-                  onChange={(e) => setBrand(e.brand)}
-                  className="rounded-xl border p-3"
-                />
-                {brand && (
-                  <div className="absolute right-[10px] top-1/2 -translate-y-1/2">
-                    <img
-                      src={getCardIcon(brand) || ""}
-                      alt={brand}
-                      className="h-7 w-auto"
+        {{
+          carte: (
+            <form
+              className={cn("space-y-4", method !== "carte" && "hidden")}
+              onSubmit={handleSubmit}
+            >
+              {/* card number */}
+              <div className="space-y-1">
+                <BaseLabel title="Numéro de carte" />
+                <div className="relative">
+                  <CardNumberElement
+                    options={elementOptions}
+                    onChange={(e) => setBrand(e.brand)}
+                    className="rounded-xl border p-3"
+                  />
+                  {brand && (
+                    <div className="absolute right-[10px] top-1/2 -translate-y-1/2">
+                      <img
+                        src={getCardIcon(brand) || ""}
+                        alt={brand}
+                        className="h-7 w-auto"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+              {/* expiry + cvc */}
+              <div className="flex gap-2">
+                <div className="flex-1 space-y-1">
+                  <BaseLabel title="Date d'expiration" />
+                  <div className="">
+                    <CardExpiryElement
+                      className="rounded-xl border p-3"
+                      options={elementOptions}
                     />
                   </div>
-                )}
+                </div>
+                <div className="flex-1 space-y-1">
+                  <BaseLabel title="Code de sécurité" />
+                  <div className="">
+                    <CardCvcElement
+                      className="rounded-xl border p-3"
+                      options={elementOptions}
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-            {/* expiry + cvc */}
-            <div className="flex gap-2">
-              <div className="flex-1 space-y-1">
-                <BaseLabel title="Date d'expiration" />
+
+              {/* name on card */}
+              <div className="space-y-1">
+                <BaseLabel title="Nom inscrit sur la carte" />
                 <div className="">
-                  <CardExpiryElement
-                    className="rounded-xl border p-3"
-                    options={elementOptions}
+                  <input
+                    className="w-full rounded-xl border bg-transparent p-3"
+                    placeholder="Prénom Nom"
+                    required
+                    value={formData.card.name}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        card: { ...prev.card, name: e.target.value },
+                      }))
+                    }
                   />
                 </div>
               </div>
-              <div className="flex-1 space-y-1">
-                <BaseLabel title="Code de sécurité" />
+              {/* Coupon */}
+              <div className="space-y-1">
+                <BaseLabel title="Coupons" />
                 <div className="">
-                  <CardCvcElement
-                    className="rounded-xl border p-3"
-                    options={elementOptions}
+                  <input
+                    className="w-full rounded-xl border bg-transparent p-3"
+                    placeholder="Code de coupon"
+                    value={formData.card.coupon}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        card: { ...prev.card, coupon: e.target.value },
+                      }))
+                    }
                   />
                 </div>
               </div>
-            </div>
 
-            {/* name on card */}
-            <div className="space-y-1">
-              <BaseLabel title="Nom inscrit sur la carte" />
-              <div className="">
-                <input
-                  className="w-full rounded-xl border bg-transparent p-3"
-                  placeholder="Prénom Nom"
-                  required
-                  value={formData.card.name}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      card: { ...prev.card, name: e.target.value },
-                    }))
-                  }
-                />
+              <div className="mt-6 flex flex-col gap-3">
+                <CommonButton
+                  variant="primary"
+                  className="w-full"
+                  type="submit"
+                  disabled={isLoading}
+                >
+                  Démarrez votre essai
+                </CommonButton>
+                <CommonButton
+                  variant="quaternary"
+                  className="w-full"
+                  type="button"
+                  disabled={isLoading}
+                  onClick={onNavigateBack}
+                >
+                  Sans méthode de paiement
+                </CommonButton>
               </div>
-            </div>
-            {/* Coupon */}
-            <div className="space-y-1">
-              <BaseLabel title="Coupons" />
-              <div className="">
-                <input
-                  className="w-full rounded-xl border bg-transparent p-3"
-                  placeholder="Code de coupon"
-                  value={formData.card.coupon}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      card: { ...prev.card, coupon: e.target.value },
-                    }))
-                  }
-                />
-              </div>
-            </div>
+            </form>
+          ),
 
-            <div className="mt-6 flex flex-col gap-3">
-              <CommonButton
-                variant="primary"
-                className="w-full"
-                type="submit"
-                disabled={isLoading}
-              >
-                Démarrez votre essai
-              </CommonButton>
-              <CommonButton
-                variant="quaternary"
-                className="w-full"
-                type="button"
-                disabled={isLoading}
-                onClick={onNavigateBack}
-              >
-                Sans méthode de paiement
-              </CommonButton>
-            </div>
-          </form>
-        )}
-        {/* SEPA */}
-        {method === "sepa" && (
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-1">
-              <BaseLabel title="IBAN" />
-              <div className="">
-                <IbanElement
-                  options={{
-                    supportedCountries: ["SEPA"],
-                    placeholderCountry: "FR",
-                    ...elementOptions,
-                  }}
-                  className="w-full rounded-xl border bg-transparent p-3"
-                />
+          sepa: (
+            <form
+              className={cn("space-y-4", method !== "sepa" && "hidden")}
+              onSubmit={handleSubmit}
+            >
+              <div className="space-y-1">
+                <BaseLabel title="IBAN" />
+                <div className="">
+                  <IbanElement
+                    options={{
+                      supportedCountries: ["SEPA"],
+                      placeholderCountry: "FR",
+                      ...elementOptions,
+                    }}
+                    className="w-full rounded-xl border bg-transparent p-3"
+                  />
+                </div>
               </div>
-            </div>
-            {/* email */}
-            <div className="space-y-1">
-              <BaseLabel title="Email" />
-              <div className="">
-                <input
-                  className="w-full rounded-xl border bg-transparent p-3"
-                  placeholder="Email"
-                  required
-                  value={formData.sepa.email}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sepa: { ...prev.sepa, email: e.target.value },
-                    }))
-                  }
-                />
+              {/* email */}
+              <div className="space-y-1">
+                <BaseLabel title="Email" />
+                <div className="">
+                  <input
+                    className="w-full rounded-xl border bg-transparent p-3"
+                    placeholder="Email"
+                    required
+                    value={formData.sepa.email}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sepa: { ...prev.sepa, email: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
               </div>
-            </div>
-            {/* name on card */}
-            <div className="space-y-1">
-              <BaseLabel title="Nom du titulaire" />
-              <div className="">
-                <input
-                  className="w-full rounded-xl border bg-transparent p-3"
-                  placeholder="Prénom Nom"
-                  required
-                  value={formData.sepa.name}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sepa: { ...prev.sepa, name: e.target.value },
-                    }))
-                  }
-                />
+              {/* name on card */}
+              <div className="space-y-1">
+                <BaseLabel title="Nom du titulaire" />
+                <div className="">
+                  <input
+                    className="w-full rounded-xl border bg-transparent p-3"
+                    placeholder="Prénom Nom"
+                    required
+                    value={formData.sepa.name}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sepa: { ...prev.sepa, name: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
               </div>
-            </div>
-            {/* Coupons */}
-            <div className="space-y-1">
-              <BaseLabel title="Coupons" />
-              <div className="">
-                <input
-                  className="w-full rounded-xl border bg-transparent p-3"
-                  placeholder="Code de coupon"
-                  value={formData.sepa.coupon}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sepa: { ...prev.sepa, coupon: e.target.value },
-                    }))
-                  }
-                />
+              {/* Coupons */}
+              <div className="space-y-1">
+                <BaseLabel title="Coupons" />
+                <div className="">
+                  <input
+                    className="w-full rounded-xl border bg-transparent p-3"
+                    placeholder="Code de coupon"
+                    value={formData.sepa.coupon}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sepa: { ...prev.sepa, coupon: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="mt-6 flex flex-col gap-3">
-              <CommonButton
-                variant="primary"
-                className="w-full"
-                type="submit"
-                disabled={isLoading}
-              >
-                Démarrez votre essai
-              </CommonButton>
-              <CommonButton
-                variant="quaternary"
-                className="w-full"
-                type="button"
-                disabled={isLoading}
-                onClick={onNavigateBack}
-              >
-                Sans méthode de paiement
-              </CommonButton>
-            </div>
-          </form>
-        )}
+              <div className="mt-6 flex flex-col gap-3">
+                <CommonButton
+                  variant="primary"
+                  className="w-full"
+                  type="submit"
+                  disabled={isLoading}
+                >
+                  Démarrez votre essai
+                </CommonButton>
+                <CommonButton
+                  variant="quaternary"
+                  className="w-full"
+                  type="button"
+                  disabled={isLoading}
+                  onClick={onNavigateBack}
+                >
+                  Sans méthode de paiement
+                </CommonButton>
+              </div>
+            </form>
+          ),
+        }}
       </PaymentMethod>
     </div>
   );

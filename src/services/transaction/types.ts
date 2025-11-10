@@ -64,6 +64,8 @@ export type PvcProductsDetail = {
   subTitle: string;
   quantity: number;
   unitPrice: number;
+  frontCard: string;
+  backCard: string;
 };
 
 export type TransactionDetail = {
@@ -83,4 +85,83 @@ export type TransactionDetailResponse = {
   status: number;
   message: string;
   payload: TransactionDetail;
+};
+
+export type TransactionType = "SUBSCRIPTION" | "PVC_CARD" | "COMMISSION";
+export type TransactionStatus =
+  | "PAYMENT_PENDING"
+  | "PAYMENT_FAILED"
+  | "PAYMENT_SUCCESS"
+  | "SHIPPING"
+  | "FINISHED";
+export type SubscriptionType =
+  | "REGISTER_TRIAL"
+  | "CANCEL_MEMBERSHIP"
+  | "BUY_MEMBERSHIP";
+
+export type CommissionType = "PVC" | "SUBSCRIPTION";
+
+export type PVCProductItem = {
+  _id: string;
+  glowave: Glowave;
+  product: Product;
+  title: string;
+  subTitle: string;
+  quantity: number;
+  unitPrice: number;
+  frontCard: string;
+  backCard: string;
+};
+
+// get list invoices
+export type TransactionItem = {
+  receiveAddress: ReceiveAddress;
+  _id: string;
+  orderId: string;
+  type: TransactionType;
+  user: {
+    _id: string;
+    email: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
+  };
+  subscriptionTrial: boolean;
+  subscriptionType: SubscriptionType;
+  subscriptionPriceId: string;
+  subscriptionId: string;
+  subscriptionGlowave: number;
+  subscriptionUnitPrice: number;
+  subscriptionPaymentType: "MONTHLY" | "YEARLY";
+  subscriptionTeam: {
+    _id: string;
+  };
+  status: TransactionStatus;
+  paymentMethod: string;
+  originalAmount: number;
+  amount: number;
+  pvcProducts: PVCProductItem[];
+  createdAt: string;
+};
+
+export type TransactionListRequest = {
+  page: number;
+  limit: number;
+  q?: string;
+  from?: string;
+  to?: string;
+  type?: TransactionType;
+  commissionType?: CommissionType;
+  status?: TransactionStatus;
+  accountType?: "R";
+};
+
+export type TransactionListResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: TransactionItem[];
+    total: number;
+    totalAmount: number;
+  };
 };

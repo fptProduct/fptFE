@@ -1,24 +1,24 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import toast from "react-hot-toast";
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 import { cn } from "@/lib/utils";
 
 export type ClientPaymentItemType = "inprogress" | "history";
 
 interface ClientPaymentItemProps {
-  avatar: string;
   name: string;
-  birthday: string;
-  code: string;
-  packagePayment: string;
+  date: string;
+  userId: string;
+  packagePayment: string | number;
   price: string;
   type: ClientPaymentItemType;
 }
 
 const ClientPaymentItem = ({
-  avatar,
   name,
-  birthday,
-  code,
+  date,
+  userId,
   packagePayment,
   price,
   type,
@@ -37,7 +37,6 @@ const ClientPaymentItem = ({
       <div className="flex w-full flex-1 items-center justify-between md:w-auto md:flex-none">
         <div className="flex items-center gap-3">
           <Avatar className="size-6 md:size-9">
-            <AvatarImage src={avatar} alt={name || "User"} />
             <AvatarFallback className="bg-electricPurple text-xs font-medium text-black md:text-lg">
               {initials}
             </AvatarFallback>
@@ -45,12 +44,15 @@ const ClientPaymentItem = ({
 
           <div>
             <p className="text-sm font-medium">{name}</p>
-            <p className="text-xs font-medium text-lavenderGray">{birthday}</p>
+            <p className="text-xs font-medium text-lavenderGray">{date}</p>
             <div
               className="hidden cursor-pointer items-center gap-1 text-xs text-lavenderGray md:flex"
-              onClick={() => navigator.clipboard.writeText(code)}
+              onClick={() => {
+                navigator.clipboard.writeText(userId);
+                toast.success("ID copié");
+              }}
             >
-              <span>{code}</span>
+              <span>{userId}</span>
               <img src="/assets/save-icon.svg" alt="copy" className="size-3" />
             </div>
           </div>
@@ -58,9 +60,12 @@ const ClientPaymentItem = ({
 
         <div
           className="flex cursor-pointer items-center gap-1 text-xs text-lavenderGray md:hidden"
-          onClick={() => navigator.clipboard.writeText(code)}
+          onClick={() => {
+            navigator.clipboard.writeText(userId);
+            toast.success("ID copié");
+          }}
         >
-          <span>{code}</span>
+          <span>{userId}</span>
           <img src="/assets/save-icon.svg" alt="copy" className="size-3" />
         </div>
       </div>
@@ -81,7 +86,7 @@ const ClientPaymentItem = ({
               : "border border-Green text-Green",
           )}
         >
-          {price}
+          {price}€
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ export type NotificationAdminItem = {
   _id: string;
   title: string;
   description: string;
+  content?: string; // Rich text HTML content
   url: string;
   notificationId: string;
   status: NotificationStatus;
@@ -30,6 +31,7 @@ export type GetNotificationAdminResponse = {
 export type CreateNotificationAdminRequest = {
   title: string;
   description: string;
+  content?: string; // Rich text HTML content
   url?: string;
   status: NotificationStatus;
   sendAt?: string | null;

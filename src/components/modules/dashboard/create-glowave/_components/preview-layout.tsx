@@ -6,6 +6,7 @@ import AppIcon from "@/components/app/app-icon";
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
+import useCheckAdmin from "@/hooks/use-check-admin";
 import { cn } from "@/lib/utils";
 import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
@@ -51,9 +52,14 @@ const PreviewLayout = ({
   const [isNotificationPreview, setIsNotificationPreview] = useState(false);
   // const [showPwaPopup, setShowPwaPopup] = useState(false);
 
+  const isAdminMode = useCheckAdmin();
+
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col"
+      className={cn(
+        "fixed inset-0 z-50 flex flex-col",
+        isAdminMode && "top-[43px]",
+      )}
       style={{ backgroundColor }}
     >
       {/* Header */}
@@ -261,12 +267,10 @@ const PreviewLayout = ({
                   color: widgetTextColor,
                 }}
               >
-                <img
+                <SvgIcon
                   alt={widget.name}
-                  src={widget.image}
-                  width={24}
-                  height={24}
-                  className="absolute left-4 top-1/2 -translate-y-1/2"
+                  url={widget.image}
+                  className="absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2"
                 />
                 <span className="flex-1 text-sm">{widget.name}</span>
               </div>

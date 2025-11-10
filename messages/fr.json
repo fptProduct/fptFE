@@ -150,5 +150,6 @@
   "ACCOUNT_DISABLED": "Votre compte a été désactivé",
   "CANNOT_DELETE_LAST_ADDRESS": "Impossible de supprimer la dernière adresse",
   "NOT_PERMISSION_TO_KICK_MEMBER": "Vous n'avez pas la permission d'expulser un membre",
-  "NOT_PERMISSION_TO_INVITE_MEMBER": "Vous n'avez pas la permission d'inviter un membre"
+  "NOT_PERMISSION_TO_INVITE_MEMBER": "Vous n'avez pas la permission d'inviter un membre",
+  "SALE_ACCOUNT_ALREADY_EXISTS": "Le compte de vente existe déjà"
 }

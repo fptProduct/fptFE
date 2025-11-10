@@ -2,7 +2,7 @@ import CommonButton from "@/components/common/button";
 
 import { cn } from "@/lib/utils";
 
-type Packages = "free" | "basic" | "premium";
+type Packages = "Free" | "Basic" | "Premium";
 
 interface PackagesProps {
   title: string;
@@ -31,7 +31,7 @@ const Packages = ({
   features,
   className = "",
   badge,
-  type = "free",
+  type = "Free",
   onSelect,
   stripeDiscount,
   billingType = "Monthly",
@@ -127,7 +127,7 @@ const Packages = ({
         )}
         {!subDescription && <div className="min-h-10"></div>}
 
-        {type === "premium" ? (
+        {type === "Premium" ? (
           <CommonButton
             className="w-full py-1"
             variant="primary"

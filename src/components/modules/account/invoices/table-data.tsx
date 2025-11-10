@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/table";
 
 import { cn } from "@/lib/utils";
+import { TransactionStatus } from "@/services/transaction/types";
+import checkTransactionStatus from "@/utils/check-transaction-status";
 
 import type { Item } from "./index";
 
@@ -28,8 +30,6 @@ const columns: Column[] = [
   { key: "status", label: "Statut" },
   { key: "amount", label: "Montant" },
 ];
-
-// const dateColumn: Column = { key: "date", label: "Date" };
 
 interface TableDataProps {
   currentPage: number;
@@ -87,14 +87,20 @@ const TableData = ({
             <TableRow key={index} className="input-border border sm:border-l-0">
               {columns.map((col) => {
                 if (col.key === "status") {
+                  const { color, text } = checkTransactionStatus(
+                    row.status as TransactionStatus,
+                  );
                   return (
                     <TableCell
                       key={col.key}
                       className="input-border border-y p-3 text-sm font-medium"
                     >
-                      <div className="flex items-center gap-[6px]">
-                        <div className="size-[6px] rounded-full bg-Green"></div>
-                        <p className="text-sm font-medium">Payé</p>
+                      <div className={cn("flex items-center gap-[6px]", color)}>
+                        <div
+                          className="size-[6px] rounded-full"
+                          style={{ backgroundColor: "currentcolor" }}
+                        ></div>
+                        <p className="text-sm font-medium text-white">{text}</p>
                       </div>
                     </TableCell>
                   );

@@ -30,6 +30,7 @@ import TabSuperAdmin, {
 import TabUser from "../notifications-page/tab-user";
 
 import CalendarModal from "./calendar-modal";
+import TextEditor from "./text-editor";
 import {
   NotificationPushFormValues,
   notificationPushSchema,
@@ -60,6 +61,8 @@ const NotificationPushSuperAdmin = () => {
   const notificationId = searchParams.get("notification_id") || "";
   const isSchedulingActive =
     openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
+
+  const [isEditorActive, setIsEditorActive] = useState(false);
 
   const navigate = useNavigate();
 
@@ -230,6 +233,33 @@ const NotificationPushSuperAdmin = () => {
               </>
             )}
           />
+        </div>
+
+        <div
+          className={cn(
+            "card-border-2 card-border-5 mt-3 border p-4 transition-all duration-500 ease-in-out",
+            isEditorActive
+              ? "rounded-[14px] opacity-100"
+              : "max-h-[54px] overflow-hidden rounded-[18px]",
+          )}
+        >
+          <div className="flex items-center justify-between">
+            <h4 className="text-base font-semibold">Editeur de texte</h4>
+            <Switch
+              className="h-4 w-[28px]"
+              checked={isEditorActive}
+              onCheckedChange={(val) => setIsEditorActive(val)}
+            />
+          </div>
+
+          <div
+            className={cn(
+              "mt-4 transition-opacity duration-500 ease-in-out",
+              isEditorActive ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <TextEditor />
+          </div>
         </div>
 
         <div className="input-border input-gradient mt-3 rounded-[18px] border p-4">

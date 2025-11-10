@@ -93,6 +93,8 @@ const Sponsorship = () => {
       const dataRequest: GetReferralCommissionRequest = {
         limit: LIMIT,
         page: referralCommissionList.page,
+        type: "COMMISSION",
+        status: "FINISHED",
       };
       try {
         setIsLoadingReferralCommission(true);
@@ -158,7 +160,7 @@ const Sponsorship = () => {
               <InProgress
                 key={item._id}
                 name={item.email}
-                isPaid={item.isPaid}
+                isMembership={item.membership}
               />
             ))}
           </div>

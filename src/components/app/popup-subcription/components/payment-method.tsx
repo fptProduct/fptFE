@@ -8,7 +8,10 @@ import { cn } from "@/lib/utils";
 interface PaymentMethodProps {
   method: "carte" | "sepa";
   setMethod: (m: "carte" | "sepa") => void;
-  children: React.ReactNode;
+  children: {
+    carte: React.ReactNode;
+    sepa: React.ReactNode;
+  };
 }
 
 const PaymentMethod = ({ method, setMethod, children }: PaymentMethodProps) => {
@@ -18,6 +21,7 @@ const PaymentMethod = ({ method, setMethod, children }: PaymentMethodProps) => {
       <div className="mb-6 flex gap-[6px]">
         {/* Carte Button */}
         <button
+          type="button"
           className={cn(
             "w-20 rounded-xl p-3 text-start text-xs font-medium transition-all",
             method === "carte"
@@ -36,6 +40,7 @@ const PaymentMethod = ({ method, setMethod, children }: PaymentMethodProps) => {
 
         {/* SEPA Button */}
         <button
+          type="button"
           className={cn(
             "w-20 rounded-xl p-3 text-start text-xs font-medium transition-all",
             method === "sepa"
@@ -48,7 +53,14 @@ const PaymentMethod = ({ method, setMethod, children }: PaymentMethodProps) => {
           SEPA
         </button>
       </div>
-      {children}
+
+      {/* Keep both forms mounted — hide inactive one */}
+      <div className="relative">
+        <div className={cn(method !== "carte" && "hidden")}>
+          {children.carte}
+        </div>
+        <div className={cn(method !== "sepa" && "hidden")}>{children.sepa}</div>
+      </div>
     </div>
   );
 };

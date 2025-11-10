@@ -23,10 +23,10 @@ const NAVIGATION_LINKS_USER = [
     to: RouteNames.Billing,
     label: "Facturation",
   },
-  // {
-  //   to: RouteNames.DashBoard,
-  //   label: "Suivie de commande",
-  // },
+  {
+    to: RouteNames.OrderTracking,
+    label: "Suivie de commande",
+  },
   {
     to: RouteNames.ManageNotifications,
     label: "Notifications",
@@ -38,10 +38,6 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
     to: RouteNames.Profile,
     label: "Profil",
   },
-  // {
-  //   to: RouteNames.DashBoard,
-  //   label: "Suivie de commande",
-  // },
   {
     to: RouteNames.ManageNotifications,
     label: "Notifications",
@@ -87,7 +83,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
   return (
     <div
       className={cn(
-        "input-border fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r bg-[#140e1a] p-3",
+        "input-border fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r bg-shadowGrape p-3",
         className,
       )}
     >

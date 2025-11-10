@@ -21,7 +21,7 @@ import {
 } from "./package-data";
 
 export type TabType = "Monthly" | "Annually";
-export type PlanType = "free" | "basic" | "premium";
+export type PlanType = "Free" | "Basic" | "Premium";
 
 const tabs = [
   { id: "Monthly" as TabType, label: "Mensuellement" },
@@ -40,7 +40,8 @@ const SubscriptionPricing = ({
   onSelectPlan,
 }: SubscriptionPricingCopyProps) => {
   const { user } = useUserStores();
-  const { getMembershipType, getCurrentPackage } = useMembershipStore();
+  const { getMembershipType, getCurrentPackage, isTrial } =
+    useMembershipStore();
   const [isCancelling, setIsCancelling] = useState(false);
   const handleError = useHandleError();
 
@@ -51,7 +52,7 @@ const SubscriptionPricing = ({
   const currentPackage = getCurrentPackage();
 
   const isCurrentPackage = (plan: PlanType): boolean => {
-    if (currentPackage === "free") return plan === "free";
+    if (currentPackage === "Free") return plan === "Free";
     const period = activeTab === "Monthly" ? "monthly" : "yearly";
     return currentPackage === `${plan}-${period}`;
   };
@@ -72,7 +73,7 @@ const SubscriptionPricing = ({
 
   const getButtonText = (plan: PlanType): string => {
     if (!hasMembership) {
-      if (plan === "free") return "Essai gratuit";
+      if (plan === "Free") return "Essai gratuit";
       return "Commencer";
     }
 
@@ -81,23 +82,23 @@ const SubscriptionPricing = ({
     const currentPlanType = (currentPackage.split("-")[0] ||
       currentPlan) as PlanType;
 
-    // Same plan type (basic/premium) but different billing period
     if (plan === currentPlanType) {
-      if (plan === "free") return "Votre abonnement";
-      return `Passer à ${plan === "basic" ? "Basic" : "Premium"}`;
+      if (plan === "Free") return "Votre abonnement";
+      return `Passer à ${plan === "Basic" ? "Basic" : "Premium"}`;
     }
+
     switch (currentPlanType) {
-      case "free":
-        if (plan === "basic") return "Passer à Basic";
-        if (plan === "premium") return "Passer à Premium";
+      case "Free":
+        if (plan === "Basic") return "Passer à Basic";
+        if (plan === "Premium") return "Passer à Premium";
         return "Votre abonnement";
-      case "basic":
-        if (plan === "free") return "Passer à Free";
-        if (plan === "premium") return "Passer à Premium";
+      case "Basic":
+        if (plan === "Free") return "Passer à Free";
+        if (plan === "Premium") return "Passer à Premium";
         return "Votre abonnement";
-      case "premium":
-        if (plan === "free") return "Passer à Free";
-        if (plan === "basic") return "Passer à Basic";
+      case "Premium":
+        if (plan === "Free") return "Passer à Free";
+        if (plan === "Basic") return "Passer à Basic";
         return "Votre abonnement";
       default:
         return "Commencer";
@@ -142,6 +143,7 @@ const SubscriptionPricing = ({
       </p>
       {/* button navigate */}
       <div
+        id="packagesSection"
         className={cn(
           "mx-auto flex h-[42px] w-[295px] items-center gap-1 rounded-full border-2 border-lightGray p-1",
           !user?.isMembership ? "mb-[42px] xl:mb-[85px]" : "mb-[42px]",
@@ -167,11 +169,11 @@ const SubscriptionPricing = ({
             title="Free"
             price="0"
             description="pour toujours"
-            buttonText={getButtonText("free")}
+            buttonText={getButtonText("Free")}
             features={FEATURES_FREE}
             className="h-[650px] flex-1"
-            type="free"
-            onSelect={() => handleSelectPlan("free")}
+            type="Free"
+            onSelect={() => handleSelectPlan("Free")}
             // stripeDiscount={user?.stripeDiscount}
           />
           {/* Packages Basic */}
@@ -180,11 +182,11 @@ const SubscriptionPricing = ({
               title="Basic"
               price="4,95"
               description="/mois"
-              buttonText={getButtonText("basic")}
+              buttonText={getButtonText("Basic")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
-              type="basic"
-              onSelect={() => handleSelectPlan("basic")}
+              type="Basic"
+              onSelect={() => handleSelectPlan("Basic")}
               stripeDiscount={user?.stripeDiscount}
               billingType={activeTab}
             />
@@ -195,11 +197,11 @@ const SubscriptionPricing = ({
               price="4,13"
               description="/an"
               subDescription="Prélèvement annuel de 49,50€"
-              buttonText={getButtonText("basic")}
+              buttonText={getButtonText("Basic")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
-              type="basic"
-              onSelect={() => handleSelectPlan("basic")}
+              type="Basic"
+              onSelect={() => handleSelectPlan("Basic")}
               stripeDiscount={user?.stripeDiscount}
               billingType={activeTab}
             />
@@ -223,11 +225,11 @@ const SubscriptionPricing = ({
                 title="Premium"
                 price="8,95"
                 description="/mois"
-                buttonText={getButtonText("premium")}
+                buttonText={getButtonText("Premium")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
-                type="premium"
-                onSelect={() => handleSelectPlan("premium")}
+                type="Premium"
+                onSelect={() => handleSelectPlan("Premium")}
                 stripeDiscount={user?.stripeDiscount}
                 billingType={activeTab}
               />
@@ -238,11 +240,11 @@ const SubscriptionPricing = ({
                 price="7,46"
                 description="/an"
                 subDescription="Prélèvement annuel de 89,50€"
-                buttonText={getButtonText("premium")}
+                buttonText={getButtonText("Premium")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
-                type="premium"
-                onSelect={() => handleSelectPlan("premium")}
+                type="Premium"
+                onSelect={() => handleSelectPlan("Premium")}
                 stripeDiscount={user?.stripeDiscount}
                 billingType={activeTab}
               />
@@ -276,7 +278,7 @@ const SubscriptionPricing = ({
       )}
 
       {/*Button delete package */}
-      {user?.isMembership && (
+      {user?.isMembership && !isTrial && (
         <div className="pb-16 flex-center lg:pb-0">
           <button
             className={`my-6 rounded-xl bg-maroonRed px-[20px] py-2 text-sm font-medium text-blackViolet transition-colors duration-300 ease-in-out hover:bg-crimsonRed ${
@@ -289,7 +291,7 @@ const SubscriptionPricing = ({
           </button>
         </div>
       )}
-      {!user?.isMembership && (
+      {(!user?.isMembership || isTrial) && (
         // Button contact us
         <>
           <div className="flex justify-center">
@@ -308,7 +310,7 @@ const SubscriptionPricing = ({
           </div>
 
           <div id="benefitPackages" className="">
-            <TableBenefitPackages onSelectPlan={handleSelectPlan} />
+            <TableBenefitPackages />
           </div>
         </>
       )}

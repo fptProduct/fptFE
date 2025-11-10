@@ -1,3 +1,12 @@
+import {
+  CommissionType,
+  PVCProductItem,
+  TransactionItem,
+  TransactionListRequest,
+  TransactionStatus,
+  TransactionType,
+} from "../transaction/types";
+
 export type CreateSaleAccountRequest = {
   email: string;
   firstName: string;
@@ -32,7 +41,10 @@ export type PayloadSaleAccount = {
 export type CreateSaleAccountResponse = {
   status: number;
   message: string;
-  payload: PayloadSaleAccount;
+  payload: {
+    team: string;
+    impersonationToken: string;
+  };
 };
 
 // get sale account
@@ -60,4 +72,52 @@ export type BlockSaleAccountRequest = {
 export type BLockSaleAccountResponse = {
   status: number;
   message: string;
+};
+
+// get sale detail
+export type GetSaleDetailResponse = {
+  status: number;
+  message: string;
+  payload: {
+    _id: string;
+    email: string;
+    userId: string;
+    userType: string;
+    firstName: string;
+    lastName: string;
+    impersonationToken: string;
+    team: string;
+  };
+};
+
+// get sale commission
+export type SaleCommissionItem = {
+  _id: string;
+  orderId: string;
+  type: TransactionType;
+  commissionType: CommissionType;
+  transactionParent: TransactionItem;
+  user: {
+    _id: string;
+    email: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
+  };
+  status: TransactionStatus;
+  originalAmount: number;
+  amount: number;
+  pvcProducts: PVCProductItem[];
+  createdAt: string;
+};
+export type GetSaleCommissionRequest = TransactionListRequest;
+
+export type GetSaleCommissionResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: SaleCommissionItem[];
+    total: number;
+    totalAmount: number;
+  };
 };

@@ -19,9 +19,13 @@ import {
   GetNotificationResponse,
   GetReferralCommissionRequest,
   GetReferralCommissionResponse,
+  // GetReferralCommissionRequest,
+  // GetReferralCommissionResponse,
   GetReferralRequest,
   GetReferralResponse,
   GetWalletResponse,
+  InProgressCommissionForSaleRequest,
+  InProgressCommissionForSaleResponse,
   IUserResponse,
   IUserUpdate,
   NotificationSettingRequest,
@@ -187,6 +191,18 @@ export const UserActions = {
     const res = await axios.delete(UserEndPoints.DeleteDeliveryAddress, {
       data,
     });
+    return res.data;
+  },
+
+  GetInProgressCommissionForSale: async (
+    data: InProgressCommissionForSaleRequest,
+  ) => {
+    const res = await axios.get<InProgressCommissionForSaleResponse>(
+      UserEndPoints.GetInProgressCommissionForSale,
+      {
+        params: data,
+      },
+    );
     return res.data;
   },
 };

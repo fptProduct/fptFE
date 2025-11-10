@@ -17,8 +17,10 @@ import QuantityCounter from "@/components/common/quantity-counter";
 import Card from "@/assets/card-icon-1.svg";
 import Lock from "@/assets/Lock-icon.svg";
 import useHandleError from "@/hooks/use-handle-error";
+import { cn } from "@/lib/utils";
 import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 import { PAYMENT_CARDS } from "./payment-cards";
@@ -52,6 +54,7 @@ const SubscriptionCheckout = ({
   const elements = useElements();
   const handleError = useHandleError();
   const { user } = useUserStores();
+  const { isTrial } = useMembershipStore();
   const isMembership = Boolean(user?.isMembership);
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
@@ -118,7 +121,7 @@ const SubscriptionCheckout = ({
     try {
       // Get plan configuration
       const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(selectedPlan, billingType);
+      const planConfig = getPlanConfig(selectedPlan.toLowerCase(), billingType);
 
       if (!planConfig) {
         toast.error("Configuration du plan non trouvée");
@@ -189,7 +192,12 @@ const SubscriptionCheckout = ({
           toast.error(`Erreur de confirmation: ${confirmError}`);
         } else {
           toast.success("Abonnement créé avec succès!");
-          onSuccess?.();
+
+          setTimeout(() => {
+            if (elements && stripe) {
+              onSuccess?.();
+            }
+          }, 300);
         }
       } else {
         toast.error(
@@ -258,11 +266,7 @@ const SubscriptionCheckout = ({
         <div className="rounded-[25px] bg-DarkBurgundy p-6">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h3 className="text-3xl font-bold text-white">
-              {selectedPlan === "basic"
-                ? "Basic"
-                : selectedPlan === "premium"
-                  ? "Premium"
-                  : "Free"}
+              {selectedPlan ?? "Free"}
             </h3>
             <div className="background-purple flex items-center gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal">
               <span className="gradient-text text-sm font-medium">
@@ -342,58 +346,59 @@ const SubscriptionCheckout = ({
         </div>
       </div>
 
-      {!isMembership && (
+      {(!isMembership || isTrial) && (
         <div className="glow-purple mx-auto max-w-[390px] rounded-[18px] border border-darkLavenderGrey bg-darkEggplant p-8 shadow-2xl sm:max-w-[460px]">
-          <PaymentMethod method={method} setMethod={setMethod}>
-            {/* Carte */}
-            {method === "carte" && (
-              <form className="space-y-4" onSubmit={handleSubmit}>
-                {/* card number */}
-                <div className="space-y-1">
-                  <BaseLabel title="Numéro de carte" />
-                  <div className="relative">
-                    <CardNumberElement
-                      options={elementOptions}
-                      onChange={(e) => setBrand(e.brand)}
-                      className="rounded-xl border p-3"
-                    />
-                    {brand && (
-                      <div className="absolute right-[10px] top-1/2 -translate-y-1/2">
-                        <img
-                          src={getCardIcon(brand) || ""}
-                          alt={brand}
-                          className="h-7 w-auto"
-                        />
-                      </div>
-                    )}
+          <PaymentMethod
+            method={method}
+            setMethod={setMethod}
+            children={{
+              carte: (
+                <form
+                  className={cn("space-y-4", method !== "carte" && "hidden")}
+                  onSubmit={handleSubmit}
+                >
+                  {/* card number */}
+                  <div className="space-y-1">
+                    <BaseLabel title="Numéro de carte" />
+                    <div className="relative">
+                      <CardNumberElement
+                        options={elementOptions}
+                        onChange={(e) => setBrand(e.brand)}
+                        className="rounded-xl border p-3"
+                      />
+                      {brand && (
+                        <div className="absolute right-[10px] top-1/2 -translate-y-1/2">
+                          <img
+                            src={getCardIcon(brand) || ""}
+                            alt={brand}
+                            className="h-7 w-auto"
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-                {/* expiry + cvc */}
-                <div className="flex gap-2">
-                  <div className="flex-1 space-y-1">
-                    <BaseLabel title="Date d'expiration" />
-                    <div className="">
+
+                  {/* expiry + cvc */}
+                  <div className="flex gap-2">
+                    <div className="flex-1 space-y-1">
+                      <BaseLabel title="Date d'expiration" />
                       <CardExpiryElement
                         className="rounded-xl border p-3"
                         options={elementOptions}
                       />
                     </div>
-                  </div>
-                  <div className="flex-1 space-y-1">
-                    <BaseLabel title="Code de sécurité" />
-                    <div className="">
+                    <div className="flex-1 space-y-1">
+                      <BaseLabel title="Code de sécurité" />
                       <CardCvcElement
                         className="rounded-xl border p-3"
                         options={elementOptions}
                       />
                     </div>
                   </div>
-                </div>
 
-                {/* name on card */}
-                <div className="space-y-1">
-                  <BaseLabel title="Nom inscrit sur la carte" />
-                  <div className="">
+                  {/* name */}
+                  <div className="space-y-1">
+                    <BaseLabel title="Nom inscrit sur la carte" />
                     <input
                       className="w-full rounded-xl border bg-transparent p-3"
                       placeholder="Prénom Nom"
@@ -407,11 +412,10 @@ const SubscriptionCheckout = ({
                       }
                     />
                   </div>
-                </div>
-                {/* Coupon */}
-                <div className="space-y-1">
-                  <BaseLabel title="Coupons" />
-                  <div className="">
+
+                  {/* coupon */}
+                  <div className="space-y-1">
+                    <BaseLabel title="Coupons" />
                     <input
                       className="w-full rounded-xl border bg-transparent p-3"
                       placeholder="Code de coupon"
@@ -424,95 +428,38 @@ const SubscriptionCheckout = ({
                       }
                     />
                   </div>
-                  {/* {showCouponInput ? (
-                    <BaseInput
-                      value={coupon}
-                      onChange={(e) => setCoupon(e.target.value)}
-                      placeholder="Coupons"
-                      isShowClear={false}
-                      icon={
-                        <AppIcon
-                          src="/assets/tick-icon.svg#id"
-                          width={18}
-                          height={18}
-                          className="cursor-pointer"
-                          onClick={() => {
-                            if (coupon?.trim()) {
-                              setShowCouponInput(false);
-                            }
-                          }}
-                        />
-                      }
-                      leftIcon={
-                        <AppIcon
-                          src="/assets/coupon-icon.svg#id"
-                          width={18}
-                          height={18}
-                        />
-                      }
-                    />
-                  ) : (
-                    <div className="input-gradient input-border rounded-[14px] border px-[10px] py-[10px]">
-                      <div className="flex flex-wrap justify-between">
-                        <div className="flex items-center gap-[11px]">
-                          <AppIcon
-                            src="/assets/coupon-icon.svg#id"
-                            width={18}
-                            height={18}
-                          />
-                          <p className="text-sm font-medium text-outerSpace">
-                            Coupons
-                          </p>
-                        </div>
 
-                        <div className="flex items-center gap-1">
-                          <p className="text-sm font-medium uppercase text-emerald">
-                            {coupon}
-                          </p>
-                          <AppIcon
-                            src="/assets/close-2.svg#id"
-                            width={18}
-                            height={18}
-                            className="cursor-pointer"
-                            onClick={() => {
-                              setCoupon("");
-                              setShowCouponInput(true);
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )} */}
-                </div>
+                  {/* buttons */}
+                  <div className="mt-6 flex flex-col gap-3">
+                    <CommonButton
+                      variant="primary"
+                      className="w-full"
+                      type="submit"
+                      isLoading={isLoading}
+                      disabled={isLoading}
+                    >
+                      Démarrez votre essai
+                    </CommonButton>
+                    <CommonButton
+                      variant="quaternary"
+                      className="w-full"
+                      type="button"
+                      disabled={isLoading}
+                      onClick={onNavigateBack}
+                    >
+                      Sans méthode de paiement
+                    </CommonButton>
+                  </div>
+                </form>
+              ),
 
-                <div className="mt-6 flex flex-col gap-3">
-                  <CommonButton
-                    variant="primary"
-                    className="w-full"
-                    type="submit"
-                    isLoading={isLoading}
-                    disabled={isLoading}
-                  >
-                    Démarrez votre essai
-                  </CommonButton>
-                  <CommonButton
-                    variant="quaternary"
-                    className="w-full"
-                    type="button"
-                    disabled={isLoading}
-                    onClick={onNavigateBack}
-                  >
-                    Sans méthode de paiement
-                  </CommonButton>
-                </div>
-              </form>
-            )}
-            {/* SEPA */}
-            {method === "sepa" && (
-              <form className="space-y-4" onSubmit={handleSubmit}>
-                <div className="space-y-1">
-                  <BaseLabel title="IBAN" />
-                  <div className="">
+              sepa: (
+                <form
+                  className={cn("space-y-4", method !== "sepa" && "hidden")}
+                  onSubmit={handleSubmit}
+                >
+                  <div className="space-y-1">
+                    <BaseLabel title="IBAN" />
                     <IbanElement
                       options={{
                         supportedCountries: ["SEPA"],
@@ -522,11 +469,9 @@ const SubscriptionCheckout = ({
                       className="w-full rounded-xl border bg-transparent p-3"
                     />
                   </div>
-                </div>
-                {/* email */}
-                <div className="space-y-1">
-                  <BaseLabel title="Email" />
-                  <div className="">
+
+                  <div className="space-y-1">
+                    <BaseLabel title="Email" />
                     <input
                       className="w-full rounded-xl border bg-transparent p-3"
                       placeholder="Email"
@@ -540,11 +485,9 @@ const SubscriptionCheckout = ({
                       }
                     />
                   </div>
-                </div>
-                {/* name on card */}
-                <div className="space-y-1">
-                  <BaseLabel title="Nom du titulaire" />
-                  <div className="">
+
+                  <div className="space-y-1">
+                    <BaseLabel title="Nom du titulaire" />
                     <input
                       className="w-full rounded-xl border bg-transparent p-3"
                       placeholder="Prénom Nom"
@@ -558,11 +501,9 @@ const SubscriptionCheckout = ({
                       }
                     />
                   </div>
-                </div>
-                {/* Coupons */}
-                <div className="space-y-1">
-                  <BaseLabel title="Coupons" />
-                  <div className="">
+
+                  <div className="space-y-1">
+                    <BaseLabel title="Coupons" />
                     <input
                       className="w-full rounded-xl border bg-transparent p-3"
                       placeholder="Code de coupon"
@@ -575,35 +516,35 @@ const SubscriptionCheckout = ({
                       }
                     />
                   </div>
-                </div>
 
-                <div className="mt-6 flex flex-col gap-3">
-                  <CommonButton
-                    variant="primary"
-                    className="w-full"
-                    type="submit"
-                    isLoading={isLoading}
-                    disabled={isLoading}
-                  >
-                    Démarrez votre essai
-                  </CommonButton>
-                  <CommonButton
-                    variant="quaternary"
-                    className="w-full"
-                    type="button"
-                    disabled={isLoading}
-                    onClick={onNavigateBack}
-                  >
-                    Sans méthode de paiement
-                  </CommonButton>
-                </div>
-              </form>
-            )}
-          </PaymentMethod>
+                  <div className="mt-6 flex flex-col gap-3">
+                    <CommonButton
+                      variant="primary"
+                      className="w-full"
+                      type="submit"
+                      isLoading={isLoading}
+                      disabled={isLoading}
+                    >
+                      Démarrez votre essai
+                    </CommonButton>
+                    <CommonButton
+                      variant="quaternary"
+                      className="w-full"
+                      type="button"
+                      disabled={isLoading}
+                      onClick={onNavigateBack}
+                    >
+                      Sans méthode de paiement
+                    </CommonButton>
+                  </div>
+                </form>
+              ),
+            }}
+          />
         </div>
       )}
 
-      {isMembership && (
+      {isMembership && !isTrial && (
         <div className="mx-auto mb-[30px] max-w-[390px] sm:max-w-[460px]">
           <CommonButton
             variant="primary"
