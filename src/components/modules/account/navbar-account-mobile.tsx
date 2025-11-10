@@ -21,10 +21,10 @@ const NAVIGATION_LINKS_USER = [
     to: RouteNames.Billing,
     icon: "/assets/wallet-icon.svg#id",
   },
-  // {
-  //   to: RouteNames.DashBoard,
-  //   icon: "/assets/box-open-icon.svg#id",
-  // },
+  {
+    to: RouteNames.OrderTracking,
+    icon: "/assets/box-open-icon.svg#id",
+  },
   {
     to: RouteNames.ManageNotifications,
     icon: "/assets/notification-icon.svg#id",

@@ -71,7 +71,7 @@ const MENU_ITEMS_ACCOUNT = [
     alt: "Facturation",
   },
   {
-    to: RouteNames.Order,
+    to: RouteNames.OrderTracking,
     icon: "/assets/order-icon.svg#id",
     label: "Commande",
     alt: "Commande",

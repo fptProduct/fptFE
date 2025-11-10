@@ -1,25 +1,28 @@
+import toast from "react-hot-toast";
+
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 import { cn } from "@/lib/utils";
-import { ReferralCommissionItem } from "@/services/user/types";
-import getTransactionParentProduct from "@/utils/transaction-parent-product";
 
 export type ClientPaymentItemType = "inprogress" | "history";
 
 interface ClientPaymentItemProps {
-  referralCommission: ReferralCommissionItem;
+  name: string;
+  date: string;
+  userId: string;
+  packagePayment: string | number;
+  price: string;
   type: ClientPaymentItemType;
 }
 
 const ClientPaymentItem = ({
-  referralCommission,
+  name,
+  date,
+  userId,
+  packagePayment,
+  price,
   type,
 }: ClientPaymentItemProps) => {
-  const name =
-    referralCommission.transactionParent.user.firstName +
-    " " +
-    referralCommission.transactionParent.user.lastName;
-
   const initials = name
     ? name
         .split(" ")
@@ -41,18 +44,15 @@ const ClientPaymentItem = ({
 
           <div>
             <p className="text-sm font-medium">{name}</p>
-            <p className="text-xs font-medium text-lavenderGray">
-              {referralCommission.createdAt}
-            </p>
+            <p className="text-xs font-medium text-lavenderGray">{date}</p>
             <div
               className="hidden cursor-pointer items-center gap-1 text-xs text-lavenderGray md:flex"
-              onClick={() =>
-                navigator.clipboard.writeText(
-                  referralCommission.transactionParent.user.userId,
-                )
-              }
+              onClick={() => {
+                navigator.clipboard.writeText(userId);
+                toast.success("ID copié");
+              }}
             >
-              <span>{referralCommission.transactionParent.user.userId}</span>
+              <span>{userId}</span>
               <img src="/assets/save-icon.svg" alt="copy" className="size-3" />
             </div>
           </div>
@@ -60,13 +60,12 @@ const ClientPaymentItem = ({
 
         <div
           className="flex cursor-pointer items-center gap-1 text-xs text-lavenderGray md:hidden"
-          onClick={() =>
-            navigator.clipboard.writeText(
-              referralCommission.transactionParent.user.userId,
-            )
-          }
+          onClick={() => {
+            navigator.clipboard.writeText(userId);
+            toast.success("ID copié");
+          }}
         >
-          <span>{referralCommission.transactionParent.user.userId}</span>
+          <span>{userId}</span>
           <img src="/assets/save-icon.svg" alt="copy" className="size-3" />
         </div>
       </div>
@@ -74,7 +73,7 @@ const ClientPaymentItem = ({
       <div className="flex w-full flex-1 justify-between md:w-0">
         <div className="flex flex-1 items-center justify-start md:justify-center">
           <div className="card-border-2 card-border-5 flex w-[240px] items-center justify-center rounded-xl py-2 text-sm font-medium text-translucentWhite md:w-[160px]">
-            <p>{getTransactionParentProduct(referralCommission)}</p>
+            <p>{packagePayment}</p>
           </div>
         </div>
         {/* Right: Price */}
@@ -87,7 +86,7 @@ const ClientPaymentItem = ({
               : "border border-Green text-Green",
           )}
         >
-          {referralCommission.amount}€
+          {price}€
         </div>
       </div>
     </div>

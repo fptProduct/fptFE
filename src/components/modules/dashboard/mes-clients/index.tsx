@@ -1,16 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import useHandleError from "@/hooks/use-handle-error";
+import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
+import {
+  InProgressCommissionForSaleItem,
+  InProgressCommissionForSaleRequest,
+} from "@/services/user/types";
 
 import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
 import MyPayment from "./my-payment";
 import TrialPeriod from "./trial-period";
+import WalletCardMesClient from "./wallet-card-mes-client";
 
 type TabType = "trial" | "payment";
 
@@ -20,16 +27,58 @@ const tabs = [
 ];
 
 const URL_REFERRAL = window.location.origin;
+const LIMIT = 6;
 
 const MesClients = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const { user } = useUserStores.getState();
+  const handleError = useHandleError();
 
   const [activeTab, setActiveTab] = useState<TabType>("trial");
+  const [inProgressCommissionList, setInProgressCommissionList] = useState<{
+    data: InProgressCommissionForSaleItem[];
+    page: number;
+    totalPages: number;
+  }>({
+    data: [],
+    page: 1,
+    totalPages: 0,
+  });
+
+  const [totalAmountInProgressCommission, setTotalAmountInProgressCommission] =
+    useState(0);
+  const [isLoadingInProgressCommission, setIsLoadingInProgressCommission] =
+    useState(false);
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
   };
+
+  useEffect(() => {
+    const fetchInProgressCommissionList = async () => {
+      const dataRequest: InProgressCommissionForSaleRequest = {
+        limit: LIMIT,
+        page: inProgressCommissionList.page,
+      };
+      try {
+        setIsLoadingInProgressCommission(true);
+        const res =
+          await UserActions.GetInProgressCommissionForSale(dataRequest);
+        setInProgressCommissionList((prev) => ({
+          ...prev,
+          data: res.payload.data,
+          totalPages: Math.ceil(res.payload.total / LIMIT),
+        }));
+        setTotalAmountInProgressCommission(res.payload.totalAmount);
+      } catch (error: any) {
+        handleError(error);
+      } finally {
+        setIsLoadingInProgressCommission(false);
+      }
+    };
+
+    fetchInProgressCommissionList();
+  }, [inProgressCommissionList.page]);
 
   return (
     <>
@@ -54,7 +103,7 @@ const MesClients = () => {
         </div>
       </NavBar>
       {/* Main Content */}
-      <div className="mx-auto max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0">
+      <div className="mx-auto mb-[45px] max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0 lg:mb-0">
         {/* Button Navigate */}
         <div className="mx-auto flex h-[42px] w-[295px] items-center rounded-full border-2 border-lightGray p-1">
           {tabs.map((tab) => (
@@ -68,7 +117,18 @@ const MesClients = () => {
             </ButtonNavigate>
           ))}
         </div>
-        {activeTab === "trial" ? <TrialPeriod /> : <MyPayment />}
+        <WalletCardMesClient
+          totalAmountInProgressCommission={totalAmountInProgressCommission}
+        />
+        {activeTab === "trial" ? (
+          <TrialPeriod />
+        ) : (
+          <MyPayment
+            inProgressCommissionList={inProgressCommissionList}
+            setInProgressCommissionList={setInProgressCommissionList}
+            isLoadingInProgressCommission={isLoadingInProgressCommission}
+          />
+        )}
       </div>
     </>
   );

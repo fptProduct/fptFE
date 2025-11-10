@@ -18,4 +18,5 @@ export const UserEndPoints = {
   GetDeliveryAddressDetail: "/client/me/addresses/:id",
   UpdateDeliveryAddress: "/client/me/addresses/:id",
   DeleteDeliveryAddress: "/client/me/addresses",
+  GetInProgressCommissionForSale: "/client/me/commissions",
 };

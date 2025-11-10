@@ -12,7 +12,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { SalesActions } from "@/services/sales/actions";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
-import getTransactionParentProduct from "@/utils/transaction-parent-product";
+import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
 import ButtonAction from "../_components/button-action";
 
@@ -126,7 +126,11 @@ const Commission = () => {
           item.transactionParent.user.lastName,
         accountId: item.transactionParent.user.userId,
         transactionId: item.transactionParent.orderId,
-        product: getTransactionParentProduct(item),
+        product: getTransactionParentProduct(
+          item.transactionParent,
+          "dot",
+          item.commissionType,
+        ),
         commissionPaid: item.transactionParent.amount.toLocaleString("fr-FR"),
         status: item.status,
         date: toDayMonthYear(item.createdAt),

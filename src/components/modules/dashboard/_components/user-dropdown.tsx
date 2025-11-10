@@ -41,11 +41,11 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
       to: RouteNames.Billing,
       className: "text-white/80",
     },
-    // {
-    //   label: "Commande",
-    //   to: "#",
-    //   className: "text-white/80",
-    // },
+    {
+      label: "Suivie de commande",
+      to: RouteNames.OrderTracking,
+      className: "text-white/80",
+    },
     {
       label: "Notifications",
       to: RouteNames.ManageNotifications,
