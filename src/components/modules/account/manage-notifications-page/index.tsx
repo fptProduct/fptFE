@@ -114,12 +114,12 @@ const ManageNotificationsPage = () => {
             checked={settings.adsFCM}
             onChange={(v) => updateSetting({ adsFCM: v })}
           />
-          <CardManageNotification
+          {/* <CardManageNotification
             title="Activité utilisateur"
             desc="Soyez alertés des activités importantes liées à votre compte."
             checked={false}
             onChange={undefined}
-          />
+          /> */}
         </div>
       </div>
     </div>
