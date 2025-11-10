@@ -13,12 +13,11 @@ import {
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
-import Card from "@/assets/card-icon-1.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { MembershipActions } from "@/services/membership/actions";
+import { getCardIcon } from "@/utils/get-card-icon";
 
-import { PAYMENT_CARDS } from "./payment-cards";
 import PaymentMethod from "./payment-method";
 
 interface SubscriptionCheckoutPopupProps {
@@ -68,11 +67,6 @@ const SubscriptionCheckoutPopup = ({
     }),
     [],
   );
-
-  const getCardIcon = (type: string | null) => {
-    const found = PAYMENT_CARDS.find((c) => c.type === type);
-    return found?.src ?? Card;
-  };
 
   // Confirm SetupIntent to obtain payment_method (card or sepa)
   const confirmSetup = async (clientSecret: string): Promise<string> => {
@@ -230,23 +224,6 @@ const SubscriptionCheckoutPopup = ({
                   />
                 </div>
               </div>
-              {/* Coupon */}
-              <div className="space-y-1">
-                <BaseLabel title="Coupons" />
-                <div className="">
-                  <input
-                    className="w-full rounded-xl border bg-transparent p-3"
-                    placeholder="Code de coupon"
-                    value={formData.card.coupon}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        card: { ...prev.card, coupon: e.target.value },
-                      }))
-                    }
-                  />
-                </div>
-              </div>
 
               <div className="mt-6 flex flex-col gap-3">
                 <CommonButton
@@ -319,23 +296,6 @@ const SubscriptionCheckoutPopup = ({
                       setFormData((prev) => ({
                         ...prev,
                         sepa: { ...prev.sepa, name: e.target.value },
-                      }))
-                    }
-                  />
-                </div>
-              </div>
-              {/* Coupons */}
-              <div className="space-y-1">
-                <BaseLabel title="Coupons" />
-                <div className="">
-                  <input
-                    className="w-full rounded-xl border bg-transparent p-3"
-                    placeholder="Code de coupon"
-                    value={formData.sepa.coupon}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        sepa: { ...prev.sepa, coupon: e.target.value },
                       }))
                     }
                   />

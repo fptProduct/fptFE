@@ -14,7 +14,6 @@ import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 import QuantityCounter from "@/components/common/quantity-counter";
 
-import Card from "@/assets/card-icon-1.svg";
 import Lock from "@/assets/Lock-icon.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
@@ -22,8 +21,8 @@ import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
+import { getCardIcon } from "@/utils/get-card-icon";
 
-import { PAYMENT_CARDS } from "./payment-cards";
 import PaymentMethod from "./payment-method";
 import PreviewPopup from "./preview-popup";
 import { PlanType } from "./subscription-pricing";
@@ -106,11 +105,6 @@ const SubscriptionCheckout = ({
     }),
     [],
   );
-
-  const getCardIcon = (type: string | null) => {
-    const found = PAYMENT_CARDS.find((c) => c.type === type);
-    return found?.src ?? Card;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -212,7 +206,7 @@ const SubscriptionCheckout = ({
     }
   };
   return (
-    <div className="mx-0 my-5 mt-[108px] sm:mx-14">
+    <div className="mx-0 mb-20 mt-[108px] sm:mx-14">
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">

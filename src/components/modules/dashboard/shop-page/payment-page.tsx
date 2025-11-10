@@ -67,7 +67,7 @@ const PaymentPage = () => {
         paymentMethod: transaction.paymentMethod,
         deliveryAddress: {
           company: transaction.receiveAddress.companyName,
-          address: `${transaction.receiveAddress.city} ${transaction.receiveAddress.postalCode}`,
+          address: `${transaction.receiveAddress.address} ${transaction.receiveAddress.postalCode} ${transaction.receiveAddress.city}`,
         },
       }
     : null;

@@ -59,7 +59,7 @@ const ModifyBilling = () => {
         />
         <CardBilling
           title="Information de facturation"
-          desc="s.miralles@glowave.com"
+          // desc="s.miralles@glowave.com"
           icon="/assets/sheet-icon.svg#id"
           onClick={() => setIsOpenBillingInfoPopup(true)}
         />
