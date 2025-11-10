@@ -111,3 +111,75 @@ export type UpdatePaymentMethodResponse = {
   status: number;
   message: string;
 };
+
+// Get billing infomation
+export type Address = {
+  city: string;
+  country: string;
+  line1: string;
+  line2: string;
+  postal_code: string;
+  state: string;
+};
+
+export type BillingDetail = {
+  address: Address;
+  email: string;
+  name: string;
+  phone: string;
+  tax_id: string;
+};
+
+export type Card = {
+  brand: string; // "Visa"
+  check: {
+    address_line1_check: string;
+    address_postal_code_check: string;
+    cvc_check: string;
+  };
+  country: string;
+  display_brand: string;
+  exp_month: number;
+  exp_year: number;
+  fingerprint: string;
+  funding: string;
+  generated_from: string;
+  last4: string;
+  networks: {
+    available: string[];
+    preferred: string;
+  };
+  regulated_status: string;
+  three_d_secure_usage: {
+    supported: boolean;
+  };
+  wallet: string;
+};
+
+export type Sepa = {
+  bank_code: string;
+  branch_code: string;
+  country: string;
+  fingerprint: string;
+  generated_from: {
+    change: string;
+    setup_attempt: string;
+  };
+  last4: string;
+};
+
+export type GetBillingInfoResponse = {
+  status: number;
+  message: string;
+  payload: {
+    id: string;
+    billing_details: BillingDetail;
+    card: Card;
+    sepa_debit: Sepa;
+    created: number;
+    customer: string;
+    livemode: boolean;
+    // metadata: {};
+    type: string;
+  };
+};

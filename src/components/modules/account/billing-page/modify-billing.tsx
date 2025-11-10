@@ -14,6 +14,7 @@ import { DeliveryAddress } from "@/services/user/types";
 
 import AddAddressPopup from "./add-address-popup";
 import AddressItem from "./address-item";
+import BillingInformationPopup from "./billing-information-popup";
 import CardBilling from "./card-billing";
 
 const ModifyBilling = () => {
@@ -24,6 +25,7 @@ const ModifyBilling = () => {
   const [idAddess, setIdAddess] = useState("");
   const [isOpenPaymentPopup, setIsOpenPaymentPopup] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [isOpenBillingInfoPopup, setIsOpenBillingInfoPopup] = useState(false);
 
   const [listDeliveryAddress, setListDeliveryAddress] = useState<
     DeliveryAddress[]
@@ -59,6 +61,7 @@ const ModifyBilling = () => {
           title="Information de facturation"
           desc="s.miralles@glowave.com"
           icon="/assets/sheet-icon.svg#id"
+          onClick={() => setIsOpenBillingInfoPopup(true)}
         />
         <CardBilling
           title="Factures"
@@ -128,6 +131,22 @@ const ModifyBilling = () => {
               onSuccess={() => setIsOpenPaymentPopup(false)}
               onNavigateBack={() => setIsOpenPaymentPopup(false)}
               onLoadingChange={setIsProcessingPayment}
+            />
+          </div>
+        )}
+      </>
+
+      {/* Billing Information popup */}
+      <>
+        <Overlay
+          isOpen={isOpenBillingInfoPopup}
+          onClose={() => setIsOpenBillingInfoPopup(false)}
+        />
+        {isOpenBillingInfoPopup && (
+          <div className="fixed left-1/2 top-1/2 z-40 w-full -translate-x-1/2 -translate-y-1/2 px-4">
+            <BillingInformationPopup
+              isOpen={isOpenBillingInfoPopup}
+              onClose={() => setIsOpenBillingInfoPopup(false)}
             />
           </div>
         )}

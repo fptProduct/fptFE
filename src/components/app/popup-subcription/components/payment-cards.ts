@@ -43,7 +43,7 @@ export const PAYMENT_CARDS = [
     height: 16,
   },
   {
-    type: "dinersclub",
+    type: "diners",
     src: Diners,
     alt: "diners",
     width: 24,
