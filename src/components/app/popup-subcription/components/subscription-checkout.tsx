@@ -9,9 +9,10 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 
-// import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import { Loading } from "@/components/common/loading";
+import Overlay from "@/components/common/overlay";
 import QuantityCounter from "@/components/common/quantity-counter";
 
 import Lock from "@/assets/Lock-icon.svg";
@@ -21,6 +22,7 @@ import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { getCardIcon } from "@/utils/get-card-icon";
 
 import PaymentMethod from "./payment-method";
@@ -207,6 +209,15 @@ const SubscriptionCheckout = ({
   };
   return (
     <div className="mx-0 mb-20 mt-[108px] sm:mx-14">
+      <>
+        <Overlay isOpen={isLoading} onClose={() => {}} />
+        {isLoading && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+            <Loading />
+          </div>
+        )}
+      </>
+
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
@@ -222,30 +233,21 @@ const SubscriptionCheckout = ({
               <div className="flex items-end gap-2">
                 {/* Original price with strikethrough */}
                 <span className="text-3xl font-bold text-lavenderGray line-through">
-                  {new Intl.NumberFormat("fr-FR", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }).format(currentPrice * quantity) + " €"}
+                  {formatEuroIntl(currentPrice * quantity) + " "}
                 </span>
                 {/* Discounted price */}
                 <span className="title-gradient text-5xl font-bold text-white">
-                  {new Intl.NumberFormat("fr-FR", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }).format(finalPrice * quantity) + " €"}
+                  {formatEuroIntl(finalPrice * quantity) + " "}
                 </span>
               </div>
             ) : (
               <span className="title-gradient text-5xl font-bold text-white">
-                {new Intl.NumberFormat("fr-FR", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).format(finalPrice * quantity) + " €"}
+                {formatEuroIntl(finalPrice * quantity) + " "}
               </span>
             );
           })()}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-            /{pricingPlan ? "an" : "mois"}
+            /mois
           </span>
         </div>
         <div className="mb-2 gap-[6px] flex-center">
@@ -283,38 +285,29 @@ const SubscriptionCheckout = ({
                   {/* Original price with strikethrough */}
                   <div className="flex items-end gap-[6px]">
                     <p className="text-2xl font-medium text-lavenderGray line-through">
-                      {new Intl.NumberFormat("fr-FR", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(currentPrice) + " €"}
+                      {formatEuroIntl(currentPrice) + " "}
                     </p>
                     <p className="text-sm font-medium text-lavenderGray">
-                      /{pricingPlan ? "an" : "mois"}
+                      /mois
                     </p>
                   </div>
                   {/* Discounted price */}
                   <div className="flex items-end gap-[6px]">
                     <p className="text-3xl font-medium text-white">
-                      {new Intl.NumberFormat("fr-FR", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(finalPrice) + " €"}
+                      {formatEuroIntl(finalPrice) + " "}
                     </p>
                     <p className="text-base font-medium text-lavenderGray">
-                      /{pricingPlan ? "an" : "mois"}
+                      /mois
                     </p>
                   </div>
                 </div>
               ) : (
                 <>
                   <p className="text-3xl font-medium text-white">
-                    {new Intl.NumberFormat("fr-FR", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }).format(finalPrice) + " €"}
+                    {formatEuroIntl(finalPrice) + " "}
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
-                    /{pricingPlan ? "an" : "mois"}
+                    /mois
                   </p>
                 </>
               );
@@ -516,7 +509,6 @@ const SubscriptionCheckout = ({
                       variant="primary"
                       className="w-full"
                       type="submit"
-                      isLoading={isLoading}
                       disabled={isLoading}
                     >
                       Démarrez votre essai
