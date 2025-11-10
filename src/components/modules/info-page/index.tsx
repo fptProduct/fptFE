@@ -4,11 +4,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { detectIncognito } from "detect-incognito";
 
 import AppIcon from "@/components/app/app-icon";
+import { Spinner } from "@/components/common/loading";
 import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
 import Picture from "@/assets/picture-icon.svg";
+import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
@@ -246,10 +248,22 @@ const InfoPage = () => {
     }
 
     if (!AppActions.getFcmToken()) {
-      toast.error(
-        "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
-      );
-      return;
+      if (isSafari && isStandalone) {
+        try {
+          setIsLoadingFollow(true);
+          const fcmToken = await requestPermission();
+          if (fcmToken) {
+            AppActions.setFcmToken(fcmToken);
+          }
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+          toast.error(
+            "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+          );
+        } finally {
+          setIsLoadingFollow(false);
+        }
+      }
     }
 
     if (user) {
@@ -501,10 +515,11 @@ const InfoPage = () => {
               "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
-              isLoadingFollow && "pointer-events-none opacity-80",
+              isLoadingFollow && "pointer-events-none opacity-50",
             )}
             onClick={onFollowing}
           >
+            {isLoadingFollow && <Spinner className={cn(textMain)} />}
             <div className={cn(isFollowing && "text-blueViolet")}>
               <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
             </div>
