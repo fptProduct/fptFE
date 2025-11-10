@@ -65,7 +65,10 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   ];
 
   const visibleItems = user.adminRole
-    ? menuItems.filter((item) => item.label !== "Facturation")
+    ? menuItems.filter(
+        (item) =>
+          item.label !== "Facturation" && item.label !== "Suivie de commande",
+      )
     : menuItems;
 
   return createPortal(
