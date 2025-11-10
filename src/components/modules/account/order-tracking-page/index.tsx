@@ -127,7 +127,7 @@ const OrderTracking = () => {
         )}
       >
         <div className="flex w-full items-center justify-between">
-          <p className="text-lg font-semibold">Factures</p>
+          <p className="text-lg font-semibold">Suivie de commande</p>
           <div className="flex h-[33px] gap-3">
             <div
               className="block cursor-pointer md:hidden"

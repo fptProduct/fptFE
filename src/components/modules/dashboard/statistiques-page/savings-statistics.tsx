@@ -43,7 +43,7 @@ const SavingsStatistics = () => {
   });
 
   useEffect(() => {
-    const fetchWaterSavignsStatistics = async () => {
+    const fetchWaterSavingsStatistics = async () => {
       const data: AudienceRequest = {
         type: "VIEW",
         startAt: dataRequest.startAt,
@@ -91,7 +91,7 @@ const SavingsStatistics = () => {
     };
 
     if (!user.adminRole) {
-      fetchWaterSavignsStatistics();
+      fetchWaterSavingsStatistics();
       fetchFinancialSavingsStatistics();
     }
   }, [dataRequest]);

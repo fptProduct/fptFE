@@ -74,8 +74,8 @@ const MENU_ITEMS_ACCOUNT = [
   {
     to: RouteNames.OrderTracking,
     icon: "/assets/order-icon.svg#id",
-    label: "Commande",
-    alt: "Commande",
+    label: "Suivie de commande",
+    alt: "Suivie de commande",
   },
   {
     to: RouteNames.ManageNotifications,
@@ -140,7 +140,10 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   }, [user.adminRole]);
 
   const visibleItems = user.adminRole
-    ? MENU_ITEMS_ACCOUNT.filter((item) => item.label !== "Facturation")
+    ? MENU_ITEMS_ACCOUNT.filter(
+        (item) =>
+          item.label !== "Facturation" && item.label !== "Suivie de commande",
+      )
     : MENU_ITEMS_ACCOUNT;
 
   const onLogout = () => {
