@@ -13,10 +13,18 @@ export async function requestPermission() {
     return null;
   }
 
-  const permission = await Notification.requestPermission();
+  let permission = Notification.permission;
+
+  if (permission === "denied") {
+    console.warn("Notification permission denied.");
+    return null;
+  }
+
+  if (permission === "default") {
+    permission = await Notification.requestPermission();
+  }
 
   if (permission === "granted") {
-    // Register service worker
     const registration = await navigator.serviceWorker.register(
       "/firebase-messaging-sw.js",
     );
