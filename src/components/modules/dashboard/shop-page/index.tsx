@@ -61,7 +61,7 @@ const ShopPage = () => {
             onClick={handleNavigateToCart}
           >
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
-            <p className="text-sm font-medium text-lavenderGray">shop</p>
+            <p className="text-sm font-medium text-lavenderGray">Panier</p>
           </div>
         </div>
       </NavBar>
