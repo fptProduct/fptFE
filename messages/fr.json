@@ -151,5 +151,6 @@
   "CANNOT_DELETE_LAST_ADDRESS": "Impossible de supprimer la dernière adresse",
   "NOT_PERMISSION_TO_KICK_MEMBER": "Vous n'avez pas la permission d'expulser un membre",
   "NOT_PERMISSION_TO_INVITE_MEMBER": "Vous n'avez pas la permission d'inviter un membre",
-  "SALE_ACCOUNT_ALREADY_EXISTS": "Le compte de vente existe déjà"
+  "SALE_ACCOUNT_ALREADY_EXISTS": "Le compte de vente existe déjà",
+  "CANNOT_UPDATE_OWNER_ROLE": "Impossible de mettre à jour le rôle du propriétaire"
 }

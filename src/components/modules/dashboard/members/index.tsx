@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
@@ -12,6 +13,7 @@ import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { useMembershipStore } from "@/services/membership/stores";
 import { TeamActions } from "@/services/team/actions";
 
 import NavBar from "../_components/navbar";
@@ -57,6 +59,7 @@ const Members = () => {
     searchQuery: "",
   });
 
+  const { tier } = useMembershipStore();
   const handleError = useHandleError();
 
   const handleIconClick = () => {
@@ -64,6 +67,16 @@ const Members = () => {
   };
 
   useLockScroll(isOpenInvite || isPopupVisible);
+
+  const onAddInviteMember = () => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas d'inviter des utilisateurs. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+    setIsOpenInvite(true);
+  };
 
   // fetch members
   const fetchMembers = async (q?: string, page: number = 1) => {
@@ -153,7 +166,7 @@ const Members = () => {
               onClick={handleIconClick}
             />
           </div>
-          <div className="flex flex-1 items-center gap-2">
+          <div className="flex flex-1 items-center justify-end gap-2">
             <Controller
               control={control}
               name="search"
@@ -180,7 +193,7 @@ const Members = () => {
               variant="primary"
               className="hidden h-[38px] lg:block"
               classNameContent="gap-1"
-              onClick={() => setIsOpenInvite(true)}
+              onClick={onAddInviteMember}
             >
               <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
               <span className="text-base">Inviter</span>
