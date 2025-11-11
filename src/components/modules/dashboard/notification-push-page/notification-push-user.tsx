@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
+import { useMembershipStore } from "@/services/membership/stores";
 import { NotificationActions } from "@/services/notification/actions";
 import {
   CreateNotificationRequest,
@@ -43,6 +44,7 @@ const NotificationPushUser = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const { selectedGlowaveId } = location.state || {};
+  const { tier } = useMembershipStore();
 
   const [openOptionCalendar, setOpenOptionCalendar] = useState(false);
   const [openCalendar, setOpenCalendar] = useState(false);
@@ -157,6 +159,17 @@ const NotificationPushUser = () => {
     setIsOpenDeleteCard(false);
   };
 
+  const handleSchedulingToggle = (val: boolean) => {
+    if (tier === "BASIC") {
+      toast.error(
+        "Votre forfait Basic ne permet pas de programmer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+    setOpenOptionCalendar(val);
+    setIsSwitchManuallyOff(!val);
+  };
+
   const handleDelete = async () => {
     try {
       await NotificationActions.DeleteNotification(notificationId);
@@ -245,6 +258,15 @@ const NotificationPushUser = () => {
       return;
     }
   }, []);
+
+  useEffect(() => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas de créer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      navigate(RouteNames.Notifications, { replace: true });
+    }
+  }, [tier]);
 
   if (status === 404) {
     return (
@@ -340,10 +362,7 @@ const NotificationPushUser = () => {
             <Switch
               className="h-4 w-[28px]"
               checked={isSchedulingActive}
-              onCheckedChange={(val) => {
-                setOpenOptionCalendar(val);
-                setIsSwitchManuallyOff(!val);
-              }}
+              onCheckedChange={handleSchedulingToggle}
             />
           </div>
           <SelectButton

@@ -4,6 +4,7 @@ import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { useMembershipStore } from "@/services/membership/stores";
 import { NotificationActions } from "@/services/notification/actions";
 import {
   GetNotificationTemplateRequest,
@@ -21,6 +22,8 @@ interface ModelNotificationProps {
 const LIMIT = 6;
 const ModelNotification = ({ activeTab, search }: ModelNotificationProps) => {
   const handleError = useHandleError();
+  const { tier } = useMembershipStore();
+
   const [notificationTemplate, setNotificationTemplate] = useState<{
     data: NotificationTemplateItem[];
     page: number;
@@ -54,9 +57,9 @@ const ModelNotification = ({ activeTab, search }: ModelNotificationProps) => {
         setIsLoading(false);
       }
     };
-
+    if (tier === "FREE") return;
     fetchNotificationTemplate();
-  }, [search, notificationTemplate.page]);
+  }, [search, notificationTemplate.page, tier]);
 
   useEffect(() => {
     setNotificationTemplate((prev) => ({
@@ -66,33 +69,43 @@ const ModelNotification = ({ activeTab, search }: ModelNotificationProps) => {
   }, [search]);
 
   return (
-    <div className="space-y-[18px] pb-12 md:pb-0">
-      {isLoading && <Loading className="mx-auto" />}
-      {notificationTemplate.data.length === 0 && (
+    <>
+      {tier === "FREE" ? (
         <p className="text-center text-sm font-medium text-lavenderGray">
-          Aucun modèle de notification.
+          Votre forfait Free ne permet pas de consulter la liste des modèles de
+          notifications. Veuillez mettre à niveau votre forfait pour pouvoir
+          utiliser cette fonctionnalité.
         </p>
-      )}
-      {notificationTemplate.data.map((cardTemplate, index) => (
-        <CardItem
-          key={index}
-          cardTemplate={cardTemplate}
-          type={NOTIFICATION_STATUS.MODEL}
-          tab={activeTab}
-        />
-      ))}
-      {notificationTemplate.totalPages > 0 && (
-        <div className="mt-3 flex justify-center">
-          <Pagination
-            currentPage={notificationTemplate.page}
-            totalPages={notificationTemplate.totalPages}
-            onPageChange={(p) =>
-              setNotificationTemplate((prev) => ({ ...prev, page: p }))
-            }
-          />
+      ) : (
+        <div className="space-y-[18px] pb-12 md:pb-0">
+          {isLoading && <Loading className="mx-auto" />}
+          {notificationTemplate.data.length === 0 && (
+            <p className="text-center text-sm font-medium text-lavenderGray">
+              Aucun modèle de notification.
+            </p>
+          )}
+          {notificationTemplate.data.map((cardTemplate, index) => (
+            <CardItem
+              key={index}
+              cardTemplate={cardTemplate}
+              type={NOTIFICATION_STATUS.MODEL}
+              tab={activeTab}
+            />
+          ))}
+          {notificationTemplate.totalPages > 0 && (
+            <div className="mt-3 flex justify-center">
+              <Pagination
+                currentPage={notificationTemplate.page}
+                totalPages={notificationTemplate.totalPages}
+                onPageChange={(p) =>
+                  setNotificationTemplate((prev) => ({ ...prev, page: p }))
+                }
+              />
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </>
   );
 };
 

@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
+import { useMembershipStore } from "@/services/membership/stores";
 import { NotificationActions } from "@/services/notification/actions";
 import { CreateNotificationTemplateRequest } from "@/services/notification/types";
 
@@ -40,6 +41,8 @@ const NotificationModelPage = () => {
   const location = useLocation();
   const handleError = useHandleError();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const { tier } = useMembershipStore();
+
   const [openSelect, setOpenSelect] = useState(false);
   const [searchParams] = useSearchParams();
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
@@ -160,6 +163,15 @@ const NotificationModelPage = () => {
 
     fetchAttached();
   }, []);
+
+  useEffect(() => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas de créer des modèles de notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      navigate(`${RouteNames.Notifications}?tab=${tab}`, { replace: true });
+    }
+  }, [tier]);
 
   if (status === 404) {
     return (

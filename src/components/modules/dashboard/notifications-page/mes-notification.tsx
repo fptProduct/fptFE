@@ -4,6 +4,7 @@ import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { useMembershipStore } from "@/services/membership/stores";
 import { NotificationActions } from "@/services/notification/actions";
 import {
   GetNotificationRequest,
@@ -23,6 +24,7 @@ const LIMIT = 6;
 
 const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
   const handleError = useHandleError();
+  const { tier } = useMembershipStore();
 
   // Notification states pagination
   const [NotificationsScheduled, setNotificationsScheduled] = useState<{
@@ -111,7 +113,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
         setIsLoadingSent(false);
       }
     };
-
+    if (tier === "FREE") return;
     fetchNotificationsScheduled();
     fetchNotificationsDraft();
     fetchNotificationsSent();
@@ -120,6 +122,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
     NotificationsScheduled.page,
     NotificationsDraft.page,
     NotificationsSent.page,
+    tier,
   ]);
 
   useEffect(() => {
@@ -129,90 +132,100 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
   }, [search]);
 
   return (
-    <div>
-      <SectionCard title="Programmée" className="mt-[30px]">
-        {isLoadingScheduled && <Loading className="mx-auto" />}
-        {NotificationsScheduled.data.length === 0 && (
-          <p className="text-center text-sm font-medium text-lavenderGray">
-            Aucune notification.
-          </p>
-        )}
-        {NotificationsScheduled.data.map((card) => (
-          <CardItem
-            key={card._id}
-            card={card}
-            type={NOTIFICATION_STATUS.SCHEDULED}
-            tab={activeTab}
-          />
-        ))}
-        {NotificationsScheduled.totalPages > 0 && (
-          <div className="mt-3 flex justify-center">
-            <Pagination
-              currentPage={NotificationsScheduled.page}
-              totalPages={NotificationsScheduled.totalPages}
-              onPageChange={(p) =>
-                setNotificationsScheduled((prev) => ({ ...prev, page: p }))
-              }
-            />
-          </div>
-        )}
-      </SectionCard>
+    <>
+      {tier === "FREE" ? (
+        <p className="text-center text-sm font-medium text-lavenderGray">
+          Votre forfait Free ne permet pas de consulter la liste des
+          notifications. Veuillez mettre à niveau votre forfait pour pouvoir
+          utiliser cette fonctionnalité.
+        </p>
+      ) : (
+        <div>
+          <SectionCard title="Programmée" className="mt-[30px]">
+            {isLoadingScheduled && <Loading className="mx-auto" />}
+            {NotificationsScheduled.data.length === 0 && (
+              <p className="text-center text-sm font-medium text-lavenderGray">
+                Aucune notification.
+              </p>
+            )}
+            {NotificationsScheduled.data.map((card) => (
+              <CardItem
+                key={card._id}
+                card={card}
+                type={NOTIFICATION_STATUS.SCHEDULED}
+                tab={activeTab}
+              />
+            ))}
+            {NotificationsScheduled.totalPages > 0 && (
+              <div className="mt-3 flex justify-center">
+                <Pagination
+                  currentPage={NotificationsScheduled.page}
+                  totalPages={NotificationsScheduled.totalPages}
+                  onPageChange={(p) =>
+                    setNotificationsScheduled((prev) => ({ ...prev, page: p }))
+                  }
+                />
+              </div>
+            )}
+          </SectionCard>
 
-      <SectionCard title="Brouillon" className="mt-[30px]">
-        {isLoadingDraft && <Loading className="mx-auto" />}
-        {NotificationsDraft.data.length === 0 && (
-          <p className="text-center text-sm font-medium text-lavenderGray">
-            Aucune notification.
-          </p>
-        )}
-        {NotificationsDraft.data.map((card) => (
-          <CardItem
-            key={card._id}
-            card={card}
-            type={NOTIFICATION_STATUS.DRAFT}
-            tab={activeTab}
-          />
-        ))}
-        {NotificationsDraft.totalPages > 0 && (
-          <div className="mt-3 flex justify-center">
-            <Pagination
-              currentPage={NotificationsDraft.page}
-              totalPages={NotificationsDraft.totalPages}
-              onPageChange={(p) =>
-                setNotificationsDraft((prev) => ({ ...prev, page: p }))
-              }
-            />
-          </div>
-        )}
-      </SectionCard>
+          <SectionCard title="Brouillon" className="mt-[30px]">
+            {isLoadingDraft && <Loading className="mx-auto" />}
+            {NotificationsDraft.data.length === 0 && (
+              <p className="text-center text-sm font-medium text-lavenderGray">
+                Aucune notification.
+              </p>
+            )}
+            {NotificationsDraft.data.map((card) => (
+              <CardItem
+                key={card._id}
+                card={card}
+                type={NOTIFICATION_STATUS.DRAFT}
+                tab={activeTab}
+              />
+            ))}
+            {NotificationsDraft.totalPages > 0 && (
+              <div className="mt-3 flex justify-center">
+                <Pagination
+                  currentPage={NotificationsDraft.page}
+                  totalPages={NotificationsDraft.totalPages}
+                  onPageChange={(p) =>
+                    setNotificationsDraft((prev) => ({ ...prev, page: p }))
+                  }
+                />
+              </div>
+            )}
+          </SectionCard>
 
-      <SectionCard title="Historique" className="mt-[30px]">
-        {isLoadingSent && <Loading className="mx-auto" />}
-        {NotificationsSent.data.length === 0 && (
-          <p className="text-center text-sm font-medium text-lavenderGray">
-            Aucune notification.
-          </p>
-        )}
-        {NotificationsSent.data.map((card) => (
-          <CardItem
-            key={card._id}
-            card={card}
-            type={NOTIFICATION_STATUS.SENT}
-          />
-        ))}
-        {NotificationsSent.totalPages > 0 && (
-          <div className="mt-3 flex justify-center">
-            <Pagination
-              currentPage={NotificationsSent.page}
-              totalPages={NotificationsSent.totalPages}
-              onPageChange={(p) =>
-                setNotificationsSent((prev) => ({ ...prev, page: p }))
-              }
-            />
-          </div>
-        )}
-      </SectionCard>
-    </div>
+          <SectionCard title="Historique" className="mt-[30px]">
+            {isLoadingSent && <Loading className="mx-auto" />}
+            {NotificationsSent.data.length === 0 && (
+              <p className="text-center text-sm font-medium text-lavenderGray">
+                Aucune notification.
+              </p>
+            )}
+            {NotificationsSent.data.map((card) => (
+              <CardItem
+                key={card._id}
+                card={card}
+                type={NOTIFICATION_STATUS.SENT}
+              />
+            ))}
+            {NotificationsSent.totalPages > 0 && (
+              <div className="mt-3 flex justify-center">
+                <Pagination
+                  currentPage={NotificationsSent.page}
+                  totalPages={NotificationsSent.totalPages}
+                  onPageChange={(p) =>
+                    setNotificationsSent((prev) => ({ ...prev, page: p }))
+                  }
+                />
+              </div>
+            )}
+          </SectionCard>
+        </div>
+      )}
+    </>
   );
 };
 
