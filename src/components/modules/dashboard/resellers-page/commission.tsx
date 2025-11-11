@@ -14,8 +14,7 @@ import { SalesActions } from "@/services/sales/actions";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
-import ButtonAction from "../_components/button-action";
-
+import ResellerCommissionExportButton from "./reseller-commission-export-button";
 import TransactionTableData from "./transaction-table-data";
 
 export interface ItemTransaction {
@@ -245,18 +244,7 @@ const Commission = () => {
               align="start"
             />
           </div>
-          <div className="flex h-[33px] gap-2">
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/share-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-              className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
-          </div>
+          <ResellerCommissionExportButton />
         </div>
       </div>
 
