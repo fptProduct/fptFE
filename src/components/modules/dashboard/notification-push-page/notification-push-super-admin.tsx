@@ -41,6 +41,8 @@ type SendTo = {
   quantity: number;
 };
 
+type sendType = "news" | "marketing";
+
 const NotificationPushSuperAdmin = () => {
   const handleError = useHandleError();
   const [searchParams] = useSearchParams();
@@ -64,6 +66,8 @@ const NotificationPushSuperAdmin = () => {
 
   const [isEditorActive, setIsEditorActive] = useState(false);
 
+  const queryTab = searchParams.get("tab") as sendType | null;
+
   const navigate = useNavigate();
 
   const {
@@ -76,22 +80,31 @@ const NotificationPushSuperAdmin = () => {
     defaultValues: {
       title: "",
       description: "",
+      content: "",
     },
   });
 
   const onSubmit =
     (buttonName: string, status: NotificationStatus, isDate: boolean) =>
     async (data: NotificationPushFormValues) => {
+      // Determine sendType from queryTab
+      const sendTypeValue =
+        queryTab === "news" ? "SYSTEM_NEWS" : "SYSTEM_MARKETING";
+
       const dataRequestCreate: CreateNotificationAdminRequest = {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : undefined,
+        content: data.content,
+        sendType: sendTypeValue,
       };
 
       const dataRequestUpdate: CreateNotificationAdminRequest = {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : null,
+        content: data.content,
+        sendType: sendTypeValue,
       };
 
       if (notificationId) {
@@ -183,6 +196,7 @@ const NotificationPushSuperAdmin = () => {
         reset({
           title: res.payload.title,
           description: res.payload.description,
+          content: res.payload.content || "",
         });
         setScheduledDate(res.payload.sendAt);
         if (res.payload.sendAt) {
@@ -258,7 +272,18 @@ const NotificationPushSuperAdmin = () => {
               isEditorActive ? "opacity-100" : "opacity-0",
             )}
           >
-            <TextEditor />
+            <Controller
+              name="content"
+              control={control}
+              render={({ field }) => (
+                <TextEditor
+                  value={field.value}
+                  onChange={(value) => {
+                    field.onChange(value);
+                  }}
+                />
+              )}
+            />
           </div>
         </div>
 
