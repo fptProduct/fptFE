@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { Mark, mergeAttributes } from "@tiptap/core";
 import Color from "@tiptap/extension-color";
 import Image from "@tiptap/extension-image";
+import Link from "@tiptap/extension-link";
 import { TextAlign } from "@tiptap/extension-text-align";
-// import Document from "@tiptap/extension-document";
-// import Heading from "@tiptap/extension-heading";
-// import Italic from "@tiptap/extension-italic";
-// import Paragraph from "@tiptap/extension-paragraph";
-// import Text from "@tiptap/extension-text";
 import { TextStyle } from "@tiptap/extension-text-style";
+import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight } from "lucide-react";
@@ -23,7 +21,9 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { UploadActions } from "@/services/upload-image/actions";
 
 import "./tiptap-text-editor.css";
 
@@ -61,7 +61,13 @@ const FontSize = Mark.create({
   },
 });
 
-const TextEditor = () => {
+interface TextEditorProps {
+  value?: string;
+  onChange?: (value: string) => void;
+}
+
+const TextEditor = ({ value, onChange }: TextEditorProps) => {
+  const handleError = useHandleError();
   const [headingLevel, setHeadingLevel] = useState<string>("0");
   const [fontSize, setFontSize] = useState("16");
   const [textAlign, setTextAlign] = useState<string>("left");
@@ -70,20 +76,45 @@ const TextEditor = () => {
   const [isUnderlineActive, setIsUnderlineActive] = useState(false);
   const [isBulletListActive, setIsBulletListActive] = useState(false);
   const [isOrderedListActive, setIsOrderedListActive] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
+
+        link: false,
+        underline: false,
       }),
       TextStyle,
       Color,
+      Underline,
       FontSize,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Image,
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: {
+          class: "text-electricPurple hover:underline",
+        },
+      }),
     ],
-    content: "",
+    content: value || "",
+    onUpdate({ editor }) {
+      const html = editor.getHTML();
+      onChange?.(html);
+    },
   });
+
+  useEffect(() => {
+    if (!editor || value === undefined) return;
+
+    const currentContent = editor.getHTML();
+    // Only update if value is different
+    if (value !== currentContent) {
+      editor.commands.setContent(value || "");
+    }
+  }, [value, editor]);
 
   useEffect(() => {
     if (!editor) return;
@@ -94,24 +125,6 @@ const TextEditor = () => {
       setIsUnderlineActive(editor.isActive("underline"));
       setIsBulletListActive(editor.isActive("bulletList"));
       setIsOrderedListActive(editor.isActive("orderedList"));
-    };
-
-    editor.on("selectionUpdate", updateActive);
-    editor.on("transaction", updateActive);
-
-    return () => {
-      editor.off("selectionUpdate", updateActive);
-      editor.off("transaction", updateActive);
-    };
-  }, [editor]);
-
-  useEffect(() => {
-    if (!editor) return;
-
-    const updateActive = () => {
-      setIsBoldActive(editor.isActive("bold"));
-      setIsItalicActive(editor.isActive("italic"));
-      setIsUnderlineActive(editor.isActive("underline"));
     };
 
     editor.on("selectionUpdate", updateActive);
@@ -210,15 +223,61 @@ const TextEditor = () => {
       .run();
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result as string;
-      editor.chain().focus().setImage({ src: base64 }).run();
-    };
-    reader.readAsDataURL(file);
+
+    // Validate file size (max 10MB)
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("L'image ne doit pas dépasser 10 Mo");
+      return;
+    }
+
+    // Validate file type
+    const validImageTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ];
+    if (!validImageTypes.includes(file.type)) {
+      toast.error(
+        "Format d'image non supporté. Veuillez choisir JPG, PNG ou WEBP",
+      );
+      return;
+    }
+
+    // Validate don't allow SVG
+    const isSvg =
+      file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
+    if (isSvg) {
+      toast.error(
+        "Le format SVG n'est pas pris en charge, veuillez choisir une image en JPG, JPEG, PNG ou WEBP",
+      );
+      return;
+    }
+
+    setIsUploadingImage(true);
+    try {
+      const res = await UploadActions.UploadFile(file);
+      const uploadedUrl = res.payload[0];
+
+      if (uploadedUrl) {
+        editor.chain().focus().setImage({ src: uploadedUrl }).run();
+        toast.success("Image téléchargée avec succès");
+      } else {
+        toast.error("Erreur lors du téléchargement de l'image");
+      }
+    } catch (error) {
+      handleError(error);
+      toast.error("Erreur lors du téléchargement de l'image");
+    } finally {
+      setIsUploadingImage(false);
+      event.target.value = "";
+    }
   };
 
   return (
@@ -394,12 +453,18 @@ const TextEditor = () => {
             </button>
           </div>
           {/* Image upload */}
-          <label className="card-border-2 filter-blur flex cursor-pointer items-center gap-2 rounded-xl px-2 py-2">
+          <label
+            className={cn(
+              "card-border-2 filter-blur flex cursor-pointer items-center gap-2 rounded-xl px-2 py-2",
+              isUploadingImage && "cursor-not-allowed opacity-50",
+            )}
+          >
             <AppIcon src="/assets/picture-icon.svg" width={12} height={12} />
             <input
               type="file"
               accept="image/*"
               onChange={handleImageUpload}
+              disabled={isUploadingImage}
               className="hidden"
             />
           </label>

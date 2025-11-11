@@ -9,7 +9,7 @@ export const notificationPushSchema = z.object({
     .string()
     .min(1, "Champs requis.")
     .max(120, "La bio ne doit pas dépasser 120 caractères"),
-  content: z.string().optional(), // Rich text content from TipTap editor
+  content: z.string().optional(),
 });
 
 export type NotificationPushFormValues = z.infer<typeof notificationPushSchema>;
