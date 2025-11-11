@@ -62,6 +62,14 @@ const DashboardAdmin = () => {
       data: [],
     });
 
+  const [recoveredProspectsStatistics, setRecoveredProspectsStatistics] =
+    useState<Statistics>({
+      total: 0,
+      percentageChange: 0,
+      trend: "NONE",
+      data: [],
+    });
+
   const [waterSavingsStatistics, setWaterSavingsStatistics] =
     useState<Statistics>({
       total: 0,
@@ -156,10 +164,25 @@ const DashboardAdmin = () => {
       }
     };
 
+    const fetchRecoveredProspectsStatistics = async () => {
+      const dataRequest: AdminStatisticsRequest = {
+        startAt,
+        endAt,
+        type: "EXCHANGE",
+      };
+      try {
+        const res = await DashboardActions.WaterSavingsStatistics(dataRequest);
+        setRecoveredProspectsStatistics(res.payload);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     const fetchWaterSavingsStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt,
         endAt,
+        type: "VIEW",
       };
       try {
         const res = await DashboardActions.WaterSavingsStatistics(dataRequest);
@@ -175,6 +198,7 @@ const DashboardAdmin = () => {
     fetchGlowavePublishedStatistics();
     fetchPVCCardsOrderedStatistics();
     fetchNotificationsSentStatistics();
+    fetchRecoveredProspectsStatistics();
     fetchWaterSavingsStatistics();
   }, []);
 
@@ -251,10 +275,10 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="Prospects récupérés"
           subtitle="Total des prospects obtenus"
-          value={0}
-          change={0}
-          color={"default"}
-          chartData={[]}
+          value={recoveredProspectsStatistics.total}
+          change={recoveredProspectsStatistics.percentageChange}
+          color={getTrendColor(recoveredProspectsStatistics.trend)}
+          chartData={recoveredProspectsStatistics.data}
           index={6}
         />
 
