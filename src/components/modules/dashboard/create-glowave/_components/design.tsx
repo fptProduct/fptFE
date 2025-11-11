@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
@@ -12,6 +13,7 @@ import Pen from "@/assets/pen-icon.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useFieldDisabled } from "@/utils/disable-lock-role";
 import {
   loadSavedManifest,
@@ -68,6 +70,7 @@ const DesignPage = ({
   const [showSelectPicture, setShowSelectPicture] = useState(false);
   const [isSmallIcon, setIsSmallIcon] = useState(false);
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
+  const { tier } = useMembershipStore();
 
   // Load saved manifest khi component mount
   useEffect(() => {
@@ -129,6 +132,16 @@ const DesignPage = ({
   // Bottom
   const bottomApps = Array(4).fill(null);
   const isModel = profileMode === "model";
+
+  const onAddPicture = () => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre plan gratuit ne permet pas de modifier l'image. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+      );
+      return false;
+    }
+    return !isFieldDisabled("preview") && setShowSelectPicture(true);
+  };
 
   return (
     <>
@@ -265,9 +278,7 @@ const DesignPage = ({
                 "md:w-auto",
                 isFieldDisabled("preview") && "cursor-not-allowed opacity-50",
               )}
-              onClick={() =>
-                !isFieldDisabled("preview") && setShowSelectPicture(true)
-              }
+              onClick={onAddPicture}
               disabled={isFieldDisabled("preview")}
             >
               <img src={Pen} alt="Pen" className="size-4" />
