@@ -68,7 +68,7 @@ const BillingPage = () => {
               <p className="ml-[10px] text-xs font-medium text-lavenderGray">
                 {pricing
                   ? `${formatEuroIntl(pricing)}€ par ${getPaymentPeriod()}`
-                  : "Gratuit"}
+                  : "Essai gratuit - Premium"}
               </p>
             </div>
 
