@@ -136,7 +136,7 @@ const DesignPage = ({
   const onAddPicture = () => {
     if (tier === "FREE") {
       toast.error(
-        "Votre plan gratuit ne permet pas de modifier l'image. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+        "Votre forfait Free ne permet pas de modifier l'image. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
       return false;
     }
