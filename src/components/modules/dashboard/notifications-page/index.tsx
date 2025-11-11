@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { debounce } from "lodash";
 
@@ -9,6 +10,7 @@ import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 // import ButtonAction from "../_components/button-action";
@@ -42,10 +44,12 @@ const tabsAdmin = [
   { id: "news" as TabType, label: "GloWave News" },
   { id: "marketing" as TabType, label: "Marketing" },
 ];
+
 const NotificationsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const user = useUserStores((state) => state.user!);
+  const { tier } = useMembershipStore();
 
   const currentTab = user.adminRole ? tabsAdmin : tabs;
 
@@ -97,6 +101,19 @@ const NotificationsPage = () => {
   };
 
   const handleRedirect = (tab: TabType) => () => {
+    if (tier === "FREE") {
+      if (tab === "notification") {
+        toast.error(
+          "Votre forfait Free ne permet pas de créer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+        );
+      } else {
+        toast.error(
+          "Votre forfait Free ne permet pas de créer des modèles de notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+        );
+      }
+      return;
+    }
+
     if (tab === "notification" || tab === "news") {
       navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
     } else {
