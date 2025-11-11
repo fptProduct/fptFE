@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import CommonButton from "@/components/common/button";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { useMembershipStore } from "@/services/membership/stores";
 import { ExcelColumn, exportToExcel } from "@/utils/export-excel";
 
 // Local lead type
@@ -29,8 +30,15 @@ const ExportDetailButton = ({
 }: ExportDetailButtonProps) => {
   const [loading, setLoading] = useState(false);
   const handleError = useHandleError();
+  const { tier } = useMembershipStore();
 
   const handleExport = async () => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas d’exporter des fichiers. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
     if (!lead) {
       toast.error("Aucune donnée à exporter!");
       return;

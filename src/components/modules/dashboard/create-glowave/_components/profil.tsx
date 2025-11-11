@@ -241,14 +241,14 @@ const Profil = ({
   const onAddLinkBio = () => {
     if (tier === "FREE" && selectedSocialNetworks.length === 2) {
       toast.error(
-        "Votre plan gratuit permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+        "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
       return false;
     }
 
     if (tier === "BASIC" && selectedSocialNetworks.length === 5) {
       toast.error(
-        "Votre plan Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+        "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
       return false;
     }

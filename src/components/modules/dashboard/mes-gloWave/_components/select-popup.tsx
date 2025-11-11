@@ -45,7 +45,7 @@ const SelectPopup = ({
   const onAddModel = () => {
     if (tier === "FREE") {
       toast.error(
-        "Votre plan gratuit ne permet pas de créer un modèle. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+        "Votre forfait Free ne permet pas de créer un modèle. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
       return false;
     }
