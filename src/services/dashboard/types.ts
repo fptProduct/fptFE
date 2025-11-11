@@ -33,4 +33,5 @@ export type GetStatisticsResponse = {
 export type AdminStatisticsRequest = {
   startAt: string;
   endAt: string;
+  type?: StatisticsType;
 };
