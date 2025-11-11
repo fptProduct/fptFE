@@ -239,11 +239,17 @@ const Profil = ({
   const isModel = profileMode === "model";
 
   const onAddLinkBio = () => {
-    if (
-      (tier === "FREE" && selectedSocialNetworks.length === 2) ||
-      (tier === "BASIC" && selectedSocialNetworks.length === 5)
-    ) {
-      toast.error("Vous avez atteint le nombre maximum de liens.");
+    if (tier === "FREE" && selectedSocialNetworks.length === 2) {
+      toast.error(
+        "Votre plan gratuit permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+      );
+      return false;
+    }
+
+    if (tier === "BASIC" && selectedSocialNetworks.length === 5) {
+      toast.error(
+        "Votre plan Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+      );
       return false;
     }
 

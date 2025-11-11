@@ -304,11 +304,17 @@ const WidgetPage = ({
   );
 
   const onAddWidget = () => {
-    if (
-      (tier === "FREE" && widgets.length === 3) ||
-      (tier === "BASIC" && widgets.length === 5)
-    ) {
-      toast.error("Vous avez atteint le nombre maximum de liens.");
+    if (tier === "FREE" && widgets.length === 3) {
+      toast.error(
+        "Votre plan gratuit permet uniquement 3 widgets. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+      );
+      return false;
+    }
+
+    if (tier === "BASIC" && widgets.length === 5) {
+      toast.error(
+        "Votre plan Basic permet uniquement 5 widgets. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+      );
       return false;
     }
     return !isFieldDisabled("widgets") && setShowCard(true);
