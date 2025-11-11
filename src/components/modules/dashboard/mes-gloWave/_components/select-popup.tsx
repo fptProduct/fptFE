@@ -1,10 +1,12 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import Choice from "@/components/app/popup-gen-me/components/choice";
 
 import { RouteNames } from "@/services/app/route-names";
+import { useMembershipStore } from "@/services/membership/stores";
 
 import CreateModelPopup from "./create-model-popup";
 
@@ -36,8 +38,34 @@ const SelectPopup = ({
 }: SelectPopupProps) => {
   const navigate = useNavigate();
   const [showCreateModelPopup, setShowCreateModelPopup] = useState(false);
+  const { tier } = useMembershipStore();
 
   if (!isOpen) return null;
+
+  const onAddModel = () => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre plan gratuit ne permet pas de créer un modèle. Veuillez mettre à niveau votre forfait pour pouvoir les utiliser",
+      );
+      return false;
+    }
+    return true;
+  };
+
+  const handleOptionClick = (idx: number) => {
+    const option = OPTIONS[idx];
+    if (onSelectOption) {
+      onSelectOption(idx === 0 ? "glowave" : "model");
+    }
+
+    if (idx === 1) {
+      const canOpen = onAddModel();
+      if (canOpen) setShowCreateModelPopup(true);
+    } else {
+      navigate(option.to);
+      onClose?.();
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -71,15 +99,7 @@ const SelectPopup = ({
               title={option.title}
               desc={option.desc}
               onClick={() => {
-                if (onSelectOption) {
-                  onSelectOption(idx === 0 ? "glowave" : "model");
-                }
-                if (idx === 1) {
-                  setShowCreateModelPopup(true);
-                } else {
-                  navigate(option.to);
-                  onClose?.();
-                }
+                handleOptionClick(idx);
               }}
               className="rounded-[9px] p-3 transition-colors duration-200 hover:bg-white/10"
             />
