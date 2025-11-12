@@ -68,14 +68,14 @@ const NotificationStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setNotificationSentChart({
-          ...notificationSentChart,
+        setNotificationSentChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -92,14 +92,14 @@ const NotificationStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setNotificationsViewedchart({
-          ...notificationsViewedchart,
+        setNotificationsViewedchart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -115,14 +115,14 @@ const NotificationStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setConsultationRateChart({
-          ...consultationRateChart,
+        setConsultationRateChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }

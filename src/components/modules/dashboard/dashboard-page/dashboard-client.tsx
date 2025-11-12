@@ -172,7 +172,7 @@ const DashboardClient = () => {
           <ChartKpi
             title="Nombre de vues"
             subtitle="Total des vues"
-            value={viewsStatistics.total}
+            value={viewsStatistics.total.toLocaleString("fr-FR")}
             change={viewsStatistics.percentageChange}
             color={getTrendColor(viewsStatistics.trend)}
             chartData={viewsStatistics.data}
@@ -191,8 +191,8 @@ const DashboardClient = () => {
           )}
           <ChartKpi
             title="Économies d'eau"
-            subtitle="Litres économisés"
-            value={waterSavingsStatistics.total}
+            subtitle="Total d'eau économisée"
+            value={waterSavingsStatistics.total.toLocaleString("fr-FR")}
             change={waterSavingsStatistics.percentageChange}
             color={getTrendColor(waterSavingsStatistics.trend)}
             chartData={waterSavingsStatistics.data}
@@ -211,8 +211,8 @@ const DashboardClient = () => {
           )}
           <ChartKpi
             title="Économies financières"
-            subtitle="Euros économisés"
-            value={0}
+            subtitle="Total économisé"
+            value={"0"}
             change={0}
             color="default"
             chartData={[]}
@@ -232,7 +232,7 @@ const DashboardClient = () => {
           <ChartKpi
             title="Applications installées"
             subtitle="Total installations"
-            value={downloadStatistics.total}
+            value={downloadStatistics.total.toLocaleString("fr-FR")}
             change={downloadStatistics.percentageChange}
             color={getTrendColor(downloadStatistics.trend)}
             chartData={downloadStatistics.data}
@@ -252,7 +252,7 @@ const DashboardClient = () => {
           <ChartKpi
             title="Abonnés"
             subtitle="Total des abonnés"
-            value={followerStatistics.total}
+            value={followerStatistics.total.toLocaleString("fr-FR")}
             change={followerStatistics.percentageChange}
             color={getTrendColor(followerStatistics.trend)}
             chartData={followerStatistics.data}
@@ -272,7 +272,7 @@ const DashboardClient = () => {
           <ChartKpi
             title="Notifications envoyées"
             subtitle="Total messages envoyés"
-            value={notificationStatistics.total}
+            value={notificationStatistics.total.toLocaleString("fr-FR")}
             change={notificationStatistics.percentageChange}
             color={getTrendColor(notificationStatistics.trend)}
             chartData={notificationStatistics.data}

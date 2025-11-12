@@ -128,14 +128,14 @@ const ChartAnalytic = () => {
       }
     };
 
-    if (tier === "PREMIUM") {
+    if (tier === "PREMIUM" && !user.adminRole) {
       fetchAllWidgetStatistics();
     }
   }, [widgetOverview.widgets, startAt, endAt]);
 
   return (
     <div className="relative z-10">
-      {tier !== "PREMIUM" && (
+      {tier !== "PREMIUM" && !user.adminRole && (
         <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-xl bg-black/50 px-[50px] text-center">
           {`Votre forfait ${tier === "FREE" ? "Free" : "Basic"} ne permet pas d'utiliser cette statistique.
           Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette

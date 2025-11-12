@@ -209,7 +209,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="CA généré"
           subtitle="Total des revenus générés"
-          value={saleAccountCreatedStatistics.total}
+          value={saleAccountCreatedStatistics.total.toLocaleString("fr-FR")}
           change={saleAccountCreatedStatistics.percentageChange}
           color={getTrendColor(saleAccountCreatedStatistics.trend)}
           chartData={saleAccountCreatedStatistics.data}
@@ -220,7 +220,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="Comptes clients actifs"
           subtitle="Total des comptes actuellement actifs"
-          value={activeCustomerAccountsStatistics.total}
+          value={activeCustomerAccountsStatistics.total.toLocaleString("fr-FR")}
           change={activeCustomerAccountsStatistics.percentageChange}
           color={getTrendColor(activeCustomerAccountsStatistics.trend)}
           chartData={activeCustomerAccountsStatistics.data}
@@ -231,7 +231,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="Comptes clients version essai"
           subtitle="Total des comptes en période d'essai"
-          value={customerTrialAccountsStatistics.total}
+          value={customerTrialAccountsStatistics.total.toLocaleString("fr-FR")}
           change={customerTrialAccountsStatistics.percentageChange}
           color={getTrendColor(customerTrialAccountsStatistics.trend)}
           chartData={customerTrialAccountsStatistics.data}
@@ -242,7 +242,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="GloWave publiées"
           subtitle="Total des glowave publiés"
-          value={glowavePublishedStatistics.total}
+          value={glowavePublishedStatistics.total.toLocaleString("fr-FR")}
           change={glowavePublishedStatistics.percentageChange}
           color={getTrendColor(glowavePublishedStatistics.trend)}
           chartData={glowavePublishedStatistics.data}
@@ -253,7 +253,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="Carte PVC commandées"
           subtitle="Total des cartes commandées"
-          value={PVCCardsOrderedStatistics.total}
+          value={PVCCardsOrderedStatistics.total.toLocaleString("fr-FR")}
           change={PVCCardsOrderedStatistics.percentageChange}
           color={getTrendColor(PVCCardsOrderedStatistics.trend)}
           chartData={PVCCardsOrderedStatistics.data}
@@ -264,7 +264,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="Notifications envoyées"
           subtitle="Total messages envoyés"
-          value={notificationsSentStatistics.total}
+          value={notificationsSentStatistics.total.toLocaleString("fr-FR")}
           change={notificationsSentStatistics.percentageChange}
           color={getTrendColor(notificationsSentStatistics.trend)}
           chartData={notificationsSentStatistics.data}
@@ -275,7 +275,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="Prospects récupérés"
           subtitle="Total des prospects obtenus"
-          value={recoveredProspectsStatistics.total}
+          value={recoveredProspectsStatistics.total.toLocaleString("fr-FR")}
           change={recoveredProspectsStatistics.percentageChange}
           color={getTrendColor(recoveredProspectsStatistics.trend)}
           chartData={recoveredProspectsStatistics.data}
@@ -285,8 +285,8 @@ const DashboardAdmin = () => {
         {/* Water savings */}
         <ChartKpi
           title="Économies d'eau"
-          subtitle="Litres économisés"
-          value={waterSavingsStatistics.total}
+          subtitle="Total d'eau économisée"
+          value={waterSavingsStatistics.total.toLocaleString("fr-FR")}
           change={waterSavingsStatistics.percentageChange}
           color={getTrendColor(waterSavingsStatistics.trend)}
           chartData={waterSavingsStatistics.data}
@@ -296,8 +296,8 @@ const DashboardAdmin = () => {
         {/* Financial savings */}
         <ChartKpi
           title="Économies financières"
-          subtitle="Euros économisés"
-          value={0}
+          subtitle="Total économisé"
+          value={"0"}
           change={0}
           color="default"
           chartData={[]}

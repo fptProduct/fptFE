@@ -96,14 +96,14 @@ const AudienceStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setViewChart({
-          ...viewChart,
+        setViewChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -119,14 +119,14 @@ const AudienceStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setShareChart({
-          ...shareChart,
+        setShareChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -143,14 +143,14 @@ const AudienceStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setDownloadChart({
-          ...downloadChart,
+        setDownloadChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -167,14 +167,14 @@ const AudienceStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setFollowChart({
-          ...followChart,
+        setFollowChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }

@@ -56,14 +56,14 @@ const SavingsStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setWaterSavingsChart({
-          ...waterSavingsChart,
+        setWaterSavingsChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -79,14 +79,14 @@ const SavingsStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setFinancialSavingsChart({
-          ...financialSavingsChart,
+        setFinancialSavingsChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
