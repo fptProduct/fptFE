@@ -151,6 +151,15 @@ const NotificationPushUser = () => {
     return `${selectedAttached.length} GloWave sélectionnées`;
   };
 
+  const onOpenCalendar = () => {
+    if (tier === "BASIC") {
+      toast.error(
+        "Votre forfait Basic ne permet pas de programmer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+    setOpenCalendar(true);
+  };
   const onCloseCalendar = () => {
     setOpenCalendar(false);
   };
@@ -373,7 +382,7 @@ const NotificationPushUser = () => {
               "mt-4 transition-opacity duration-300 ease-in-out",
               isSchedulingActive ? "opacity-100" : "opacity-0",
             )}
-            onClick={() => setOpenCalendar(true)}
+            onClick={onOpenCalendar}
           />
         </div>
 

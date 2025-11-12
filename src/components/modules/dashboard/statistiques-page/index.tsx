@@ -89,6 +89,13 @@ const Statistics = () => {
           <ExchangeStatistics />
         </div>
 
+        <div className="py-3">
+          <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
+            Widgets
+          </h2>
+          <ChartAnalytic />
+        </div>
+
         <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
           <ChartKpi
             title="Nombre de filleuls"
@@ -109,13 +116,6 @@ const Statistics = () => {
             chartData={commissionsStatistics.data}
             index={1}
           />
-        </div>
-
-        <div className="py-3">
-          <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
-            Widgets
-          </h2>
-          <ChartAnalytic />
         </div>
       </div>
     </>

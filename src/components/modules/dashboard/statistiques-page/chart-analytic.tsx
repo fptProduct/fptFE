@@ -6,6 +6,7 @@ import ColGroup from "@/components/common/col-group";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { Trend } from "@/services/dashboard/types";
+import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import {
   WidgetOverview,
@@ -55,6 +56,7 @@ const ChartAnalytic = () => {
   const user = useUserStores((state) => state.user!);
   const handleError = useHandleError();
   const { startAt, endAt } = getLastThirtyDaysRange();
+  const { tier } = useMembershipStore();
 
   const [widgetOverview, setWidgetOverview] = useState<WidgetOverview>({
     total: 0,
@@ -82,7 +84,7 @@ const ChartAnalytic = () => {
       }
     };
 
-    if (!user.adminRole) {
+    if (!user.adminRole && tier === "PREMIUM") {
       fetchWidgetOverview();
     }
   }, []);
@@ -126,11 +128,20 @@ const ChartAnalytic = () => {
       }
     };
 
-    fetchAllWidgetStatistics();
+    if (tier === "PREMIUM") {
+      fetchAllWidgetStatistics();
+    }
   }, [widgetOverview.widgets, startAt, endAt]);
 
   return (
-    <>
+    <div className="relative z-10">
+      {tier !== "PREMIUM" && (
+        <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-xl bg-black/50 px-[50px] text-center">
+          {`Votre forfait ${tier === "FREE" ? "Free" : "Basic"} ne permet pas d'utiliser cette statistique.
+          Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+          fonctionnalité.`}
+        </div>
+      )}
       <div className="rounded-xl border border-border bg-[#1d2530] p-6">
         {/* Header */}
         <div className="mb-8">
@@ -170,7 +181,12 @@ const ChartAnalytic = () => {
 
         {/* Table */}
         <div className="h-[270px] overflow-x-auto scrollbar-hide">
-          <table className="sticky top-0 z-10 w-[825px] bg-[#1d2530] text-left text-sm md:min-w-full">
+          <table
+            className={cn(
+              "sticky top-0 w-[825px] bg-[#1d2530] text-left text-sm md:min-w-full",
+              tier === "PREMIUM" && "z-10",
+            )}
+          >
             <ColGroup list={[222, 382, 382, 222]} />
             <thead>
               <tr className="border-b border-border [border-bottom:1px_dashed_#2f3846]">
@@ -258,7 +274,7 @@ const ChartAnalytic = () => {
           </table>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
