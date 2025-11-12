@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest } from "@/services/statistics/types";
 import { useUserStores } from "@/services/user/stores";
@@ -12,6 +13,7 @@ import ChartDashboard from "./chart";
 const SavingsStatistics = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
+  const { tier } = useMembershipStore();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
@@ -21,12 +23,12 @@ const SavingsStatistics = () => {
   });
 
   const [waterSavingsChart, setWaterSavingsChart] = useState<StatItem>({
-    name: "Économies d’eau",
+    name: "Économies d'eau",
     value: 0,
     suffix: "litres",
     type: "number",
     change: 0,
-    changeType: "positive",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });
@@ -43,7 +45,7 @@ const SavingsStatistics = () => {
   });
 
   useEffect(() => {
-    const fetchWaterSavignsStatistics = async () => {
+    const fetchWaterSavingsStatistics = async () => {
       const data: AudienceRequest = {
         type: "VIEW",
         startAt: dataRequest.startAt,
@@ -54,14 +56,14 @@ const SavingsStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setWaterSavingsChart({
-          ...waterSavingsChart,
+        setWaterSavingsChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -77,21 +79,21 @@ const SavingsStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setFinancialSavingsChart({
-          ...financialSavingsChart,
+        setFinancialSavingsChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
     };
 
-    if (!user.adminRole) {
-      fetchWaterSavignsStatistics();
+    if (!user.adminRole && tier !== "FREE") {
+      fetchWaterSavingsStatistics();
       fetchFinancialSavingsStatistics();
     }
   }, [dataRequest]);
@@ -99,11 +101,20 @@ const SavingsStatistics = () => {
   const charts = [waterSavingsChart, financialSavingsChart];
 
   return (
-    <ChartDashboard
-      title="Économies"
-      charts={charts}
-      setDataRequest={setDataRequest}
-    />
+    <div className="relative">
+      {tier === "FREE" && (
+        <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+          Votre forfait Free ne permet pas d'utiliser cette statistique.
+          Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+          fonctionnalité.
+        </div>
+      )}
+      <ChartDashboard
+        title="Économies"
+        charts={charts}
+        setDataRequest={setDataRequest}
+      />
+    </div>
   );
 };
 

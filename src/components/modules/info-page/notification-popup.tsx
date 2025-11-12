@@ -15,6 +15,7 @@ import {
   SendType,
 } from "@/services/user/types";
 import { timeAgo } from "@/utils/format-date-time";
+import { readNotification } from "@/utils/read-notifcation";
 
 interface NotificationPopupProps {
   id: string;
@@ -58,30 +59,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
     type: SendType,
     glowaveId?: string,
   ) => {
-    switch (type) {
-      case "GLOWAVE_NEWS":
-        navigate(RouteNames.Info.replace(":id", glowaveId as string));
-        break;
-      case "SYSTEM_NEWS":
-        navigate(RouteNames.DashBoard);
-        break;
-      case "NEW_EXCHANGE":
-        navigate(
-          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
-        );
-        break;
-      case "NEW_FOLLOWER":
-        navigate(
-          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
-        );
-        break;
-      case "REFERAL_REWARD":
-        navigate(RouteNames.DashBoard);
-        break;
-      default:
-        navigate(RouteNames.DashBoard);
-        break;
-    }
+    readNotification(type, glowaveId, navigate);
 
     if (!isRead) {
       try {

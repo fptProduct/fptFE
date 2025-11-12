@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router";
 
+import useHandleError from "@/hooks/use-handle-error";
+import { GlowaveActions } from "@/services/glowave/actions";
 import {
   deferredPrompt as globalDeferredPrompt,
-  setUserAcceptedInstall,
   showPWAInstallPrompt,
 } from "@/utils/pwaDetection";
 import { updateManifestWithIcon } from "@/utils/updateManifest";
@@ -20,8 +22,11 @@ const AndroidPwaInstallButton = ({
   avatarPwa,
   appName,
 }: AndroidPwaInstallButtonProps) => {
+  const handleError = useHandleError();
+
   const [isInstallReady, setIsInstallReady] = useState(false);
   const [localPrompt, setLocalPrompt] = useState<any>(null);
+  const { id } = useParams<{ id: string }>();
 
   useEffect(() => {
     if (globalDeferredPrompt) {
@@ -48,10 +53,15 @@ const AndroidPwaInstallButton = ({
         console.error("Invalid beforeinstallprompt event", e);
       }
     };
-    const handleAppInstalled = () => {
-      console.log("appinstalled event fired");
-      setIsInstallReady(false);
-      setLocalPrompt(null);
+    const handleAppInstalled = async () => {
+      try {
+        await GlowaveActions.OnInstallation(id as string);
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setIsInstallReady(false);
+        setLocalPrompt(null);
+      }
     };
 
     window.addEventListener("pwa-installable", handleInstallable);
@@ -83,7 +93,6 @@ const AndroidPwaInstallButton = ({
       const choiceResult = await localPrompt.userChoice;
       if (choiceResult.outcome === "accepted") {
         console.log("User accepted PWA install via local prompt");
-        setUserAcceptedInstall();
       } else {
         console.log("User dismissed PWA install via local prompt");
       }

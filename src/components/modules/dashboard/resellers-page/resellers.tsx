@@ -119,30 +119,34 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
   };
 
   const fetchGetSaleAccount = async (currentPage: number = 1) => {
-    const res = await SalesActions.GetSaleAccount({
-      page: currentPage,
-      limit: PAGE_SIZE,
-      q: debouncedSearch,
-      startAt: selectedDateRange.from
-        ? toYearMonthDay(selectedDateRange.from)
-        : undefined,
-      endAt: selectedDateRange.to
-        ? toYearMonthDay(selectedDateRange.to)
-        : undefined,
-    });
-    const data = res.payload.data.map((item) => ({
-      id: item._id,
-      accountHolder: `${item.firstName} ${item.lastName}`,
-      accountId: item.userId,
-      activeCustomers: 0,
-      trialVersion: 0,
-      cardPVC: 0,
-      commissionPaid: 0,
-      commissionCollected: 0,
-      date: toDayMonthYear(item.createdAt),
-    }));
-    setData(data);
-    setTotalItems(res.payload.total);
+    try {
+      const res = await SalesActions.GetSaleAccount({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        q: debouncedSearch,
+        startAt: selectedDateRange.from
+          ? toYearMonthDay(selectedDateRange.from)
+          : undefined,
+        endAt: selectedDateRange.to
+          ? toYearMonthDay(selectedDateRange.to)
+          : undefined,
+      });
+      const data = res.payload.data.map((item) => ({
+        id: item._id,
+        accountHolder: `${item.firstName} ${item.lastName}`,
+        accountId: item.userId,
+        activeCustomers: 0,
+        trialVersion: 0,
+        cardPVC: 0,
+        commissionPaid: 0,
+        commissionCollected: 0,
+        date: toDayMonthYear(item.createdAt),
+      }));
+      setData(data);
+      setTotalItems(res.payload.total);
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   useImperativeHandle(ref, () => ({
@@ -198,7 +202,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
+        <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
             <div
               className="block cursor-pointer md:hidden"
@@ -277,7 +281,11 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
           <div className="flex h-[33px] gap-2">
             <ButtonAction
               icon={
-                <AppIcon src="/assets/lock-red.svg" width={14} height={14} />
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={14}
+                  height={14}
+                />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
               onClick={() => setIsOpenBlockCard(true)}
@@ -291,8 +299,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
 
       <div
         className={cn(
-          "mt-[130px] bg-blackViolet md:mt-[58px] lg:pb-0",
-          data.length === 20 && "pb-14",
+          "mb-[65px] mt-[130px] bg-blackViolet md:mt-[58px] lg:mb-0",
         )}
       >
         <TableData
@@ -315,8 +322,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
             "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
             isOpenBlockCard ? "opacity-100" : "pointer-events-none opacity-0",
           )}
-          title="Bloquer les éléments sélectionnés"
-          titleButton="Oui, bloquer"
+          title="Supprimer les éléments sélectionnés"
           onClose={handleCloseBlockCard}
           handleDelete={handleBlockUser}
         />

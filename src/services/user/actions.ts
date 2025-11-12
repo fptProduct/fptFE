@@ -7,19 +7,34 @@ import { useUserStores } from "./stores";
 import {
   BuyMemberShipRequest,
   BuyMemberShipResponse,
+  CommissionsStatisticsRequest,
+  CommissionsStatisticsResponse,
+  CreateDeliveryAddressRequest,
+  CreateDeliveryAddressResponse,
+  DeleteDeliveryAddressRequest,
   DeleteUserResponse,
+  GetDeliveryAddressDetailResponse,
+  GetDeliveryAddressResponse,
   GetNotificationRequest,
   GetNotificationResponse,
   GetReferralCommissionRequest,
   GetReferralCommissionResponse,
+  // GetReferralCommissionRequest,
+  // GetReferralCommissionResponse,
   GetReferralRequest,
   GetReferralResponse,
   GetWalletResponse,
+  InProgressCommissionForSaleRequest,
+  InProgressCommissionForSaleResponse,
   IUserResponse,
   IUserUpdate,
   NotificationSettingRequest,
   NotificationSettingResponse,
   ReadNotificationResponse,
+  ReferralStatisticsRequest,
+  ReferralStatisticsResponse,
+  UpdateDeliveryAddressRequest,
+  UpdateDeliveryAddressResponse,
 } from "./types";
 
 export const UserActions = {
@@ -112,6 +127,78 @@ export const UserActions = {
   GetReferralCommission: async (data: GetReferralCommissionRequest) => {
     const res = await axios.get<GetReferralCommissionResponse>(
       UserEndPoints.GetReferralCommission,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  ReferralStatistics: async (data: ReferralStatisticsRequest) => {
+    const res = await axios.get<ReferralStatisticsResponse>(
+      UserEndPoints.ReferralStatistics,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  CommissionsStatistics: async (data: CommissionsStatisticsRequest) => {
+    const res = await axios.get<CommissionsStatisticsResponse>(
+      UserEndPoints.CommissionsStatistics,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  CreateDeliveryAddress: async (data: CreateDeliveryAddressRequest) => {
+    const res = await axios.post<CreateDeliveryAddressResponse>(
+      UserEndPoints.CreateDeliveryAddress,
+      data,
+    );
+    return res.data;
+  },
+
+  GetDeliveryAddress: async () => {
+    const res = await axios.get<GetDeliveryAddressResponse>(
+      UserEndPoints.GetDeliveryAddress,
+    );
+    return res.data;
+  },
+
+  GetDeliveryAddressDetail: async (id: string) => {
+    const res = await axios.get<GetDeliveryAddressDetailResponse>(
+      UserEndPoints.GetDeliveryAddressDetail.replace(":id", id),
+    );
+    return res.data;
+  },
+
+  UpdateDeliveryAddress: async (
+    id: string,
+    data: UpdateDeliveryAddressRequest,
+  ) => {
+    const res = await axios.put<UpdateDeliveryAddressResponse>(
+      UserEndPoints.UpdateDeliveryAddress.replace(":id", id),
+      data,
+    );
+    return res.data;
+  },
+
+  DeleteDeliveryAddress: async (data: DeleteDeliveryAddressRequest) => {
+    const res = await axios.delete(UserEndPoints.DeleteDeliveryAddress, {
+      data,
+    });
+    return res.data;
+  },
+
+  GetInProgressCommissionForSale: async (
+    data: InProgressCommissionForSaleRequest,
+  ) => {
+    const res = await axios.get<InProgressCommissionForSaleResponse>(
+      UserEndPoints.GetInProgressCommissionForSale,
       {
         params: data,
       },

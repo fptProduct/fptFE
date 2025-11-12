@@ -5,8 +5,9 @@ import ModifyButton from "@/components/common/modify-button";
 interface CardBillingProps {
   type?: "modify" | "see";
   title: string;
-  desc: string;
+  desc?: string;
   icon: string;
+  onClick?: () => void;
 }
 
 const CardBilling = ({
@@ -14,6 +15,7 @@ const CardBilling = ({
   title,
   desc,
   icon,
+  onClick,
 }: CardBillingProps) => {
   return (
     <CardAccount className="items-center justify-between">
@@ -27,6 +29,7 @@ const CardBilling = ({
       <ModifyButton
         title={type === "modify" ? "Modifier" : "Voir"}
         className="w-max p-2"
+        onModify={onClick}
       />
     </CardAccount>
   );

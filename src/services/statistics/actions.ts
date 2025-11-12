@@ -3,7 +3,14 @@ import axios from "@/lib/axios";
 import { useUserStores } from "../user/stores";
 
 import { StatisticsPoints } from "./constants";
-import { AudienceRequest, AudienceResponse } from "./types";
+import {
+  AudienceRequest,
+  AudienceResponse,
+  WidgetOverviewRequest,
+  WidgetOverviewResponse,
+  WidgetStatisticsRequest,
+  WidgetStatisticsResponse,
+} from "./types";
 
 export const StatisticsActions = {
   AudienceStatistics: async (data: AudienceRequest) => {
@@ -11,6 +18,31 @@ export const StatisticsActions = {
 
     const res = await axios.get<AudienceResponse>(
       StatisticsPoints.AudienceStatistics.replace(":id", user!.team),
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  WidgetOverview: async (data: WidgetOverviewRequest) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.get<WidgetOverviewResponse>(
+      StatisticsPoints.WidgetOverview.replace(":id", user!.team),
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  WidgetStatistics: async (widgetId: string, data: WidgetStatisticsRequest) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.get<WidgetStatisticsResponse>(
+      StatisticsPoints.WidgetStatistics.replace(":id", user!.team).replace(
+        ":widgetId",
+        widgetId,
+      ),
       {
         params: data,
       },

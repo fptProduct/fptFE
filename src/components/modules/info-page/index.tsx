@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
+import { detectIncognito } from "detect-incognito";
 
 import AppIcon from "@/components/app/app-icon";
+import { Spinner } from "@/components/common/loading";
 import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo.svg";
+import Picture from "@/assets/picture-icon.svg";
+import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
@@ -22,7 +27,9 @@ import { MessageTopicActions } from "@/services/message-topic/actions";
 import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
+import { isMobileOrTabletSafari } from "@/utils/check-ios";
 import { getColorScheme } from "@/utils/colorScheme";
+import { isPWAInstalled } from "@/utils/pwaDetection";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
@@ -30,8 +37,6 @@ import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
 
 import NotificationPopup from "./notification-popup";
-
-const IMAGE_DEFAULT = "/assets/picture-icon.svg#id";
 
 export type BasicInfo = {
   _id: string;
@@ -178,8 +183,15 @@ const InfoPage = () => {
     };
   }, []);
 
-  const { textMain, textSecondary, btnBg, btnLightBg, btnDarkBg, borderDark } =
-    getColorScheme(selectedBgColor);
+  const {
+    textMain,
+    textLight,
+    btnBg,
+    avatarBg,
+    btnLightBg,
+    btnDarkBg,
+    borderDark,
+  } = getColorScheme(selectedBgColor);
 
   const openNotificationPopup = () => {
     if (user) {
@@ -191,12 +203,7 @@ const InfoPage = () => {
   };
 
   const openExchangePopup = () => {
-    if (user) {
-      setIsExchangePopupOpen(true);
-    } else {
-      localStorage.setItem(CURRENT_PATH, currentPath);
-      navigate(RouteNames.SignIn);
-    }
+    setIsExchangePopupOpen(true);
   };
 
   const onEdit = () => {
@@ -212,6 +219,48 @@ const InfoPage = () => {
   };
 
   const onFollowing = async () => {
+    const isSafari = isMobileOrTabletSafari();
+    const isStandalone = isPWAInstalled();
+
+    if (!isSafari && !isStandalone) {
+      try {
+        const result = await detectIncognito();
+        if (result.isPrivate) {
+          toast.error(
+            "Les notifications ne sont pas prises en charge en mode navigation privée. Veuillez utiliser le mode de navigation normal",
+          );
+          return;
+        }
+      } catch (error) {
+        console.warn("detectIncognito check failed:", error);
+      }
+    }
+    if (isSafari && !isStandalone) {
+      toast.error(
+        "Pour recevoir des notifications, veuillez installer l'application",
+      );
+      return;
+    }
+
+    if (!AppActions.getFcmToken()) {
+      if (isSafari && isStandalone) {
+        try {
+          setIsLoadingFollow(true);
+          const fcmToken = await requestPermission();
+          if (fcmToken) {
+            AppActions.setFcmToken(fcmToken);
+          }
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+          toast.error(
+            "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+          );
+        } finally {
+          setIsLoadingFollow(false);
+        }
+      }
+    }
+
     if (user) {
       try {
         setIsLoadingFollow(true);
@@ -260,6 +309,18 @@ const InfoPage = () => {
     }
   };
 
+  const onInstall = async () => {
+    setShowPwaPopup(true);
+
+    if (isMobileOrTabletSafari()) {
+      try {
+        await GlowaveActions.OnInstallation(id as string);
+      } catch (error) {
+        handleError(error);
+      }
+    }
+  };
+
   if (status === 404 || status === 400) {
     return <NotFoundPage />;
   }
@@ -293,31 +354,28 @@ const InfoPage = () => {
       </div>
 
       {/* Content */}
-      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto p-6 pb-24 scrollbar-hide">
+      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto px-6 py-[28px] pb-24 scrollbar-hide">
         <div
-          className={cn(
-            "flex w-full items-center justify-between px-4",
-            textMain,
-          )}
+          className={cn("flex w-full items-start justify-between", textMain)}
         >
           <div className="relative">
             <button
               className={cn(
-                "rounded-full border p-2",
+                "h-6 w-6 rounded-full border flex-center",
                 btnBg,
                 borderDark,
                 isNotificationPopup && "pointer-events-none",
               )}
               onClick={openNotificationPopup}
             >
-              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={10} />
+              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={12} />
             </button>
 
             {totalNotification > 0 && (
               <div
                 className={cn(
-                  "absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white",
-                  totalNotification > 9 && "-right-2 -top-2 size-5",
+                  "absolute -right-[4px] -top-[4px] flex size-3 items-center justify-center rounded-full bg-crimsonBloom text-[10px] text-white",
+                  totalNotification > 9 && "-right-1 -top-[7px] size-4",
                 )}
               >
                 {totalNotification > 9 ? "9+" : totalNotification}
@@ -333,93 +391,102 @@ const InfoPage = () => {
               </div>
             )}
           </div>
+          {/* App Icon */}
+          <div className="flex flex-col items-center">
+            <div
+              className={cn(
+                "flex size-20 items-center justify-center rounded-full",
+                textLight,
+                avatarBg,
+              )}
+            >
+              {preview ? (
+                <img
+                  src={preview}
+                  alt="appIcon"
+                  className="size-full rounded-full object-cover"
+                />
+              ) : (
+                <SvgIcon
+                  url={Picture}
+                  width="32px"
+                  height="32px"
+                  alt="appIcon"
+                  className="size-8"
+                />
+              )}
+            </div>
+
+            {/* App Title */}
+            <h2
+              className={cn("mt-3 text-center text-lg font-semibold", textMain)}
+            >
+              {basicInfo.name}
+            </h2>
+            <p className={cn("text-sm font-medium", textLight)}>
+              {basicInfo.bio}
+            </p>
+
+            {socialNetworks && socialNetworks.length > 0 && (
+              <div
+                className={cn(
+                  "mt-3 flex items-center justify-center gap-[10px] text-sm",
+                  textLight,
+                )}
+              >
+                {socialNetworks.slice(0, 5).map((item) => (
+                  <a href={item.value} target="_blank" key={item.icon.name}>
+                    <SvgIcon
+                      key={item.icon.name}
+                      url={item.icon.image}
+                      alt={item.icon.name}
+                      className="size-5"
+                    />
+                  </a>
+                ))}
+                {socialNetworks.length > 5 && (
+                  <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
+                    ...
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
 
           <div className="relative">
             <button
               className={cn(
-                "rounded-full border p-2",
+                "h-6 w-6 rounded-full border flex-center",
                 btnBg,
                 borderDark,
                 isPopupOpen && "pointer-events-none",
               )}
               onClick={() => setIsPopupOpen(true)}
             >
-              <AppIcon src="/assets/share-icon.svg#id" width={10} height={10} />
+              <AppIcon src="/assets/share-icon.svg#id" width={10} height={12} />
             </button>
 
             {isPopupOpen && (
               <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-max w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsPopupOpen(false)}
-                  className="h-full w-full !bg-transparent"
+                  className="h-max w-full !bg-transparent"
                   id={basicInfo._id}
                 />
               </div>
             )}
           </div>
         </div>
-        {/* App Icon */}
-        <div className="flex flex-col items-center">
-          <div
-            className={cn(
-              "mt-5 flex size-16 items-center justify-center rounded-full",
-              btnBg,
-            )}
-          >
-            <div className="flex size-full items-center justify-center overflow-hidden rounded-full">
-              <img
-                src={preview || IMAGE_DEFAULT}
-                alt="appIcon"
-                className={cn(preview ? "size-full object-cover" : "size-8")}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = IMAGE_DEFAULT;
-                }}
-              />
-            </div>
-          </div>
-
-          {/* App Title */}
-          <h2 className={cn("mt-4 text-center text-xl font-medium", textMain)}>
-            {basicInfo.name}
-          </h2>
-          <p className={cn("text-sm", textSecondary)}>{basicInfo.bio}</p>
-
-          {socialNetworks && socialNetworks.length > 0 && (
-            <div
-              className={cn(
-                "mt-2 flex items-center justify-center gap-2 text-sm",
-                textMain,
-              )}
-            >
-              {socialNetworks.slice(0, 5).map((item) => (
-                <a href={item.value} target="_blank" key={item.icon.name}>
-                  <img
-                    src={item.icon.image}
-                    alt={item.icon.name}
-                    className="size-5"
-                  />
-                </a>
-              ))}
-              {socialNetworks.length > 5 && (
-                <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
-                  ...
-                </span>
-              )}
-            </div>
-          )}
-        </div>
 
         {/* Action Buttons */}
-        <div className="mt-8 flex w-full flex-col space-y-3">
+        <div className="mt-6 flex w-full flex-col space-y-3">
           <button
             className={cn(
               "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
             )}
-            onClick={() => setShowPwaPopup(true)}
-            // onClick={handleInstallClick}
+            onClick={onInstall}
           >
             <AppIcon
               src="/assets/download-icon.svg#id"
@@ -443,10 +510,11 @@ const InfoPage = () => {
               "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
               btnBg,
               textMain,
-              isLoadingFollow && "pointer-events-none opacity-80",
+              isLoadingFollow && "pointer-events-none opacity-50",
             )}
             onClick={onFollowing}
           >
+            {isLoadingFollow && <Spinner className={cn(textMain)} />}
             <div className={cn(isFollowing && "text-blueViolet")}>
               <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
             </div>
@@ -513,27 +581,29 @@ const InfoPage = () => {
         {/* widgets */}
         {widgets && widgets.length > 0 && (
           <div className="mt-4 flex w-full flex-col gap-2">
-            {widgets.map((widget, idx) => (
-              <a
-                href={widget.value}
-                target="_blank"
-                key={idx}
-                className="relative rounded-xl px-4 py-3 text-center text-white"
-                style={{
-                  backgroundColor: selectedWidgetBgColor,
-                  color: selectedIconColor,
-                }}
-                onClick={() => onClickWidget(widget._id)}
-              >
-                <SvgIcon
-                  url={widget.icon.image}
-                  width="20"
-                  height="20"
-                  className="absolute left-4 top-1/2 -translate-y-1/2"
-                />
-                <span className="flex-1 text-sm">{widget.name}</span>
-              </a>
-            ))}
+            {[...widgets]
+              .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+              .map((widget, idx) => (
+                <a
+                  href={widget.value}
+                  target="_blank"
+                  key={idx}
+                  className="relative rounded-xl px-4 py-3 text-center text-white"
+                  style={{
+                    backgroundColor: selectedWidgetBgColor,
+                    color: selectedIconColor,
+                  }}
+                  onClick={() => onClickWidget(widget._id)}
+                >
+                  <SvgIcon
+                    url={widget.icon.image}
+                    width="20"
+                    height="20"
+                    className="absolute left-4 top-1/2 -translate-y-1/2"
+                  />
+                  <span className="flex-1 text-sm">{widget.name}</span>
+                </a>
+              ))}
           </div>
         )}
       </div>

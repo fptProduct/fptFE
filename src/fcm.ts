@@ -1,13 +1,30 @@
 import { deleteToken, getToken } from "firebase/messaging";
 
+import { isMobileOrTabletSafari } from "./utils/check-ios";
+import { isPWAInstalled } from "./utils/pwaDetection";
 // import { onMessage } from "firebase/messaging";
 import { messaging } from "./firebase";
 
 export async function requestPermission() {
-  const permission = await Notification.requestPermission();
+  const isIOSSafari = isMobileOrTabletSafari();
+  const isStandalone = isPWAInstalled();
+
+  if (isIOSSafari && !isStandalone) {
+    return null;
+  }
+
+  let permission = Notification.permission;
+
+  if (permission === "denied") {
+    console.warn("Notification permission denied.");
+    return null;
+  }
+
+  if (permission === "default") {
+    permission = await Notification.requestPermission();
+  }
 
   if (permission === "granted") {
-    // Register service worker
     const registration = await navigator.serviceWorker.register(
       "/firebase-messaging-sw.js",
     );
@@ -22,6 +39,7 @@ export async function requestPermission() {
     return token;
   } else {
     console.warn("Notification permission not granted.");
+
     return null;
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
@@ -8,13 +8,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
-
-const users = [
-  { id: 1, name: "Alexandre Moinereau" },
-  { id: 2, name: "Alexis Boutonnet" },
-  { id: 3, name: "Stéphane Miralles" },
-];
+import { TeamActions } from "@/services/team/actions";
+import type { Glowaves } from "@/services/team/types";
 
 type SelectorGloWaveProps = {
   onSelectionChange?: (selected: string | null) => void;
@@ -23,17 +20,33 @@ type SelectorGloWaveProps = {
 const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [items, setItems] = useState<Glowaves[]>([]);
+
+  const handleError = useHandleError();
+
+  useEffect(() => {
+    const fetchGlowaves = async () => {
+      try {
+        const res = await TeamActions.GetTeamGlowaves();
+        setItems(res.payload || []);
+      } catch (err: any) {
+        handleError(err);
+        setItems([]);
+      }
+    };
+
+    fetchGlowaves();
+  }, []);
 
   const handleValidate = () => {
     setOpen(false);
-    onSelectionChange?.(selected);
   };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         asChild
-        className="flex items-center justify-between gap-3"
+        className="flex cursor-pointer items-center justify-between gap-3"
       >
         <div className="card-border-5 select-gradient w-[190px] justify-between rounded-xl px-3 py-2 text-sm font-medium text-white">
           {selected || "Choix de la GloWave"}
@@ -42,17 +55,22 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
       </PopoverTrigger>
 
       <PopoverContent className="background-calendar card-border-3 w-[232px] rounded-2xl p-0 py-[10px] text-white backdrop-blur-[60px] backdrop-filter">
-        <div className="flex flex-col gap-2">
-          <div className="input-border border-b px-[18px] pb-3 text-sm font-medium text-[#787580]">
+        <div className="flex flex-col gap-1">
+          <div className="input-border text-quaternary-2 border-b px-[18px] pb-3 text-sm font-medium">
             Rechercher
           </div>
           <div className="px-[10px]">
-            {users.map((u) => (
+            {items.length === 0 && (
+              <p className="px-2 py-2 text-sm text-lavenderGray">
+                Aucune GloWave disponible
+              </p>
+            )}
+            {items.map((u) => (
               <button
-                key={u.id}
+                key={u._id}
                 onClick={() => {
                   setSelected(u.name);
-                  onSelectionChange?.(u.name);
+                  onSelectionChange?.(u._id);
                 }}
                 className={cn(
                   "flex w-full items-center gap-[5px] rounded-md p-2 transition-all",

@@ -10,6 +10,13 @@ const TableBenefitPackages = () => {
     whiteCheck: "/assets/check-white-icon.svg",
     cancel: "/assets/cancel-icon.svg",
   };
+
+  const scrollToPackages = () => {
+    const element = document.getElementById("packagesSection");
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
   return (
     <>
       {/* <div className="bg-custom sticky top-0 z-10 mb-1 h-[58px]"></div> */}
@@ -51,8 +58,11 @@ const TableBenefitPackages = () => {
               </div>
             ))}
             <div className="flex-center">
-              <button className="background-iphone card-border-8 m-6 w-full rounded-xl p-2">
-                Commencer
+              <button
+                onClick={scrollToPackages}
+                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
+              >
+                Essai gratuit
               </button>
             </div>
           </div>
@@ -94,7 +104,10 @@ const TableBenefitPackages = () => {
             ))}
 
             <div className="flex-center">
-              <button className="background-iphone card-border-8 m-6 w-full rounded-xl p-2">
+              <button
+                onClick={scrollToPackages}
+                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
+              >
                 Commencer
               </button>
             </div>
@@ -132,7 +145,11 @@ const TableBenefitPackages = () => {
               ))}
 
               <div className="flex-center">
-                <CommonButton className="m-6 w-full py-1" variant="primary">
+                <CommonButton
+                  onClick={scrollToPackages}
+                  className="m-6 w-full py-1"
+                  variant="primary"
+                >
                   Commencer
                 </CommonButton>
               </div>

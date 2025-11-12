@@ -43,8 +43,6 @@ const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
 
-// Removed fake data - only using real data from BE
-
 const CustomerAccountsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -116,32 +114,36 @@ const CustomerAccountsPage = () => {
 
   const fetchGetClients = useCallback(
     async (currentPage: number = 1) => {
-      const res = await ClientActions.GetClients({
-        page: currentPage,
-        limit: PAGE_SIZE,
-        q: debouncedSearch,
-        startAt: selectedDateRange.from
-          ? toYearMonthDay(selectedDateRange.from)
-          : undefined,
-        endAt: selectedDateRange.to
-          ? toYearMonthDay(selectedDateRange.to)
-          : undefined,
-      });
-      const data = res.payload.data.map((client: Clients) => ({
-        id: client._id,
-        accountHolder: `${client.firstName} ${client.lastName}`,
-        date: toDayMonthYear(client.createdAt),
-        accountId: client.userId,
-        subcription: client.countTeamMembers,
-        plan: "",
-        gloWavePublished: client.countGlowaves,
-        cardPVC: 0,
-        notificationSent: client.notificationsSent,
-        modelsCreated: client.countTemplates,
-        CAGenerated: 0,
-      }));
-      setData(data);
-      setTotalItems(res.payload.total);
+      try {
+        const res = await ClientActions.GetClients({
+          page: currentPage,
+          limit: PAGE_SIZE,
+          q: debouncedSearch,
+          startAt: selectedDateRange.from
+            ? toYearMonthDay(selectedDateRange.from)
+            : undefined,
+          endAt: selectedDateRange.to
+            ? toYearMonthDay(selectedDateRange.to)
+            : undefined,
+        });
+        const data = res.payload.data.map((client: Clients) => ({
+          id: client._id,
+          accountHolder: `${client.firstName} ${client.lastName}`,
+          date: toDayMonthYear(client.createdAt),
+          accountId: client.userId,
+          subcription: client.countTeamMembers,
+          plan: "",
+          gloWavePublished: client.countGlowaves,
+          cardPVC: 0,
+          notificationSent: client.notificationsSent,
+          modelsCreated: client.countTemplates,
+          CAGenerated: 0,
+        }));
+        setData(data);
+        setTotalItems(res.payload.total);
+      } catch (error) {
+        handleError(error);
+      }
     },
     [debouncedSearch, selectedDateRange.from, selectedDateRange.to],
   );
@@ -200,7 +202,7 @@ const CustomerAccountsPage = () => {
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
+        <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
             <div
               className="block cursor-pointer md:hidden"
@@ -279,7 +281,11 @@ const CustomerAccountsPage = () => {
           <div className="flex h-[33px] gap-2">
             <ButtonAction
               icon={
-                <AppIcon src="/assets/lock-red.svg" width={14} height={14} />
+                <AppIcon
+                  src="/assets/delete-icon.svg#id"
+                  width={14}
+                  height={14}
+                />
               }
               className="h-full w-[33px] rounded-xl border text-lavenderGray"
               onClick={() => setIsOpenBlockCard(true)}
@@ -291,12 +297,7 @@ const CustomerAccountsPage = () => {
         </div>
       </div>
 
-      <div
-        className={cn(
-          "mt-[58px] bg-blackViolet lg:pb-0",
-          data.length === 20 && "pb-14",
-        )}
-      >
+      <div className={cn("mb-[65px] mt-[58px] bg-blackViolet lg:mb-0")}>
         <TableData
           selectedItems={selectedItems}
           onSelectItem={handleSelectItem}

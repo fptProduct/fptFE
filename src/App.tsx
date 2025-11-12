@@ -31,7 +31,9 @@ import AdminRoute from "./components/layouts/admin-route.tsx";
 import DashboardLayout from "./components/layouts/dashboard-layout.tsx";
 import UserRoute from "./components/layouts/user-route.tsx";
 import BillingPage from "./components/modules/account/billing-page/index.tsx";
+import InvoicesPage from "./components/modules/account/invoices/index.tsx";
 import ManageNotificationsPage from "./components/modules/account/manage-notifications-page/index.tsx";
+import OrderTracking from "./components/modules/account/order-tracking-page/index.tsx";
 import ProfilePage from "./components/modules/account/profile-page/index.tsx";
 import CreateGlowave from "./components/modules/dashboard/create-glowave/index.tsx";
 import CustomerAccountsPage from "./components/modules/dashboard/customer-accounts-page/index.tsx";
@@ -46,7 +48,6 @@ import ProspectsPage from "./components/modules/dashboard/prospects-page/index.t
 import ResellersPage from "./components/modules/dashboard/resellers-page/index.tsx";
 import AddressPage from "./components/modules/dashboard/shop-page/address-page.tsx";
 import CardPVCPreview from "./components/modules/dashboard/shop-page/card-pvc-preview.tsx";
-import { CartProvider } from "./components/modules/dashboard/shop-page/cart-context";
 import CartPage from "./components/modules/dashboard/shop-page/cart-page.tsx";
 import ShopPage from "./components/modules/dashboard/shop-page/index.tsx";
 import PaymentPage from "./components/modules/dashboard/shop-page/payment-page.tsx";
@@ -209,11 +210,7 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Shop,
-            element: (
-              <CartProvider>
-                <Outlet />
-              </CartProvider>
-            ),
+            element: <Outlet />, // removed CartProvider wrapper
             children: [
               {
                 index: true,
@@ -331,37 +328,28 @@ const router = createBrowserRouter([
             ),
           },
           {
+            path: RouteNames.OrderTracking,
+            element: (
+              <UserRoute>
+                <OrderTracking />
+              </UserRoute>
+            ),
+          },
+
+          {
             path: RouteNames.ManageNotifications,
             element: <ManageNotificationsPage />,
           },
         ],
       },
-      // SIGN IN && FORGOT PASSWORD
-      // {
-      //   path: "/",
-      //   element: (
-      //     <div className="flex h-screen flex-col">
-      //       <HeaderSignin />
-      //       <div className="flex-1 flex-center">
-      //         <Outlet />
-      //       </div>
-      //     </div>
-      //   ),
-      //   children: [
-      //     {
-      //       path: RouteNames.SignIn,
-      //       element: <SignInForm />,
-      //     },
-      //     {
-      //       path: RouteNames.forgotPass,
-      //       element: <ForgotPass />,
-      //     },
-      //     // {
-      //     //   path: RouteNames.Subscription,
-      //     //   element: <SubscriptionPricing />,
-      //     // },
-      //   ],
-      // },
+      {
+        path: RouteNames.Invoices,
+        element: (
+          <UserRoute>
+            <InvoicesPage />
+          </UserRoute>
+        ),
+      },
       {
         path: "/",
         element: (

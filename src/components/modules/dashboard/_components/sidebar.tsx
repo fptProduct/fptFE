@@ -12,7 +12,7 @@ import {
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
 import Logo from "@/assets/Logo.svg";
-import Mes from "@/assets/logo-icon.svg";
+import Mes from "@/assets/logo-glowave-icon.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
 import Notification from "@/assets/Notfication.svg";
@@ -180,9 +180,10 @@ const FOOTER_MENU_ITEMS = [
 
 interface SideBarProps {
   isCollapsed: boolean;
+  className?: string;
 }
 // Navigation links based on user role
-const SideBar = ({ isCollapsed }: SideBarProps) => {
+const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   const location = useLocation();
   const user = useUserStores((state) => state.user!);
   const { totalGlowave, fetchMembership, getPlanDisplayName } =
@@ -195,30 +196,20 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
 
   const currentNavigationLinks = useMemo(() => {
     switch (true) {
-      case user.isSaleAccount:
-        return NAVIGATION_LINKS_SALE;
-      case user.adminRole === "ADMIN":
+      case user.adminRole === "ADMIN" && user.userType === "R":
         return NAVIGATION_LINKS_SUPER_ADMIN;
+      case user.userType === "R":
+        return NAVIGATION_LINKS_SALE;
       default:
         return NAVIGATION_LINKS_USER;
     }
-  }, [user.adminRole, user.isSaleAccount]);
+  }, [user.adminRole, user.userType]);
 
   const handleNotification = (newCount: number) => {
     setTotalNotification(newCount);
   };
 
   useEffect(() => {
-    if (!user.adminRole) {
-      fetchMembership();
-    }
-
-    if (user) {
-      setTotalNotification(user.notificationUnreadCount);
-    } else {
-      setTotalNotification(0);
-    }
-
     const token = AppActions.getAccessToken();
 
     const socket = getSocket();
@@ -238,10 +229,27 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
     };
   }, []);
 
+  // Fetch membership when location changes to dashboard
+  useEffect(() => {
+    if (!user.adminRole) {
+      fetchMembership();
+    }
+  }, [user.adminRole, fetchMembership]);
+
+  // Set notification count on mount
+  useEffect(() => {
+    if (user) {
+      setTotalNotification(user.notificationUnreadCount);
+    } else {
+      setTotalNotification(0);
+    }
+  }, []);
+
   return (
     <div
       className={cn(
-        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
+        "pagination-background fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
+        className,
         isCollapsed
           ? "w-[var-(--sidebar-collapsed-width)]"
           : "w-[var(--sidebar-full-width)]",
@@ -250,17 +258,17 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
       {/* Header */}
       <div className="relative">
         <div
-          className="mb-[15px] flex cursor-pointer items-center gap-2 rounded-[6px] bg-deepPurple px-2 py-[6px] transition-all duration-200 hover:bg-opacity-80 hover:shadow-lg"
+          className="background-card-4 hover:background-card-5 mb-[15px] flex cursor-pointer items-center gap-[10px] rounded-[6px] px-2 py-[6px] transition-all duration-200"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <img
             src={Logo}
             alt="logo"
-            className="size-[18px] transition-transform duration-200 hover:scale-110"
+            className="size-[18px] transition-transform duration-200"
           />
           {!isCollapsed && (
-            <>
-              <span className="line-clamp-1 flex-1 break-all text-sm text-white/80">
+            <div className="flex flex-1 items-center justify-between">
+              <span className="line-clamp-1 flex-1 break-all text-sm text-white">
                 {user.email}
               </span>
               <img
@@ -271,7 +279,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
                   isDropdownOpen && "rotate-90",
                 )}
               />
-            </>
+            </div>
           )}
         </div>
         <UserDropdown
@@ -290,7 +298,7 @@ const SideBar = ({ isCollapsed }: SideBarProps) => {
               "flex items-center gap-3 rounded-[6px] px-2 py-[6px] text-white transition-all duration-200",
               "hover:bg-lavenderGray/20 hover:shadow-md",
               // check route
-              location.pathname.startsWith(link.to) && "bg-GunmetalGray",
+              location.pathname.startsWith(link.to) && "background-card-2",
             )}
           >
             <img

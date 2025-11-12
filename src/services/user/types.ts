@@ -1,4 +1,13 @@
 import type { ISuccessApi } from "../app/types";
+import { Statistics } from "../dashboard/types";
+import {
+  CommissionType,
+  PVCProductItem,
+  TransactionItem,
+  TransactionListRequest,
+  TransactionStatus,
+  TransactionType,
+} from "../transaction/types";
 
 export type IUserResponse = ISuccessApi<IUser>;
 
@@ -19,6 +28,7 @@ export type IUser = {
   postalCode: string;
   isMembership: false;
   isInMembershipTeam: false;
+  hasRegisteredTrial: false;
   isVerified: false;
   team: string;
   userId: string;
@@ -37,13 +47,14 @@ export type IUser = {
   };
   adminRole: "ADMIN" | "MONITOR";
   isSaleAccount: boolean;
-  userType: string;
+  userType: "C" | "R";
   stripeDiscount: [
     {
       paymentType: "MONTHLY" | "YEARLY";
       discount: number;
     },
   ];
+  tier: "FREE" | "BASIC" | "PREMIUM";
 };
 
 export type IUserUpdate = {
@@ -170,7 +181,15 @@ export type GetWalletResponse = {
 export type ReferralItem = {
   _id: string;
   email: string;
-  isPaid: boolean;
+  createdAt: string;
+  firstName: string;
+  lastName: string;
+  userId: string;
+  membership: {
+    totalGlowave: number;
+    expiredAt: string;
+    pricing: number;
+  };
 };
 export type GetReferralRequest = {
   limit: number;
@@ -188,21 +207,24 @@ export type GetReferralResponse = {
 // get referral commission
 export type ReferralCommissionItem = {
   _id: string;
-  amount: number;
-  transactionParent: {
-    user: {
-      _id: string;
-      email: string;
-      firstName: string;
-      lastName: string;
-    };
+  orderId: string;
+  type: TransactionType;
+  commissionType: CommissionType;
+  transactionParent: TransactionItem;
+  user: {
+    _id: string;
+    email: string;
+    userId: string;
+    firstName: string;
+    lastName: string;
   };
+  status: TransactionStatus;
+  originalAmount: number;
+  amount: number;
+  pvcProducts: PVCProductItem[];
   createdAt: string;
 };
-export type GetReferralCommissionRequest = {
-  limit: number;
-  page: number;
-};
+export type GetReferralCommissionRequest = TransactionListRequest;
 
 export type GetReferralCommissionResponse = {
   status: number;
@@ -210,5 +232,117 @@ export type GetReferralCommissionResponse = {
   payload: {
     data: ReferralCommissionItem[];
     total: number;
+    totalAmount: number;
+  };
+};
+
+// referral statistics
+export type ReferralStatisticsRequest = {
+  startAt: string;
+  endAt: string;
+};
+
+export type ReferralStatisticsResponse = {
+  status: number;
+  message: string;
+  payload: Statistics;
+};
+
+// commission statistics
+export type CommissionsStatisticsRequest = ReferralStatisticsRequest;
+export type CommissionsStatisticsResponse = ReferralStatisticsResponse;
+
+// create delivery address
+export type DeliveryAddress = {
+  _id: string;
+  user: string;
+  firstName: string;
+  lastName: string;
+  companyName: string;
+  address: string;
+  additionalAddress: string;
+  country: string;
+  city: string;
+  postalCode: string;
+  isDefault: boolean;
+};
+
+export type CreateDeliveryAddressRequest = {
+  firstName: string;
+  lastName: string;
+  companyName?: string;
+  address: string;
+  additionalAddress?: string;
+  country: string;
+  city: string;
+  postalCode?: string;
+  isDefault?: boolean;
+};
+
+export type CreateDeliveryAddressResponse = {
+  status: number;
+  message: string;
+  payload: DeliveryAddress;
+};
+
+export type GetDeliveryAddressResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: DeliveryAddress[];
+    total: number;
+  };
+};
+
+// get delivery address detail
+export type GetDeliveryAddressDetailResponse = {
+  status: number;
+  message: string;
+  payload: DeliveryAddress;
+};
+
+// update delivery address
+export type UpdateDeliveryAddressRequest = {
+  firstName: string;
+  lastName: string;
+  companyName?: string | null;
+  address: string;
+  additionalAddress?: string | null;
+  country: string;
+  city: string;
+  postalCode?: string | null;
+  isDefault?: boolean;
+};
+
+export type UpdateDeliveryAddressResponse = CreateDeliveryAddressResponse;
+
+// delete delivery address
+
+export type DeleteDeliveryAddressRequest = {
+  addressIds: string[];
+};
+export type DeleteDeliveryAddressResponse = {
+  status: number;
+  message: string;
+  payload: {
+    deletedCount: number;
+  };
+};
+
+// in progress commission for sale
+export type InProgressCommissionForSaleRequest = {
+  limit: number;
+  page: number;
+};
+
+export type InProgressCommissionForSaleItem = TransactionItem;
+
+export type InProgressCommissionForSaleResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: InProgressCommissionForSaleItem[];
+    total: number;
+    totalAmount: number;
   };
 };

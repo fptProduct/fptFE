@@ -1,69 +1,196 @@
+import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 
-import AppIcon from "@/components/app/app-icon";
 import ColGroup from "@/components/common/col-group";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { Trend } from "@/services/dashboard/types";
+import { useMembershipStore } from "@/services/membership/stores";
+import { StatisticsActions } from "@/services/statistics/actions";
+import {
+  WidgetOverview,
+  WidgetOverviewRequest,
+  WidgetStatistics,
+  WidgetStatisticsRequest,
+} from "@/services/statistics/types";
+import { useUserStores } from "@/services/user/stores";
+import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
-import { chartAnalyticMeta, chartAnalyticRows } from "./chart-analytic-data";
 import MiniLineChart from "./mini-line-analytic";
 
-const ChartAnalytic = () => {
-  const getGrowthIcon = (status: string) => {
-    switch (status) {
-      case "positive":
-        return "solar:arrow-right-up-linear";
-      case "neutral":
-        return "solar:arrow-right-linear";
-      default:
-        return "solar:arrow-right-down-linear";
-    }
-  };
+export interface MiniChartDataPoint {
+  date: string;
+  value: number;
+}
 
-  const growthIcon = getGrowthIcon(chartAnalyticMeta.growthStatus);
+const tableHeaders = [
+  "Types de widgets",
+  "Bounce Rate",
+  "Nombre de clic par widget",
+];
+
+const getGrowthIcon = (status: string) => {
+  switch (status) {
+    case "UP":
+      return "solar:arrow-right-up-linear";
+    case "DOWN":
+      return "solar:arrow-right-down-linear";
+    default:
+      return "solar:arrow-right-linear";
+  }
+};
+
+const getTrend = (trend: Trend) => {
+  switch (trend) {
+    case "UP":
+      return "positive";
+    case "DOWN":
+      return "negative";
+    default:
+      return "neutral";
+  }
+};
+
+const ChartAnalytic = () => {
+  const user = useUserStores((state) => state.user!);
+  const handleError = useHandleError();
+  const { startAt, endAt } = getLastThirtyDaysRange();
+  const { tier } = useMembershipStore();
+
+  const [widgetOverview, setWidgetOverview] = useState<WidgetOverview>({
+    total: 0,
+    percentageChange: 0,
+    widgets: [],
+    trend: "NONE",
+  });
+
+  const [widgetStatsMap, setWidgetStatsMap] = useState<
+    Record<string, WidgetStatistics>
+  >({});
+
+  useEffect(() => {
+    const fetchWidgetOverview = async () => {
+      const dataRequest: WidgetOverviewRequest = {
+        icons: undefined,
+        startAt,
+        endAt,
+      };
+      try {
+        const res = await StatisticsActions.WidgetOverview(dataRequest);
+        setWidgetOverview(res.payload);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    if (!user.adminRole && tier === "PREMIUM") {
+      fetchWidgetOverview();
+    }
+  }, []);
+
+  useEffect(() => {
+    const fetchAllWidgetStatistics = async () => {
+      const ids = widgetOverview.widgets;
+      if (!ids || ids.length === 0) return;
+
+      const dataRequest: WidgetStatisticsRequest = {
+        startAt,
+        endAt,
+      };
+
+      try {
+        const results = await Promise.all(
+          ids.map(async (id) => {
+            try {
+              const res = await StatisticsActions.WidgetStatistics(
+                id as string,
+                dataRequest,
+              );
+              return [id as string, res.payload] as const;
+            } catch (err) {
+              handleError(err);
+              return null;
+            }
+          }),
+        );
+
+        const map: Record<string, WidgetStatistics> = {};
+        results.forEach((entry) => {
+          if (entry) {
+            const [id, stats] = entry;
+            map[id] = stats;
+          }
+        });
+        setWidgetStatsMap(map);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    if (tier === "PREMIUM" && !user.adminRole) {
+      fetchAllWidgetStatistics();
+    }
+  }, [widgetOverview.widgets, startAt, endAt]);
 
   return (
-    <>
+    <div className="relative z-10">
+      {tier !== "PREMIUM" && !user.adminRole && (
+        <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-xl bg-black/50 px-[50px] text-center">
+          {`Votre forfait ${tier === "FREE" ? "Free" : "Basic"} ne permet pas d'utiliser cette statistique.
+          Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+          fonctionnalité.`}
+        </div>
+      )}
       <div className="rounded-xl border border-border bg-[#1d2530] p-6">
         {/* Header */}
         <div className="mb-8">
           <div className="mb-2 flex items-center gap-3">
             <h1 className="text-3xl font-bold text-white">
-              {chartAnalyticMeta.totalClicks}
+              {widgetOverview.total}
             </h1>
             <div
               className={cn(
                 "flex items-center gap-1 rounded-3xl px-2 py-1",
-                chartAnalyticMeta.growthStatus === "positive" && [
-                  "text-green-400",
-                  "bg-[rgba(45,_141,_77,_0.2)]",
+                widgetOverview.trend === "UP" && [
+                  "text-[#17c964]",
+                  "bg-[#17c96433]",
                 ],
-                chartAnalyticMeta.growthStatus === "negative" && [
-                  "text-red-400",
-                  "bg-[rgba(139,_53,_53,_0.2)]",
+                widgetOverview.trend === "DOWN" && [
+                  "text-[#f54180]",
+                  "bg-[#f3126033]",
                 ],
-                chartAnalyticMeta.growthStatus === "neutral" && [
-                  "text-yellow-400",
-                  "bg-[rgba(141,_134,_45,_0.2)]",
+                widgetOverview.trend === "NONE" && [
+                  "text-[#e4e4e7]",
+                  "bg-[#3f3f4666]",
                 ],
               )}
             >
-              <Icon height={16} width={16} icon={growthIcon} />
-              <span className="text-sm">{chartAnalyticMeta.growthPercent}</span>
+              <Icon
+                height={16}
+                width={16}
+                icon={getGrowthIcon(widgetOverview.trend)}
+              />
+              <span className="text-sm font-medium">
+                {widgetOverview.percentageChange}%
+              </span>
             </div>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {chartAnalyticMeta.subtitle}
-          </p>
+          <p className="text-sm text-muted-foreground">Total de clics</p>
         </div>
 
         {/* Table */}
         <div className="h-[270px] overflow-x-auto scrollbar-hide">
-          <table className="sticky top-0 z-10 w-[825px] bg-[#1d2530] text-left text-sm md:min-w-full">
+          <table
+            className={cn(
+              "sticky top-0 w-[825px] bg-[#1d2530] text-left text-sm md:min-w-full",
+              tier === "PREMIUM" && "z-10",
+            )}
+          >
             <ColGroup list={[222, 382, 382, 222]} />
             <thead>
               <tr className="border-b border-border [border-bottom:1px_dashed_#2f3846]">
-                {chartAnalyticMeta.tableHeaders.map((header, index) => (
+                {tableHeaders.map((header, index) => (
                   <th
                     key={index}
                     className={cn(
@@ -85,58 +212,69 @@ const ChartAnalytic = () => {
             <ColGroup list={[222, 382, 382, 222]} />
 
             <tbody>
-              {chartAnalyticRows.map((row, index) => (
-                <tr
-                  key={index}
-                  className="border-b border-border [border-bottom:1px_dashed_#2f3846] last:border-0"
-                >
-                  {/* Icon + Title */}
-                  <td className="py-4">
-                    <div className="flex items-center gap-3">
-                      <AppIcon src={row.icon} width={24} height={24} />
-                      <div>
-                        <div className="text-base font-semibold">
-                          {row.title}
-                        </div>
-                        <div className="text-sm font-medium text-lavenderGray">
-                          {row.subtitle}
+              {widgetOverview.widgets.map((id, index) => {
+                const widgetStatistics = widgetStatsMap[id];
+
+                return (
+                  <tr
+                    key={index}
+                    className="border-b border-border [border-bottom:1px_dashed_#2f3846] last:border-0"
+                  >
+                    {/* Icon + Title */}
+                    <td className="py-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={widgetStatistics?.icon.image || ""}
+                          width={24}
+                          height={24}
+                        />
+                        <div>
+                          <div className="text-base font-semibold">
+                            {widgetStatistics?.icon.name || ""}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
+                    </td>
 
-                  {/* Bounce Rate */}
-                  <td
-                    className={cn(
-                      "py-4 text-center text-sm font-medium text-lavenderGray",
-                    )}
-                  >
-                    {row.bounceRate}
-                  </td>
+                    {/* Bounce Rate */}
+                    <td
+                      className={cn(
+                        "py-4 text-center text-sm font-medium text-lavenderGray",
+                      )}
+                    >
+                      {((widgetStatistics?.totalViews || 0) > 0
+                        ? ((widgetStatistics?.visit || 0) /
+                            (widgetStatistics?.totalViews || 0)) *
+                          100
+                        : 0
+                      ).toFixed(2)}
+                      %
+                    </td>
 
-                  {/* Visits */}
-                  <td
-                    className={cn(
-                      "py-4 text-center text-sm font-medium text-lavenderGray",
-                    )}
-                  >
-                    {row.visits}
-                  </td>
+                    {/* Visits */}
+                    <td
+                      className={cn(
+                        "py-4 text-center text-sm font-medium text-lavenderGray",
+                      )}
+                    >
+                      {widgetStatistics?.visit || 0}
+                    </td>
 
-                  {/* Chart */}
-                  <td className="flex justify-end py-4">
-                    <MiniLineChart
-                      data={row.chartData}
-                      changeType={row.changeType}
-                    />
-                  </td>
-                </tr>
-              ))}
+                    {/* Chart */}
+                    <td className="flex justify-end py-4">
+                      <MiniLineChart
+                        data={widgetStatistics?.data || []}
+                        changeType={getTrend(widgetStatistics?.trend || "NONE")}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

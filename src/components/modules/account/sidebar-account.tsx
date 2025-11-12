@@ -1,7 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { NavLink, useNavigate } from "react-router-dom";
 import type { Variants } from "framer-motion";
 import { motion } from "framer-motion";
+
+import CommonLogout from "@/components/common/common-logout";
 
 import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
@@ -23,10 +26,10 @@ const NAVIGATION_LINKS_USER = [
     to: RouteNames.Billing,
     label: "Facturation",
   },
-  // {
-  //   to: RouteNames.DashBoard,
-  //   label: "Suivie de commande",
-  // },
+  {
+    to: RouteNames.OrderTracking,
+    label: "Suivie de commande",
+  },
   {
     to: RouteNames.ManageNotifications,
     label: "Notifications",
@@ -38,10 +41,6 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
     to: RouteNames.Profile,
     label: "Profil",
   },
-  // {
-  //   to: RouteNames.DashBoard,
-  //   label: "Suivie de commande",
-  // },
   {
     to: RouteNames.ManageNotifications,
     label: "Notifications",
@@ -66,6 +65,8 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
   const user = useUserStores((state) => state.user!);
   const navigate = useNavigate();
 
+  const [isOpenLogout, setIsOpenLogout] = useState(false);
+
   const currentNavigationLinks = useMemo(() => {
     switch (true) {
       case user.adminRole === "ADMIN":
@@ -75,7 +76,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
     }
   }, [user.adminRole]);
 
-  const handleLogout = () => {
+  const onLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
   };
@@ -87,7 +88,7 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
   return (
     <div
       className={cn(
-        "input-border fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r bg-almostTransparentWhite p-3",
+        "input-border fixed left-0 top-0 flex min-h-screen w-[220px] flex-col gap-2 border-r bg-shadowGrape p-3",
         className,
       )}
     >
@@ -116,12 +117,22 @@ const SidebarAccount = ({ className }: SidebarAccountProps) => {
       </nav>
       <div
         className="mt-2 cursor-pointer rounded-[6px] px-2 py-[6px] text-sm font-medium transition-all duration-300 hover:bg-faintWhite"
-        onClick={handleLogout}
+        onClick={() => setIsOpenLogout(true)}
       >
         <motion.p variants={linkVariants} initial="hidden" animate="visible">
           Se déconnecter
         </motion.p>
       </div>
+
+      {isOpenLogout &&
+        createPortal(
+          <CommonLogout
+            isOpenLogout={isOpenLogout}
+            setIsOpenLogout={setIsOpenLogout}
+            onLogout={onLogout}
+          />,
+          document.body,
+        )}
     </div>
   );
 };

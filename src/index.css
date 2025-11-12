@@ -391,8 +391,16 @@ button:focus-visible {
   background: rgba(55, 46, 71, 0.5);
 }
 
+.background-purple {
+  background-color: rgba(166, 115, 255, 0.2);
+}
+
 .text-quaternary {
   color: rgba(255, 255, 255, 0.7);
+}
+
+.text-quaternary-2 {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .no-scrollbar {
@@ -420,8 +428,16 @@ button:focus-visible {
   background-color: rgba(255, 255, 255, 0.03);
 }
 
+.background-card-4:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
 .background-card-5 {
   background-color: rgba(255, 255, 255, 0.2);
+}
+
+.background-card-6 {
+  background-color: rgba(255, 255, 255, 0.02);
 }
 
 .card-social {
@@ -478,7 +494,12 @@ button:focus-visible {
 
 .gradient-border {
   border: 2px solid;
-  border: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%) 1;
+  border: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.05) 100%
+    )
+    1;
   border-radius: 12px;
 }
 

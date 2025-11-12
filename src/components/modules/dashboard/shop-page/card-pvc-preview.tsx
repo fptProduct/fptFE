@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppIcon from "@/components/app/app-icon";
+import ExportCard, { ExportCardHandle } from "@/components/app/export-card";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
@@ -11,18 +13,26 @@ import QuantityCounter from "@/components/common/quantity-counter";
 import TitleCommon from "@/components/common/title";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
+import { CartActions } from "@/services/cart/actions";
+import type { CartRequest } from "@/services/cart/types";
+import { ProductsActions } from "@/services/products/actions";
+import type { products as ProductType } from "@/services/products/types";
+import { UploadActions } from "@/services/upload-image/actions";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
-import { useCart } from "./cart-context";
-import { getDefaultProduct, getProductById } from "./products-data";
+// import { useCart } from "./cart-context";
 import SelectorGloWave from "./selector-glowave";
 import {
   CardPVCPreviewModelFormValues,
   cardPVCPreviewModelSchema,
 } from "./validate-form-card-pvc-preview";
+
+const FRONT_CARD_DEFAULT =
+  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2025/11/68f1d1ee26ee06b7b35b0e98-1762228421654ro3xz8.png";
 
 const CardPVCPreview = () => {
   const [quantity, setQuantity] = useState(1);
@@ -34,62 +44,99 @@ const CardPVCPreview = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { addToCart, cartItems } = useCart();
+  // const { cartItems } = useCart();
   const { isCollapsed, setIsCollapsed } = useDashboard();
+  const handleError = useHandleError();
 
   // Get productId from URL
   const searchParams = new URLSearchParams(location.search);
-  const productId = searchParams.get("productId") || "pvc-card-1";
+  const productId = searchParams.get("productId");
 
-  const currentProduct = getProductById(productId) || getDefaultProduct();
+  const [currentProduct, setCurrentProduct] = useState<ProductType | null>(
+    null,
+  );
 
-  const basePrice = currentProduct.price;
+  const cardRef = useRef<ExportCardHandle>(null);
+
+  useEffect(() => {
+    const loadProduct = async () => {
+      if (!productId) {
+        navigate(RouteNames.Shop);
+        return;
+      }
+      try {
+        const res = await ProductsActions.getProductsDetail(productId);
+        setCurrentProduct(res.payload);
+      } catch (err: any) {
+        handleError(err);
+        navigate(RouteNames.Shop);
+      }
+    };
+
+    loadProduct();
+  }, [productId, navigate]);
+
+  const basePrice = currentProduct?.price || 0;
   const newPrice = basePrice * quantity;
 
   const handleRedirect = () => {
     navigate(RouteNames.Shop);
   };
 
-  const { control, getValues } = useForm<CardPVCPreviewModelFormValues>({
-    resolver: zodResolver(cardPVCPreviewModelSchema),
-    defaultValues: {
-      name: "",
-      subtitle: "",
-    },
-  });
+  const { control, getValues, handleSubmit } =
+    useForm<CardPVCPreviewModelFormValues>({
+      resolver: zodResolver(cardPVCPreviewModelSchema),
+      defaultValues: {
+        name: "",
+        subtitle: "",
+      },
+    });
 
   const formatPrice = (value: number) => {
     return value.toFixed(2).replace(".", ",");
   };
 
-  const handleSubmit = () => {
+  const onSubmit = async () => {
+    let cardImage = "";
     const formData = getValues();
 
-    // add item to cart
-    addToCart({
-      productId: currentProduct.id,
-      productName: currentProduct.name,
-      glowave: selectedGloWave,
-      name: formData.name,
-      subtitle: formData.subtitle,
-      quantity: quantity,
-      unitPrice: basePrice,
-      totalPrice: newPrice,
-    });
+    if (!currentProduct) return;
 
-    console.log("Item added to cart:", {
-      productId: currentProduct.id,
-      productName: currentProduct.name,
-      glowave: selectedGloWave,
-      name: formData.name,
-      subtitle: formData.subtitle,
-      quantity: quantity,
-      unitPrice: basePrice,
-      totalPrice: newPrice,
-    });
+    if (!selectedGloWave) {
+      toast.error("Veuillez choisir une GloWave");
+      return;
+    }
 
-    // Navigate to cart page
-    navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
+    const uri = await cardRef.current?.handleExport();
+    if (uri) {
+      try {
+        const res = await UploadActions.UploadFile(uri);
+        const uploadedUrl = res?.payload?.[0];
+        if (uploadedUrl) {
+          cardImage = uploadedUrl;
+        }
+      } catch (err: any) {
+        handleError(err);
+      }
+    }
+
+    const payload: CartRequest = {
+      glowave: selectedGloWave || "",
+      product: currentProduct._id,
+      title: formData.name,
+      subTitle: formData.subtitle,
+      quantity: quantity,
+      frontCard: FRONT_CARD_DEFAULT,
+      backCard: cardImage,
+    };
+
+    try {
+      await CartActions.AddCart(payload);
+      toast.success("Ajouté au panier avec succès");
+      navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
+    } catch (err: any) {
+      handleError(err);
+    }
   };
 
   return (
@@ -103,9 +150,7 @@ const CardPVCPreview = () => {
             onClick={() => navigate(`${RouteNames.Shop}/${RouteNames.Cart}`)}
           >
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
-            <p className="text-sm font-medium text-lavenderGray">
-              Panier {cartItems.length > 0 && `(${cartItems.length})`}
-            </p>
+            <p className="text-sm font-medium text-lavenderGray">Panier</p>
           </div>
         </div>
       </NavBar>
@@ -116,7 +161,7 @@ const CardPVCPreview = () => {
           <div className="mx-auto max-w-[600px] px-4 py-4 lg:pb-[24px] lg:pt-[60px]">
             <TitleCommon
               className="mb-6 text-start text-[34px] font-bold leading-[34px]"
-              title={currentProduct.name}
+              title={currentProduct?.name || ""}
             />
 
             {/* Selector GloWave */}
@@ -188,7 +233,7 @@ const CardPVCPreview = () => {
                   <p className="text-[22px] font-semibold leading-[30.2px]">
                     {formatPrice(newPrice)}€
                   </p>
-                  <p className="text-xs font-semibold leading-[20px]">HT</p>
+                  <p className="text-xs font-semibold leading-[22px]">HT</p>
                 </div>
               </div>
             </div>
@@ -196,7 +241,7 @@ const CardPVCPreview = () => {
             <CommonButton
               variant="primary"
               className="mt-6"
-              onClick={handleSubmit}
+              onClick={handleSubmit(onSubmit)}
             >
               <span className="text-base">Commander</span>
             </CommonButton>
@@ -216,13 +261,13 @@ const CardPVCPreview = () => {
                   />
                   <AppIcon
                     src="/assets/wave-icon.svg"
-                    width={15}
-                    height={12}
+                    width={18}
+                    height={18}
                     className="absolute right-5 top-5"
                   />
                 </div>
 
-                <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
+                {/* <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
                   <AppIcon
                     src="/assets/logo-color.svg"
                     width={133}
@@ -244,7 +289,13 @@ const CardPVCPreview = () => {
                     height={64}
                     className="absolute bottom-5 right-5"
                   />
-                </div>
+                </div> */}
+                <ExportCard
+                  ref={cardRef}
+                  text1={formValues.name || "Prénom Nom"}
+                  text2={formValues.subtitle || "Entreprise"}
+                  glowaveId={selectedGloWave || ""}
+                />
               </div>
             </div>
           </div>

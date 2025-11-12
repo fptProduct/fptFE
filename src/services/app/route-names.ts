@@ -31,5 +31,7 @@ export const RouteNames = {
   Conditions: "/conditions",
   CustomerAccounts: "/customer-accounts",
   Resellers: "/resellers",
+  Invoices: "/invoices",
+  OrderTracking: "/order-tracking",
   NotFound: "*",
 };

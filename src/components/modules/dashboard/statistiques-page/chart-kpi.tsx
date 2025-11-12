@@ -14,7 +14,7 @@ import MiniLineKpi from "./mini-line-kpi";
 type Props = {
   title: string;
   subtitle: string;
-  value: number;
+  value: string;
   change: number;
   color: string;
   chartData: { date: string; value: number }[];

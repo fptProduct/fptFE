@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import useHandleError from "@/hooks/use-handle-error";
-import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
 import {
   GetNotificationRequest,
@@ -20,6 +19,7 @@ import {
   SendType,
 } from "@/services/user/types";
 import { timeAgo } from "@/utils/format-date-time";
+import { readNotification } from "@/utils/read-notifcation";
 
 interface NotificationSidebarProps {
   onClose?: () => void;
@@ -47,30 +47,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
     type: SendType,
     glowaveId?: string,
   ) => {
-    switch (type) {
-      case "GLOWAVE_NEWS":
-        navigate(RouteNames.Info.replace(":id", glowaveId as string));
-        break;
-      case "SYSTEM_NEWS":
-        navigate(RouteNames.DashBoard);
-        break;
-      case "NEW_EXCHANGE":
-        navigate(
-          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
-        );
-        break;
-      case "NEW_FOLLOWER":
-        navigate(
-          `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
-        );
-        break;
-      case "REFERAL_REWARD":
-        navigate(RouteNames.DashBoard);
-        break;
-      default:
-        navigate(RouteNames.DashBoard);
-        break;
-    }
+    readNotification(type, glowaveId, navigate);
 
     if (!isRead) {
       try {
@@ -79,6 +56,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
         handleError(error);
       }
     }
+    onClose?.();
   };
 
   useEffect(() => {
@@ -135,6 +113,8 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
       align="end"
       sideOffset={10}
       alignOffset={-350}
+      // @ts-expect-error - onOpenAutoFocus is a valid Radix UI prop
+      onOpenAutoFocus={(e: Event) => e.preventDefault()}
       className="border-color background-calendar left-10 w-[370px] rounded-xl p-0 backdrop-blur-[60px] backdrop-filter"
     >
       <DropdownMenuLabel className="p-0">
@@ -165,7 +145,8 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
             <DropdownMenuItem
               className="flex w-full cursor-pointer hover:bg-lavenderGray/10"
               key={index}
-              onClick={() => {
+              onSelect={(e) => {
+                e.preventDefault();
                 onReadNotification(
                   item.isRead,
                   item._id,

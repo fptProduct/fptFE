@@ -10,6 +10,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
 import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
+import { useMembershipStore } from "@/services/membership/stores";
 import {
   PreviewChangeMembershipResponse,
   PreviewChangeProration,
@@ -43,12 +44,13 @@ const PreviewPopup = ({
   const [isUpdating, setIsUpdating] = useState(false);
   const handleError = useHandleError();
   const navigate = useNavigate();
+  const { fetchMembership } = useMembershipStore();
 
   useEffect(() => {
     if (!isOpen) return;
 
     const fetchPreviewData = async () => {
-      if (!selectedPlan || selectedPlan === "free") {
+      if (!selectedPlan || selectedPlan === "Free") {
         setPreviewData(null);
         return;
       }
@@ -57,7 +59,10 @@ const PreviewPopup = ({
 
       try {
         const billingType = pricingPlan ? "yearly" : "monthly";
-        const planConfig = getPlanConfig(selectedPlan, billingType);
+        const planConfig = getPlanConfig(
+          selectedPlan.toLowerCase(),
+          billingType,
+        );
 
         if (!planConfig) {
           throw new Error("Plan configuration not found");
@@ -80,13 +85,16 @@ const PreviewPopup = ({
   }, [isOpen, selectedPlan, pricingPlan, quantity]);
 
   const handleUpgradeMembership = async () => {
-    if (!selectedPlan || selectedPlan === "free" || !previewData) return;
+    if (!selectedPlan || selectedPlan === "Free" || !previewData) return;
 
     setIsUpdating(true);
 
     try {
       const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(selectedPlan, billingType);
+      const planConfig = getPlanConfig(
+        selectedPlan.toLowerCase(),
+        billingType,
+      );
 
       if (!planConfig) {
         throw new Error("Plan configuration not found");
@@ -96,6 +104,9 @@ const PreviewPopup = ({
         newPriceId: planConfig.priceId,
         newQuantity: quantity,
       });
+
+      // Fetch updated membership data
+      await fetchMembership();
 
       // Show success toast
       toast.success("Abonnement mis à niveau avec succès!");

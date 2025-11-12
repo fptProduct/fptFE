@@ -3,11 +3,15 @@ import axios from "@/lib/axios";
 import { MembershipEndPoints } from "./constants";
 import {
   CancelMembershipResponse,
+  GetBillingInfoResponse,
+  GetPaymentMethodResponse,
   MembershipOverviewResponse,
   MembershipRequest,
   MembershipResponse,
   PreviewChangeMembershipRequest,
   PreviewChangeMembershipResponse,
+  UpdatePaymentMethodRequest,
+  UpdatePaymentMethodResponse,
 } from "./types";
 
 export const MembershipActions = {
@@ -53,6 +57,39 @@ export const MembershipActions = {
   CancelMembership: async () => {
     const res = await axios.post<CancelMembershipResponse>(
       MembershipEndPoints.CancelMembership,
+    );
+    return res.data;
+  },
+
+  // Register trial
+  RegisterTrial: async () => {
+    const res = await axios.post<MembershipResponse>(
+      MembershipEndPoints.RegisterTrial,
+    );
+    return res.data;
+  },
+
+  // Get payment method
+  GetPaymentMethod: async () => {
+    const res = await axios.get<GetPaymentMethodResponse>(
+      MembershipEndPoints.GetPaymentMethod,
+    );
+    return res.data;
+  },
+
+  // Update payment method
+  UpdatePaymentMethod: async (data: UpdatePaymentMethodRequest) => {
+    const res = await axios.post<UpdatePaymentMethodResponse>(
+      MembershipEndPoints.UpdatePaymentMethod,
+      data,
+    );
+    return res.data;
+  },
+
+  // Get Billing infomation
+  GetBillingInfo: async () => {
+    const res = await axios.get<GetBillingInfoResponse>(
+      MembershipEndPoints.GetBillingInfo,
     );
     return res.data;
   },

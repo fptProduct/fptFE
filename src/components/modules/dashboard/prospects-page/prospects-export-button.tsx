@@ -5,6 +5,7 @@ import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { useMembershipStore } from "@/services/membership/stores";
 import { TeamActions } from "@/services/team/actions";
 import { ExcelColumn, exportToExcel } from "@/utils/export-excel";
 import { formatDateTime } from "@/utils/format-date-time";
@@ -28,6 +29,7 @@ const ProspectsExportButton = ({
 }: ClientExportButtonProps) => {
   const [loading, setLoading] = useState(false);
   const handleError = useHandleError();
+  const { tier } = useMembershipStore();
 
   const fetchAllLeads = async (): Promise<Lead[]> => {
     const res = await TeamActions.GetLeads();
@@ -44,6 +46,12 @@ const ProspectsExportButton = ({
   };
 
   const handleExport = async () => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas d’exporter des fichiers. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return false;
+    }
     const rows = await fetchAllLeads();
     if (!rows || rows.length === 0) {
       toast.error("Aucune donnée à exporter!");

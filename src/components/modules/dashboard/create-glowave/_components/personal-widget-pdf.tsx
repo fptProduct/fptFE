@@ -20,6 +20,7 @@ interface PersonalWidgetPdfProps {
   mode?: "create" | "edit";
   initialTitle?: string;
   initialUrl?: string;
+  initialId?: string | undefined;
   onBackToRoot?: () => void;
   onBackToCard?: () => void;
   onWidgetAdded?: (widget: {
@@ -27,23 +28,31 @@ interface PersonalWidgetPdfProps {
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => void;
   onUpdate?: (widget: {
     icon: string;
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => void;
+
+  onDelete?: (index: number) => void;
+  deleteIndex?: number;
 }
 
 const PersonalWidgetPdf = ({
   mode = "create",
   initialTitle,
   initialUrl,
+  initialId,
   onBackToRoot,
   onBackToCard,
   onWidgetAdded,
   onUpdate,
+  onDelete,
+  deleteIndex,
 }: PersonalWidgetPdfProps) => {
   const { control, handleSubmit } = useForm({
     defaultValues: { title: initialTitle || "" },
@@ -92,6 +101,7 @@ const PersonalWidgetPdf = ({
         name: data.title,
         url: resolvedUrl,
         image: pdfIcon?.image || "",
+        _id: mode === "create" ? undefined : initialId,
       };
 
       if (mode === "edit") {
@@ -135,6 +145,13 @@ const PersonalWidgetPdf = ({
     setSelectedFile(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
+    }
+  };
+
+  const handleDelete = () => {
+    if (onDelete && deleteIndex !== undefined) {
+      onDelete(deleteIndex);
+      onBackToRoot?.();
     }
   };
 
@@ -223,15 +240,33 @@ const PersonalWidgetPdf = ({
         </div>
 
         {/* button */}
-        <div className="mt-6 flex justify-between gap-4">
-          <CommonButton
-            variant="quaternary"
-            className="flex-1 text-base font-normal"
-            type="button"
-            onClick={handleClearFile}
-          >
-            Effacer
-          </CommonButton>
+        <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row">
+          {mode === "edit" && onDelete && deleteIndex !== undefined ? (
+            // Button Supprimer for edit of profile
+            <CommonButton
+              variant="quaternary"
+              className="flex-1 text-base font-normal"
+              type="button"
+              onClick={handleDelete}
+            >
+              <AppIcon
+                src="/assets/delete-icon.svg#id"
+                width={18}
+                height={18}
+              />
+              <span>Supprimer</span>
+            </CommonButton>
+          ) : (
+            // Button Effacer defaut
+            <CommonButton
+              variant="quaternary"
+              className="flex-1 text-base font-normal"
+              type="button"
+              onClick={handleClearFile}
+            >
+              Effacer
+            </CommonButton>
+          )}
           <CommonButton
             variant="secondary"
             className="flex-1"

@@ -1,23 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
-import DeleteCard from "@/components/common/delete-card";
-import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
-import { TeamActions } from "@/services/team/actions";
+import { SalesActions } from "@/services/sales/actions";
+import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
+import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
-// import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
-import ButtonAction from "../_components/button-action";
-
+import ResellerCommissionExportButton from "./reseller-commission-export-button";
 import TransactionTableData from "./transaction-table-data";
 
 export interface ItemTransaction {
@@ -25,8 +22,8 @@ export interface ItemTransaction {
   accountHolder: string;
   accountId: string;
   transactionId: string;
-  product: number;
-  commissionPaid: number;
+  product: string | number;
+  commissionPaid: string;
   status: string;
   date: string;
 }
@@ -36,209 +33,6 @@ const fromDefault: string | undefined = undefined;
 const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
-
-const fakeData: ItemTransaction[] = [
-  {
-    id: "1",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "2",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "3",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "4",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "5",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "6",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "7",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "8",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "9",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "10",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "11",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "12",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "13",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "14",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "15",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "16",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "17",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "18",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "19",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-  {
-    id: "20",
-    accountHolder: "Agent Co Montpellier",
-    accountId: "GWR-89462318",
-    transactionId: "1684643548",
-    product: 10,
-    commissionPaid: 499,
-    status: "pending",
-    date: "2024-01-15",
-  },
-];
 
 const Commission = () => {
   const { control } = useForm();
@@ -251,12 +45,11 @@ const Commission = () => {
   };
 
   const [openSearch, setOpenSearch] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  // const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<ItemTransaction[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const currentPage = getCurrentPage();
-  const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState<{
     from: string | undefined;
     to: string | undefined;
@@ -282,83 +75,70 @@ const Commission = () => {
     };
   }, [debouncedSearchHandler]);
 
-  const isAllSelected = () => {
-    return data.every((item) => selectedItems.includes(item.id));
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    const currentPageIds = data.map((d) => d.id);
-    if (checked) {
-      setSelectedItems((prev) =>
-        Array.from(new Set([...prev, ...currentPageIds])),
-      );
-    } else {
-      setSelectedItems((prev) =>
-        prev.filter((id) => !currentPageIds.includes(id)),
-      );
-    }
-  };
-
-  const handleSelectItem = (itemId: string, checked: boolean) => {
-    if (checked) {
-      setSelectedItems((prev) =>
-        prev.includes(itemId) ? prev : [...prev, itemId],
-      );
-    } else {
-      setSelectedItems((prev) => prev.filter((id) => id !== itemId));
-    }
-  };
-
-  // const fetchGetLeads = async (currentPage: number = 1) => {
-  //   const res = await TeamActions.GetLeads({
-  //     page: currentPage,
-  //     limit: PAGE_SIZE,
-  //     q: debouncedSearch,
-  //     startAt: selectedDateRange.from
-  //       ? toYearMonthDay(selectedDateRange.from)
-  //       : undefined,
-  //     endAt: selectedDateRange.to
-  //       ? toYearMonthDay(selectedDateRange.to)
-  //       : undefined,
-  //   });
-  //   const data = res.payload.data.map((item) => ({
-  //     id: item._id,
-  //     nom: item.lastName,
-  //     prenom: item.firstName,
-  //     email: item.email,
-  //     telephone: item.phoneNumber,
-  //     date: toDayMonthYear(item.createdAt),
-  //   }));
-  //   setData(data);
-  //   setTotalItems(res.payload.total);
+  // const isAllSelected = () => {
+  //   return data.every((item) => selectedItems.includes(item.id));
   // };
 
-  const fetchData = async () => {
-    // Fake data for testing
+  // const handleSelectAll = (checked: boolean) => {
+  //   const currentPageIds = data.map((d) => d.id);
+  //   if (checked) {
+  //     setSelectedItems((prev) =>
+  //       Array.from(new Set([...prev, ...currentPageIds])),
+  //     );
+  //   } else {
+  //     setSelectedItems((prev) =>
+  //       prev.filter((id) => !currentPageIds.includes(id)),
+  //     );
+  //   }
+  // };
 
-    // setData(res.payload.data);
-    // setTotalItems(res.payload.total);
-    setData(fakeData);
-    setTotalItems(20);
-  };
-  const handleDeleteUser = async () => {
-    const dataRequest = {
-      leadIds: selectedItems,
-    };
+  // const handleSelectItem = (itemId: string, checked: boolean) => {
+  //   if (checked) {
+  //     setSelectedItems((prev) =>
+  //       prev.includes(itemId) ? prev : [...prev, itemId],
+  //     );
+  //   } else {
+  //     setSelectedItems((prev) => prev.filter((id) => id !== itemId));
+  //   }
+  // };
+
+  const fetchSaleCommission = async (currentPage: number = 1) => {
     try {
-      await TeamActions.DeleteLead(dataRequest);
-      toast.success("Les éléments sélectionnés ont été supprimés.");
-      setSelectedItems([]);
-      setIsOpenDeleteCard(false);
-      // fetchGetLeads();
-      fetchData();
-      setSearchParams({ page: "1" });
+      const res = await SalesActions.GetSaleCommission({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        q: debouncedSearch,
+        from: selectedDateRange.from
+          ? toYearMonthDay(selectedDateRange.from)
+          : undefined,
+        to: selectedDateRange.to
+          ? toYearMonthDay(selectedDateRange.to)
+          : undefined,
+        type: "COMMISSION",
+        accountType: "R",
+      });
+      const data = res.payload.data.map((item) => ({
+        id: item._id,
+        accountHolder:
+          item.transactionParent.user.firstName +
+          " " +
+          item.transactionParent.user.lastName,
+        accountId: item.transactionParent.user.userId,
+        transactionId: item.transactionParent.orderId,
+        product: getTransactionParentProduct(
+          item.transactionParent,
+          "dot",
+          item.commissionType,
+        ),
+        commissionPaid: item.transactionParent.amount.toLocaleString("fr-FR"),
+        status: item.status,
+        date: toDayMonthYear(item.createdAt),
+      }));
+      setData(data);
+      setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
     }
-  };
-  const handleCloseDeleteCard = () => {
-    setIsOpenDeleteCard(false);
   };
 
   const handleDateRangeChange = (
@@ -375,12 +155,11 @@ const Commission = () => {
   };
 
   useEffect(() => {
-    // fetchGetLeads(currentPage);
-    fetchData();
+    fetchSaleCommission(currentPage);
   }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
 
   return (
-    <div className="bg-black">
+    <div className="bg-black pb-[0.5px] md:pb-0">
       <div
         className={cn(
           "fixed left-0 right-0 top-[144px] z-30 md:top-[72px]",
@@ -389,7 +168,7 @@ const Commission = () => {
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
+        <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
             <div
               className="block cursor-pointer md:hidden"
@@ -465,67 +244,28 @@ const Commission = () => {
               align="start"
             />
           </div>
-          <div className="flex h-[33px] gap-2">
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/delete-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-              className="h-full w-[33px] rounded-xl border text-lavenderGray"
-              onClick={() => setIsOpenDeleteCard(true)}
-              disabled={selectedItems.length === 0}
-            />
-
-            <ButtonAction
-              icon={
-                <AppIcon
-                  src="/assets/share-icon.svg#id"
-                  width={14}
-                  height={14}
-                />
-              }
-              className="h-full w-[33px] rounded-xl border text-lavenderGray"
-            />
-          </div>
+          <ResellerCommissionExportButton />
         </div>
       </div>
 
       <div
         className={cn(
-          "mt-[130px] bg-blackViolet md:mt-[58px] lg:pb-0",
-          data.length === 20 && "pb-14",
+          "mb-[64px] mt-[130px] bg-blackViolet md:mt-[58px] lg:mb-0",
         )}
       >
         <TransactionTableData
-          selectedItems={selectedItems}
-          onSelectItem={handleSelectItem}
+          // selectedItems={selectedItems}
+          // onSelectItem={handleSelectItem}
           currentPage={currentPage}
           pageSize={PAGE_SIZE}
           totalItems={totalItems}
           data={data}
           setSearchParams={setSearchParams}
-          handleSelectAll={handleSelectAll}
-          isAllSelected={isAllSelected}
-          // fetchGetLeads={fetchGetLeads}
-          fetchGetLeads={fetchData}
+          // handleSelectAll={handleSelectAll}
+          // isAllSelected={isAllSelected}
+          // fetchSaleCommission={fetchSaleCommission}
         />
       </div>
-
-      <>
-        <Overlay isOpen={isOpenDeleteCard} onClose={handleCloseDeleteCard} />
-        <DeleteCard
-          className={cn(
-            "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out",
-            isOpenDeleteCard ? "opacity-100" : "pointer-events-none opacity-0",
-          )}
-          title="Supprimer les éléments sélectionnés"
-          onClose={handleCloseDeleteCard}
-          handleDelete={handleDeleteUser}
-        />
-      </>
     </div>
   );
 };

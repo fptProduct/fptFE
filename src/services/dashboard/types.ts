@@ -28,3 +28,10 @@ export type GetStatisticsResponse = {
   message: string;
   payload: Statistics;
 };
+
+// dashboard admin
+export type AdminStatisticsRequest = {
+  startAt: string;
+  endAt: string;
+  type?: StatisticsType;
+};

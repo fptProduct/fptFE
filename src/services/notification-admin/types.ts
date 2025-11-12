@@ -5,10 +5,12 @@ export type NotificationAdminItem = {
   _id: string;
   title: string;
   description: string;
+  content?: string;
   url: string;
   notificationId: string;
   status: NotificationStatus;
   sendAt: string;
+  sendType?: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
 };
 export type GetNotificationAdminRequest = {
   q?: string;
@@ -30,6 +32,8 @@ export type GetNotificationAdminResponse = {
 export type CreateNotificationAdminRequest = {
   title: string;
   description: string;
+  content?: string;
+  sendType: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
   url?: string;
   status: NotificationStatus;
   sendAt?: string | null;

@@ -3,11 +3,13 @@ import { Outlet } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
 
+import useCheckAdmin from "@/hooks/use-check-admin";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 
+import NavbarModeAdmin from "../app/navbar-mode-admin";
 import PopupProfile from "../app/popup-profile";
 import PopupRecommended from "../app/popup-recommended";
 import PopupSubscription from "../app/popup-subcription";
@@ -60,6 +62,8 @@ const DashboardLayout = () => {
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
+  const isAdminMode = useCheckAdmin();
+
   const handleProfileComplete = () => {
     setShowProfilePopup(false);
     setShowSubscriptionPopup(true);
@@ -91,9 +95,14 @@ const DashboardLayout = () => {
   return (
     <DashboardContext.Provider value={{ isCollapsed, setIsCollapsed }}>
       <div className="relative min-h-screen">
+        {isAdminMode && <NavbarModeAdmin />}
+
         {/* Sidebar desktop */}
         <div className="hidden lg:block">
-          <SideBar isCollapsed={isCollapsed} />
+          <SideBar
+            isCollapsed={isCollapsed}
+            className={cn(isAdminMode && "top-[43px]")}
+          />
         </div>
 
         {!hasPopup && <SidebarIphone />}
@@ -101,6 +110,7 @@ const DashboardLayout = () => {
         <main
           className={cn(
             "dashboard-gradient min-h-screen transition-all duration-200",
+            isAdminMode && "pt-[43px]",
             isCollapsed
               ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
               : "lg:ml-[var(--sidebar-full-width)]",
@@ -153,7 +163,8 @@ const DashboardLayout = () => {
                   user.isUpdatedProfile &&
                   !user.isMembership &&
                   !user.isInMembershipTeam &&
-                  !user.adminRole)) && (
+                  !user.adminRole &&
+                  !user.hasRegisteredTrial)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
                   <PopupSubscription
                     onComplete={handleSubscriptionComplete}

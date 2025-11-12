@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -161,11 +162,11 @@ const OptionsPopup = ({
       icon: "/assets/delete-icon.svg#id",
       label: "Supprimer la GloWave",
     },
-    {
-      id: "set-offline",
-      icon: "/assets/close-2.svg#id",
-      label: "Mettre en hors ligne",
-    },
+    // {
+    //   id: "set-offline",
+    //   icon: "/assets/close-2.svg#id",
+    //   label: "Mettre en hors ligne",
+    // },
   ];
 
   //setting edit glowave template
@@ -200,7 +201,7 @@ const OptionsPopup = ({
     <div
       ref={popupRef}
       className={cn(
-        "absolute -right-32 z-50 mt-2",
+        "absolute -right-32 z-40 mt-2",
         "min-w-[280px] overflow-hidden rounded-xl border border-white/10",
         className,
       )}
@@ -233,6 +234,9 @@ const OptionsPopup = ({
                     break;
                   case "user-management":
                     setOpenInvite(true);
+                    break;
+                  case "order-pvc":
+                    navigate(RouteNames.Shop);
                     break;
                   case "send-notification":
                     navigate(
@@ -278,28 +282,29 @@ const OptionsPopup = ({
         </div>
       </div>
       {/* Delete Glowave */}
-      <div
-        className={
-          isOpenDeleteCard
-            ? "fixed inset-0 z-[60] block"
-            : "pointer-events-none fixed inset-0 z-[60] hidden"
-        }
-        onClick={onCloseDeleteCard}
-      >
-        <div className="fixed inset-0 bg-black/50" />
-        <DeleteCard
-          className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-          title="Supprimer la GloWave ?"
-          onClose={onCloseDeleteCard}
-          handleDelete={async () => {
-            onDeleteGlowave(isTemplateMode, onCloseDeleteCard, onClose);
-          }}
-        />
-      </div>
+      {isOpenDeleteCard &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-40 flex cursor-default items-center justify-center bg-black/60 p-4"
+            onClick={onCloseDeleteCard}
+          >
+            <DeleteCard
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              title="Supprimer la GloWave ?"
+              onClose={onCloseDeleteCard}
+              handleDelete={async () => {
+                onDeleteGlowave(isTemplateMode, onCloseDeleteCard, onClose);
+              }}
+            />
+          </div>,
+          document.body,
+        )}
 
-      {openInvite && (
-        <InviteUser onClose={() => setOpenInvite(false)} id={glowaveId} />
-      )}
+      {openInvite &&
+        createPortal(
+          <InviteUser onClose={() => setOpenInvite(false)} id={glowaveId} />,
+          document.body,
+        )}
     </div>
   );
 };

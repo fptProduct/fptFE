@@ -14,6 +14,7 @@ import {
   ReferralCommissionItem,
   ReferralItem,
 } from "@/services/user/types";
+import { handleCopyReferralLink } from "@/utils/copy-referral-link";
 import { convertDateFormat } from "@/utils/format-date-time";
 
 // import PushTestPage from "../../push-test";
@@ -93,6 +94,8 @@ const Sponsorship = () => {
       const dataRequest: GetReferralCommissionRequest = {
         limit: LIMIT,
         page: referralCommissionList.page,
+        type: "COMMISSION",
+        status: "FINISHED",
       };
       try {
         setIsLoadingReferralCommission(true);
@@ -117,7 +120,7 @@ const Sponsorship = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <p className="text-lg font-semibold">Parrainage</p>
-          <CommonButton variant="primary">
+          <CommonButton variant="primary" onClick={handleCopyReferralLink}>
             <div className="text-white">
               <AppIcon
                 src="/assets/add-user-icon.svg#id"
@@ -158,7 +161,7 @@ const Sponsorship = () => {
               <InProgress
                 key={item._id}
                 name={item.email}
-                isPaid={item.isPaid}
+                isMembership={item.membership}
               />
             ))}
           </div>

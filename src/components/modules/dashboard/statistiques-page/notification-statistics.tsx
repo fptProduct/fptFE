@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest } from "@/services/statistics/types";
 import { useUserStores } from "@/services/user/stores";
@@ -12,6 +13,7 @@ import ChartDashboard from "./chart";
 const NotificationStatistics = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
+  const { tier } = useMembershipStore();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
@@ -26,7 +28,7 @@ const NotificationStatistics = () => {
     suffix: "envoyées",
     type: "number",
     change: 0,
-    changeType: "positive",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });
@@ -49,7 +51,7 @@ const NotificationStatistics = () => {
     suffix: "",
     type: "percentage",
     change: 0,
-    changeType: "negative",
+    changeType: "neutral",
     dateType: "month",
     chartData: [],
   });
@@ -66,14 +68,14 @@ const NotificationStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setNotificationSentChart({
-          ...notificationSentChart,
+        setNotificationSentChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -90,14 +92,14 @@ const NotificationStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setNotificationsViewedchart({
-          ...notificationsViewedchart,
+        setNotificationsViewedchart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
@@ -113,20 +115,20 @@ const NotificationStatistics = () => {
 
       try {
         const res = await StatisticsActions.AudienceStatistics(data);
-        setConsultationRateChart({
-          ...consultationRateChart,
+        setConsultationRateChart((prev) => ({
+          ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
           changeType: getTrend(res.payload.trend),
           dateType: res.payload.timeType,
           chartData: res.payload.data,
-        });
+        }));
       } catch (error) {
         handleError(error);
       }
     };
 
-    if (!user.adminRole) {
+    if (!user.adminRole && tier !== "FREE") {
       fetchNotificationSentChartStatistics();
       fetchNotificationsViewedStatistics();
       fetchConsultationRateStatistics();
@@ -140,11 +142,20 @@ const NotificationStatistics = () => {
   ];
 
   return (
-    <ChartDashboard
-      title="Notifications Push"
-      charts={charts}
-      setDataRequest={setDataRequest}
-    />
+    <div className="relative">
+      {tier === "FREE" && (
+        <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+          Votre forfait Free ne permet pas d'utiliser cette statistique.
+          Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+          fonctionnalité.
+        </div>
+      )}
+      <ChartDashboard
+        title="Notifications Push"
+        charts={charts}
+        setDataRequest={setDataRequest}
+      />
+    </div>
   );
 };
 

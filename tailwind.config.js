@@ -77,7 +77,9 @@ export default {
         crimsonBloom: "#E11D48",
         DarkBurgundy: "#16101B",
         LavenderMist: "#DBCDFF",
-        crimsonRed: "#881337",
+        maroonRed: "#881337",
+        paleLavender: "#F4F0FF",
+        shadowGrape: "#140e1a",
         negatif: {
           500: "#F43F5E",
           700: "#BE123C",
@@ -87,6 +89,7 @@ export default {
         translucentWhite: "#FFFFFFBF",
         greenItems: "#479d9d",
         almostTransparentWhite: "#FFFFFF05",
+        darkRoseRed: "#9F1239",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

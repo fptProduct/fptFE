@@ -206,4 +206,11 @@ export const GlowaveActions = {
     );
     return res.data;
   },
+
+  OnInstallation: async (glowaveId: string) => {
+    const res = await axios.post(
+      GlowaveEndPoints.OnInstallation.replace(":id", glowaveId),
+    );
+    return res.data;
+  },
 };

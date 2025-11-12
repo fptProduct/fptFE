@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import Choice from "@/components/app/popup-gen-me/components/choice";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
+import CommonLogout from "@/components/common/common-logout";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
@@ -71,10 +72,10 @@ const MENU_ITEMS_ACCOUNT = [
     alt: "Facturation",
   },
   {
-    to: RouteNames.Order,
+    to: RouteNames.OrderTracking,
     icon: "/assets/order-icon.svg#id",
-    label: "Commande",
-    alt: "Commande",
+    label: "Suivie de commande",
+    alt: "Suivie de commande",
   },
   {
     to: RouteNames.ManageNotifications,
@@ -122,6 +123,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   const user = useUserStores((state) => state.user!);
 
   const [isShowSubscription, setIsShowSubscription] = useState(false);
+  const [isOpenLogout, setIsOpenLogout] = useState(false);
 
   const navigate = useNavigate();
 
@@ -138,10 +140,13 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   }, [user.adminRole]);
 
   const visibleItems = user.adminRole
-    ? MENU_ITEMS_ACCOUNT.filter((item) => item.label !== "Facturation")
+    ? MENU_ITEMS_ACCOUNT.filter(
+        (item) =>
+          item.label !== "Facturation" && item.label !== "Suivie de commande",
+      )
     : MENU_ITEMS_ACCOUNT;
 
-  const handleLogout = () => {
+  const onLogout = () => {
     Logout();
     navigate(RouteNames.SignIn);
     onRequestClose();
@@ -227,7 +232,7 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
         <CommonButton
           variant="quaternary"
           className="w-full"
-          onClick={handleLogout}
+          onClick={() => setIsOpenLogout(true)}
         >
           Se déconnecter
         </CommonButton>
@@ -262,6 +267,11 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
           </div>
         )}
       </div>
+      <CommonLogout
+        isOpenLogout={isOpenLogout}
+        setIsOpenLogout={setIsOpenLogout}
+        onLogout={onLogout}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear } from "@/utils/format-date-time";
 
 import ButtonActive from "./button-active";
@@ -24,6 +25,7 @@ const BillingPage = () => {
   const {
     totalGlowave,
     pricing,
+    amount,
     expiredAt,
     getPlanDisplayName,
     getPaymentPeriod,
@@ -64,7 +66,9 @@ const BillingPage = () => {
               </div>
 
               <p className="ml-[10px] text-xs font-medium text-lavenderGray">
-                {pricing ? `${pricing}€ par ${getPaymentPeriod()}` : "Gratuit"}
+                {pricing
+                  ? `${formatEuroIntl(pricing)}€ par ${getPaymentPeriod()}`
+                  : "Essai gratuit - Premium"}
               </p>
             </div>
 
@@ -75,7 +79,8 @@ const BillingPage = () => {
               </p>
 
               <p>
-                {totalGlowave} GloWave : {pricing ? `${pricing}€` : "Gratuit"}
+                {totalGlowave} GloWave :
+                {amount ? ` ${formatEuroIntl(amount)}€` : " Gratuit"}
               </p>
             </div>
           </div>

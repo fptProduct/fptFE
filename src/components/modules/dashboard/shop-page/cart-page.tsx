@@ -1,9 +1,7 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
-import BaseInput from "@/components/common/base-input";
-import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
@@ -12,21 +10,34 @@ import { RouteNames } from "@/services/app/route-names";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
 
-import { useCart } from "./cart-context";
 import CartItem from "./cart-item";
 import OrderSummary from "./order-summary";
 import ProgressBar from "./progress-bar";
+import { useCartData } from "./use-cart-data";
+import { useDeleteCart } from "./use-delete-cart";
+import { useUpdateCartQuantity } from "./use-update-cart-quantity";
 
 const CartPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const navigate = useNavigate();
-  const { cartItems, updateQuantity, removeFromCart } = useCart();
 
-  const [coupon, setCoupon] = useState<string>("");
-  const [showCouponInput, setShowCouponInput] = useState<boolean>(true);
+  const { items, setItems, getCart } = useCartData();
+  const { updateQuantity } = useUpdateCartQuantity(setItems);
+  const { deleteCart } = useDeleteCart(setItems);
+
+  useEffect(() => {
+    getCart();
+  }, [getCart]);
+
+  // const handlePlaceOrder = () => {
+  //   navigate(`${RouteNames.Shop}/${RouteNames.Address}`);
+  // };
 
   const handlePlaceOrder = () => {
-    navigate(`${RouteNames.Shop}/${RouteNames.Address}`);
+    sessionStorage.setItem("flow.cartToAddress", "1");
+    navigate(`${RouteNames.Shop}/${RouteNames.Address}`, {
+      state: { fromCart: true },
+    });
   };
 
   const handleRedirect = () => {
@@ -67,20 +78,31 @@ const CartPage = () => {
         <div className="">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             {/* Left Panel - Cart Items */}
-            <div className="lg:col-span-2">
-              {cartItems.length === 0 ? (
+            <div className="mr-0 lg:col-span-2 lg:mr-[27px]">
+              {items.length === 0 ? (
                 <div className="flex-center">
                   <p className="text-lavenderGray">Votre panier est vide</p>
                 </div>
               ) : (
                 <div className="member-background card-border-5 rounded-[18px]">
-                  {cartItems.map((item, index) => (
+                  {items.map((item, index) => (
                     <CartItem
-                      key={item.id}
-                      item={item}
+                      key={item._id}
+                      item={{
+                        id: item._id,
+                        productId: item.product._id,
+                        productName: item.product.name,
+                        glowave: item.glowave.name,
+                        name: item.title,
+                        subtitle: item.subTitle,
+                        quantity: item.quantity,
+                        unitPrice: item.product.price,
+                        totalPrice: item.product.price * item.quantity,
+                      }}
                       onUpdateQuantity={updateQuantity}
-                      onRemove={removeFromCart}
-                      isLast={index === cartItems.length - 1}
+                      onRemove={deleteCart}
+                      isLast={index === items.length - 1}
+                      classNameInfo="sm:flex-row sm:items-center gap-1"
                     />
                   ))}
                 </div>
@@ -89,71 +111,19 @@ const CartPage = () => {
 
             <div className="lg:col-span-1">
               {/* Right Panel - Order Summary */}
-              <BaseLabel
-                title="Coupons"
-                className="text-base font-medium text-white"
-              />
-              {showCouponInput ? (
-                <BaseInput
-                  value={coupon}
-                  onChange={(e) => setCoupon(e.target.value)}
-                  placeholder="Coupons"
-                  isShowClear={false}
-                  className="mt-1"
-                  icon={
-                    <AppIcon
-                      src="/assets/tick-icon.svg#id"
-                      width={18}
-                      height={18}
-                      className="cursor-pointer"
-                      onClick={() => {
-                        if (coupon?.trim()) {
-                          setShowCouponInput(false);
-                        }
-                      }}
-                    />
-                  }
-                  leftIcon={
-                    <AppIcon
-                      src="/assets/coupon-icon.svg#id"
-                      width={18}
-                      height={18}
-                    />
-                  }
-                />
-              ) : (
-                <div className="input-gradient input-border rounded-[14px] border px-[10px] py-[10px]">
-                  <div className="flex flex-wrap justify-between">
-                    <div className="flex items-center gap-[11px]">
-                      <AppIcon
-                        src="/assets/coupon-icon.svg#id"
-                        width={18}
-                        height={18}
-                      />
-                      <p className="text-sm font-medium text-outerSpace">
-                        Coupons
-                      </p>
-                    </div>
 
-                    <div className="flex items-center gap-1">
-                      <p className="text-sm font-medium uppercase text-emerald">
-                        {coupon}
-                      </p>
-                      <AppIcon
-                        src="/assets/close-2.svg#id"
-                        width={18}
-                        height={18}
-                        className="cursor-pointer"
-                        onClick={() => {
-                          setCoupon("");
-                          setShowCouponInput(true);
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-              <OrderSummary items={cartItems} />
+              <OrderSummary
+                items={items.map((item) => ({
+                  id: item._id,
+                  productName: item.product.name,
+                  glowave: item.glowave.name,
+                  name: item.title,
+                  subtitle: item.subTitle,
+                  quantity: item.quantity,
+                  unitPrice: item.product.price,
+                  totalPrice: item.product.price * item.quantity,
+                }))}
+              />
               <CommonButton
                 variant="primary"
                 className="w-full"

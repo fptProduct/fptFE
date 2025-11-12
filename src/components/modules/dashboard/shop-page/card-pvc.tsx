@@ -1,5 +1,7 @@
 import AppIcon from "@/components/app/app-icon";
 
+import { formatEuroIntl } from "@/utils/format-currency";
+
 type ProductCardProps = {
   title: string;
   description: string;
@@ -24,7 +26,8 @@ const ProductCard = ({
       <div className="mt-3 flex flex-col gap-1">
         <h3 className="text-lg font-semibold">{title}</h3>
         <p className="text-sm font-medium text-lavenderGray">{description}</p>
-        <p>{price}€</p>
+
+        <p>{formatEuroIntl(price)}€</p>
       </div>
     </div>
   );

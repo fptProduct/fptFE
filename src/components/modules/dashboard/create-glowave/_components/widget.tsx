@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { closestCenter, DndContext } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -19,6 +20,7 @@ import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { IconActions } from "@/services/icon/actions";
 import { type Icon } from "@/services/icon/types";
+import { useMembershipStore } from "@/services/membership/stores";
 import { handleError } from "@/utils";
 import { useFieldDisabled } from "@/utils/disable-lock-role";
 import { searchItems } from "@/utils/filter-search";
@@ -39,10 +41,21 @@ interface WidgetProps {
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
+    position?: number;
+    totalViews?: number;
   }>;
   setSavedWidgets: React.Dispatch<
     React.SetStateAction<
-      Array<{ icon: string; name: string; url: string; image: string }>
+      Array<{
+        icon: string;
+        name: string;
+        url: string;
+        image: string;
+        _id: string | undefined;
+        position?: number;
+        totalViews?: number;
+      }>
     >
   >;
   // Lock state props
@@ -81,9 +94,11 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   } | null>(null);
   const [search, setSearch] = useState("");
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
+  const { tier } = useMembershipStore();
 
   useLockScroll(showPopup || showEditPopup);
 
@@ -172,8 +187,12 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => {
-    setSavedWidgets((prev) => [...prev, widget]);
+    setSavedWidgets((prev) => {
+      const newPosition = prev.length;
+      return [...prev, { ...widget, position: newPosition }];
+    });
   };
 
   const handleWidgetDeleted = (index: number) => {
@@ -185,6 +204,7 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => {
     // Determine if this widget is a PDF by looking up icon name
     const iconInfo = icons.find((i) => i._id === widget.icon);
@@ -204,6 +224,7 @@ const WidgetPage = ({
     name: string;
     url: string;
     image: string;
+    _id: string | undefined;
   }) => {
     setSavedWidgets((prev) =>
       prev.map((widget) =>
@@ -219,9 +240,17 @@ const WidgetPage = ({
     const { active, over } = event;
     if (active && over && active.id !== over.id) {
       setSavedWidgets((items) => {
-        const oldIndex = items.findIndex((_, i) => i === active.id);
-        const newIndex = items.findIndex((_, i) => i === over.id);
-        return arrayMove(items, oldIndex, newIndex);
+        const sorted = [...items].sort(
+          (a, b) => (a.position ?? 0) - (b.position ?? 0),
+        );
+        const oldIndex = sorted.findIndex((_, i) => i === active.id);
+        const newIndex = sorted.findIndex((_, i) => i === over.id);
+        const moved = arrayMove(sorted, oldIndex, newIndex);
+        // Update position sau khi move
+        return moved.map((item, idx) => ({
+          ...item,
+          position: idx,
+        }));
       });
     }
   };
@@ -232,6 +261,7 @@ const WidgetPage = ({
         mode={editingWidget ? "edit" : "create"}
         initialTitle={editingWidget?.name}
         initialUrl={editingWidget?.url}
+        initialId={editingWidget?._id}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
@@ -273,6 +303,23 @@ const WidgetPage = ({
     search,
   );
 
+  const onAddWidget = () => {
+    if (tier === "FREE" && widgets.length === 3) {
+      toast.error(
+        "Votre forfait Free permet uniquement 3 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return false;
+    }
+
+    if (tier === "BASIC" && widgets.length === 5) {
+      toast.error(
+        "Votre forfait Basic permet uniquement 5 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return false;
+    }
+    return !isFieldDisabled("widgets") && setShowCard(true);
+  };
+
   return (
     <>
       <div className="relative transition-all duration-500">
@@ -312,7 +359,7 @@ const WidgetPage = ({
           >
             <CommonButton
               className="w-full"
-              onClick={() => !isFieldDisabled("widgets") && setShowCard(true)}
+              onClick={onAddWidget}
               disabled={isFieldDisabled("widgets")}
             >
               <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
@@ -496,25 +543,32 @@ const WidgetPage = ({
               strategy={verticalListSortingStrategy}
             >
               <div className="mb-16 mt-6 space-y-4 sm:mb-0">
-                {widgets.map((widget, index) => (
-                  <SortableWidgetCard
-                    key={index}
-                    id={index}
-                    widget={{
-                      icon: widget.icon,
-                      name: widget.name,
-                      url: widget.url,
-                      image: widget.image,
-                    }}
-                    onDelete={() =>
-                      !isFieldDisabled("widgets") && handleWidgetDeleted(index)
-                    }
-                    onEdit={
-                      isFieldDisabled("widgets") ? undefined : handleWidgetEdit
-                    }
-                    disabled={isFieldDisabled("widgets")}
-                  />
-                ))}
+                {[...widgets]
+                  .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+                  .map((widget, index) => (
+                    <SortableWidgetCard
+                      key={index}
+                      id={index}
+                      widget={{
+                        icon: widget.icon,
+                        name: widget.name,
+                        url: widget.url,
+                        image: widget.image,
+                        _id: widget._id,
+                        totalViews: widget.totalViews,
+                      }}
+                      onDelete={() =>
+                        !isFieldDisabled("widgets") &&
+                        handleWidgetDeleted(index)
+                      }
+                      onEdit={
+                        isFieldDisabled("widgets")
+                          ? undefined
+                          : handleWidgetEdit
+                      }
+                      disabled={isFieldDisabled("widgets")}
+                    />
+                  ))}
               </div>
             </SortableContext>
           </DndContext>

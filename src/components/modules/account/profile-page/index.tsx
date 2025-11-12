@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
-import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
@@ -64,7 +63,7 @@ const ProfilePage = () => {
           className="flex cursor-pointer gap-[2px]"
           onClick={(e) => {
             e.stopPropagation();
-            navigator.clipboard.writeText(user?._id || "");
+            navigator.clipboard.writeText(user?.userId || "");
             // navigator.clipboard.writeText(user?.userId || "");
             toast.success("ID copié");
           }}
@@ -96,15 +95,14 @@ const ProfilePage = () => {
         /> */}
       </div>
 
-      <CommonButton
-        variant="destructive"
-        className="ml-auto mt-[60px] block h-[38px] w-[193px]"
+      <div
+        className="ml-auto mt-[60px] h-[38px] w-[193px] cursor-pointer rounded-xl bg-maroonRed transition-colors duration-300 ease-in-out flex-center hover:bg-crimsonRed"
         onClick={() => setIsOpenDelete(true)}
       >
-        <span className="text-base leading-none text-blackViolet">
+        <span className="text-base font-normal text-blackViolet">
           Supprimer le compte
         </span>
-      </CommonButton>
+      </div>
       <>
         <Overlay
           isOpen={isOpenProfile}

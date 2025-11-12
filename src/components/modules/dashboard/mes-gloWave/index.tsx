@@ -28,8 +28,10 @@ import Dilicate from "@/assets/Dulicate.svg";
 // import Filter from "@/assets/filter-icon.svg";
 import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
+import useCheckAdmin from "@/hooks/use-check-admin";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
@@ -112,6 +114,8 @@ const MesGloWare = () => {
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const handleOpenDeleteCard = () => setIsOpenDeleteCard(true);
   const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
+
+  const isAdminMode = useCheckAdmin();
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
@@ -376,7 +380,12 @@ const MesGloWare = () => {
           </div>
         </div>
       </NavBar>
-      <div className="sticky left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden">
+      <div
+        className={cn(
+          "sticky left-0 right-0 top-[72px] z-20 block bg-darkButton p-4 lg:hidden",
+          isAdminMode ? "top-[115px]" : "top-[72px]",
+        )}
+      >
         <PackProgress
           packageName={getPlanDisplayName()}
           total={totalGlowave}

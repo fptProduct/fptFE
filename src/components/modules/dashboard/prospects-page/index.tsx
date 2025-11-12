@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/popover";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+import useCheckAdmin from "@/hooks/use-check-admin";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -87,6 +88,8 @@ const ProspectsPage = () => {
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+  const isAdminMode = useCheckAdmin();
 
   const getSelectedAttachedDisplayText = () => {
     if (selectedAttached.length === 0) {
@@ -249,13 +252,14 @@ const ProspectsPage = () => {
 
       <div
         className={cn(
-          "fixed left-0 right-0 top-[72px] z-30",
+          "fixed left-0 right-0 z-30",
+          isAdminMode ? "top-[115px]" : "top-[72px]",
           isCollapsed
             ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-charcoalBlack p-3">
+        <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
             <div
               className={cn(
@@ -449,8 +453,7 @@ const ProspectsPage = () => {
 
       <div
         className={cn(
-          "mt-[58px] bg-blackViolet lg:pb-0 xl:mt-[103px]",
-          data.length === 20 && "pb-14",
+          "mb-[67px] mt-[58px] bg-blackViolet lg:mb-0 xl:mt-[103px]",
         )}
       >
         <TableData

@@ -30,6 +30,7 @@ import TabSuperAdmin, {
 import TabUser from "../notifications-page/tab-user";
 
 import CalendarModal from "./calendar-modal";
+import TextEditor from "./text-editor";
 import {
   NotificationPushFormValues,
   notificationPushSchema,
@@ -39,6 +40,8 @@ type SendTo = {
   type: TabSuperAdminType;
   quantity: number;
 };
+
+type sendType = "news" | "marketing";
 
 const NotificationPushSuperAdmin = () => {
   const handleError = useHandleError();
@@ -61,6 +64,10 @@ const NotificationPushSuperAdmin = () => {
   const isSchedulingActive =
     openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
 
+  const [isEditorActive, setIsEditorActive] = useState(false);
+
+  const queryTab = searchParams.get("tab") as sendType | null;
+
   const navigate = useNavigate();
 
   const {
@@ -73,22 +80,31 @@ const NotificationPushSuperAdmin = () => {
     defaultValues: {
       title: "",
       description: "",
+      content: "",
     },
   });
 
   const onSubmit =
     (buttonName: string, status: NotificationStatus, isDate: boolean) =>
     async (data: NotificationPushFormValues) => {
+      // Determine sendType from queryTab
+      const sendTypeValue =
+        queryTab === "news" ? "SYSTEM_NEWS" : "SYSTEM_MARKETING";
+
       const dataRequestCreate: CreateNotificationAdminRequest = {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : undefined,
+        content: data.content,
+        sendType: sendTypeValue,
       };
 
       const dataRequestUpdate: CreateNotificationAdminRequest = {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : null,
+        content: data.content,
+        sendType: sendTypeValue,
       };
 
       if (notificationId) {
@@ -180,6 +196,7 @@ const NotificationPushSuperAdmin = () => {
         reset({
           title: res.payload.title,
           description: res.payload.description,
+          content: res.payload.content || "",
         });
         setScheduledDate(res.payload.sendAt);
         if (res.payload.sendAt) {
@@ -230,6 +247,44 @@ const NotificationPushSuperAdmin = () => {
               </>
             )}
           />
+        </div>
+
+        <div
+          className={cn(
+            "card-border-2 card-border-5 mt-3 border p-4 transition-all duration-500 ease-in-out",
+            isEditorActive
+              ? "rounded-[14px] opacity-100"
+              : "max-h-[54px] overflow-hidden rounded-[18px]",
+          )}
+        >
+          <div className="flex items-center justify-between">
+            <h4 className="text-base font-semibold">Editeur de texte</h4>
+            <Switch
+              className="h-4 w-[28px]"
+              checked={isEditorActive}
+              onCheckedChange={(val) => setIsEditorActive(val)}
+            />
+          </div>
+
+          <div
+            className={cn(
+              "mt-4 transition-opacity duration-500 ease-in-out",
+              isEditorActive ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <Controller
+              name="content"
+              control={control}
+              render={({ field }) => (
+                <TextEditor
+                  value={field.value}
+                  onChange={(value) => {
+                    field.onChange(value);
+                  }}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="input-border input-gradient mt-3 rounded-[18px] border p-4">

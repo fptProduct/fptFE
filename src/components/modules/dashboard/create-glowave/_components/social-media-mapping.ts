@@ -143,7 +143,7 @@ export const SOCIAL_MEDIA_MAPPING: SocialMediaMapping[] = [
   },
   {
     name: "Telephone",
-    baseUrl: "+33",
+    baseUrl: "",
     placeholder: "+33912345678",
     allowDeleteBaseUrl: true,
   },
@@ -174,7 +174,7 @@ export const SOCIAL_MEDIA_MAPPING: SocialMediaMapping[] = [
   },
   {
     name: "WhatsApp",
-    baseUrl: "33",
+    baseUrl: "",
     placeholder: "+33912345678",
     allowDeleteBaseUrl: true,
   },
