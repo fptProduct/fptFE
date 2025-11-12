@@ -7,6 +7,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { GetStatisticsRequest, Statistics } from "@/services/dashboard/types";
+import { useMembershipStore } from "@/services/membership/stores";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
@@ -16,6 +17,7 @@ import { getTrendColor } from ".";
 const DashboardClient = () => {
   const navigate = useNavigate();
   const handleError = useHandleError();
+  const { tier } = useMembershipStore();
 
   const [viewsStatistics, setViewStatistics] = useState<Statistics>({
     total: 0,
@@ -146,81 +148,137 @@ const DashboardClient = () => {
       }
     };
 
-    fetchViewStatistics();
-    fetchWaterSavingStatistics();
-    fetchDownloadStatistics();
-    fetchFollowerStatistics();
-    fetchNotificationStatistics();
-  }, []);
+    if (tier !== "FREE") {
+      fetchViewStatistics();
+      fetchDownloadStatistics();
+      fetchFollowerStatistics();
+      fetchNotificationStatistics();
+      fetchWaterSavingStatistics();
+    }
+  }, [tier]);
 
   return (
     <>
       <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2 lg:grid-cols-3">
         {/* Number of views */}
-        <ChartKpi
-          title="Nombre de vues"
-          subtitle="Total des vues"
-          value={viewsStatistics.total}
-          change={viewsStatistics.percentageChange}
-          color={getTrendColor(viewsStatistics.trend)}
-          chartData={viewsStatistics.data}
-          index={0}
-        />
+        <div className="relative">
+          {tier === "FREE" && (
+            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+              Votre forfait Free ne permet pas d'utiliser cette statistique.
+              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+              fonctionnalité.
+            </div>
+          )}
+          <ChartKpi
+            title="Nombre de vues"
+            subtitle="Total des vues"
+            value={viewsStatistics.total}
+            change={viewsStatistics.percentageChange}
+            color={getTrendColor(viewsStatistics.trend)}
+            chartData={viewsStatistics.data}
+            index={0}
+          />
+        </div>
 
         {/* Water savings */}
-        <ChartKpi
-          title="Économies d'eau"
-          subtitle="Litres économisés"
-          value={waterSavingsStatistics.total}
-          change={waterSavingsStatistics.percentageChange}
-          color={getTrendColor(waterSavingsStatistics.trend)}
-          chartData={waterSavingsStatistics.data}
-          index={1}
-        />
+        <div className="relative">
+          {tier === "FREE" && (
+            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+              Votre forfait Free ne permet pas d'utiliser cette statistique.
+              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+              fonctionnalité.
+            </div>
+          )}
+          <ChartKpi
+            title="Économies d'eau"
+            subtitle="Litres économisés"
+            value={waterSavingsStatistics.total}
+            change={waterSavingsStatistics.percentageChange}
+            color={getTrendColor(waterSavingsStatistics.trend)}
+            chartData={waterSavingsStatistics.data}
+            index={1}
+          />
+        </div>
 
         {/* Financial savings */}
-        <ChartKpi
-          title="Économies financières"
-          subtitle="Euros économisés"
-          value={0}
-          change={0}
-          color="default"
-          chartData={[]}
-          index={2}
-        />
+        <div className="relative">
+          {tier === "FREE" && (
+            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+              Votre forfait Free ne permet pas d'utiliser cette statistique.
+              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+              fonctionnalité.
+            </div>
+          )}
+          <ChartKpi
+            title="Économies financières"
+            subtitle="Euros économisés"
+            value={0}
+            change={0}
+            color="default"
+            chartData={[]}
+            index={2}
+          />
+        </div>
 
         {/* Installed applications */}
-        <ChartKpi
-          title="Applications installées"
-          subtitle="Total installations"
-          value={downloadStatistics.total}
-          change={downloadStatistics.percentageChange}
-          color={getTrendColor(downloadStatistics.trend)}
-          chartData={downloadStatistics.data}
-          index={3}
-        />
+        <div className="relative">
+          {tier === "FREE" && (
+            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+              Votre forfait Free ne permet pas d'utiliser cette statistique.
+              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+              fonctionnalité.
+            </div>
+          )}
+          <ChartKpi
+            title="Applications installées"
+            subtitle="Total installations"
+            value={downloadStatistics.total}
+            change={downloadStatistics.percentageChange}
+            color={getTrendColor(downloadStatistics.trend)}
+            chartData={downloadStatistics.data}
+            index={3}
+          />
+        </div>
 
         {/* Subscribers */}
-        <ChartKpi
-          title="Abonnés"
-          subtitle="Total des abonnés"
-          value={followerStatistics.total}
-          change={followerStatistics.percentageChange}
-          color={getTrendColor(followerStatistics.trend)}
-          chartData={followerStatistics.data}
-          index={4}
-        />
+        <div className="relative">
+          {tier === "FREE" && (
+            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+              Votre forfait Free ne permet pas d'utiliser cette statistique.
+              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+              fonctionnalité.
+            </div>
+          )}
+          <ChartKpi
+            title="Abonnés"
+            subtitle="Total des abonnés"
+            value={followerStatistics.total}
+            change={followerStatistics.percentageChange}
+            color={getTrendColor(followerStatistics.trend)}
+            chartData={followerStatistics.data}
+            index={4}
+          />
+        </div>
 
         {/* Notifications sent */}
-        <ChartKpi
-          title="Notifications envoyées"
-          subtitle="Total messages envoyés"
-          value={notificationStatistics.total}
-          change={notificationStatistics.percentageChange}
-          color={getTrendColor(notificationStatistics.trend)}
-          chartData={notificationStatistics.data}
-          index={5}
-        />
+        <div className="relative">
+          {tier === "FREE" && (
+            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
+              Votre forfait Free ne permet pas d'utiliser cette statistique.
+              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
+              fonctionnalité.
+            </div>
+          )}
+          <ChartKpi
+            title="Notifications envoyées"
+            subtitle="Total messages envoyés"
+            value={notificationStatistics.total}
+            change={notificationStatistics.percentageChange}
+            color={getTrendColor(notificationStatistics.trend)}
+            chartData={notificationStatistics.data}
+            index={5}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 lg:grid-cols-4">
