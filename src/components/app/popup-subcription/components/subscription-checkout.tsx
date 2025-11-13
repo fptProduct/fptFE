@@ -24,6 +24,7 @@ import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { getCardIcon } from "@/utils/get-card-icon";
+import { pollMembershipChanges } from "@/utils/membership-polling";
 
 import PaymentMethod from "./payment-method";
 import PreviewPopup from "./preview-popup";
@@ -55,7 +56,8 @@ const SubscriptionCheckout = ({
   const elements = useElements();
   const handleError = useHandleError();
   const { user } = useUserStores();
-  const { isTrial } = useMembershipStore();
+  const isTrial = useMembershipStore((state) => state.isTrial);
+  const fetchMembership = useMembershipStore((state) => state.fetchMembership);
   const isMembership = Boolean(user?.isMembership);
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
@@ -188,7 +190,8 @@ const SubscriptionCheckout = ({
           toast.error(`Erreur de confirmation: ${confirmError}`);
         } else {
           toast.success("Abonnement créé avec succès!");
-
+          const initialMembershipState = useMembershipStore.getState();
+          await pollMembershipChanges(initialMembershipState, fetchMembership);
           setTimeout(() => {
             if (elements && stripe) {
               onSuccess?.();

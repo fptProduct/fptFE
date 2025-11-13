@@ -25,10 +25,11 @@ const BillingPage = () => {
   const {
     totalGlowave,
     pricing,
-    amount,
     expiredAt,
+    isCancelled,
     getPackageName,
     getPaymentPeriod,
+    totalPrice,
     fetchMembership,
   } = useMembershipStore();
 
@@ -65,24 +66,25 @@ const BillingPage = () => {
                 </div>
               </div>
 
-              <p className="ml-[10px] text-xs font-medium text-lavenderGray">
-                {pricing
-                  ? `${formatEuroIntl(pricing)}€ par ${getPaymentPeriod()}`
-                  : "Essai gratuit - Premium"}
-              </p>
+              {pricing ? (
+                <p className="ml-[10px] text-xs font-medium text-lavenderGray">
+                  {`${formatEuroIntl(pricing)}€ par ${getPaymentPeriod()}`}
+                </p>
+              ) : null}
             </div>
 
-            <div className="text-right text-xs font-medium">
-              <p className="text-lavenderGray">
-                Prochaine facture :{" "}
-                {expiredAt ? toDayMonthYear(expiredAt) : "N/A"}
-              </p>
-
-              <p>
-                {totalGlowave} GloWave :
-                {amount ? ` ${formatEuroIntl(amount)}€` : " Gratuit"}
-              </p>
-            </div>
+            {expiredAt && (
+              <div className="text-right text-xs font-medium">
+                <p className="text-lavenderGray">
+                  Prochaine facture : {toDayMonthYear(expiredAt)}
+                </p>
+                <p>
+                  {isCancelled
+                    ? "Free · 1 GloWave : 0,00€"
+                    : `${totalGlowave} GloWave : ${totalPrice ? `${formatEuroIntl(totalPrice())}€` : " Gratuit"}`}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
