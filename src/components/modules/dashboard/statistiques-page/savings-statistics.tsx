@@ -4,7 +4,6 @@ import useHandleError from "@/hooks/use-handle-error";
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest } from "@/services/statistics/types";
-import { useUserStores } from "@/services/user/stores";
 
 import { StatItem } from "./analytics-types";
 import { DataRequest, getTrend } from "./audience-statistics";
@@ -12,7 +11,6 @@ import ChartDashboard from "./chart";
 
 const SavingsStatistics = () => {
   const handleError = useHandleError();
-  const user = useUserStores((state) => state.user!);
   const { tier } = useMembershipStore();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
@@ -92,11 +90,11 @@ const SavingsStatistics = () => {
       }
     };
 
-    if (!user.adminRole && tier !== "FREE") {
+    if (tier !== null && tier !== "FREE") {
       fetchWaterSavingsStatistics();
       fetchFinancialSavingsStatistics();
     }
-  }, [dataRequest]);
+  }, [dataRequest, tier]);
 
   const charts = [waterSavingsChart, financialSavingsChart];
 

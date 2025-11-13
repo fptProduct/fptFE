@@ -148,7 +148,7 @@ const DashboardClient = () => {
       }
     };
 
-    if (tier !== "FREE") {
+    if (tier !== null && tier !== "FREE") {
       fetchViewStatistics();
       fetchDownloadStatistics();
       fetchFollowerStatistics();

@@ -57,7 +57,7 @@ const ModelNotification = ({ activeTab, search }: ModelNotificationProps) => {
         setIsLoading(false);
       }
     };
-    if (tier === "FREE") return;
+    if (tier === "FREE" || tier === null) return;
     fetchNotificationTemplate();
   }, [search, notificationTemplate.page, tier]);
 

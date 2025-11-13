@@ -113,7 +113,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
         setIsLoadingSent(false);
       }
     };
-    if (tier === "FREE") return;
+    if (tier === "FREE" || tier === null) return;
     fetchNotificationsScheduled();
     fetchNotificationsDraft();
     fetchNotificationsSent();

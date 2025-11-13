@@ -5,7 +5,6 @@ import { Trend } from "@/services/dashboard/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest, TimeType } from "@/services/statistics/types";
-import { useUserStores } from "@/services/user/stores";
 
 import { StatItem } from "./analytics-types";
 import ChartDashboard from "./chart";
@@ -30,7 +29,6 @@ export const getTrend = (trend: Trend) => {
 
 const AudienceStatistics = () => {
   const handleError = useHandleError();
-  const user = useUserStores((state) => state.user!);
   const { tier } = useMembershipStore();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
@@ -180,13 +178,13 @@ const AudienceStatistics = () => {
       }
     };
 
-    if (!user.adminRole && tier !== "FREE") {
+    if (tier !== null && tier !== "FREE") {
       fetchViewStatistics();
       fetchShareStatistics();
       fetchDownloadStatistics();
       fetchFollowStatistics();
     }
-  }, [dataRequest]);
+  }, [dataRequest, tier]);
 
   const charts = [viewChart, shareChart, downloadChart, followChart];
 

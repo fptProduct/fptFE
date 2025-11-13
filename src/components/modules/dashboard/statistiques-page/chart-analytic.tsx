@@ -87,7 +87,7 @@ const ChartAnalytic = () => {
     if (!user.adminRole && tier === "PREMIUM") {
       fetchWidgetOverview();
     }
-  }, []);
+  }, [user.adminRole, tier]);
 
   useEffect(() => {
     const fetchAllWidgetStatistics = async () => {
