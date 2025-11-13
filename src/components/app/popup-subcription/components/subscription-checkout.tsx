@@ -247,7 +247,7 @@ const SubscriptionCheckout = ({
             );
           })()}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-            /mois
+            /mois/Glowave
           </span>
         </div>
         <div className="mb-2 gap-[6px] flex-center">
@@ -288,7 +288,7 @@ const SubscriptionCheckout = ({
                       {formatEuroIntl(currentPrice) + " "}
                     </p>
                     <p className="text-sm font-medium text-lavenderGray">
-                      /mois
+                      /mois/Glowave
                     </p>
                   </div>
                   {/* Discounted price */}
@@ -297,7 +297,7 @@ const SubscriptionCheckout = ({
                       {formatEuroIntl(finalPrice) + " "}
                     </p>
                     <p className="text-base font-medium text-lavenderGray">
-                      /mois
+                      /mois/Glowave
                     </p>
                   </div>
                 </div>
@@ -307,7 +307,7 @@ const SubscriptionCheckout = ({
                     {formatEuroIntl(finalPrice) + " "}
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
-                    /mois
+                    /mois/Glowave
                   </p>
                 </>
               );

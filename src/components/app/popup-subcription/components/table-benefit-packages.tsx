@@ -1,9 +1,12 @@
 import CommonButton from "@/components/common/button";
 
+import { useUserStores } from "@/services/user/stores";
+
 import { basicData, freeData, premiumData } from "./package-data";
 
 const TableBenefitPackages = () => {
   type IconType = "check" | "whiteCheck" | "cancel";
+  const { user } = useUserStores();
 
   const iconMap: Record<IconType, string> = {
     check: "/assets/check-icon.svg",
@@ -62,7 +65,7 @@ const TableBenefitPackages = () => {
                 onClick={scrollToPackages}
                 className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
               >
-                Essai gratuit
+                Commencer
               </button>
             </div>
           </div>
@@ -108,7 +111,7 @@ const TableBenefitPackages = () => {
                 onClick={scrollToPackages}
                 className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
               >
-                Commencer
+                {user?.allowTrial ? "Essai gratuit" : "Commencer"}
               </button>
             </div>
           </div>
@@ -150,7 +153,7 @@ const TableBenefitPackages = () => {
                   className="m-6 w-full py-1"
                   variant="primary"
                 >
-                  Commencer
+                  {user?.allowTrial ? "Essai gratuit" : "Commencer"}
                 </CommonButton>
               </div>
             </div>

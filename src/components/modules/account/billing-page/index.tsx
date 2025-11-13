@@ -27,7 +27,7 @@ const BillingPage = () => {
     pricing,
     amount,
     expiredAt,
-    getPlanDisplayName,
+    getPackageName,
     getPaymentPeriod,
     fetchMembership,
   } = useMembershipStore();
@@ -60,7 +60,7 @@ const BillingPage = () => {
                 <div className="size-[6px] rounded-full bg-emerald"></div>
                 <div className="flex items-center gap-1 text-sm font-medium">
                   <p className="text-sm font-medium text-LavenderMist">
-                    {getPlanDisplayName()} · {totalGlowave} GloWave
+                    {getPackageName()} · {totalGlowave} GloWave
                   </p>
                 </div>
               </div>
