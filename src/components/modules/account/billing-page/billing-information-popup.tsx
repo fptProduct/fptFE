@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { PAYMENT_CARDS } from "@/components/app/popup-subcription/components/payment-cards";
@@ -9,17 +9,20 @@ import { Loading } from "@/components/common/loading";
 
 import Card from "@/assets/card-icon-1.svg";
 import Sepa from "@/assets/sepa-icon.svg";
-import useHandleError from "@/hooks/use-handle-error";
-import { MembershipActions } from "@/services/membership/actions";
+import { GetBillingInfoResponse } from "@/services/membership/types";
 
 interface BillingInformationPopupProps {
   isOpen: boolean;
   onClose: () => void;
+  billingData: GetBillingInfoResponse["payload"] | null;
+  isLoading: boolean;
 }
 
 const BillingInformationPopup = ({
   isOpen,
   onClose,
+  billingData,
+  isLoading,
 }: BillingInformationPopupProps) => {
   const { control, reset } = useForm({
     defaultValues: {
@@ -28,12 +31,6 @@ const BillingInformationPopup = ({
       email: "",
     },
   });
-  const handleError = useHandleError();
-  const [cardBrand, setCardBrand] = useState<string | null>(null);
-  const [paymentType, setPaymentType] = useState<"card" | "sepa_debit" | null>(
-    null,
-  );
-  const [isLoading, setIsLoading] = useState(true);
 
   const getCardIcon = (brand: string | null, type: string | null) => {
     if (type === "sepa_debit") {
@@ -48,39 +45,27 @@ const BillingInformationPopup = ({
   };
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !billingData) return;
 
-    const fetchBillingInfo = async () => {
-      setIsLoading(true);
-      try {
-        const res = await MembershipActions.GetBillingInfo();
-        const { billing_details, card, type } = res.payload;
-        const name = billing_details?.name || "";
-        const email = billing_details?.email || "";
-        const brand = card?.brand || null;
+    const { billing_details, card, type } = billingData;
+    const name = billing_details?.name || "";
+    const email = billing_details?.email || "";
 
-        setPaymentType(type as "card" | "sepa_debit");
-        setCardBrand(type === "card" ? brand : null);
+    const expirationDate =
+      type === "card" && card?.exp_month && card?.exp_year
+        ? `${card.exp_month}/${card.exp_year}`
+        : "";
 
-        const expirationDate =
-          type === "card" && card?.exp_month && card?.exp_year
-            ? `${card.exp_month}/${card.exp_year}`
-            : "";
+    reset({
+      fullName: name,
+      date: expirationDate,
+      email: type === "sepa_debit" ? email : "",
+    });
+  }, [isOpen, billingData, reset]);
 
-        reset({
-          fullName: name,
-          date: expirationDate,
-          email: type === "sepa_debit" ? email : "",
-        });
-      } catch (error) {
-        handleError(error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchBillingInfo();
-  }, [isOpen, reset]);
+  const paymentType = billingData?.type as "card" | "sepa_debit" | null;
+  const cardBrand =
+    billingData?.type === "card" ? billingData?.card?.brand || null : null;
 
   return (
     <div className="glow-purple mx-auto max-w-[390px] rounded-[18px] border border-darkLavenderGrey bg-darkEggplant p-4 shadow-2xl sm:max-w-[460px]">
@@ -113,6 +98,7 @@ const BillingInformationPopup = ({
                         error={error?.message}
                         className="h-[35px] flex-1"
                         disabled
+                        isShowClear={false}
                       />
                     </>
                   )}
@@ -139,6 +125,7 @@ const BillingInformationPopup = ({
                         error={error?.message}
                         className="h-[35px]"
                         disabled
+                        isShowClear={false}
                       />
                     </>
                   )}
@@ -160,6 +147,7 @@ const BillingInformationPopup = ({
                         error={error?.message}
                         className="h-[35px]"
                         disabled
+                        isShowClear={false}
                       />
                     </>
                   )}

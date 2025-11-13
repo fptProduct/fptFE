@@ -403,22 +403,6 @@ const SubscriptionCheckout = ({
                     />
                   </div>
 
-                  {/* coupon */}
-                  <div className="space-y-1">
-                    <BaseLabel title="Coupons" />
-                    <input
-                      className="w-full rounded-xl border bg-transparent p-3"
-                      placeholder="Code de coupon"
-                      value={formData.card.coupon}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          card: { ...prev.card, coupon: e.target.value },
-                        }))
-                      }
-                    />
-                  </div>
-
                   {/* buttons */}
                   <div className="mt-6 flex flex-col gap-3">
                     <CommonButton
@@ -487,21 +471,6 @@ const SubscriptionCheckout = ({
                         setFormData((prev) => ({
                           ...prev,
                           sepa: { ...prev.sepa, name: e.target.value },
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <BaseLabel title="Coupons" />
-                    <input
-                      className="w-full rounded-xl border bg-transparent p-3"
-                      placeholder="Code de coupon"
-                      value={formData.sepa.coupon}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          sepa: { ...prev.sepa, coupon: e.target.value },
                         }))
                       }
                     />

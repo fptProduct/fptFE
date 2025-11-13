@@ -9,6 +9,8 @@ import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
+import { MembershipActions } from "@/services/membership/actions";
+import { GetBillingInfoResponse } from "@/services/membership/types";
 import { UserActions } from "@/services/user/actions";
 import { DeliveryAddress } from "@/services/user/types";
 
@@ -31,6 +33,10 @@ const ModifyBilling = () => {
     DeliveryAddress[]
   >([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [billingData, setBillingData] = useState<
+    GetBillingInfoResponse["payload"] | null
+  >(null);
+  const [isLoadingBillingInfo, setIsLoadingBillingInfo] = useState(false);
 
   const fetchDeliveryAddress = async () => {
     try {
@@ -44,8 +50,21 @@ const ModifyBilling = () => {
     }
   };
 
+  const fetchBillingInfo = async () => {
+    try {
+      setIsLoadingBillingInfo(true);
+      const res = await MembershipActions.GetBillingInfo();
+      setBillingData(res.payload);
+    } catch (error: any) {
+      handleError(error);
+    } finally {
+      setIsLoadingBillingInfo(false);
+    }
+  };
+
   useEffect(() => {
     fetchDeliveryAddress();
+    fetchBillingInfo();
   }, []);
 
   return (
@@ -56,12 +75,14 @@ const ModifyBilling = () => {
           desc="Changez votre mode de paiement"
           icon="/assets/wallet-icon.svg#id"
           onClick={() => setIsOpenPaymentPopup(true)}
+          disabled={!billingData}
         />
         <CardBilling
           title="Information de facturation"
           // desc="s.miralles@glowave.com"
           icon="/assets/sheet-icon.svg#id"
           onClick={() => setIsOpenBillingInfoPopup(true)}
+          disabled={!billingData}
         />
         <CardBilling
           title="Factures"
@@ -147,6 +168,8 @@ const ModifyBilling = () => {
             <BillingInformationPopup
               isOpen={isOpenBillingInfoPopup}
               onClose={() => setIsOpenBillingInfoPopup(false)}
+              billingData={billingData}
+              isLoading={isLoadingBillingInfo}
             />
           </div>
         )}

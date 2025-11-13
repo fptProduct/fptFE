@@ -48,15 +48,20 @@ const PreviewPopup = ({
   const { fetchMembership } = useMembershipStore();
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setPreviewData(null);
+      return;
+    }
+
+    setPreviewData(null);
+    setIsLoading(true);
 
     const fetchPreviewData = async () => {
       if (!selectedPlan || selectedPlan === "Free") {
         setPreviewData(null);
+        setIsLoading(false);
         return;
       }
-
-      setIsLoading(true);
 
       try {
         const billingType = pricingPlan ? "yearly" : "monthly";
@@ -223,9 +228,7 @@ const PreviewPopup = ({
               </div>
             </>
           ) : (
-            <div className="text-center">
-              <p className="text-white">Aucune donnée d'aperçu disponible</p>
-            </div>
+            <p></p>
           )}
         </div>
       </div>
