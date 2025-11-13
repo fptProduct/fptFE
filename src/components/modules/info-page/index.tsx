@@ -36,6 +36,7 @@ import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popu
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
 
+import NotificationPermissionPopup from "./notification-permission-popup";
 import NotificationPopup from "./notification-popup";
 
 export type BasicInfo = {
@@ -55,6 +56,10 @@ const InfoPage = () => {
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [
+    isNotificationPermissionPopupOpen,
+    setIsNotificationPermissionPopupOpen,
+  ] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -235,6 +240,7 @@ const InfoPage = () => {
         console.warn("detectIncognito check failed:", error);
       }
     }
+
     if (isSafari && !isStandalone) {
       toast.error(
         "Pour recevoir des notifications, veuillez installer l'application",
@@ -242,62 +248,59 @@ const InfoPage = () => {
       return;
     }
 
-    if (!AppActions.getFcmToken()) {
-      if (isSafari && isStandalone) {
-        try {
-          setIsLoadingFollow(true);
+    if (Notification.permission === "denied") {
+      setIsNotificationPermissionPopupOpen(true);
+      return;
+    }
+
+    setIsLoadingFollow(true);
+
+    try {
+      if (!AppActions.getFcmToken()) {
+        if (isSafari && isStandalone) {
           const fcmToken = await requestPermission();
           if (fcmToken) {
             AppActions.setFcmToken(fcmToken);
+          } else {
+            toast.error(
+              "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+            );
+            setIsLoadingFollow(false);
+            return;
           }
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        } catch (error) {
+        }
+      }
+
+      if (user) {
+        const res = await GlowaveActions.FollowGlowave(id as string);
+        setIsFollowing(res.payload.isFollowing);
+      } else {
+        const fcmToken = AppActions.getFcmToken();
+        if (!fcmToken) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
           );
-        } finally {
           setIsLoadingFollow(false);
+          return;
         }
-      }
-    }
 
-    if (user) {
-      try {
-        setIsLoadingFollow(true);
-        const res = await GlowaveActions.FollowGlowave(id as string);
-        setIsFollowing(res.payload.isFollowing);
-      } catch (error: any) {
-        handleError(error);
-      } finally {
-        setIsLoadingFollow(false);
-      }
-    } else {
-      const dataRequest: SubscribeGlowaveRequest = {
-        fcmToken: AppActions.getFcmToken() as string,
-        glowaveId: id as string,
-      };
+        const dataRequest: SubscribeGlowaveRequest = {
+          fcmToken: fcmToken,
+          glowaveId: id as string,
+        };
 
-      if (isFollowing) {
-        try {
-          setIsLoadingFollow(true);
+        if (isFollowing) {
           await MessageTopicActions.UnSubscribeGlowave(dataRequest);
           setIsFollowing(false);
-        } catch (error: any) {
-          handleError(error);
-        } finally {
-          setIsLoadingFollow(false);
-        }
-      } else {
-        try {
-          setIsLoadingFollow(true);
+        } else {
           await MessageTopicActions.SubscribeGlowave(dataRequest);
           setIsFollowing(true);
-        } catch (error: any) {
-          handleError(error);
-        } finally {
-          setIsLoadingFollow(false);
         }
       }
+    } catch (error: any) {
+      handleError(error);
+    } finally {
+      setIsLoadingFollow(false);
     }
   };
 
@@ -577,6 +580,14 @@ const InfoPage = () => {
             </div>
           )}
         </div>
+
+        {isNotificationPermissionPopupOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <NotificationPermissionPopup
+              onClose={() => setIsNotificationPermissionPopupOpen(false)}
+            />
+          </div>
+        )}
 
         {/* widgets */}
         {widgets && widgets.length > 0 && (
