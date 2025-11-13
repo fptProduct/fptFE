@@ -69,6 +69,7 @@ export type MembershipOverviewResponse = {
     paymentType: "MONTHLY" | "YEARLY";
     status: "ACTIVE" | "INACTIVE";
     isTrial: boolean;
+    isCancelled: boolean;
     pricing: number;
     voucher: string | null;
     amount: number;

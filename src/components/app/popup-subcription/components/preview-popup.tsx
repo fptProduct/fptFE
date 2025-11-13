@@ -16,6 +16,7 @@ import {
   PreviewChangeProration,
 } from "@/services/membership/types";
 import { formatCurrency } from "@/utils/format-currency";
+import { pollMembershipChanges } from "@/utils/membership-polling";
 
 import { PlanType } from "./subscription-pricing";
 
@@ -91,22 +92,19 @@ const PreviewPopup = ({
 
     try {
       const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(
-        selectedPlan.toLowerCase(),
-        billingType,
-      );
+      const planConfig = getPlanConfig(selectedPlan.toLowerCase(), billingType);
 
       if (!planConfig) {
         throw new Error("Plan configuration not found");
       }
 
+      const initialMembershipState = useMembershipStore.getState();
       await MembershipActions.UpdateMembership({
         newPriceId: planConfig.priceId,
         newQuantity: quantity,
       });
 
-      // Fetch updated membership data
-      await fetchMembership();
+      await pollMembershipChanges(initialMembershipState, fetchMembership);
 
       // Show success toast
       toast.success("Abonnement mis à niveau avec succès!");

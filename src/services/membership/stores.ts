@@ -12,6 +12,7 @@ interface MembershipStore {
   amount: number | null;
   expiredAt: string | null;
   isTrial: boolean | null;
+  isCancelled: boolean | null;
   tier: "FREE" | "BASIC" | "PREMIUM" | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
@@ -21,6 +22,7 @@ interface MembershipStore {
   getPackageName: () => string;
   getPaymentPeriod: () => string;
   getCurrentPackage: () => string;
+  totalPrice: () => number;
 }
 
 // Helper function to get plan type from stripePriceId
@@ -54,6 +56,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   amount: null,
   expiredAt: null,
   isTrial: null,
+  isCancelled: null,
   tier: null,
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
@@ -71,6 +74,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         amount: res.payload.amount,
         expiredAt: res.payload.expiredAt,
         isTrial: res.payload.isTrial,
+        isCancelled: res.payload.isCancelled,
         tier: res.payload.tier,
       });
     } catch (error) {
@@ -121,5 +125,14 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
       default:
         return "Free";
     }
+  },
+
+  totalPrice: () => {
+    const { totalGlowave, pricing } = get();
+
+    if (!pricing) return 0;
+
+    const priceNum = parseFloat(pricing.toString());
+    return isNaN(priceNum) ? 0 : totalGlowave * priceNum;
   },
 }));
