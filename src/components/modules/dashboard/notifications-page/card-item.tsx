@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
@@ -110,7 +111,15 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
         </p>
       </div>
 
-      <div className="mt-[10px] flex items-center justify-end gap-[2px]">
+      <div
+        className="mt-[10px] flex cursor-pointer items-center justify-end gap-[2px]"
+        onClick={() => {
+          navigator.clipboard.writeText(
+            card?.notificationId || cardTemplate?.notificationTemplateId || "",
+          );
+          toast.success("ID copié");
+        }}
+      >
         <span className="text-xs font-medium text-lavenderGray">
           {card?.notificationId || cardTemplate?.notificationTemplateId}
         </span>
