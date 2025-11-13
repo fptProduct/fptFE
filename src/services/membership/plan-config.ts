@@ -6,30 +6,30 @@ export const PLAN_CONFIGS: Record<string, PlanConfig> = {
     planType: "basic",
     billingType: "monthly",
     priceId: "price_1SDHDzBqUyG9ERI1WUXLJGjq",
-    price: 49.5,
-    displayPrice: "49,50",
+    price: 4.95,
+    displayPrice: "4,95",
   },
   "premium-monthly": {
     planType: "premium",
     billingType: "monthly",
     priceId: "price_1SDHEdBqUyG9ERI1GheObSUh",
-    price: 89.5,
-    displayPrice: "89,50",
+    price: 8.95,
+    displayPrice: "8,95",
   },
   // Yearly plans
   "basic-yearly": {
     planType: "basic",
     billingType: "yearly",
     priceId: "price_1SDH2ABqUyG9ERI1sq01lrLT",
-    price: 41.25,
-    displayPrice: "41,25",
+    price: 4.13,
+    displayPrice: "4,13",
   },
   "premium-yearly": {
     planType: "premium",
     billingType: "yearly",
     priceId: "price_1SDHAaBqUyG9ERI1m32ES89g",
-    price: 74.58,
-    displayPrice: "74,58",
+    price: 7.46,
+    displayPrice: "7,46",
   },
 };
 

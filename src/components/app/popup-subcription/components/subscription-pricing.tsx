@@ -12,6 +12,7 @@ import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { MembershipActions } from "@/services/membership/actions";
 import { useMembershipStore } from "@/services/membership/stores";
+import { PriceId } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
 
 import {
@@ -40,21 +41,55 @@ const SubscriptionPricing = ({
   onSelectPlan,
 }: SubscriptionPricingCopyProps) => {
   const { user } = useUserStores();
-  const { getMembershipType, getCurrentPackage, isTrial } =
-    useMembershipStore();
+  const { isTrial, stripePriceId, tier } = useMembershipStore();
   const [isCancelling, setIsCancelling] = useState(false);
   const handleError = useHandleError();
 
   // Use lock scroll hook to prevent scrolling when loading
   useLockScroll(isCancelling);
 
-  const currentPlan = getMembershipType();
-  const currentPackage = getCurrentPackage();
+  type Plan = {
+    plan: PlanType;
+    period: "monthly" | "yearly";
+  };
 
-  const isCurrentPackage = (plan: PlanType): boolean => {
-    if (currentPackage === "Free") return plan === "Free";
-    const period = activeTab === "Monthly" ? "monthly" : "yearly";
-    return currentPackage === `${plan}-${period}`;
+  const getPlanTypeFromPriceId = (stripePriceId: PriceId | null): Plan => {
+    const id = (stripePriceId ?? "").trim() as PriceId | "";
+    if (!id)
+      return {
+        plan: "Free",
+        period: "monthly",
+      };
+
+    if (stripePriceId === "price_1SDHDzBqUyG9ERI1WUXLJGjq")
+      return {
+        plan: "Basic",
+        period: "monthly",
+      };
+
+    if (stripePriceId === "price_1SDH2ABqUyG9ERI1sq01lrLT")
+      return {
+        plan: "Basic",
+        period: "yearly",
+      };
+
+    if (stripePriceId === "price_1SDHEdBqUyG9ERI1GheObSUh")
+      return {
+        plan: "Premium",
+        period: "monthly",
+      };
+
+    if (stripePriceId === "price_1SDHAaBqUyG9ERI1m32ES89g")
+      return {
+        plan: "Premium",
+        period: "yearly",
+      };
+
+    // Default fallback
+    return {
+      plan: "Free",
+      period: "monthly",
+    };
   };
 
   const handleCancelMembership = async () => {
@@ -69,38 +104,66 @@ const SubscriptionPricing = ({
       setIsCancelling(false);
     }
   };
-  const hasMembership = Boolean(user?.isMembership);
 
-  const getButtonText = (plan: PlanType): string => {
-    if (!hasMembership) {
-      if (plan === "Free") return "Essai gratuit";
-      return "Commencer";
-    }
+  const getButtonText = (
+    plan: PlanType,
+    type: "monthly" | "yearly",
+  ): string => {
+    const planType = getPlanTypeFromPriceId(stripePriceId);
 
-    if (isCurrentPackage(plan)) return "Votre abonnement";
-
-    const currentPlanType = (currentPackage.split("-")[0] ||
-      currentPlan) as PlanType;
-
-    if (plan === currentPlanType) {
-      if (plan === "Free") return "Votre abonnement";
-      return `Passer à ${plan === "Basic" ? "Basic" : "Premium"}`;
-    }
-
-    switch (currentPlanType) {
+    switch (plan) {
       case "Free":
-        if (plan === "Basic") return "Passer à Basic";
-        if (plan === "Premium") return "Passer à Premium";
-        return "Votre abonnement";
+        if (tier === "FREE") return "Votre abonnement";
+        return "Commencer";
+
       case "Basic":
-        if (plan === "Free") return "Passer à Free";
-        if (plan === "Premium") return "Passer à Premium";
-        return "Votre abonnement";
+        if (user?.allowTrial) return "Essai gratuit";
+
+        if (
+          planType.plan === "Basic" &&
+          planType.period === type &&
+          window.location.pathname === "/manage-billing"
+        )
+          return "Votre abonnement";
+
+        if (
+          planType.plan === "Basic" &&
+          planType.period !== type &&
+          window.location.pathname === "/manage-billing"
+        )
+          return "Passer à Basic";
+
+        if (
+          planType.plan !== "Basic" &&
+          window.location.pathname === "/manage-billing"
+        )
+          return "Passer à Basic";
+
+        return "Commencer";
+
       case "Premium":
-        if (plan === "Free") return "Passer à Free";
-        if (plan === "Basic") return "Passer à Basic";
-        return "Votre abonnement";
-      default:
+        if (user?.allowTrial) return "Essai gratuit";
+
+        if (
+          planType.plan === "Premium" &&
+          planType.period === type &&
+          window.location.pathname === "/manage-billing"
+        )
+          return "Votre abonnement";
+
+        if (
+          planType.plan === "Premium" &&
+          planType.period !== type &&
+          window.location.pathname === "/manage-billing"
+        )
+          return "Passer à Premium";
+
+        if (
+          planType.plan !== "Premium" &&
+          window.location.pathname === "/manage-billing"
+        )
+          return "Passer à Premium";
+
         return "Commencer";
     }
   };
@@ -169,20 +232,21 @@ const SubscriptionPricing = ({
             title="Free"
             price="0"
             description="pour toujours"
-            buttonText={getButtonText("Free")}
+            buttonText={getButtonText("Free", "monthly")}
             features={FEATURES_FREE}
             className="h-[650px] flex-1"
             type="Free"
             onSelect={() => handleSelectPlan("Free")}
-            // stripeDiscount={user?.stripeDiscount}
+            stripeDiscount={user?.stripeDiscount}
+            billingType={activeTab}
           />
           {/* Packages Basic */}
           {activeTab === "Monthly" ? (
             <Packages
               title="Basic"
-              price="49,50"
-              description="/mois"
-              buttonText={getButtonText("Basic")}
+              price="4,95"
+              description="/mois/GloWave"
+              buttonText={getButtonText("Basic", "monthly")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
               type="Basic"
@@ -194,10 +258,10 @@ const SubscriptionPricing = ({
             <Packages
               title="Basic"
               badge="2 mois offerts"
-              price="41,25"
-              description="/mois"
-              subDescription="Prélèvement annuel de 495€"
-              buttonText={getButtonText("Basic")}
+              price="4,13"
+              description="/mois/GloWave"
+              subDescription="Prélèvement annuel de 49,50€"
+              buttonText={getButtonText("Basic", "yearly")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
               type="Basic"
@@ -223,9 +287,9 @@ const SubscriptionPricing = ({
             {activeTab === "Monthly" ? (
               <Packages
                 title="Premium"
-                price="89,50"
-                description="/mois"
-                buttonText={getButtonText("Premium")}
+                price="8,95"
+                description="/mois/GloWave"
+                buttonText={getButtonText("Premium", "monthly")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
                 type="Premium"
@@ -237,10 +301,10 @@ const SubscriptionPricing = ({
               <Packages
                 title="Premium"
                 badge="2 mois offerts"
-                price="74,58"
-                description="/mois"
-                subDescription="Prélèvement annuel de 895€"
-                buttonText={getButtonText("Premium")}
+                price="7,46"
+                description="/mois/GloWave"
+                subDescription="Prélèvement annuel de 89,50€"
+                buttonText={getButtonText("Premium", "yearly")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"
                 type="Premium"

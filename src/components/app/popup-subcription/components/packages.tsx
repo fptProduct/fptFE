@@ -60,6 +60,13 @@ const Packages = ({
 
   const discountedPrice = calculateDiscountedPrice(price, billingType);
 
+  // Calculate hasDiscount for use in multiple places
+  const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
+  const discountInfo = stripeDiscount?.find(
+    (d) => d.paymentType === paymentType,
+  );
+  const hasDiscount = discountInfo?.discount && discountInfo.discount > 0;
+
   return (
     <div
       className={cn(
@@ -80,15 +87,20 @@ const Packages = ({
           )}
         </div>
         {(() => {
-          const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
-          const discountInfo = stripeDiscount?.find(
-            (d) => d.paymentType === paymentType,
-          );
-          const hasDiscount =
-            discountInfo?.discount && discountInfo.discount > 0;
+          // For Free package, don't show discounted price even if discount exists
+          if (hasDiscount && type === "Free") {
+            return (
+              <div className="flex items-end gap-[6px] pt-3">
+                <p className="text-3xl font-medium text-white">{price}€</p>
+                <p className="text-base font-medium text-lavenderGray">
+                  {description}
+                </p>
+              </div>
+            );
+          }
 
           return hasDiscount ? (
-            <div className="flex items-center gap-4 pt-3">
+            <div className="flex flex-col gap-1 pt-3 sm:flex-row sm:gap-4 md:flex-col md:gap-1 lg:flex-row lg:gap-2 xl:flex-col xl:gap-1">
               {/* Original price with strikethrough */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-2xl font-medium text-lavenderGray line-through">
@@ -125,7 +137,16 @@ const Packages = ({
             {subDescription}
           </p>
         )}
-        {!subDescription && <div className="min-h-10"></div>}
+        {!subDescription && (
+          <div
+            className={cn(
+              "min-h-10",
+              type === "Free" &&
+                hasDiscount &&
+                "min-h-10 md:min-h-[76px] lg:min-h-10 xl:min-h-[76px]",
+            )}
+          ></div>
+        )}
 
         {type === "Premium" ? (
           <CommonButton
