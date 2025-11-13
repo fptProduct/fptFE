@@ -95,7 +95,7 @@ const AddSocial = ({
       </div>
 
       <div className="my-[25px] flex gap-[15px]">
-        <div className="card-social shrink-0 cursor-pointer rounded-xl p-[18px] flex-center">
+        <div className="card-social shrink-0 rounded-xl p-[18px] flex-center">
           <img
             alt={selectedSocialMedia?.name || ""}
             src={selectedSocialMedia?.image || ""}

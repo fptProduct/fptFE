@@ -83,7 +83,7 @@ const UpdatePersonalWidget = ({
       </div>
 
       <div className="my-[25px] flex gap-[15px]">
-        <div className="card-social shrink-0 cursor-pointer rounded-xl p-[18px] flex-center">
+        <div className="card-social shrink-0 rounded-xl p-[18px] flex-center">
           <img alt={widget.name} src={widget.image} width={44} height={44} />
         </div>
       </div>

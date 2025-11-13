@@ -147,7 +147,7 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
             </div>
           )}
           {notifications.length === 0 && !isLoading && (
-            <p className="py-2 text-sm font-medium text-white">
+            <p className="px-3 py-2 text-sm font-medium text-white">
               Aucune notification.
             </p>
           )}

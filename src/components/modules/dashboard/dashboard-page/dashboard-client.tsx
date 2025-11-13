@@ -12,6 +12,7 @@ import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
 
+import CheckFree from "./check-free";
 import { getTrendColor } from ".";
 
 const DashboardClient = () => {
@@ -162,13 +163,7 @@ const DashboardClient = () => {
       <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2 lg:grid-cols-3">
         {/* Number of views */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Nombre de vues"
             subtitle="Total des vues"
@@ -182,13 +177,7 @@ const DashboardClient = () => {
 
         {/* Water savings */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Économies d'eau"
             subtitle="Total d'eau économisée"
@@ -202,13 +191,7 @@ const DashboardClient = () => {
 
         {/* Financial savings */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Économies financières"
             subtitle="Total économisé"
@@ -222,13 +205,7 @@ const DashboardClient = () => {
 
         {/* Installed applications */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Applications installées"
             subtitle="Total installations"
@@ -242,13 +219,7 @@ const DashboardClient = () => {
 
         {/* Subscribers */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Abonnés"
             subtitle="Total des abonnés"
@@ -262,13 +233,7 @@ const DashboardClient = () => {
 
         {/* Notifications sent */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Notifications envoyées"
             subtitle="Total messages envoyés"
