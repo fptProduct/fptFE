@@ -165,7 +165,7 @@ const NotificationModelPage = () => {
   }, []);
 
   useEffect(() => {
-    if (tier === "FREE") {
+    if (tier === "FREE" || tier === null) {
       toast.error(
         "Votre forfait Free ne permet pas de créer des modèles de notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
