@@ -76,6 +76,18 @@ const PopupSubscription = ({
     }
   };
 
+  const onFreePlan = async () => {
+    try {
+      await MembershipActions.RegisterFree();
+      await fetchMembership();
+      toast.success("Abonnement gratuit activé avec succès!");
+      navigate(RouteNames.DashBoard);
+      onComplete?.();
+    } catch (err: any) {
+      handleError(err);
+    }
+  };
+
   return (
     <>
       {/* Loading overlay for trial */}
@@ -94,7 +106,7 @@ const PopupSubscription = ({
           onChangeTab={setActiveTab}
           onSelectPlan={(plan) => {
             if (plan === "Free") {
-              // TODO
+              onFreePlan();
               return;
             }
 
