@@ -18,6 +18,7 @@ interface MembershipStore {
   setStripePriceId: (stripePriceId: PriceId) => void;
   getMembershipType: () => "Free" | "Basic" | "Premium";
   getPlanDisplayName: () => string;
+  getPackageName: () => string;
   getPaymentPeriod: () => string;
   getCurrentPackage: () => string;
 }
@@ -106,5 +107,19 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
 
     if (!stripePriceId) return "Free";
     return `${planType}-${paymentType?.toLowerCase() || ""}`;
+  },
+
+  getPackageName: () => {
+    const tier = get().tier;
+    switch (tier) {
+      case "FREE":
+        return "Free";
+      case "BASIC":
+        return "Basic";
+      case "PREMIUM":
+        return "Premium";
+      default:
+        return "Free";
+    }
   },
 }));

@@ -29,6 +29,7 @@ export type IUser = {
   isMembership: false;
   isInMembershipTeam: false;
   hasRegisteredTrial: false;
+  allowTrial: false;
   isVerified: false;
   team: string;
   userId: string;
