@@ -1,11 +1,20 @@
-export function updateManifestWithIcon(iconUrl: string, appName: string) {
-  const path = window.location.pathname;
-  const id = path.split("/").pop();
+export function updateManifestWithIcon(
+  iconUrl: string,
+  appName: string,
+  userIdOverride?: string | null,
+) {
+  const pathSegments = window.location.pathname.split("/").filter(Boolean);
+  const derivedUserId = pathSegments[pathSegments.length - 1];
+  const userId =
+    userIdOverride !== undefined ? userIdOverride : derivedUserId || null;
+
+  const scopeSuffix = userId ? `/info/${userId}/` : `/dashboard/`;
 
   // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
   const origin = window.location.origin;
-  const absoluteStartUrl = `${origin}/info/${id}`;
-  const absoluteScope = `${origin}/dashboard`;
+  const absoluteStartUrl = `${origin}${scopeSuffix}`;
+  const absoluteScope = absoluteStartUrl;
+  const manifestId = absoluteStartUrl;
 
   const customManifest = {
     name: appName,
@@ -17,7 +26,7 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
     theme_color: "#000",
     orientation: "any",
     scope: absoluteScope,
-    id: absoluteScope,
+    id: manifestId,
     categories: ["productivity", "utilities"],
     lang: "fr",
     dir: "ltr",
@@ -107,6 +116,12 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
   }
 
   // save to localStorage
+  const storageSuffix = userId ?? "default";
+
+  localStorage.setItem(`customIcon_${storageSuffix}`, iconUrl);
+  localStorage.setItem(`customAppName_${storageSuffix}`, appName);
+
+  // Backward compatibility for existing flows that rely on generic keys
   localStorage.setItem("customIcon", iconUrl);
   localStorage.setItem("customAppName", appName);
 }

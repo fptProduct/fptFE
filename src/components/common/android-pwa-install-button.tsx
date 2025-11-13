@@ -25,26 +25,45 @@ const AndroidPwaInstallButton = ({
   const handleError = useHandleError();
 
   const [isInstallReady, setIsInstallReady] = useState(false);
+  const [isInstalling, setIsInstalling] = useState(false);
   const [localPrompt, setLocalPrompt] = useState<any>(null);
+  const [manifestUpdated, setManifestUpdated] = useState(false);
+  const [lastManifestKey, setLastManifestKey] = useState<string | null>(null);
   const { id } = useParams<{ id: string }>();
+  const manifestKey = id ?? "default";
 
   useEffect(() => {
+    const savedIcon =
+      localStorage.getItem(`customIcon_${manifestKey}`) ||
+      localStorage.getItem("customIcon");
+    const savedAppName =
+      localStorage.getItem(`customAppName_${manifestKey}`) ||
+      localStorage.getItem("customAppName");
+
+    const needsManifestRefresh =
+      !manifestUpdated ||
+      lastManifestKey !== manifestKey ||
+      savedIcon !== avatarPwa ||
+      savedAppName !== appName;
+
+    if (needsManifestRefresh) {
+      updateManifestWithIcon(avatarPwa, appName, manifestKey);
+      setManifestUpdated(true);
+      setLastManifestKey(manifestKey);
+    }
+
     if (globalDeferredPrompt) {
-      console.log("Global deferredPrompt:", globalDeferredPrompt);
       setIsInstallReady(true);
     }
 
     const handleInstallable = () => {
-      console.log("pwa-installable event fired");
       setIsInstallReady(true);
     };
     const handleInstalled = () => {
-      console.log("pwa-installed event fired");
       setIsInstallReady(false);
     };
 
     const handleBeforeInstallPrompt = (e: any) => {
-      console.log("beforeinstallprompt fired", e);
       if (e && typeof e.prompt === "function") {
         e.preventDefault();
         setLocalPrompt(e);
@@ -54,13 +73,15 @@ const AndroidPwaInstallButton = ({
       }
     };
     const handleAppInstalled = async () => {
+      setIsInstallReady(false);
+      setLocalPrompt(null);
+      setIsInstalling(false);
+
       try {
         await GlowaveActions.OnInstallation(id as string);
       } catch (error) {
+        console.error("Failed to track installation:", error);
         handleError(error);
-      } finally {
-        setIsInstallReady(false);
-        setLocalPrompt(null);
       }
     };
 
@@ -78,33 +99,62 @@ const AndroidPwaInstallButton = ({
       );
       window.removeEventListener("appinstalled", handleAppInstalled);
     };
-  }, []);
+  }, [
+    avatarPwa,
+    appName,
+    handleError,
+    id,
+    lastManifestKey,
+    manifestKey,
+    manifestUpdated,
+  ]);
 
   const handleInstallClick = async () => {
-    // Update manifest with custom data
-    updateManifestWithIcon(avatarPwa, appName);
-
-    // Wait a bit for manifest to be applied
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
-    // Prefer locally captured prompt if available
-    if (localPrompt) {
-      localPrompt.prompt();
-      const choiceResult = await localPrompt.userChoice;
-      if (choiceResult.outcome === "accepted") {
-        console.log("User accepted PWA install via local prompt");
-      } else {
-        console.log("User dismissed PWA install via local prompt");
-      }
-      setLocalPrompt(null);
-      setIsInstallReady(false);
-      onClose();
+    if (isInstalling || !isInstallReady) {
       return;
     }
 
-    // Fallback to global helper
-    const accepted = await showPWAInstallPrompt();
-    if (accepted) {
+    setIsInstalling(true);
+
+    try {
+      // Prefer locally captured prompt if available
+      const promptToUse = localPrompt || globalDeferredPrompt;
+
+      if (promptToUse && typeof promptToUse.prompt === "function") {
+        try {
+          await promptToUse.prompt();
+          const choiceResult = await promptToUse.userChoice;
+
+          if (choiceResult.outcome === "accepted") {
+            // API call will be handled by appinstalled event listener
+          } else {
+            setLocalPrompt(null);
+            setIsInstallReady(false);
+            setIsInstalling(false);
+          }
+        } catch (error) {
+          console.error("Error showing install prompt:", error);
+          setIsInstalling(false);
+        }
+
+        // Close modal quickly without waiting for API
+        onClose();
+        return;
+      }
+
+      // Fallback to global helper if prompt not available
+      const accepted = await showPWAInstallPrompt();
+
+      if (accepted) {
+        // API call will be handled by appinstalled event listener
+      }
+
+      setIsInstallReady(false);
+      setIsInstalling(false);
+      onClose();
+    } catch (error) {
+      console.error("Error during install:", error);
+      setIsInstalling(false);
       setIsInstallReady(false);
       onClose();
     }
@@ -117,14 +167,17 @@ const AndroidPwaInstallButton = ({
       </p>
       <CommonButton
         onClick={handleInstallClick}
-        // disabled={!isInstallReady}
+        disabled={!isInstallReady || isInstalling}
       >
-        Add to Home Screen
+        {isInstalling ? "Installing..." : "Add to Home Screen"}
       </CommonButton>
-      {!isInstallReady && (
+      {!isInstallReady && !isInstalling && (
         <p className="mt-2 text-xs text-lavenderGray">
           Waiting for browser to allow installation…
         </p>
+      )}
+      {isInstalling && (
+        <p className="mt-2 text-xs text-lavenderGray">Please wait...</p>
       )}
     </div>
   );

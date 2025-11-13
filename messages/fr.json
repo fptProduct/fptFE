@@ -152,5 +152,6 @@
   "NOT_PERMISSION_TO_KICK_MEMBER": "Vous n'avez pas la permission d'expulser un membre",
   "NOT_PERMISSION_TO_INVITE_MEMBER": "Vous n'avez pas la permission d'inviter un membre",
   "SALE_ACCOUNT_ALREADY_EXISTS": "Le compte de vente existe déjà",
-  "CANNOT_UPDATE_OWNER_ROLE": "Impossible de mettre à jour le rôle du propriétaire"
+  "CANNOT_UPDATE_OWNER_ROLE": "Impossible de mettre à jour le rôle du propriétaire",
+  "USER_ALREADY_TEAM_MEMBER_IN_TEAM": "L'utilisateur est déjà membre de cette équipe ou d'une autre équipe"
 }
