@@ -17,6 +17,7 @@ import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { Members } from "@/services/glowave/types";
+import { useMembershipStore } from "@/services/membership/stores";
 
 import QrPopup from "../../create-glowave/_components/qr-popup";
 
@@ -64,6 +65,7 @@ const GloWaveItem = ({
   utilisateurs,
 }: GloWaveItemProps) => {
   const navigate = useNavigate();
+  const { tier } = useMembershipStore();
 
   const [openInvite, setOpenInvite] = useState(false);
   const [openQr, setOpenQr] = useState(false);
@@ -82,6 +84,18 @@ const GloWaveItem = ({
     navigate(
       `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
     );
+  };
+
+  const onAddClickInvite = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas d'inviter des utilisateurs. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
+    setOpenInvite(true);
   };
 
   return (
@@ -170,10 +184,7 @@ const GloWaveItem = ({
               onMouseDown={(e) => {
                 e.stopPropagation();
               }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpenInvite(true);
-              }}
+              onClick={onAddClickInvite}
             >
               <p className="text-base font-medium text-white">Utilisateurs</p>
               <div className="flex items-center gap-3">
