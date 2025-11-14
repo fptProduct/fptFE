@@ -353,7 +353,7 @@ const MesGloWare = () => {
               <DropdownMenuTrigger asChild>
                 <CommonButton variant="secondary" className="hidden md:block">
                   <img src={Logo} alt="Logo" className="size-4" />
-                  <p>restanst: {remaining}</p>
+                  <p>restanst: {remaining || 0}</p>
                 </CommonButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="rounded-xl border-none bg-glassWhite p-0 backdrop-blur-[60px] backdrop-filter">
