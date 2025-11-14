@@ -156,5 +156,8 @@
   "USER_ALREADY_TEAM_MEMBER_IN_TEAM": "L'utilisateur est déjà membre de cette équipe ou d'une autre équipe",
   "TIER_NOTIFICATION_PER_GLOWAVE_LIMIT_EXCEEDED": "Votre forfait BASIC permet d'envoyer uniquement 1 notification par Glowave et par mois.Vous avez déjà envoyé une notification pour ce Glowave ce mois-ci. Veuillez réessayer le mois prochain ou mettre à niveau vers un forfait supérieur",
   "NOT_PERMISSION_TO_DELETE_MEMBER": "Vous n'avez pas la permission de supprimer ce membre",
-  "NOT_PERMISSION_TO_INVITE_MEMBER_TO_TEAM": "Vous n'avez pas l'autorisation d'inviter des membres dans l'équipe. Veuillez vérifier votre adhésion"
+  "NOT_PERMISSION_TO_INVITE_MEMBER_TO_TEAM": "Vous n'avez pas l'autorisation d'inviter des membres dans l'équipe. Veuillez vérifier votre adhésion",
+  "TIER_GET_TEAM_MEMBERS_NOT_ALLOWED": "Votre forfait FREE ne permet pas de consulter les membres de l’équipe. Veuillez passer à un forfait supérieur",
+  "TIER_CONFIG_NOT_ALLOWED": "Votre forfait FREE ne permet pas de personnaliser l’icône de l’application. Veuillez passer à un forfait supérieur",
+  "MEMBERSHIP_ALREADY_EXISTS": "Vous avez déjà un abonnement"
 }

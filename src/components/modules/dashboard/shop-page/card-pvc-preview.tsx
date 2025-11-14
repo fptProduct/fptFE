@@ -9,6 +9,8 @@ import ExportCard, { ExportCardHandle } from "@/components/app/export-card";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import { Loading } from "@/components/common/loading";
+import Overlay from "@/components/common/overlay";
 import QuantityCounter from "@/components/common/quantity-counter";
 import TitleCommon from "@/components/common/title";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
@@ -41,6 +43,7 @@ const CardPVCPreview = () => {
     subtitle: "",
   });
   const [selectedGloWave, setSelectedGloWave] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -107,40 +110,51 @@ const CardPVCPreview = () => {
       return;
     }
 
-    const uri = await cardRef.current?.handleExport();
-    if (uri) {
-      try {
-        const res = await UploadActions.UploadFile(uri);
-        const uploadedUrl = res?.payload?.[0];
-        if (uploadedUrl) {
-          cardImage = uploadedUrl;
-        }
-      } catch (err: any) {
-        handleError(err);
-      }
-    }
-
-    const payload: CartRequest = {
-      glowave: selectedGloWave || "",
-      product: currentProduct._id,
-      title: formData.name,
-      subTitle: formData.subtitle,
-      quantity: quantity,
-      frontCard: FRONT_CARD_DEFAULT,
-      backCard: cardImage,
-    };
+    setIsLoading(true);
 
     try {
+      const uri = await cardRef.current?.handleExport();
+      if (uri) {
+        try {
+          const res = await UploadActions.UploadFile(uri);
+          const uploadedUrl = res?.payload?.[0];
+          if (uploadedUrl) {
+            cardImage = uploadedUrl;
+          }
+        } catch (err: any) {
+          handleError(err);
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      const payload: CartRequest = {
+        glowave: selectedGloWave || "",
+        product: currentProduct._id,
+        title: formData.name,
+        subTitle: formData.subtitle,
+        quantity: quantity,
+        frontCard: FRONT_CARD_DEFAULT,
+        backCard: cardImage,
+      };
+
       await CartActions.AddCart(payload);
       toast.success("Ajouté au panier avec succès");
+      setIsLoading(false);
       navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
     } catch (err: any) {
       handleError(err);
+      setIsLoading(false);
     }
   };
 
   return (
     <div>
+      {isLoading && (
+        <Overlay isOpen={isLoading} onClose={() => {}}>
+          <Loading />
+        </Overlay>
+      )}
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
