@@ -2,18 +2,26 @@ import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 
 import { cn } from "@/lib/utils";
+import { Lead } from "@/services/team/types";
 
 interface NoteInfoProps {
   onShowEditForm?: () => void;
+  leadInfo?: Lead | null;
 }
 
-const NoteInfo = ({ onShowEditForm }: NoteInfoProps) => {
+const NoteInfo = ({ onShowEditForm, leadInfo }: NoteInfoProps) => {
+  const note = leadInfo?.adminNotes?.[0] || "";
+
   return (
     <div className={cn("pagination-background rounded-lg p-3")}>
       <h4 className="text-base font-semibold">Note</h4>
       <div className="mt-3">
         <div className="px-3">
-          <p className="text-sm font-medium">Aucune note</p>
+          {note ? (
+            <p className="whitespace-pre-wrap text-sm font-medium">{note}</p>
+          ) : (
+            <p className="text-sm font-medium">Aucune note</p>
+          )}
         </div>
 
         <CommonButton

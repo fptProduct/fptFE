@@ -1,9 +1,14 @@
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import BaseTextarea from "@/components/common/base-textarea";
 import CommonButton from "@/components/common/button";
+
+import useHandleFormError from "@/hooks/use-handle-form-error";
+import { TeamActions } from "@/services/team/actions";
+import { Lead, UpdateLeadRequest } from "@/services/team/types";
 
 import { noteInfoSchema, NoteInfoSchemaFormValues } from "./validate-prospect";
 
@@ -11,14 +16,28 @@ interface NoteEditProps {
   onShowEditForm?: () => void;
   onCloseEditForm?: () => void;
   showEditForm?: boolean;
+  leadInfo?: Lead | null;
+  setLeadInfo?: React.Dispatch<React.SetStateAction<Lead | null>>;
+  fetchGetLeads?: (currentPage?: number) => void;
+  currentPage?: number;
 }
 
-const NoteEdit = ({ onCloseEditForm, showEditForm }: NoteEditProps) => {
+const NoteEdit = ({
+  onCloseEditForm,
+  showEditForm,
+  leadInfo,
+  setLeadInfo,
+  fetchGetLeads,
+  currentPage,
+}: NoteEditProps) => {
+  const handleError = useHandleFormError();
+
   const {
     handleSubmit,
     control,
     reset,
     formState: { isSubmitting: isLoading },
+    ...form
   } = useForm<NoteInfoSchemaFormValues>({
     resolver: zodResolver(noteInfoSchema),
     defaultValues: {
@@ -27,17 +46,31 @@ const NoteEdit = ({ onCloseEditForm, showEditForm }: NoteEditProps) => {
   });
 
   useEffect(() => {
-    if (showEditForm) {
+    if (showEditForm && leadInfo) {
+      const note = leadInfo?.adminNotes?.[0] || "";
       reset({
-        note: "Aucune note",
+        note: note || "",
       });
     }
-  }, [showEditForm]);
+  }, [showEditForm, leadInfo, reset]);
 
   const onSubmit = async (data: NoteInfoSchemaFormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log(data);
-    onCloseEditForm?.();
+    try {
+      const dataRequest: Partial<UpdateLeadRequest> = {
+        adminNotes: data.note?.trim() ? [data.note.trim()] : [],
+      };
+
+      const res = await TeamActions.UpdateLead(
+        leadInfo!._id,
+        dataRequest as UpdateLeadRequest,
+      );
+      setLeadInfo?.(res.payload);
+      fetchGetLeads?.(currentPage);
+      toast.success("La note a été mise à jour");
+      onCloseEditForm?.();
+    } catch (error) {
+      handleError(form as any, error);
+    }
   };
 
   return (
@@ -72,6 +105,7 @@ const NoteEdit = ({ onCloseEditForm, showEditForm }: NoteEditProps) => {
         <CommonButton
           variant="primary"
           className="mt-2 w-full"
+          type="submit"
           isLoading={isLoading}
         >
           <span className="text-base">Enregistrer</span>
