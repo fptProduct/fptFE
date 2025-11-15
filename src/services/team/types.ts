@@ -121,6 +121,11 @@ export type Lead = {
   meetingAddress: string;
   adminNotes: string[];
   address: string;
+  companyName: string;
+  companyAddress: string;
+  companySiret: string;
+  companyPosition: string;
+  companyWeb: string;
 };
 
 export type PayloadLeads = {
@@ -162,6 +167,12 @@ export type UpdateLeadRequest = {
   email: string;
   address?: string;
   meetingAddress?: string;
+  adminNotes?: string[];
+  companyName?: string;
+  companyAddress?: string;
+  companySiret?: string;
+  companyPosition?: string;
+  companyWeb?: string;
 };
 
 export type UpdateLeadResponse = {

@@ -127,10 +127,18 @@ const EditOption = ({
         />
 
         <div className="mt-3">
-          <ComplementaryGroup />
+          <ComplementaryGroup
+            lead={lead}
+            fetchGetLeads={fetchGetLeads}
+            currentPage={currentPage}
+          />
         </div>
         <div className="mt-3">
-          <NoteGroup />
+          <NoteGroup
+            lead={lead}
+            fetchGetLeads={fetchGetLeads}
+            currentPage={currentPage}
+          />
         </div>
 
         <div className="mt-3 pt-[18px]">
