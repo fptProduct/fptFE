@@ -23,17 +23,23 @@ import { readNotification } from "@/utils/read-notifcation";
 
 interface NotificationSidebarProps {
   onClose?: () => void;
+  onOpenPopup?: (title: string, description: string, content?: string) => void;
 }
 
 const PAGE_SIZE = 20;
 
-const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
+const NotificationSidebar = ({
+  onClose,
+  onOpenPopup,
+}: NotificationSidebarProps) => {
   const handleError = useHandleError();
   const navigate = useNavigate();
 
   const loaderRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isPagingRef = useRef(false);
+  const openTimeRef = useRef<number>(0);
+  const dataLoadedTimeRef = useRef<number>(0);
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [page, setPage] = useState(1);
@@ -45,9 +51,17 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
     isRead: boolean,
     notificationId: string,
     type: SendType,
+    title: string,
+    description: string,
     glowaveId?: string,
+    content?: string,
   ) => {
-    readNotification(type, glowaveId, navigate);
+    if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
+      onOpenPopup?.(title, description, content);
+    } else {
+      readNotification(type, glowaveId, navigate);
+      onClose?.();
+    }
 
     if (!isRead) {
       try {
@@ -56,7 +70,6 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
         handleError(error);
       }
     }
-    onClose?.();
   };
 
   useEffect(() => {
@@ -77,6 +90,7 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
 
         setNotifications((prev) => [...prev, ...res.payload.data]);
         setIsReady(true);
+        dataLoadedTimeRef.current = Date.now();
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -106,6 +120,11 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
     el.addEventListener("scroll", handleScroll, { passive: true });
     return () => el.removeEventListener("scroll", handleScroll);
   }, [isReady, isLoading, hasMore]);
+
+  useEffect(() => {
+    openTimeRef.current = Date.now();
+    dataLoadedTimeRef.current = 0;
+  }, []);
 
   return (
     <DropdownMenuContent
@@ -147,11 +166,27 @@ const NotificationSidebar = ({ onClose }: NotificationSidebarProps) => {
               key={index}
               onSelect={(e) => {
                 e.preventDefault();
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const timeSinceOpen = Date.now() - openTimeRef.current;
+                const timeSinceDataLoad =
+                  Date.now() - dataLoadedTimeRef.current;
+
+                if (timeSinceOpen < 300 || timeSinceDataLoad < 300) {
+                  return;
+                }
+
                 onReadNotification(
                   item.isRead,
                   item._id,
                   item.notification.sendType,
+                  item.notification.title,
+                  item.notification.description,
                   item.sendData?.glowave,
+                  item.notification.content,
                 );
               }}
             >

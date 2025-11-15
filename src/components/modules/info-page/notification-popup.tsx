@@ -20,11 +20,16 @@ import { readNotification } from "@/utils/read-notifcation";
 interface NotificationPopupProps {
   id: string;
   onClose: () => void;
+  onOpenPopup?: (title: string, description: string, content?: string) => void;
 }
 
 const PAGE_SIZE = 20;
 
-const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
+const NotificationPopup = ({
+  id,
+  onClose,
+  onOpenPopup,
+}: NotificationPopupProps) => {
   const handleError = useHandleError();
   const navigate = useNavigate();
   const notificationRef = useRef<HTMLDivElement>(null);
@@ -57,9 +62,16 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
     isRead: boolean,
     notificationId: string,
     type: SendType,
+    title: string,
+    description: string,
     glowaveId?: string,
+    content?: string,
   ) => {
-    readNotification(type, glowaveId, navigate);
+    if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
+      onOpenPopup?.(title, description, content);
+    } else {
+      readNotification(type, glowaveId, navigate);
+    }
 
     if (!isRead) {
       try {
@@ -69,7 +81,9 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
       }
     }
 
-    onClose();
+    if (type !== "SYSTEM_NEWS") {
+      onClose();
+    }
   };
 
   useEffect(() => {
@@ -163,7 +177,10 @@ const NotificationPopup = ({ id, onClose }: NotificationPopupProps) => {
                   item.isRead,
                   item._id,
                   item.notification.sendType,
+                  item.notification.title,
+                  item.notification.description,
                   item.sendData?.glowave,
+                  item.notification.content,
                 )
               }
             >

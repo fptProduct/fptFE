@@ -114,7 +114,7 @@ const NotificationsPage = () => {
       return;
     }
 
-    if (tab === "notification" || tab === "news") {
+    if (tab === "notification" || tab === "news" || tab === "marketing") {
       navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
     } else {
       navigate(`${RouteNames.NotificationModel}?tab=${tab}`);
@@ -194,7 +194,10 @@ const NotificationsPage = () => {
                 search={debouncedSearch}
               />
             ) : (
-              <MarketingNotification activeTab={activeTab} />
+              <MarketingNotification
+                activeTab={activeTab}
+                search={debouncedSearch}
+              />
             )}
           </div>
         ) : (

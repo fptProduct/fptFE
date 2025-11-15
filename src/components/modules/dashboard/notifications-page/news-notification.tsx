@@ -55,6 +55,7 @@ const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
         status: NOTIFICATION_STATUS.SCHEDULED,
         limit: LIMIT,
         page: NotificationsScheduled.page,
+        sendType: "SYSTEM_NEWS",
       };
       try {
         setIsLoadingScheduled(true);
@@ -77,6 +78,7 @@ const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
         status: NOTIFICATION_STATUS.DRAFT,
         limit: LIMIT,
         page: NotificationsDraft.page,
+        sendType: "SYSTEM_NEWS",
       };
       try {
         setIsLoadingDraft(true);
@@ -99,6 +101,7 @@ const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
         status: NOTIFICATION_STATUS.SENT,
         limit: LIMIT,
         page: NotificationsSent.page,
+        sendType: "SYSTEM_NEWS",
       };
       try {
         setIsLoadingSent(true);
@@ -135,7 +138,7 @@ const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
     <div>
       <SectionCard title="Programmée" className="mt-[30px]">
         {isLoadingScheduled && <Loading className="mx-auto" />}
-        {NotificationsScheduled.data.length === 0 && (
+        {NotificationsScheduled.data.length === 0 && !isLoadingScheduled && (
           <p className="text-center text-sm font-medium text-lavenderGray">
             Aucune notification.
           </p>
@@ -163,7 +166,7 @@ const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
 
       <SectionCard title="Brouillon" className="mt-[30px]">
         {isLoadingDraft && <Loading className="mx-auto" />}
-        {NotificationsDraft.data.length === 0 && (
+        {NotificationsDraft.data.length === 0 && !isLoadingDraft && (
           <p className="text-center text-sm font-medium text-lavenderGray">
             Aucune notification.
           </p>
@@ -191,7 +194,7 @@ const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
 
       <SectionCard title="Historique" className="mt-[30px]">
         {isLoadingSent && <Loading className="mx-auto" />}
-        {NotificationsSent.data.length === 0 && (
+        {NotificationsSent.data.length === 0 && !isLoadingSent && (
           <p className="text-center text-sm font-medium text-lavenderGray">
             Aucune notification.
           </p>

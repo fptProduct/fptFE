@@ -6,6 +6,7 @@ import { requestPermission } from "@/fcm";
 import { setAxiosToken, setAxiosTokenWithoutInterceptor } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
+import { RouteNames } from "@/services/app/route-names";
 import { useAppStore } from "@/services/app/stores";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { UserActions } from "@/services/user/actions";
@@ -80,9 +81,20 @@ function InitLayout({ children }: { children: React.ReactNode }) {
     initSocket();
 
     const handleMessage = (event: MessageEvent) => {
-      const { glowaveId, type } = event.data || {};
+      const { glowaveId, type, content, title, body } = event.data || {};
 
-      if (glowaveId && type) {
+      if (type) {
+        if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
+          navigate(RouteNames.DashBoard, {
+            state: {
+              isOpen: true,
+              title,
+              body,
+              content,
+            },
+          });
+          return;
+        }
         readNotification(type, glowaveId, navigate);
       }
     };

@@ -79,7 +79,7 @@ const ModelNotification = ({ activeTab, search }: ModelNotificationProps) => {
       ) : (
         <div className="space-y-[18px] pb-12 md:pb-0">
           {isLoading && <Loading className="mx-auto" />}
-          {notificationTemplate.data.length === 0 && (
+          {notificationTemplate.data.length === 0 && !isLoading && (
             <p className="text-center text-sm font-medium text-lavenderGray">
               Aucun modèle de notification.
             </p>

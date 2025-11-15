@@ -126,7 +126,8 @@ export type SendType =
   | "SYSTEM_NEWS"
   | "NEW_EXCHANGE"
   | "NEW_FOLLOWER"
-  | "REFERAL_REWARD";
+  | "REFERAL_REWARD"
+  | "SYSTEM_MARKETING";
 
 export type NotificationItem = {
   _id: string;
@@ -135,6 +136,7 @@ export type NotificationItem = {
     sendType: SendType;
     title: string;
     description: string;
+    content?: string;
   };
   sendData: {
     glowave: string;

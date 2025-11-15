@@ -143,11 +143,12 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
         <div>
           <SectionCard title="Programmée" className="mt-[30px]">
             {isLoadingScheduled && <Loading className="mx-auto" />}
-            {NotificationsScheduled.data.length === 0 && (
-              <p className="text-center text-sm font-medium text-lavenderGray">
-                Aucune notification.
-              </p>
-            )}
+            {NotificationsScheduled.data.length === 0 &&
+              !isLoadingScheduled && (
+                <p className="text-center text-sm font-medium text-lavenderGray">
+                  Aucune notification.
+                </p>
+              )}
             {NotificationsScheduled.data.map((card) => (
               <CardItem
                 key={card._id}
@@ -171,7 +172,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
 
           <SectionCard title="Brouillon" className="mt-[30px]">
             {isLoadingDraft && <Loading className="mx-auto" />}
-            {NotificationsDraft.data.length === 0 && (
+            {NotificationsDraft.data.length === 0 && !isLoadingDraft && (
               <p className="text-center text-sm font-medium text-lavenderGray">
                 Aucune notification.
               </p>
@@ -199,7 +200,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
 
           <SectionCard title="Historique" className="mt-[30px]">
             {isLoadingSent && <Loading className="mx-auto" />}
-            {NotificationsSent.data.length === 0 && (
+            {NotificationsSent.data.length === 0 && !isLoadingSent && (
               <p className="text-center text-sm font-medium text-lavenderGray">
                 Aucune notification.
               </p>

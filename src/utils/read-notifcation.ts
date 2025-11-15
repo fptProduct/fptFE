@@ -13,10 +13,6 @@ export const readNotification = (
       navigate(RouteNames.Info.replace(":id", glowaveId as string));
       break;
     }
-    case "SYSTEM_NEWS": {
-      navigate(RouteNames.Info.replace(":id", glowaveId as string));
-      break;
-    }
     case "NEW_EXCHANGE": {
       navigate(
         `${RouteNames.MesGloWave}/create?mode=glowave&edit=true&glowave_id=${glowaveId}`,
