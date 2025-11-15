@@ -17,6 +17,7 @@ export type GetNotificationAdminRequest = {
   status: NotificationStatus;
   limit?: number;
   page?: number;
+  sendType: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
 };
 
 export type GetNotificationAdminResponse = {
@@ -32,7 +33,7 @@ export type GetNotificationAdminResponse = {
 export type CreateNotificationAdminRequest = {
   title: string;
   description: string;
-  content?: string;
+  content?: string | null;
   sendType: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
   url?: string;
   status: NotificationStatus;

@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { detectIncognito } from "detect-incognito";
 
 import AppIcon from "@/components/app/app-icon";
+import NotificationAdminPopup from "@/components/app/notification-admin-popup";
 import { Spinner } from "@/components/common/loading";
 import PwaInstallButton from "@/components/common/pwa-install-button";
 
@@ -25,6 +26,7 @@ import {
 } from "@/services/glowave/types";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
+import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
@@ -90,6 +92,17 @@ const InfoPage = () => {
   );
 
   const [totalNotification, setTotalNotification] = useState(0);
+  const [popupData, setPopupData] = useState<{
+    isOpen: boolean;
+    title: string;
+    description: string;
+    content?: string;
+  }>({
+    isOpen: false,
+    title: "",
+    description: "",
+    content: "",
+  });
 
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
 
@@ -163,8 +176,17 @@ const InfoPage = () => {
   }, [id]);
 
   useEffect(() => {
+    const fetchUnreadNotification = async () => {
+      try {
+        const res = await UserActions.GetMe();
+        setTotalNotification(res.payload.notificationUnreadCount);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     if (user) {
-      setTotalNotification(user.notificationUnreadCount);
+      fetchUnreadNotification();
     } else {
       setTotalNotification(0);
     }
@@ -390,6 +412,10 @@ const InfoPage = () => {
                 <NotificationPopup
                   id={id || ""}
                   onClose={() => setIsNotificationPopup(false)}
+                  onOpenPopup={(title, description, content) => {
+                    setPopupData({ isOpen: true, title, description, content });
+                    setIsNotificationPopup(false);
+                  }}
                 />
               </div>
             )}
@@ -588,6 +614,21 @@ const InfoPage = () => {
             />
           </div>
         )}
+
+        <NotificationAdminPopup
+          isOpen={popupData.isOpen}
+          title={popupData.title}
+          description={popupData.description}
+          content={popupData.content || ""}
+          onClose={() => {
+            setPopupData({
+              isOpen: false,
+              title: "",
+              description: "",
+              content: "",
+            });
+          }}
+        />
 
         {/* widgets */}
         {widgets && widgets.length > 0 && (

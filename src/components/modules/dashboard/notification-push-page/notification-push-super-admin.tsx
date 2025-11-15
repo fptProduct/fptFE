@@ -95,7 +95,7 @@ const NotificationPushSuperAdmin = () => {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : undefined,
-        content: data.content,
+        content: isEditorActive ? data.content : undefined,
         sendType: sendTypeValue,
       };
 
@@ -103,7 +103,7 @@ const NotificationPushSuperAdmin = () => {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : null,
-        content: data.content,
+        content: isEditorActive ? data.content : null,
         sendType: sendTypeValue,
       };
 
@@ -121,7 +121,7 @@ const NotificationPushSuperAdmin = () => {
             toast.success("Notification mis à jour");
           }
 
-          navigate(RouteNames.Notifications);
+          navigate(`${RouteNames.Notifications}?tab=${queryTab}`);
         } catch (error) {
           handleError(error);
         } finally {
@@ -143,7 +143,7 @@ const NotificationPushSuperAdmin = () => {
           toast.success("Notification créée avec succès");
         }
 
-        navigate(RouteNames.Notifications);
+        navigate(`${RouteNames.Notifications}?tab=${queryTab}`);
       } catch (error) {
         handleError(error);
       } finally {
@@ -180,7 +180,7 @@ const NotificationPushSuperAdmin = () => {
     try {
       await NotificationAdminActions.DeleteNotificationAdmin(notificationId);
       toast.success("Le notification a été supprimé");
-      navigate(RouteNames.Notifications);
+      navigate(`${RouteNames.Notifications}?tab=${queryTab}`);
     } catch (error) {
       handleError(error);
     }
@@ -201,6 +201,9 @@ const NotificationPushSuperAdmin = () => {
         setScheduledDate(res.payload.sendAt);
         if (res.payload.sendAt) {
           setIsSwitchManuallyOff(false);
+        }
+        if (res.payload.content) {
+          setIsEditorActive(true);
         }
       } catch (error) {
         handleError(error);
