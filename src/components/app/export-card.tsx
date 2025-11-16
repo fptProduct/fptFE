@@ -30,11 +30,16 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
   ({ text1, text2, glowaveId }, ref) => {
     const stageRef = useRef<any>(null);
     const qrRef = useRef<any>(null);
+    const text1Ref = useRef<any>(null);
+    const text2Ref = useRef<any>(null);
     const [qrSrc, setQrSrc] = useState("");
 
     const [bgImage] = useImage("/assets/card-back-image.png");
 
     const [qrImage] = useImage(qrSrc);
+
+    const displayText1 = text1 || "Prénom Nom";
+    const displayText2 = text2 || "Entreprise";
 
     useEffect(() => {
       const timer = setTimeout(() => {
@@ -67,10 +72,29 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
         }
       }
 
+      const originalText1 = text1Ref.current?.text();
+      const originalText2 = text2Ref.current?.text();
+
+      if (text1Ref.current) {
+        text1Ref.current.text(text1 || "");
+      }
+      if (text2Ref.current) {
+        text2Ref.current.text(text2 || "");
+      }
+
       stageRef.current.batchDraw();
       const uri = stageRef.current.toDataURL({
         pixelRatio: 2,
       });
+
+      if (text1Ref.current && originalText1) {
+        text1Ref.current.text(originalText1);
+      }
+      if (text2Ref.current && originalText2) {
+        text2Ref.current.text(originalText2);
+      }
+      stageRef.current.batchDraw();
+
       const file = dataURLtoFile(uri, "card_pvc.png");
       return file;
     };
@@ -102,9 +126,10 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
             )}
 
             <Text
+              ref={text1Ref}
               x={20}
               y={16}
-              text={text1}
+              text={displayText1}
               fontSize={16}
               fill="#ECE4FF"
               fontFamily="Manrope"
@@ -112,9 +137,10 @@ const ExportCard = forwardRef<ExportCardHandle, ExportCardProps>(
             />
 
             <Text
+              ref={text2Ref}
               x={20}
               y={38}
-              text={text2}
+              text={displayText2}
               fontSize={11}
               fill="#A673FF"
               fontFamily="Manrope"
