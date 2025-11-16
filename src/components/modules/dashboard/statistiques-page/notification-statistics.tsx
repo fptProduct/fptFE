@@ -5,6 +5,8 @@ import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest } from "@/services/statistics/types";
 
+import CheckFree from "../dashboard-page/check-free";
+
 import { StatItem } from "./analytics-types";
 import { DataRequest, getTrend } from "./audience-statistics";
 import ChartDashboard from "./chart";
@@ -79,57 +81,71 @@ const NotificationStatistics = () => {
       }
     };
 
-    const fetchNotificationsViewedStatistics = async () => {
-      const data: AudienceRequest = {
-        type: "VIEW",
-        startAt: dataRequest.startAt,
-        endAt: dataRequest.endAt,
-        timeType: dataRequest.timeType,
-        timeValue: dataRequest.timeValue,
-      };
+    // const fetchNotificationsViewedStatistics = async () => {
+    //   const data: AudienceRequest = {
+    //     type: "VIEW",
+    //     startAt: dataRequest.startAt,
+    //     endAt: dataRequest.endAt,
+    //     timeType: dataRequest.timeType,
+    //     timeValue: dataRequest.timeValue,
+    //   };
 
-      try {
-        const res = await StatisticsActions.AudienceStatistics(data);
-        setNotificationsViewedchart((prev) => ({
-          ...prev,
-          value: res.payload.total,
-          change: res.payload.percentageChange,
-          changeType: getTrend(res.payload.trend),
-          dateType: res.payload.timeType,
-          chartData: res.payload.data,
-        }));
-      } catch (error) {
-        handleError(error);
-      }
-    };
-    const fetchConsultationRateStatistics = async () => {
-      const data: AudienceRequest = {
-        type: "SHARE",
-        startAt: dataRequest.startAt,
-        endAt: dataRequest.endAt,
-        timeType: dataRequest.timeType,
-        timeValue: dataRequest.timeValue,
-      };
+    //   try {
+    //     const res = await StatisticsActions.AudienceStatistics(data);
+    //     setNotificationsViewedchart((prev) => ({
+    //       ...prev,
+    //       value: res.payload.total,
+    //       change: res.payload.percentageChange,
+    //       changeType: getTrend(res.payload.trend),
+    //       dateType: res.payload.timeType,
+    //       chartData: res.payload.data,
+    //     }));
+    //   } catch (error) {
+    //     handleError(error);
+    //   }
+    // };
+    // const fetchConsultationRateStatistics = async () => {
+    //   const data: AudienceRequest = {
+    //     type: "SHARE",
+    //     startAt: dataRequest.startAt,
+    //     endAt: dataRequest.endAt,
+    //     timeType: dataRequest.timeType,
+    //     timeValue: dataRequest.timeValue,
+    //   };
 
-      try {
-        const res = await StatisticsActions.AudienceStatistics(data);
-        setConsultationRateChart((prev) => ({
-          ...prev,
-          value: res.payload.total,
-          change: res.payload.percentageChange,
-          changeType: getTrend(res.payload.trend),
-          dateType: res.payload.timeType,
-          chartData: res.payload.data,
-        }));
-      } catch (error) {
-        handleError(error);
-      }
-    };
+    //   try {
+    //     const res = await StatisticsActions.AudienceStatistics(data);
+    //     setConsultationRateChart((prev) => ({
+    //       ...prev,
+    //       value: res.payload.total,
+    //       change: res.payload.percentageChange,
+    //       changeType: getTrend(res.payload.trend),
+    //       dateType: res.payload.timeType,
+    //       chartData: res.payload.data,
+    //     }));
+    //   } catch (error) {
+    //     handleError(error);
+    //   }
+    // };
 
     if (tier !== null && tier !== "FREE") {
       fetchNotificationSentChartStatistics();
-      fetchNotificationsViewedStatistics();
-      fetchConsultationRateStatistics();
+      // fetchNotificationsViewedStatistics();
+      // fetchConsultationRateStatistics();
+      setNotificationsViewedchart((prev) => ({
+        ...prev,
+        value: 0,
+        change: 0,
+        changeType: "neutral",
+        chartData: [],
+      }));
+      setConsultationRateChart((prev) => ({
+        ...prev,
+        value: 0,
+        change: 0,
+        changeType: "neutral",
+        chartData: [],
+      }));
     }
   }, [dataRequest, tier]);
 
@@ -141,13 +157,7 @@ const NotificationStatistics = () => {
 
   return (
     <div className="relative">
-      {tier === "FREE" && (
-        <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-          Votre forfait Free ne permet pas d'utiliser cette statistique.
-          Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-          fonctionnalité.
-        </div>
-      )}
+      {tier === "FREE" && <CheckFree className="lg:text-base" />}
       <ChartDashboard
         title="Notifications Push"
         charts={charts}

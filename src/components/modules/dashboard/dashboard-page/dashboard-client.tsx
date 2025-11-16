@@ -189,12 +189,12 @@ const DashboardClient = () => {
           />
         </div>
 
-        {/* Financial savings */}
+        {/* Number of prospects */}
         <div className="relative">
           {tier === "FREE" && <CheckFree />}
           <ChartKpi
-            title="Économies financières"
-            subtitle="Total économisé"
+            title="Nombre de prospects"
+            subtitle="Total de prospects"
             value={"0"}
             change={0}
             color="default"
