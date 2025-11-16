@@ -9,9 +9,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { useGeneratePDF } from "@/hooks/use-generate-pdf";
 import { cn } from "@/lib/utils";
 import { TransactionStatus } from "@/services/transaction/types";
 import checkTransactionStatus from "@/utils/check-transaction-status";
+import { formatDateForPDF, InvoiceItem } from "@/utils/generate-invoice-pdf";
 
 import type { Item } from "./index";
 
@@ -46,11 +48,31 @@ const TableData = ({
   data,
   setSearchParams,
 }: TableDataProps) => {
+  const { generatePDF } = useGeneratePDF();
+
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
     setSearchParams({ page: validPage.toString() });
+  };
+
+  const handleDownloadPDF = async (row: Item) => {
+    const items: InvoiceItem[] = [
+      {
+        amount: row.amount,
+        description: row.invoices,
+        qty: 1,
+        rate: 0,
+      },
+    ];
+
+    generatePDF({
+      id: `INV-${row.id.slice(0, 8).toUpperCase()}`,
+      items,
+      invoiceDate: formatDateForPDF(row.date),
+      dueDate: formatDateForPDF(row.date),
+    });
   };
 
   return (
@@ -138,11 +160,13 @@ const TableData = ({
                 );
               })}
               <TableCell>
-                <AppIcon
-                  src="/assets/sheet-icon.svg#id"
-                  width={20}
-                  height={20}
-                />
+                <button onClick={() => handleDownloadPDF(row)}>
+                  <AppIcon
+                    src="/assets/sheet-icon.svg#id"
+                    width={20}
+                    height={20}
+                  />
+                </button>
               </TableCell>
             </TableRow>
           ))}
