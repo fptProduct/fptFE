@@ -306,8 +306,8 @@ const CardPVCPreview = () => {
                 </div> */}
                 <ExportCard
                   ref={cardRef}
-                  text1={formValues.name || "Prénom Nom"}
-                  text2={formValues.subtitle || "Entreprise"}
+                  text1={formValues.name}
+                  text2={formValues.subtitle}
                   glowaveId={selectedGloWave || ""}
                 />
               </div>
