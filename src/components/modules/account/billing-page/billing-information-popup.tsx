@@ -29,6 +29,7 @@ const BillingInformationPopup = ({
       fullName: "",
       date: "",
       email: "",
+      cardNumber: "",
     },
   });
 
@@ -47,7 +48,7 @@ const BillingInformationPopup = ({
   useEffect(() => {
     if (!isOpen || !billingData) return;
 
-    const { billing_details, card, type } = billingData;
+    const { billing_details, card, type, sepa_debit } = billingData;
     const name = billing_details?.name || "";
     const email = billing_details?.email || "";
 
@@ -56,10 +57,13 @@ const BillingInformationPopup = ({
         ? `${card.exp_month}/${card.exp_year}`
         : "";
 
+    const last4 = type === "card" ? card?.last4 || "" : sepa_debit?.last4 || "";
+
     reset({
       fullName: name,
       date: expirationDate,
       email: type === "sepa_debit" ? email : "",
+      cardNumber: last4 ? `************${last4}` : "",
     });
   }, [isOpen, billingData, reset]);
 
@@ -109,6 +113,26 @@ const BillingInformationPopup = ({
                   className="h-[22px] w-10"
                 />
               </div>
+            </div>
+
+            <div className="mt-3 space-y-1">
+              <BaseLabel title="Numéro de carte" />
+              <Controller
+                name="cardNumber"
+                control={control}
+                render={({ field, fieldState: { error } }) => (
+                  <>
+                    <BaseInput
+                      {...field}
+                      placeholder="************"
+                      error={error?.message}
+                      className="h-[35px]"
+                      disabled
+                      isShowClear={false}
+                    />
+                  </>
+                )}
+              />
             </div>
 
             {paymentType === "card" && (

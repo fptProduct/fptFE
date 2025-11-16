@@ -79,7 +79,15 @@ const ModifyBilling = () => {
         />
         <CardBilling
           title="Information de facturation"
-          // desc="s.miralles@glowave.com"
+          desc={
+            billingData
+              ? `************${
+                  billingData.type === "card"
+                    ? billingData.card?.last4 || ""
+                    : billingData.sepa_debit?.last4 || ""
+                }`
+              : ""
+          }
           icon="/assets/sheet-icon.svg#id"
           onClick={() => setIsOpenBillingInfoPopup(true)}
           disabled={!billingData}
