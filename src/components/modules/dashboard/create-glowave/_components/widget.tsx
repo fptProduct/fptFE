@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { closestCenter, DndContext } from "@dnd-kit/core";
@@ -18,6 +17,7 @@ import LockIcon from "@/assets/lock-red.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { WidgetStatistics } from "@/services/dashboard/types";
 import { IconActions } from "@/services/icon/actions";
 import { type Icon } from "@/services/icon/types";
 import { useMembershipStore } from "@/services/membership/stores";
@@ -36,6 +36,7 @@ import UpdatePersonalWidget from "./update-personal-widget";
 
 interface WidgetProps {
   profileMode?: "glowave" | "model";
+  widgetStatsMap: Map<string, Omit<WidgetStatistics, "data">>;
   widgets: Array<{
     icon: string;
     name: string;
@@ -65,6 +66,7 @@ interface WidgetProps {
   onLockToggle?: () => void;
 }
 const WidgetPage = ({
+  widgetStatsMap,
   profileMode,
   widgets,
   setSavedWidgets,
@@ -555,7 +557,9 @@ const WidgetPage = ({
                         url: widget.url,
                         image: widget.image,
                         _id: widget._id,
-                        totalViews: widget.totalViews,
+                        totalViews:
+                          widgetStatsMap.get(widget._id as string)?.visit ?? 0,
+                        isShowTotalViews: tier === "PREMIUM",
                       }}
                       onDelete={() =>
                         !isFieldDisabled("widgets") &&

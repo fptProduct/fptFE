@@ -53,6 +53,7 @@ export type WidgetStatistics = {
     name: string;
     image: string;
   };
+  percentageChange: number;
   visit: number;
   totalViews: number;
   trend: Trend;
