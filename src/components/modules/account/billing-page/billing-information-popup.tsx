@@ -89,16 +89,16 @@ const BillingInformationPopup = ({
         ) : (
           <>
             <div className="space-y-1">
-              <BaseLabel title="Nom inscrit sur la carte" />
+              <BaseLabel title="Numéro de carte" />
               <div className="flex items-center gap-1">
                 <Controller
-                  name="fullName"
+                  name="cardNumber"
                   control={control}
                   render={({ field, fieldState: { error } }) => (
                     <>
                       <BaseInput
                         {...field}
-                        placeholder="Entrez votre prénom"
+                        placeholder="************"
                         error={error?.message}
                         className="h-[35px] flex-1"
                         disabled
@@ -116,15 +116,15 @@ const BillingInformationPopup = ({
             </div>
 
             <div className="mt-3 space-y-1">
-              <BaseLabel title="Numéro de carte" />
+              <BaseLabel title="Nom inscrit sur la carte" />
               <Controller
-                name="cardNumber"
+                name="fullName"
                 control={control}
                 render={({ field, fieldState: { error } }) => (
                   <>
                     <BaseInput
                       {...field}
-                      placeholder="************"
+                      placeholder="Entrez votre prénom"
                       error={error?.message}
                       className="h-[35px]"
                       disabled
