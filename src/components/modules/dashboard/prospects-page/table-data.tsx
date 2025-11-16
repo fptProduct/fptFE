@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import AppIcon from "@/components/app/app-icon";
 import ColGroup from "@/components/common/col-group";
+import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -41,6 +42,7 @@ interface TableDataProps {
   isAllSelected(): boolean;
   handleSelectAll: (checked: boolean) => void;
   fetchGetLeads: () => void;
+  isLoading: boolean;
 }
 
 const TableData = ({
@@ -54,6 +56,7 @@ const TableData = ({
   isAllSelected,
   handleSelectAll,
   fetchGetLeads,
+  isLoading,
 }: TableDataProps) => {
   const [openEditOptions, setOpenEditOptions] = useState<string | null>(null);
 
@@ -120,55 +123,72 @@ const TableData = ({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((row, index) => (
-            <TableRow key={index} className="input-border border">
-              {/* Cell checkbox */}
-              <TableCell className="input-border border-y px-0 text-center">
-                <Checkbox
-                  className="border-whiteSmokeTransparent"
-                  checked={selectedItems.includes(row.id)}
-                  onCheckedChange={(checked) =>
-                    onSelectItem(row.id, checked as boolean)
-                  }
+          {isLoading ? (
+            <TableRow>
+              <TableCell
+                colSpan={7}
+                className="input-border border-y p-6 text-center"
+              >
+                <Loading
+                  className="py-1"
+                  classNameContent="size-8 border-[4px]"
                 />
               </TableCell>
-              {/* Cell option */}
-              <TableCell className="input-border border-y px-0">
-                <div
-                  className="relative mx-auto flex size-[18px] cursor-pointer items-center justify-center gap-[2px] rounded-full border border-lavenderGray"
-                  onClick={() => handleOptionClick(row.id)}
-                >
-                  {Array.from({ length: 3 }).map((_, index) => (
-                    <div
-                      key={index}
-                      className="size-[2px] rounded-full bg-lavenderGray"
-                    ></div>
-                  ))}
-                  {openEditOptions === row.id && (
-                    <EditOption
-                      className="fixed right-0 top-0 z-40 lg:top-[130px]"
-                      onCloseEditOptions={handleCloseEditOptions}
-                      id={row.id}
-                      fetchGetLeads={fetchGetLeads}
-                      currentPage={currentPage}
-                    />
-                  )}
-                </div>
-              </TableCell>
-              {/* cell others */}
-              {columns.map((col) => (
-                <TableCell key={col.key} className="input-border border-y p-3">
-                  <p className="min-w-[150px] text-sm font-medium break-word-table">
-                    {row[col.key]}
-                  </p>
-                </TableCell>
-              ))}
-              {/* cell date */}
-              <TableCell className="input-border border-y p-3 text-sm font-medium">
-                {row[dateColumn.key]}
-              </TableCell>
             </TableRow>
-          ))}
+          ) : (
+            data.map((row, index) => (
+              <TableRow key={index} className="input-border border">
+                {/* Cell checkbox */}
+                <TableCell className="input-border border-y px-0 text-center">
+                  <Checkbox
+                    className="border-whiteSmokeTransparent"
+                    checked={selectedItems.includes(row.id)}
+                    onCheckedChange={(checked) =>
+                      onSelectItem(row.id, checked as boolean)
+                    }
+                  />
+                </TableCell>
+                {/* Cell option */}
+                <TableCell className="input-border border-y px-0">
+                  <div
+                    className="relative mx-auto flex size-[18px] cursor-pointer items-center justify-center gap-[2px] rounded-full border border-lavenderGray"
+                    onClick={() => handleOptionClick(row.id)}
+                  >
+                    {Array.from({ length: 3 }).map((_, index) => (
+                      <div
+                        key={index}
+                        className="size-[2px] rounded-full bg-lavenderGray"
+                      ></div>
+                    ))}
+                    {openEditOptions === row.id && (
+                      <EditOption
+                        className="fixed right-0 top-0 z-40 lg:top-[130px]"
+                        onCloseEditOptions={handleCloseEditOptions}
+                        id={row.id}
+                        fetchGetLeads={fetchGetLeads}
+                        currentPage={currentPage}
+                      />
+                    )}
+                  </div>
+                </TableCell>
+                {/* cell others */}
+                {columns.map((col) => (
+                  <TableCell
+                    key={col.key}
+                    className="input-border border-y p-3"
+                  >
+                    <p className="min-w-[150px] text-sm font-medium break-word-table">
+                      {row[col.key]}
+                    </p>
+                  </TableCell>
+                ))}
+                {/* cell date */}
+                <TableCell className="input-border border-y p-3 text-sm font-medium">
+                  {row[dateColumn.key]}
+                </TableCell>
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
 

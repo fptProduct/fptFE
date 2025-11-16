@@ -75,6 +75,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -120,6 +121,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
 
   const fetchGetSaleAccount = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await SalesActions.GetSaleAccount({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -146,6 +148,8 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -312,6 +316,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
           setSearchParams={setSearchParams}
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
+          isLoading={isLoading}
         />
       </div>
 

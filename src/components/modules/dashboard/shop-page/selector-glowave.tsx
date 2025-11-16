@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
@@ -10,6 +11,7 @@ import {
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
 import { TeamActions } from "@/services/team/actions";
 import type { Glowaves } from "@/services/team/types";
 
@@ -23,6 +25,7 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
   const [items, setItems] = useState<Glowaves[]>([]);
 
   const handleError = useHandleError();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchGlowaves = async () => {
@@ -39,7 +42,11 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
   }, []);
 
   const handleValidate = () => {
-    setOpen(false);
+    if (items.length === 0) {
+      navigate(`${RouteNames.MesGloWave}/create?mode=glowave`);
+    } else {
+      setOpen(false);
+    }
   };
 
   const selectedName = selectedId
@@ -97,7 +104,7 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
               className="mt-3 w-full"
               onClick={handleValidate}
             >
-              Valider
+              {items.length === 0 ? "Créer une GloWave" : "Valider"}
             </CommonButton>
           </div>
         </div>

@@ -145,7 +145,7 @@
   "CANNOT_DELETE_YOURSELF": "Vous ne pouvez pas vous supprimer",
   "NOT_PERMISSION_TO_DELETE_LEAD": "Vous n'avez pas l'autorisation de supprimer ce prospect",
   "RESEND_CODE_LIMIT_REACHED": "Vous avez atteint la limite de renvoi du code, veuillez réessayer demain",
-  "MEMBERSHIP_NOT_ENOUGH": "Votre abonnement n'est pas suffisant",
+  "MEMBERSHIP_NOT_ENOUGH": "Nombre maximal de Glowave publiques de l'abonnement atteint",
   "VERIFY_CODE_INVALID": "Le code de vérification est invalide ou a expiré !",
   "ACCOUNT_DISABLED": "Votre compte a été désactivé",
   "CANNOT_DELETE_LAST_ADDRESS": "Impossible de supprimer la dernière adresse",
@@ -159,5 +159,7 @@
   "NOT_PERMISSION_TO_INVITE_MEMBER_TO_TEAM": "Vous n'avez pas l'autorisation d'inviter des membres dans l'équipe. Veuillez vérifier votre adhésion",
   "TIER_GET_TEAM_MEMBERS_NOT_ALLOWED": "Votre forfait FREE ne permet pas de consulter les membres de l’équipe. Veuillez passer à un forfait supérieur",
   "TIER_CONFIG_NOT_ALLOWED": "Votre forfait FREE ne permet pas de personnaliser l’icône de l’application. Veuillez passer à un forfait supérieur",
-  "MEMBERSHIP_ALREADY_EXISTS": "Vous avez déjà un abonnement"
+  "MEMBERSHIP_ALREADY_EXISTS": "Vous avez déjà un abonnement",
+  "TIER_GLOWAVE_PUBLISHED_LIMIT_EXCEEDED": "Votre forfait FREE ne permet pas de publier plus de 1 Glowave. Veuillez passer à un forfait supérieur",
+  "GLOWAVE_NOT_FOUND": "Glowave non trouvé"
 }

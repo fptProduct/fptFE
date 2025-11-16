@@ -3,7 +3,14 @@ import { PriceId } from "@/services/membership/types";
 import { TransactionItem } from "@/services/transaction/types";
 
 const getTransactionParentProduct = (
-  transactionParent: TransactionItem,
+  transactionParent: Pick<
+    TransactionItem,
+    | "type"
+    | "subscriptionPriceId"
+    | "subscriptionGlowave"
+    | "subscriptionPaymentType"
+    | "pvcProducts"
+  >,
   format: "dot" | "slash" = "dot",
   commissionType?: string,
 ) => {
@@ -19,10 +26,12 @@ const getTransactionParentProduct = (
     const subscriptionPeriod =
       transactionParent.subscriptionPaymentType === "YEARLY" ? "an" : "mois";
 
+    // dot
     if (format === "dot") {
-      return `${subscriptionType} ・ ${subscriptionGlowave}`;
+      return `${subscriptionType} ・ ${subscriptionGlowave} GloWave / ${subscriptionPeriod}`;
     }
-    return `${subscriptionType} ${subscriptionGlowave} / ${subscriptionPeriod}`;
+    // slash
+    return `${subscriptionType} ${subscriptionGlowave} GloWave / ${subscriptionPeriod}`;
   } else {
     return `Carte PVC ${transactionParent.pvcProducts.reduce(
       (total, product) => total + product.quantity,

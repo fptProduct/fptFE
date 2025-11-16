@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useMembershipStore } from "@/services/membership/stores";
+import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear } from "@/utils/format-date-time";
@@ -24,7 +25,7 @@ const BillingPage = () => {
   // Use membership store
   const {
     totalGlowave,
-    pricing,
+    amount,
     expiredAt,
     isCancelled,
     getPackageName,
@@ -43,6 +44,15 @@ const BillingPage = () => {
   useEffect(() => {
     fetchMembership();
   }, [fetchMembership]);
+
+  useEffect(() => {
+    const fetchGetMe = async () => {
+      const res = await UserActions.GetMe();
+      UserActions.setState({ user: res.payload });
+    };
+
+    fetchGetMe();
+  }, []);
 
   const handleChangeTab = (tab: TabBillingType) => {
     setSearchParams({ tab });
@@ -66,9 +76,9 @@ const BillingPage = () => {
                 </div>
               </div>
 
-              {pricing ? (
+              {amount ? (
                 <p className="ml-[10px] text-xs font-medium text-lavenderGray">
-                  {`${formatEuroIntl(pricing)}€ par ${getPaymentPeriod()}`}
+                  {`${formatEuroIntl(amount)}€ par ${getPaymentPeriod()}`}
                 </p>
               ) : null}
             </div>
@@ -81,7 +91,7 @@ const BillingPage = () => {
                 <p>
                   {isCancelled
                     ? "Free · 1 GloWave : 0,00€"
-                    : `${totalGlowave} GloWave : ${totalPrice ? `${formatEuroIntl(totalPrice())}€` : " Gratuit"}`}
+                    : `${getPackageName()} · ${totalGlowave} GloWave : ${totalPrice ? `${formatEuroIntl(totalPrice())}€` : " Gratuit"}`}
                 </p>
               </div>
             )}
