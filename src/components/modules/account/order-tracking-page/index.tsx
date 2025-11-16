@@ -53,6 +53,7 @@ const OrderTracking = () => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -71,6 +72,7 @@ const OrderTracking = () => {
 
   const fetchTransactionList = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await TransactionActions.GetTransactionList({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -99,6 +101,8 @@ const OrderTracking = () => {
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -218,6 +222,7 @@ const OrderTracking = () => {
           totalItems={totalItems}
           data={data}
           setSearchParams={setSearchParams}
+          isLoading={isLoading}
         />
       </div>
     </div>

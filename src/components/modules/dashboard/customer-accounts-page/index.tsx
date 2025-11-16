@@ -69,6 +69,7 @@ const CustomerAccountsPage = () => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -115,6 +116,7 @@ const CustomerAccountsPage = () => {
   const fetchGetClients = useCallback(
     async (currentPage: number = 1) => {
       try {
+        setIsLoading(true);
         const res = await ClientActions.GetClients({
           page: currentPage,
           limit: PAGE_SIZE,
@@ -143,6 +145,8 @@ const CustomerAccountsPage = () => {
         setTotalItems(res.payload.total);
       } catch (error) {
         handleError(error);
+      } finally {
+        setIsLoading(false);
       }
     },
     [debouncedSearch, selectedDateRange.from, selectedDateRange.to],
@@ -309,6 +313,7 @@ const CustomerAccountsPage = () => {
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
           fetchGetLeads={fetchGetClients}
+          isLoading={isLoading}
         />
       </div>
 

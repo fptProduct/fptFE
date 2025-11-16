@@ -88,6 +88,8 @@ const ProspectsPage = () => {
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isAttachedLoaded, setIsAttachedLoaded] = useState(false);
 
   const isAdminMode = useCheckAdmin();
 
@@ -146,28 +148,35 @@ const ProspectsPage = () => {
   };
 
   const fetchGetLeads = async (currentPage: number = 1) => {
-    const res = await TeamActions.GetLeads({
-      page: currentPage,
-      limit: PAGE_SIZE,
-      q: debouncedSearch,
-      startAt: selectedDateRange.from
-        ? toYearMonthDay(selectedDateRange.from)
-        : undefined,
-      endAt: selectedDateRange.to
-        ? toYearMonthDay(selectedDateRange.to)
-        : undefined,
-      glowaves: selectedAttached.join(","),
-    });
-    const data = res.payload.data.map((item) => ({
-      id: item._id,
-      nom: item.lastName,
-      prenom: item.firstName,
-      email: item.email,
-      telephone: item.phoneNumber,
-      date: formatDateTime(item.createdAt),
-    }));
-    setData(data);
-    setTotalItems(res.payload.total);
+    try {
+      setIsLoading(true);
+      const res = await TeamActions.GetLeads({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        q: debouncedSearch,
+        startAt: selectedDateRange.from
+          ? toYearMonthDay(selectedDateRange.from)
+          : undefined,
+        endAt: selectedDateRange.to
+          ? toYearMonthDay(selectedDateRange.to)
+          : undefined,
+        glowaves: selectedAttached.join(","),
+      });
+      const data = res.payload.data.map((item) => ({
+        id: item._id,
+        nom: item.lastName,
+        prenom: item.firstName,
+        email: item.email,
+        telephone: item.phoneNumber,
+        date: formatDateTime(item.createdAt),
+      }));
+      setData(data);
+      setTotalItems(res.payload.total);
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleDeleteUser = async () => {
@@ -203,16 +212,6 @@ const ProspectsPage = () => {
   };
 
   useEffect(() => {
-    fetchGetLeads(currentPage);
-  }, [
-    currentPage,
-    PAGE_SIZE,
-    debouncedSearch,
-    selectedDateRange,
-    selectedAttached,
-  ]);
-
-  useEffect(() => {
     const fetchAttached = async () => {
       const dataRequest: GetGlowaveRequest = {
         limit: 40,
@@ -229,13 +228,28 @@ const ProspectsPage = () => {
         setAttached(dataAttached);
         // Set all GloWaves as selected by default
         setSelectedAttached(dataAttached.map((item) => item.value));
+        setIsAttachedLoaded(true);
       } catch (error) {
         handleError(error);
+        setIsAttachedLoaded(true);
       }
     };
 
     fetchAttached();
   }, []);
+
+  useEffect(() => {
+    if (isAttachedLoaded) {
+      fetchGetLeads(currentPage);
+    }
+  }, [
+    currentPage,
+    PAGE_SIZE,
+    debouncedSearch,
+    selectedDateRange,
+    selectedAttached,
+    isAttachedLoaded,
+  ]);
 
   return (
     <div className="bg-black">
@@ -467,6 +481,7 @@ const ProspectsPage = () => {
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
           fetchGetLeads={fetchGetLeads}
+          isLoading={isLoading}
         />
       </div>
 

@@ -60,6 +60,7 @@ const InvoicesPage = () => {
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const isAdminMode = useCheckAdmin();
 
@@ -82,6 +83,7 @@ const InvoicesPage = () => {
 
   const fetchTransactionList = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await TransactionActions.GetTransactionList({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -111,6 +113,8 @@ const InvoicesPage = () => {
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -255,6 +259,7 @@ const InvoicesPage = () => {
             totalItems={totalItems}
             data={data}
             setSearchParams={setSearchParams}
+            isLoading={isLoading}
           />
         </div>
       </main>

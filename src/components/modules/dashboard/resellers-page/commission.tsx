@@ -59,6 +59,7 @@ const Commission = () => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -104,6 +105,7 @@ const Commission = () => {
 
   const fetchSaleCommission = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await SalesActions.GetSaleCommission({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -138,6 +140,8 @@ const Commission = () => {
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -264,6 +268,7 @@ const Commission = () => {
           // handleSelectAll={handleSelectAll}
           // isAllSelected={isAllSelected}
           // fetchSaleCommission={fetchSaleCommission}
+          isLoading={isLoading}
         />
       </div>
     </div>
