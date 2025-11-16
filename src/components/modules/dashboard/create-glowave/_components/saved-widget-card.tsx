@@ -11,6 +11,7 @@ interface SavedWidgetCardProps {
     image: string;
     _id: string | undefined;
     totalViews?: number;
+    isShowTotalViews?: boolean;
   };
   onDelete?: () => void;
   onEdit?: (widget: {
@@ -92,7 +93,7 @@ const SavedWidgetCard = ({
                   className="text-lavenderGray"
                 />
               </div>
-              {widget.totalViews !== undefined && (
+              {widget.totalViews !== undefined && widget.isShowTotalViews && (
                 <div className="flex items-center gap-2 sm:hidden">
                   <AppIcon
                     src="/assets/chart-icon.svg#id"
@@ -110,7 +111,7 @@ const SavedWidgetCard = ({
           {/* Right side - Stats and actions */}
           <div className="flex items-start gap-2">
             {/* Stats */}
-            {widget.totalViews !== undefined && (
+            {widget.totalViews !== undefined && widget.isShowTotalViews && (
               <div className="hidden items-center gap-2 sm:flex">
                 <AppIcon
                   src="/assets/chart-icon.svg#id"

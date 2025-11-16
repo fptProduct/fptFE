@@ -159,5 +159,7 @@
   "NOT_PERMISSION_TO_INVITE_MEMBER_TO_TEAM": "Vous n'avez pas l'autorisation d'inviter des membres dans l'équipe. Veuillez vérifier votre adhésion",
   "TIER_GET_TEAM_MEMBERS_NOT_ALLOWED": "Votre forfait FREE ne permet pas de consulter les membres de l’équipe. Veuillez passer à un forfait supérieur",
   "TIER_CONFIG_NOT_ALLOWED": "Votre forfait FREE ne permet pas de personnaliser l’icône de l’application. Veuillez passer à un forfait supérieur",
-  "MEMBERSHIP_ALREADY_EXISTS": "Vous avez déjà un abonnement"
+  "MEMBERSHIP_ALREADY_EXISTS": "Vous avez déjà un abonnement",
+  "TIER_GLOWAVE_PUBLISHED_LIMIT_EXCEEDED": "Votre forfait FREE ne permet pas de publier plus de 1 Glowave. Veuillez passer à un forfait supérieur",
+  "GLOWAVE_NOT_FOUND": "Glowave non trouvé"
 }

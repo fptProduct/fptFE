@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { TransactionActions } from "@/services/transaction/actions";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
+import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
 import ButtonReturn from "../../dashboard/_components/button-return";
 import SidebarIphone from "../../dashboard/_components/sidebar-mobile";
@@ -95,7 +96,13 @@ const InvoicesPage = () => {
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
-        invoices: "Abonnement",
+        invoices: getTransactionParentProduct({
+          pvcProducts: item.pvcProducts,
+          type: item.type,
+          subscriptionPriceId: item.subscriptionPriceId,
+          subscriptionGlowave: item.subscriptionGlowave,
+          subscriptionPaymentType: item.subscriptionPaymentType,
+        }),
         date: toDayMonthYear(item.createdAt),
         status: item.status,
         amount: item.amount,
