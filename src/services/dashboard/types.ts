@@ -35,3 +35,19 @@ export type AdminStatisticsRequest = {
   endAt: string;
   type?: StatisticsType;
 };
+
+export type WidgetStatistics = {
+  _id: string;
+  icon: {
+    name: string;
+    image: string;
+  };
+  percentageChange: number;
+  visit: number;
+  totalViews: number;
+  trend: Trend;
+  data: {
+    date: string;
+    value: number;
+  }[];
+};
