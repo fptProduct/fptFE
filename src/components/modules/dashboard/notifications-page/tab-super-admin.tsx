@@ -1,6 +1,8 @@
 import AppIcon from "@/components/app/app-icon";
 
-export type TabSuperAdminType = "client" | "dealer" | "popup";
+import { ReceiveType } from "@/services/notification-admin/types";
+
+export type TabSuperAdminType = ReceiveType;
 
 interface TabSuperAdminProps {
   isClose?: boolean;
@@ -9,12 +11,12 @@ interface TabSuperAdminProps {
 }
 
 const TabSuperAdminConfig = {
-  client: {
+  C: {
     borderColor: "#7386FF",
     textColor: "#7386FF",
     label: "Client",
   },
-  dealer: {
+  R: {
     borderColor: "#DDDD98",
     textColor: "#DDDD98",
     label: "Revendeur",
@@ -28,7 +30,7 @@ const TabSuperAdminConfig = {
 const TabSuperAdmin = ({
   isClose = false,
   onClose,
-  type = "client",
+  type = "C",
 }: TabSuperAdminProps) => {
   const config = TabSuperAdminConfig[type];
   return (

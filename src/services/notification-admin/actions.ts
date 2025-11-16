@@ -8,6 +8,8 @@ import {
   GetNotificationAdminDetailResponse,
   GetNotificationAdminRequest,
   GetNotificationAdminResponse,
+  GetReceiverCountResponse,
+  ReceiveType,
   UpdateNotificationAdminRequest,
   UpdateNotificationAdminResponse,
 } from "./types";
@@ -61,6 +63,18 @@ export const NotificationAdminActions = {
         ":notificationId",
         id,
       ),
+    );
+    return res.data;
+  },
+
+  GetReceiverCount: async (receiveType: ReceiveType) => {
+    const res = await axios.get<GetReceiverCountResponse>(
+      NotificationAdminEndPoints.GetReceiverCount,
+      {
+        params: {
+          receiveType,
+        },
+      },
     );
     return res.data;
   },
