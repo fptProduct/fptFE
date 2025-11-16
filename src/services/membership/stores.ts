@@ -33,13 +33,13 @@ export const getPlanTypeFromPriceId = (
   if (!id) return "Free";
 
   const basicPriceIds: PriceId[] = [
-    "price_1SDHDzBqUyG9ERI1WUXLJGjq", // Glowave Basic Monthly
-    "price_1SDH2ABqUyG9ERI1sq01lrLT", // Glowave Basic Yearly
+    import.meta.env.VITE_BASIC_MONTHLY as string, // Glowave Basic Monthly
+    import.meta.env.VITE_BASIC_YEARLY as string, // Glowave Basic Yearly
   ];
 
   const premiumPriceIds: PriceId[] = [
-    "price_1SDHEdBqUyG9ERI1GheObSUh", // Glowave Premium Monthly
-    "price_1SDHAaBqUyG9ERI1m32ES89g", // Glowave Premium Yearly
+    import.meta.env.VITE_PREMIUM_MONTHLY as string, // Glowave Premium Monthly
+    import.meta.env.VITE_PREMIUM_YEARLY as string, // Glowave Premium Yearly
   ];
 
   if (basicPriceIds.includes(id as PriceId)) return "Basic";

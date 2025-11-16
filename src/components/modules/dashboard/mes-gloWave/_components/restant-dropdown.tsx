@@ -16,6 +16,7 @@ const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
   const { user } = useUserStores();
 
   const isDisabled = Boolean(user?.isInMembershipTeam && !user?.isMembership);
+
   return (
     <div className="w-[232px] bg-glassWhite p-3 text-white">
       {/* Content */}

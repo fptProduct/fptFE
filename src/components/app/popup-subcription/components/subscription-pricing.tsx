@@ -1,5 +1,6 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router";
 
 import Packages from "@/components/app/popup-subcription/components/packages";
 import TableBenefitPackages from "@/components/app/popup-subcription/components/table-benefit-packages";
@@ -10,6 +11,7 @@ import ButtonNavigate from "@/components/modules/dashboard/_components/button-na
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
 import { MembershipActions } from "@/services/membership/actions";
 import { useMembershipStore } from "@/services/membership/stores";
 import { PriceId } from "@/services/membership/types";
@@ -41,9 +43,11 @@ const SubscriptionPricing = ({
   onSelectPlan,
 }: SubscriptionPricingCopyProps) => {
   const { user } = useUserStores();
-  const { isTrial, stripePriceId, tier } = useMembershipStore();
+  const { isTrial, stripePriceId, tier, fetchMembership } =
+    useMembershipStore();
   const [isCancelling, setIsCancelling] = useState(false);
   const handleError = useHandleError();
+  const navigate = useNavigate();
 
   // Use lock scroll hook to prevent scrolling when loading
   useLockScroll(isCancelling);
@@ -61,25 +65,25 @@ const SubscriptionPricing = ({
         period: "monthly",
       };
 
-    if (stripePriceId === "price_1SDHDzBqUyG9ERI1WUXLJGjq")
+    if (stripePriceId === import.meta.env.VITE_BASIC_MONTHLY)
       return {
         plan: "Basic",
         period: "monthly",
       };
 
-    if (stripePriceId === "price_1SDH2ABqUyG9ERI1sq01lrLT")
+    if (stripePriceId === import.meta.env.VITE_BASIC_YEARLY)
       return {
         plan: "Basic",
         period: "yearly",
       };
 
-    if (stripePriceId === "price_1SDHEdBqUyG9ERI1GheObSUh")
+    if (stripePriceId === import.meta.env.VITE_PREMIUM_MONTHLY)
       return {
         plan: "Premium",
         period: "monthly",
       };
 
-    if (stripePriceId === "price_1SDHAaBqUyG9ERI1m32ES89g")
+    if (stripePriceId === import.meta.env.VITE_PREMIUM_YEARLY)
       return {
         plan: "Premium",
         period: "yearly",
@@ -91,13 +95,14 @@ const SubscriptionPricing = ({
       period: "monthly",
     };
   };
-
   const handleCancelMembership = async () => {
     setIsCancelling(true);
 
     try {
       await MembershipActions.CancelMembership();
       toast.success("Abonnement résilié avec succès!");
+      await fetchMembership();
+      navigate(RouteNames.DashBoard);
     } catch (err: any) {
       handleError(err);
     } finally {
@@ -244,7 +249,7 @@ const SubscriptionPricing = ({
           {activeTab === "Monthly" ? (
             <Packages
               title="Basic"
-              price="4,95"
+              price="49,50"
               description="/mois/GloWave"
               buttonText={getButtonText("Basic", "monthly")}
               features={FEATURES_BASIC}
@@ -258,9 +263,9 @@ const SubscriptionPricing = ({
             <Packages
               title="Basic"
               badge="2 mois offerts"
-              price="4,13"
+              price="41,25"
               description="/mois/GloWave"
-              subDescription="Prélèvement annuel de 49,50€"
+              subDescription="Prélèvement annuel de 495€"
               buttonText={getButtonText("Basic", "yearly")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
@@ -287,7 +292,7 @@ const SubscriptionPricing = ({
             {activeTab === "Monthly" ? (
               <Packages
                 title="Premium"
-                price="8,95"
+                price="89,50"
                 description="/mois/GloWave"
                 buttonText={getButtonText("Premium", "monthly")}
                 features={FEATURES_PREMIUM}
@@ -301,9 +306,9 @@ const SubscriptionPricing = ({
               <Packages
                 title="Premium"
                 badge="2 mois offerts"
-                price="7,46"
+                price="74,58"
                 description="/mois/GloWave"
-                subDescription="Prélèvement annuel de 89,50€"
+                subDescription="Prélèvement annuel de 895€"
                 buttonText={getButtonText("Premium", "yearly")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"

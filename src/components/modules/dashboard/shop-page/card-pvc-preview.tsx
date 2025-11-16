@@ -264,9 +264,11 @@ const CardPVCPreview = () => {
         {/* left preview */}
         <div className="background-iphone overflow-x-auto md:min-h-0">
           <div className="sticky top-0 p-[15px]">
-            <p className="text-xs font-medium text-lavenderGray">Preview</p>
-            <div className="w-full py-5 text-center lg:w-[400px] xl:w-[430px]">
-              <div className="flex flex-row items-center gap-4 overflow-x-auto scrollbar-hide lg:flex-col">
+            <p className="mb-[15px] text-xs font-medium text-lavenderGray lg:mb-[29px]">
+              Preview
+            </p>
+            <div className="lg:mb-o mb-[85px] w-full text-center lg:w-[400px] xl:w-[430px]">
+              <div className="flex flex-col items-center justify-start gap-4 overflow-x-auto scrollbar-hide sm:flex-row md:justify-center lg:flex-col">
                 <div className="cart-glowave-gradient relative h-[230px] w-[350px] flex-shrink-0 rounded-xl flex-center">
                   <AppIcon
                     src="/assets/logo-glowave.svg"

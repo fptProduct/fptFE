@@ -1,97 +1,118 @@
-import { useState } from "react";
 import toast from "react-hot-toast";
 
-import CommonButton from "@/components/common/button";
-
-import useHandleError from "@/hooks/use-handle-error";
 import { useMembershipStore } from "@/services/membership/stores";
+import { TeamActions } from "@/services/team/actions";
+import { Lead } from "@/services/team/types";
 import { ExcelColumn, exportToExcel } from "@/utils/export-excel";
+import { formatDateTime } from "@/utils/format-date-time";
 
-// Local lead type
-type Lead = {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phoneNumber?: string;
-  address?: string;
-  meetingAddress?: string;
-  createdAt: string;
-};
-
-interface ExportDetailButtonProps {
+interface ExportLeadParams {
+  leadId: string;
   fileName?: string;
-  lead: Lead | null;
 }
 
-const ExportDetailButton = ({
-  fileName = "Prospects",
-  lead,
-}: ExportDetailButtonProps) => {
-  const [loading, setLoading] = useState(false);
-  const handleError = useHandleError();
-  const { tier } = useMembershipStore();
+interface ExportAllLeadsParams {
+  fileName?: string;
+}
 
-  const handleExport = async () => {
-    if (tier === "FREE") {
-      toast.error(
-        "Votre forfait Free ne permet pas d’exporter des fichiers. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
-      return;
-    }
-    if (!lead) {
-      toast.error("Aucune donnée à exporter!");
-      return;
-    }
+export const exportLeadToExcel = async ({
+  leadId,
+  fileName = "Prospect",
+}: ExportLeadParams): Promise<void> => {
+  const { tier } = useMembershipStore.getState();
 
-    setLoading(true);
-    try {
-      // const rows = await fetchAllLeads();
+  if (tier === "FREE") {
+    toast.error(
+      "Votre forfait Free ne permet pas d'exporter des fichiers. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+    );
+    return;
+  }
 
-      const columns: ExcelColumn[] = [
-        { header: "ID", key: "id", width: 30 },
-        { header: "Nom", key: "nom", width: 20 },
-        { header: "Prénom", key: "prenom", width: 20 },
-        { header: "Téléphone", key: "telephone", width: 20 },
-        { header: "Email", key: "email", width: 30 },
-        { header: "Adresse", key: "adresse", width: 30 },
-        { header: "Lieu de rencontre", key: "adresseRdv", width: 30 },
-        // { header: "Date de création", key: "date", width: 25 },
-      ];
+  // Fetch lead detail from API
+  const res = await TeamActions.GetLeadDetail(leadId);
+  const lead = res.payload;
 
-      await exportToExcel({
-        data: [
-          {
-            id: lead._id,
-            nom: lead.lastName,
-            prenom: lead.firstName,
-            email: lead.email,
-            adresse: lead.address,
-            adresseRdv: lead.meetingAddress,
-            telephone: lead.phoneNumber,
-          },
-        ],
-        fileName: `${fileName}.xlsx`,
-        sheetName: "Prospects",
-        columns,
-      });
-    } catch (err) {
-      handleError(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (!lead) {
+    toast.error("Aucune donnée à exporter!");
+    return;
+  }
 
-  return (
-    <CommonButton
-      variant="primary"
-      className="w-full"
-      onClick={handleExport}
-      disabled={loading}
-    >
-      <span className="text-base">Télécharger la fiche contact</span>
-    </CommonButton>
-  );
+  const columns: ExcelColumn[] = [
+    { header: "Nom", key: "lastName", width: 20 },
+    { header: "Prénom", key: "firstName", width: 20 },
+    { header: "Email", key: "email", width: 30 },
+    { header: "Téléphone", key: "phoneNumber", width: 20 },
+    { header: "Date de rencontre", key: "createdAt", width: 25 },
+    { header: "Adresse", key: "address", width: 30 },
+    { header: "Lieu de rencontre", key: "meetingAddress", width: 30 },
+    { header: "Entreprise", key: "companyName", width: 30 },
+    { header: "Adresse entreprise", key: "companyAddress", width: 30 },
+    { header: "SIRET", key: "companySiret", width: 20 },
+    { header: "Poste", key: "companyPosition", width: 30 },
+    { header: "Lien web", key: "companyWeb", width: 40 },
+    { header: "Notes", key: "adminNotes", width: 30 },
+  ];
+
+  await exportToExcel({
+    data: [
+      {
+        ...lead,
+        adminNotes: lead.adminNotes?.join("\n") || "",
+      },
+    ],
+    fileName: `${fileName}.xlsx`,
+    sheetName: "Prospects",
+    columns,
+  });
 };
 
-export default ExportDetailButton;
+export const exportAllLeadsToExcel = async ({
+  fileName = "Prospects",
+}: ExportAllLeadsParams): Promise<void> => {
+  const { tier } = useMembershipStore.getState();
+
+  if (tier === "FREE") {
+    toast.error(
+      "Votre forfait Free ne permet pas d'exporter des fichiers. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+    );
+    return;
+  }
+
+  // Fetch all leads
+  const res = await TeamActions.GetLeads();
+  const allLeads: Lead[] = res.payload.data;
+
+  if (!allLeads || allLeads.length === 0) {
+    toast.error("Aucune donnée à exporter!");
+    return;
+  }
+
+  const columns: ExcelColumn[] = [
+    { header: "Nom", key: "lastName", width: 20 },
+    { header: "Prénom", key: "firstName", width: 20 },
+    { header: "Email", key: "email", width: 30 },
+    { header: "Téléphone", key: "phoneNumber", width: 20 },
+    { header: "Date de rencontre", key: "createdAt", width: 25 },
+    { header: "Adresse", key: "address", width: 30 },
+    { header: "Lieu de rencontre", key: "meetingAddress", width: 30 },
+    { header: "Entreprise", key: "companyName", width: 30 },
+    { header: "Adresse entreprise", key: "companyAddress", width: 30 },
+    { header: "SIRET", key: "companySiret", width: 20 },
+    { header: "Poste", key: "companyPosition", width: 30 },
+    { header: "Lien web", key: "companyWeb", width: 40 },
+    { header: "Notes", key: "adminNotes", width: 30 },
+  ];
+
+  const excelData = allLeads.map((lead) => ({
+    ...lead,
+    createdAt: formatDateTime(lead.createdAt),
+    adminNotes: lead.adminNotes?.join("\n") || "",
+  }));
+
+  await exportToExcel({
+    data: excelData,
+    fileName: `${fileName}.xlsx`,
+    sheetName: "Prospects",
+    columns,
+  });
+};
