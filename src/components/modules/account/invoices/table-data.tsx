@@ -1,4 +1,5 @@
 import AppIcon from "@/components/app/app-icon";
+import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 import {
   Table,
@@ -39,6 +40,7 @@ interface TableDataProps {
   totalItems: number;
   data: Item[];
   setSearchParams: (params: { [key: string]: string }) => void;
+  isLoading: boolean;
 }
 
 const TableData = ({
@@ -47,6 +49,7 @@ const TableData = ({
   totalItems,
   data,
   setSearchParams,
+  isLoading,
 }: TableDataProps) => {
   const { generatePDF } = useGeneratePDF();
 
@@ -105,30 +108,65 @@ const TableData = ({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((row, index) => (
-            <TableRow key={index} className="input-border border sm:border-l-0">
-              {columns.map((col) => {
-                if (col.key === "status") {
-                  const { color, text } = checkTransactionStatus(
-                    row.status as TransactionStatus,
-                  );
-                  return (
-                    <TableCell
-                      key={col.key}
-                      className="input-border border-y p-3 text-sm font-medium"
-                    >
-                      <div className={cn("flex items-center gap-[6px]", color)}>
+          {isLoading ? (
+            <TableRow>
+              <TableCell
+                colSpan={5}
+                className="input-border border-y p-6 text-center"
+              >
+                <Loading
+                  className="py-1"
+                  classNameContent="size-8 border-[4px]"
+                />
+              </TableCell>
+            </TableRow>
+          ) : (
+            data.map((row, index) => (
+              <TableRow
+                key={index}
+                className="input-border border sm:border-l-0"
+              >
+                {columns.map((col) => {
+                  if (col.key === "status") {
+                    const { color, text } = checkTransactionStatus(
+                      row.status as TransactionStatus,
+                    );
+                    return (
+                      <TableCell
+                        key={col.key}
+                        className="input-border border-y p-3 text-sm font-medium"
+                      >
                         <div
-                          className="size-[6px] rounded-full"
-                          style={{ backgroundColor: "currentcolor" }}
-                        ></div>
-                        <p className="text-sm font-medium text-white">{text}</p>
-                      </div>
-                    </TableCell>
-                  );
-                }
+                          className={cn("flex items-center gap-[6px]", color)}
+                        >
+                          <div
+                            className="size-[6px] rounded-full"
+                            style={{ backgroundColor: "currentcolor" }}
+                          ></div>
+                          <p className="text-sm font-medium text-white">
+                            {text}
+                          </p>
+                        </div>
+                      </TableCell>
+                    );
+                  }
 
-                if (col.key === "amount") {
+                  if (col.key === "amount") {
+                    return (
+                      <TableCell
+                        key={col.key}
+                        className="input-border border-y p-3"
+                      >
+                        <p
+                          className={cn(
+                            "min-w-[150px] text-sm font-medium break-word-table",
+                          )}
+                        >
+                          {row[col.key].toLocaleString("fr-FR")} €
+                        </p>
+                      </TableCell>
+                    );
+                  }
                   return (
                     <TableCell
                       key={col.key}
@@ -139,37 +177,23 @@ const TableData = ({
                           "min-w-[150px] text-sm font-medium break-word-table",
                         )}
                       >
-                        {row[col.key].toLocaleString("fr-FR")} €
+                        {row[col.key]}
                       </p>
                     </TableCell>
                   );
-                }
-                return (
-                  <TableCell
-                    key={col.key}
-                    className="input-border border-y p-3"
-                  >
-                    <p
-                      className={cn(
-                        "min-w-[150px] text-sm font-medium break-word-table",
-                      )}
-                    >
-                      {row[col.key]}
-                    </p>
-                  </TableCell>
-                );
-              })}
-              <TableCell>
-                <button onClick={() => handleDownloadPDF(row)}>
-                  <AppIcon
-                    src="/assets/sheet-icon.svg#id"
-                    width={20}
-                    height={20}
-                  />
-                </button>
-              </TableCell>
-            </TableRow>
-          ))}
+                })}
+                <TableCell>
+                  <button onClick={() => handleDownloadPDF(row)}>
+                    <AppIcon
+                      src="/assets/sheet-icon.svg#id"
+                      width={20}
+                      height={20}
+                    />
+                  </button>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
 
