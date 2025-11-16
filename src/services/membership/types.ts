@@ -14,11 +14,18 @@ export type MembershipResponse = {
   };
 };
 
+export const PRICE_IDS = {
+  BASIC_MONTHLY: import.meta.env.VITE_BASIC_MONTHLY as string,
+  PREMIUM_MONTHLY: import.meta.env.VITE_PREMIUM_MONTHLY as string,
+  BASIC_YEARLY: import.meta.env.VITE_BASIC_YEARLY as string,
+  PREMIUM_YEARLY: import.meta.env.VITE_PREMIUM_YEARLY as string,
+} as const;
+
 export type PriceId =
-  | "price_1SDHDzBqUyG9ERI1WUXLJGjq" // Glowave Basic Monthly
-  | "price_1SDHEdBqUyG9ERI1GheObSUh" // Glowave Premium Monthly
-  | "price_1SDH2ABqUyG9ERI1sq01lrLT" // Glowave Basic Yearly
-  | "price_1SDHAaBqUyG9ERI1m32ES89g"; // Glowave Premium Yearly
+  | typeof PRICE_IDS.BASIC_MONTHLY
+  | typeof PRICE_IDS.PREMIUM_MONTHLY
+  | typeof PRICE_IDS.BASIC_YEARLY
+  | typeof PRICE_IDS.PREMIUM_YEARLY;
 
 export type PlanType = "basic" | "premium";
 export type BillingType = "monthly" | "yearly";

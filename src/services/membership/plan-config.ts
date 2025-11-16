@@ -5,31 +5,31 @@ export const PLAN_CONFIGS: Record<string, PlanConfig> = {
   "basic-monthly": {
     planType: "basic",
     billingType: "monthly",
-    priceId: "price_1SDHDzBqUyG9ERI1WUXLJGjq",
-    price: 4.95,
-    displayPrice: "4,95",
+    priceId: import.meta.env.VITE_BASIC_MONTHLY as string,
+    price: 49.5,
+    displayPrice: "49,50",
   },
   "premium-monthly": {
     planType: "premium",
     billingType: "monthly",
-    priceId: "price_1SDHEdBqUyG9ERI1GheObSUh",
-    price: 8.95,
-    displayPrice: "8,95",
+    priceId: import.meta.env.VITE_PREMIUM_MONTHLY as string,
+    price: 89.5,
+    displayPrice: "89,50",
   },
   // Yearly plans
   "basic-yearly": {
     planType: "basic",
     billingType: "yearly",
-    priceId: "price_1SDH2ABqUyG9ERI1sq01lrLT",
-    price: 4.13,
-    displayPrice: "4,13",
+    priceId: import.meta.env.VITE_BASIC_YEARLY as string,
+    price: 41.25,
+    displayPrice: "41,25",
   },
   "premium-yearly": {
     planType: "premium",
     billingType: "yearly",
-    priceId: "price_1SDHAaBqUyG9ERI1m32ES89g",
-    price: 7.46,
-    displayPrice: "7,46",
+    priceId: import.meta.env.VITE_PREMIUM_YEARLY as string,
+    price: 74.58,
+    displayPrice: "74,58",
   },
 };
 

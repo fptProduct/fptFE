@@ -6,6 +6,7 @@ import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
+import CommonButton from "@/components/common/button";
 // import CommonButton from "@/components/common/button";
 import ColGroup from "@/components/common/col-group";
 import DeleteCard from "@/components/common/delete-card";
@@ -34,7 +35,8 @@ import SelectAttached, {
   SelectAttachedType,
 } from "../_components/select-attached";
 
-import ProspectsExportButton from "./prospects-export-button";
+// import ProspectsExportButton from "./prospects-export-button";
+import { exportAllLeadsToExcel } from "./export-detail-button";
 import TableData from "./table-data";
 
 export interface Item {
@@ -90,6 +92,7 @@ const ProspectsPage = () => {
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [isAttachedLoaded, setIsAttachedLoaded] = useState(false);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
 
   const isAdminMode = useCheckAdmin();
 
@@ -211,6 +214,19 @@ const ProspectsPage = () => {
     }
   };
 
+  const handleExport = async () => {
+    setIsLoadingExport(true);
+    try {
+      await exportAllLeadsToExcel({
+        fileName: "Prospects",
+      });
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setIsLoadingExport(false);
+    }
+  };
+
   useEffect(() => {
     const fetchAttached = async () => {
       const dataRequest: GetGlowaveRequest = {
@@ -260,7 +276,12 @@ const ProspectsPage = () => {
             <p className="mt-[1px] text-xs font-medium">?</p>
           </div>
 
-          <ProspectsExportButton />
+          {/* <ProspectsExportButton />  */}
+
+          <CommonButton onClick={handleExport} disabled={isLoadingExport}>
+            <AppIcon src="/assets/share-icon.svg#id" width={18} height={18} />
+            <span>Export</span>
+          </CommonButton>
         </div>
       </NavBar>
 

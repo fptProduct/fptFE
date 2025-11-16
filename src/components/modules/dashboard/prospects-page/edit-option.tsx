@@ -2,18 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { motion, Variants } from "framer-motion";
 
-// import CommonButton from "@/components/common/button";
+import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
-// import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { TeamActions } from "@/services/team/actions";
 import { Lead } from "@/services/team/types";
 
 import ComplementaryGroup from "./complementary-group";
-import ExportDetailButton from "./export-detail-button";
+import { exportLeadToExcel } from "./export-detail-button";
 import NoteGroup from "./note-group";
 import ProspectGroup from "./prospect-group";
 
@@ -47,22 +46,9 @@ const EditOption = ({
   const handleError = useHandleError();
 
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
-  // const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const editRef = useRef<HTMLDivElement>(null);
   const [lead, setLead] = useState<Lead | null>(null);
-
-  // useLockScroll(isOpenDeleteCard);
-
-  // const handleDownload = async () => {
-  //   try {
-  //     setIsLoading(true);
-  //     await new Promise((resolve) => setTimeout(resolve, 1000));
-  //   } catch (error) {
-  //     console.log(error);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const handleDeleteEdit = async () => {
     try {
@@ -76,6 +62,17 @@ const EditOption = ({
   };
   const handleCloseDeleteCard = () => {
     setIsOpenDeleteCard(false);
+  };
+
+  const handleExport = async () => {
+    setIsLoadingExport(true);
+    try {
+      await exportLeadToExcel({ leadId: id, fileName: "Prospect" });
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setIsLoadingExport(false);
+    }
   };
 
   useEffect(() => {
@@ -142,8 +139,14 @@ const EditOption = ({
         </div>
 
         <div className="mt-3 pt-[18px]">
-          <ExportDetailButton lead={lead} />
-
+          <CommonButton
+            variant="primary"
+            className="w-full"
+            onClick={handleExport}
+            disabled={isLoadingExport}
+          >
+            <span className="text-base">Télécharger la fiche contact</span>
+          </CommonButton>
           <p
             className="mt-[10px] cursor-pointer text-center text-base text-lavenderGray underline transition duration-300 hover:text-blueViolet"
             onClick={() => setIsOpenDeleteCard(true)}
