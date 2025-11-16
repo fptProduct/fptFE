@@ -10,7 +10,10 @@ import {
   NOTIFICATION_STATUS,
   NotificationStatus,
 } from "@/services/notification/types";
-import { NotificationAdminItem } from "@/services/notification-admin/types";
+import {
+  NotificationAdminItem,
+  ReceiveType,
+} from "@/services/notification-admin/types";
 import { formatDateTime } from "@/utils/format-date-time";
 
 import TabSuperAdmin from "./tab-super-admin";
@@ -22,6 +25,7 @@ interface CardSuperAdminItemProps {
   card?: NotificationAdminItem;
   type: NotificationStatus;
   tab?: string;
+  receiveTypes: ReceiveType[];
 }
 
 const cardTypeConfig = {
@@ -51,7 +55,12 @@ const cardTypeConfig = {
   },
 };
 
-const CardSuperAdminItem = ({ card, type, tab }: CardSuperAdminItemProps) => {
+const CardSuperAdminItem = ({
+  card,
+  type,
+  tab,
+  receiveTypes,
+}: CardSuperAdminItemProps) => {
   const config = cardTypeConfig[type];
   const navigate = useNavigate();
 
@@ -98,8 +107,9 @@ const CardSuperAdminItem = ({ card, type, tab }: CardSuperAdminItemProps) => {
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <TabSuperAdmin type="client" />
-        <TabSuperAdmin type="dealer" />
+        {receiveTypes.map((type) => (
+          <TabSuperAdmin key={type} type={type} />
+        ))}
         {/* <TabSuperAdmin type="popup" /> */}
         <TabUser quantity={0} />
       </div>
