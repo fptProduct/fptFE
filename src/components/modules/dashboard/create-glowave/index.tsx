@@ -746,11 +746,7 @@ const CreateGlowave = () => {
         );
         toast.success("Glowave mis à jour avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        if (res.payload.isPublished) {
-          setShowConfirmPopup(true);
-        } else {
-          navigate(`${RouteNames.MesGloWave}?tab=glowave`);
-        }
+        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } catch (error: any) {
         handleError(error);
       } finally {
