@@ -41,6 +41,8 @@ interface TableDataProps {
   data: Item[];
   setSearchParams: (params: { [key: string]: string }) => void;
   isLoading: boolean;
+  orderBy: "asc" | "desc";
+  setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
 }
 
 const TableData = ({
@@ -50,6 +52,8 @@ const TableData = ({
   data,
   setSearchParams,
   isLoading,
+  orderBy,
+  setOrderBy,
 }: TableDataProps) => {
   const { generatePDF } = useGeneratePDF();
 
@@ -78,6 +82,14 @@ const TableData = ({
     });
   };
 
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
+  };
+
   return (
     <div className="text-white">
       <Table
@@ -94,16 +106,47 @@ const TableData = ({
         <TableHeader>
           <TableRow className="border hover:bg-transparent sm:border-x-0">
             {/* column others */}
-            {columns.map((col) => (
-              <TableHead
-                key={col.key}
-                className={cn(
-                  "input-border border-y p-3 text-sm text-lavenderGray",
-                )}
-              >
-                {col.label}
-              </TableHead>
-            ))}
+            {columns.map((col) => {
+              if (col.key === "date") {
+                return (
+                  <TableHead
+                    key={col.key}
+                    className={cn(
+                      "input-border border-y p-3 text-sm text-lavenderGray",
+                    )}
+                  >
+                    <div className="flex w-[35%] items-center justify-between">
+                      <span>{col.label}</span>
+                      <div
+                        className="flex cursor-pointer flex-col"
+                        onClick={onSort}
+                      >
+                        <AppIcon
+                          src="/assets/sort-up-icon.svg#id"
+                          width={8}
+                          height={8}
+                        />
+                        <AppIcon
+                          src="/assets/sort-down-icon.svg#id"
+                          width={8}
+                          height={8}
+                        />
+                      </div>
+                    </div>
+                  </TableHead>
+                );
+              }
+              return (
+                <TableHead
+                  key={col.key}
+                  className={cn(
+                    "input-border border-y p-3 text-sm text-lavenderGray",
+                  )}
+                >
+                  {col.label}
+                </TableHead>
+              );
+            })}
             <TableHead className="input-border border-y p-3"></TableHead>
           </TableRow>
         </TableHeader>

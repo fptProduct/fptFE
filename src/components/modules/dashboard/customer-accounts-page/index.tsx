@@ -70,6 +70,7 @@ const CustomerAccountsPage = () => {
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -127,6 +128,8 @@ const CustomerAccountsPage = () => {
           endAt: selectedDateRange.to
             ? toYearMonthDay(selectedDateRange.to)
             : undefined,
+          sortBy: "createdAt",
+          orderBy: orderBy,
         });
         const data = res.payload.data.map((client: Clients) => ({
           id: client._id,
@@ -149,7 +152,7 @@ const CustomerAccountsPage = () => {
         setIsLoading(false);
       }
     },
-    [debouncedSearch, selectedDateRange.from, selectedDateRange.to],
+    [debouncedSearch, selectedDateRange.from, selectedDateRange.to, orderBy],
   );
 
   const handleDeleteUser = async () => {
@@ -186,7 +189,13 @@ const CustomerAccountsPage = () => {
 
   useEffect(() => {
     fetchGetClients(currentPage);
-  }, [currentPage, debouncedSearch, selectedDateRange, fetchGetClients]);
+  }, [
+    currentPage,
+    debouncedSearch,
+    selectedDateRange,
+    fetchGetClients,
+    orderBy,
+  ]);
 
   return (
     <div className="bg-black">
@@ -314,6 +323,8 @@ const CustomerAccountsPage = () => {
           isAllSelected={isAllSelected}
           fetchGetLeads={fetchGetClients}
           isLoading={isLoading}
+          orderBy={orderBy}
+          setOrderBy={setOrderBy}
         />
       </div>
 

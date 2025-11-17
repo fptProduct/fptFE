@@ -45,6 +45,8 @@ interface TableDataProps {
   data: Item[];
   setSearchParams: (params: { [key: string]: string }) => void;
   isLoading: boolean;
+  orderBy: "asc" | "desc";
+  setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
 }
 
 const TableData = ({
@@ -54,6 +56,8 @@ const TableData = ({
   data,
   setSearchParams,
   isLoading,
+  orderBy,
+  setOrderBy,
 }: TableDataProps) => {
   const { generatePDF } = useGeneratePDF();
   const pageCount = Math.ceil(totalItems / pageSize);
@@ -79,6 +83,14 @@ const TableData = ({
       invoiceDate: formatDateForPDF(row.date),
       dueDate: formatDateForPDF(row.date),
     });
+  };
+
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
   };
 
   return (
@@ -111,7 +123,10 @@ const TableData = ({
                   >
                     <div className="flex items-center justify-between">
                       <span>{col.label}</span>
-                      <div className="flex flex-col">
+                      <div
+                        className="flex cursor-pointer flex-col"
+                        onClick={onSort}
+                      >
                         <AppIcon
                           src="/assets/sort-up-icon.svg#id"
                           width={8}

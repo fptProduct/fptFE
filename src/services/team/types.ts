@@ -140,6 +140,8 @@ export type GetLeadsRequest = {
   startAt?: string;
   endAt?: string;
   glowaves?: string;
+  sortBy: string;
+  orderBy: "asc" | "desc";
 };
 
 export type GetLeadsResponse = {

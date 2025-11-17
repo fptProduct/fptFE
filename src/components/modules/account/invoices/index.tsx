@@ -61,6 +61,7 @@ const InvoicesPage = () => {
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const isAdminMode = useCheckAdmin();
 
@@ -95,6 +96,8 @@ const InvoicesPage = () => {
           ? toYearMonthDay(selectedDateRange.to)
           : undefined,
         type: "SUBSCRIPTION",
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
@@ -133,7 +136,7 @@ const InvoicesPage = () => {
 
   useEffect(() => {
     fetchTransactionList(currentPage);
-  }, [currentPage, debouncedSearch, selectedDateRange]);
+  }, [currentPage, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
     <div className="bg-black">
@@ -260,6 +263,8 @@ const InvoicesPage = () => {
             data={data}
             setSearchParams={setSearchParams}
             isLoading={isLoading}
+            orderBy={orderBy}
+            setOrderBy={setOrderBy}
           />
         </div>
       </main>

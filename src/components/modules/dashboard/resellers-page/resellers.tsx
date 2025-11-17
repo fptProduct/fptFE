@@ -76,6 +76,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -132,6 +133,8 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
         endAt: selectedDateRange.to
           ? toYearMonthDay(selectedDateRange.to)
           : undefined,
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
@@ -194,7 +197,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
 
   useEffect(() => {
     fetchGetSaleAccount(currentPage);
-  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
+  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
     <div className="bg-black">
@@ -317,6 +320,8 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
           isLoading={isLoading}
+          orderBy={orderBy}
+          setOrderBy={setOrderBy}
         />
       </div>
 
