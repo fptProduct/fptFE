@@ -204,10 +204,13 @@ const NotificationPushUser = () => {
           value: item._id,
         }));
         setAttached(dataAttached);
-        if (selectedGlowaveId) {
-          setSelectedAttached([selectedGlowaveId]);
-        } else {
-          setSelectedAttached(dataAttached.map((item) => item.value));
+
+        if (!notificationId && !notificationTemplateId) {
+          if (selectedGlowaveId) {
+            setSelectedAttached([selectedGlowaveId]);
+          } else {
+            setSelectedAttached(dataAttached.map((item) => item.value));
+          }
         }
       } catch (error) {
         handleError(error);
