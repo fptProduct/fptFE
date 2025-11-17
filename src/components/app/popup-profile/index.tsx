@@ -18,6 +18,7 @@ import {
   countryValidate,
   postalCodeValidate,
 } from "@/services/app/validate";
+import { MembershipActions } from "@/services/membership/actions";
 import { UserActions } from "@/services/user/actions";
 import { IUserUpdate } from "@/services/user/types";
 import { optionalEmpty } from "@/utils/optional-empty-validation";
@@ -78,8 +79,11 @@ const PopupProfile = ({
       toast.success("Profil mis à jour avec succès");
       AppActions.removeLSReferralCode();
 
-      const res = await UserActions.GetMe();
-      UserActions.setState({ user: res.payload });
+      const [userRes] = await Promise.all([
+        UserActions.GetMe(),
+        MembershipActions.GetMembership(),
+      ]);
+      UserActions.setState({ user: userRes.payload });
 
       onClose();
       onComplete();
