@@ -80,14 +80,14 @@ const PopupProfile = ({
       toast.success("Profil mis à jour avec succès");
       AppActions.removeLSReferralCode();
 
-      const [userRes] = await Promise.all([
-        UserActions.GetMe(),
-        fetchMembership(),
-      ]);
+      const userRes = await UserActions.GetMe();
+
       UserActions.setState({ user: userRes.payload });
 
       onClose();
       onComplete();
+
+      fetchMembership();
     } catch (error: any) {
       handleError(form as any, error);
     }
