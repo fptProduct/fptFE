@@ -152,7 +152,6 @@ const MarketingNotification = ({
             card={card}
             type={NOTIFICATION_STATUS.SCHEDULED}
             tab={activeTab}
-            receiveTypes={card.receiveTypes}
           />
         ))}
         {NotificationsScheduled.totalPages > 0 && (
@@ -181,7 +180,6 @@ const MarketingNotification = ({
             card={card}
             type={NOTIFICATION_STATUS.DRAFT}
             tab={activeTab}
-            receiveTypes={card.receiveTypes}
           />
         ))}
         {NotificationsDraft.totalPages > 0 && (
@@ -209,7 +207,6 @@ const MarketingNotification = ({
             key={card._id}
             card={card}
             type={NOTIFICATION_STATUS.SENT}
-            receiveTypes={card.receiveTypes}
           />
         ))}
         {NotificationsSent.totalPages > 0 && (
