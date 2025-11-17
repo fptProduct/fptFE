@@ -167,5 +167,6 @@
   "MEMBERSHIP_PRICING_NOT_FOUND": "Tarification de l'abonnement non trouvée",
   "CANNOT_DUPLICATE_GLOWAVES": "Vous n’avez pas la permission de dupliquer certains Glowaves",
   "CANNOT_DELETE_GLOWAVE": "Vous n’avez pas la permission de supprimer certains Glowaves",
-  "USER_NOT_FOUND": "Utilisateur non trouvé"
+  "USER_NOT_FOUND": "Utilisateur non trouvé",
+  "CANNOT_UPDATE_GLOWAVE": "Vous n'avez pas la permission de mettre à jour ce Glowave"
 }
