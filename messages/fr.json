@@ -161,5 +161,7 @@
   "TIER_CONFIG_NOT_ALLOWED": "Votre forfait FREE ne permet pas de personnaliser l’icône de l’application. Veuillez passer à un forfait supérieur",
   "MEMBERSHIP_ALREADY_EXISTS": "Vous avez déjà un abonnement",
   "TIER_GLOWAVE_PUBLISHED_LIMIT_EXCEEDED": "Votre forfait FREE ne permet pas de publier plus de 1 Glowave. Veuillez passer à un forfait supérieur",
-  "GLOWAVE_NOT_FOUND": "Glowave non trouvé"
+  "GLOWAVE_NOT_FOUND": "Glowave non trouvé",
+  "NOT_PERMISSION_TO_CREATE_NOTIFICATION": "Vous n'avez pas la permission de créer une notification",
+  "NOT_PERMISSION_TO_DELETE_NOTIFICATION": "Vous n'avez pas la permission de supprimer cette notification"
 }

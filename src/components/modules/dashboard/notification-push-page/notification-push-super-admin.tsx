@@ -114,8 +114,7 @@ const NotificationPushSuperAdmin = () => {
         sendAt: isDate ? scheduledDate : null,
         content: isEditorActive ? data.content : null,
         sendType: sendTypeValue,
-        receiveTypes:
-          selectSentToValue.length > 0 ? selectSentToValue : undefined,
+        receiveTypes: selectSentToValue.length > 0 ? selectSentToValue : [],
       };
 
       if (notificationId) {
