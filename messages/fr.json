@@ -162,6 +162,8 @@
   "MEMBERSHIP_ALREADY_EXISTS": "Vous avez déjà un abonnement",
   "TIER_GLOWAVE_PUBLISHED_LIMIT_EXCEEDED": "Votre forfait FREE ne permet pas de publier plus de 1 Glowave. Veuillez passer à un forfait supérieur",
   "GLOWAVE_NOT_FOUND": "Glowave non trouvé",
+  "NOT_PERMISSION_TO_CREATE_NOTIFICATION": "Vous n'avez pas la permission de créer une notification",
+  "NOT_PERMISSION_TO_DELETE_NOTIFICATION": "Vous n'avez pas la permission de supprimer cette notification",
   "MEMBERSHIP_PRICING_NOT_FOUND": "Tarification de l'abonnement non trouvée",
   "CANNOT_DUPLICATE_GLOWAVES": "Vous n’avez pas la permission de dupliquer certains Glowaves",
   "CANNOT_DELETE_GLOWAVE": "Vous n’avez pas la permission de supprimer certains Glowaves"
