@@ -35,6 +35,13 @@ const DashboardClient = () => {
       data: [],
     });
 
+  const [prospectsStatistics, setProspectsStatistics] = useState<Statistics>({
+    total: 0,
+    percentageChange: 0,
+    trend: "NONE",
+    data: [],
+  });
+
   const [downloadStatistics, setDownloadStatistics] = useState<Statistics>({
     total: 0,
     percentageChange: 0,
@@ -107,6 +114,20 @@ const DashboardClient = () => {
       }
     };
 
+    const fetchProspectsStatistics = async () => {
+      const dataRequest: GetStatisticsRequest = {
+        type: "EXCHANGE",
+        startAt,
+        endAt,
+      };
+      try {
+        const res = await DashboardActions.GetStatistics(dataRequest);
+        setProspectsStatistics(res.payload);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     const fetchDownloadStatistics = async () => {
       const dataRequest: GetStatisticsRequest = {
         type: "DOWNLOAD",
@@ -155,6 +176,7 @@ const DashboardClient = () => {
       fetchFollowerStatistics();
       fetchNotificationStatistics();
       fetchWaterSavingStatistics();
+      fetchProspectsStatistics();
     }
   }, [tier]);
 
@@ -195,10 +217,10 @@ const DashboardClient = () => {
           <ChartKpi
             title="Nombre de prospects"
             subtitle="Total de prospects"
-            value={"0"}
-            change={0}
-            color="default"
-            chartData={[]}
+            value={prospectsStatistics.total.toLocaleString("fr-FR")}
+            change={prospectsStatistics.percentageChange}
+            color={getTrendColor(prospectsStatistics.trend)}
+            chartData={prospectsStatistics.data}
             index={2}
           />
         </div>
