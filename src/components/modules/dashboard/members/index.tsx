@@ -115,7 +115,7 @@ const Members = () => {
     if (tier === "FREE" || tier === null) return;
     fetchMembers(paginationState.searchQuery, paginationState.currentPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginationState.currentPage, paginationState.searchQuery]);
+  }, [paginationState.currentPage, paginationState.searchQuery, tier]);
 
   // debounce search
   const debouncedSearch = useMemo(
