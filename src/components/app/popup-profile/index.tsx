@@ -18,7 +18,7 @@ import {
   countryValidate,
   postalCodeValidate,
 } from "@/services/app/validate";
-import { MembershipActions } from "@/services/membership/actions";
+import { useMembershipStore } from "@/services/membership/stores";
 import { UserActions } from "@/services/user/actions";
 import { IUserUpdate } from "@/services/user/types";
 import { optionalEmpty } from "@/utils/optional-empty-validation";
@@ -47,6 +47,7 @@ const PopupProfile = ({
   basicProfile,
 }: PopupProfileProps) => {
   const handleError = useHandleFormError();
+  const { fetchMembership } = useMembershipStore();
 
   const {
     handleSubmit,
@@ -81,7 +82,7 @@ const PopupProfile = ({
 
       const [userRes] = await Promise.all([
         UserActions.GetMe(),
-        MembershipActions.GetMembership(),
+        fetchMembership(),
       ]);
       UserActions.setState({ user: userRes.payload });
 
