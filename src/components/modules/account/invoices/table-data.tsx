@@ -64,7 +64,7 @@ const TableData = ({
     const items: InvoiceItem[] = [
       {
         amount: row.amount,
-        description: row.invoices,
+        description: row.invoices.replace("・", "-"),
         qty: 1,
         rate: 0,
       },
