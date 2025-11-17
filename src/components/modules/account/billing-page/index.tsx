@@ -40,6 +40,8 @@ const BillingPage = () => {
     user?.isInMembershipTeam && !user?.isMembership,
   );
 
+  const isDisabled = user?.role !== "OWNER";
+
   // Fetch membership data on component mount
   useEffect(() => {
     fetchMembership();
@@ -99,22 +101,25 @@ const BillingPage = () => {
         </div>
 
         <div className="mt-[30px] flex gap-[6px]">
-          {tabs.map((tab) => (
-            <ButtonActive
-              key={tab.id}
-              title={tab.label}
-              isActive={activeTab === tab.id}
-              className={
-                tab.id === "subscription" && isSubscriptionDisabled
-                  ? "cursor-not-allowed opacity-50"
-                  : undefined
-              }
-              onChangeTab={() => {
-                if (tab.id === "subscription" && isSubscriptionDisabled) return;
-                handleChangeTab(tab.id);
-              }}
-            />
-          ))}
+          {tabs.map((tab) => {
+            const isTabDisabled =
+              tab.id === "subscription" &&
+              (isSubscriptionDisabled || isDisabled);
+            return (
+              <ButtonActive
+                key={tab.id}
+                title={tab.label}
+                isActive={activeTab === tab.id}
+                className={
+                  isTabDisabled ? "cursor-not-allowed opacity-50" : undefined
+                }
+                onChangeTab={() => {
+                  if (isTabDisabled) return;
+                  handleChangeTab(tab.id);
+                }}
+              />
+            );
+          })}
         </div>
       </div>
       <div className="mx-auto mt-[30px] max-w-[1100px] p-0 md:px-6">

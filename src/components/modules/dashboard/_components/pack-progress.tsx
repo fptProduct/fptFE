@@ -14,7 +14,12 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
   const navigate = useNavigate();
   const { user } = useUserStores();
 
-  const isDisabled = Boolean(user?.isInMembershipTeam && !user?.isMembership);
+  const isSubscriptionDisabled = Boolean(
+    user?.isInMembershipTeam && !user?.isMembership,
+  );
+
+  const isDisabled = user?.role !== "OWNER";
+  const isButtonDisabled = isSubscriptionDisabled || isDisabled;
 
   return (
     <div
@@ -45,10 +50,10 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
       <button
         className={cn(
           "button-sidebar card-border-4 w-full gap-[2px] rounded-xl px-[30px] py-[6px] text-xs font-medium text-lavenderGray transition-all duration-200 flex-center hover:scale-[1.01] hover:bg-lavenderGray/10 hover:shadow-md",
-          isDisabled ? "cursor-not-allowed opacity-50" : "",
+          isButtonDisabled ? "cursor-not-allowed opacity-50" : "",
         )}
         onClick={() => navigate(`${RouteNames.Billing}?tab=subscription`)}
-        disabled={isDisabled}
+        disabled={isButtonDisabled}
       >
         <img src="/assets/arrow-circle-up.svg" alt="" />
         Upgrade
