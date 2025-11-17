@@ -14,7 +14,7 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
   const navigate = useNavigate();
   const { user } = useUserStores();
 
-  const isDisabled = Boolean(user?.isInMembershipTeam);
+  const isDisabled = Boolean(user?.isInMembershipTeam && !user?.isMembership);
 
   return (
     <div
