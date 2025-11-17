@@ -56,6 +56,8 @@ interface TransactionTableDataProps {
   // handleSelectAll: (checked: boolean) => void;
   // fetchSaleCommission: () => void;
   isLoading: boolean;
+  orderBy: "asc" | "desc";
+  setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
 }
 
 const TransactionTableData = ({
@@ -69,12 +71,22 @@ const TransactionTableData = ({
   // isAllSelected,
   // handleSelectAll,
   isLoading,
+  orderBy,
+  setOrderBy,
 }: TransactionTableDataProps) => {
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
     setSearchParams({ page: validPage.toString() });
+  };
+
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
   };
 
   return (
@@ -108,7 +120,7 @@ const TransactionTableData = ({
             <TableHead className="input-border border-y p-3 align-bottom text-sm font-medium text-lavenderGray">
               <div className="flex items-center justify-between">
                 <span>{dateColumn.label}</span>
-                <div className="flex flex-col">
+                <div className="flex cursor-pointer flex-col" onClick={onSort}>
                   <AppIcon
                     src="/assets/sort-up-icon.svg#id"
                     width={8}

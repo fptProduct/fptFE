@@ -60,6 +60,7 @@ const Commission = () => {
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -118,6 +119,8 @@ const Commission = () => {
           : undefined,
         type: "COMMISSION",
         accountType: "R",
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
@@ -160,7 +163,7 @@ const Commission = () => {
 
   useEffect(() => {
     fetchSaleCommission(currentPage);
-  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
+  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
     <div className="bg-black pb-[0.5px] md:pb-0">
@@ -269,6 +272,8 @@ const Commission = () => {
           // isAllSelected={isAllSelected}
           // fetchSaleCommission={fetchSaleCommission}
           isLoading={isLoading}
+          orderBy={orderBy}
+          setOrderBy={setOrderBy}
         />
       </div>
     </div>

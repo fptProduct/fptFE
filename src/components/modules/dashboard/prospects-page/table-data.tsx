@@ -43,6 +43,7 @@ interface TableDataProps {
   handleSelectAll: (checked: boolean) => void;
   fetchGetLeads: () => void;
   isLoading: boolean;
+  onSort: () => void;
 }
 
 const TableData = ({
@@ -57,6 +58,7 @@ const TableData = ({
   handleSelectAll,
   fetchGetLeads,
   isLoading,
+  onSort,
 }: TableDataProps) => {
   const [openEditOptions, setOpenEditOptions] = useState<string | null>(null);
 
@@ -106,7 +108,7 @@ const TableData = ({
             <TableHead className="input-border border-y p-3 text-sm font-medium text-lavenderGray">
               <div className="flex items-center justify-between">
                 <span>{dateColumn.label}</span>
-                <div className="flex flex-col">
+                <div className="flex cursor-pointer flex-col" onClick={onSort}>
                   <AppIcon
                     src="/assets/sort-up-icon.svg#id"
                     width={8}

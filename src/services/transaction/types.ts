@@ -155,6 +155,8 @@ export type TransactionListRequest = {
   commissionType?: CommissionType;
   status?: TransactionStatus;
   accountType?: "R";
+  sortBy?: string;
+  orderBy?: "asc" | "desc";
 };
 
 export type TransactionListResponse = {

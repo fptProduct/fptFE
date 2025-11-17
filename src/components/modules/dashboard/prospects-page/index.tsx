@@ -93,6 +93,7 @@ const ProspectsPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isAttachedLoaded, setIsAttachedLoaded] = useState(false);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const isAdminMode = useCheckAdmin();
 
@@ -150,6 +151,14 @@ const ProspectsPage = () => {
     }
   };
 
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
+  };
+
   const fetchGetLeads = async (currentPage: number = 1) => {
     try {
       setIsLoading(true);
@@ -164,6 +173,8 @@ const ProspectsPage = () => {
           ? toYearMonthDay(selectedDateRange.to)
           : undefined,
         glowaves: selectedAttached.join(","),
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
@@ -265,6 +276,7 @@ const ProspectsPage = () => {
     selectedDateRange,
     selectedAttached,
     isAttachedLoaded,
+    orderBy,
   ]);
 
   return (
@@ -467,7 +479,10 @@ const ProspectsPage = () => {
               <TableHead className="input-border border-y p-3 text-sm text-lavenderGray">
                 <div className="flex items-center justify-between">
                   <span>{dateColumn.label}</span>
-                  <div className="flex flex-col">
+                  <div
+                    className="flex cursor-pointer flex-col"
+                    onClick={onSort}
+                  >
                     <AppIcon
                       src="/assets/sort-up-icon.svg#id"
                       width={8}
@@ -503,6 +518,7 @@ const ProspectsPage = () => {
           isAllSelected={isAllSelected}
           fetchGetLeads={fetchGetLeads}
           isLoading={isLoading}
+          onSort={onSort}
         />
       </div>
 

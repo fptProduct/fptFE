@@ -17,6 +17,8 @@ export type GetClientsRequest = {
   q?: string;
   startAt?: string;
   endAt?: string;
+  sortBy: string;
+  orderBy: "asc" | "desc";
 };
 
 export type GetClientsResponse = {

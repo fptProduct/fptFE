@@ -54,6 +54,8 @@ interface TableDataProps {
   isAllSelected(): boolean;
   handleSelectAll: (checked: boolean) => void;
   isLoading: boolean;
+  orderBy: "asc" | "desc";
+  setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
 }
 
 const TableData = ({
@@ -67,6 +69,8 @@ const TableData = ({
   isAllSelected,
   handleSelectAll,
   isLoading,
+  orderBy,
+  setOrderBy,
 }: TableDataProps) => {
   const handleError = useHandleError();
   const pageCount = Math.ceil(totalItems / pageSize);
@@ -86,6 +90,14 @@ const TableData = ({
       window.location.href = "/dashboard";
     } catch (error) {
       handleError(error);
+    }
+  };
+
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
     }
   };
 
@@ -121,7 +133,7 @@ const TableData = ({
             <TableHead className="input-border border-y p-3 text-sm font-medium text-lavenderGray">
               <div className="flex items-center justify-between">
                 <span>{dateColumn.label}</span>
-                <div className="flex flex-col">
+                <div className="flex cursor-pointer flex-col" onClick={onSort}>
                   <AppIcon
                     src="/assets/sort-up-icon.svg#id"
                     width={8}
