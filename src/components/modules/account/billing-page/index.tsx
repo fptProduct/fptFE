@@ -36,7 +36,9 @@ const BillingPage = () => {
 
   // User store
   const { user } = useUserStores();
-  const isSubscriptionDisabled = Boolean(user?.isInMembershipTeam);
+  const isSubscriptionDisabled = Boolean(
+    user?.isInMembershipTeam && !user?.isMembership,
+  );
 
   // Fetch membership data on component mount
   useEffect(() => {
@@ -116,11 +118,7 @@ const BillingPage = () => {
         </div>
       </div>
       <div className="mx-auto mt-[30px] max-w-[1100px] p-0 md:px-6">
-        {activeTab === "billing" ? (
-          <ModifyBilling />
-        ) : (
-          <Subscription isSubscriptionDisabled />
-        )}
+        {activeTab === "billing" ? <ModifyBilling /> : <Subscription />}
       </div>
     </div>
   );
