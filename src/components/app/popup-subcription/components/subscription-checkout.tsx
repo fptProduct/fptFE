@@ -250,7 +250,7 @@ const SubscriptionCheckout = ({
             );
           })()}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-            /mois/Glowave
+            /mois
           </span>
         </div>
         <div className="mb-2 gap-[6px] flex-center">
