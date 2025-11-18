@@ -249,7 +249,7 @@ const SubscriptionPricing = ({
           {activeTab === "Monthly" ? (
             <Packages
               title="Basic"
-              price="49,50"
+              price="4,95"
               description="/mois/GloWave"
               buttonText={getButtonText("Basic", "monthly")}
               features={FEATURES_BASIC}
@@ -263,7 +263,7 @@ const SubscriptionPricing = ({
             <Packages
               title="Basic"
               badge="2 mois offerts"
-              price="41,25"
+              price="4,13"
               description="/mois/GloWave"
               subDescription="Prélèvement annuel de 495€"
               buttonText={getButtonText("Basic", "yearly")}
@@ -292,7 +292,7 @@ const SubscriptionPricing = ({
             {activeTab === "Monthly" ? (
               <Packages
                 title="Premium"
-                price="89,50"
+                price="8,95"
                 description="/mois/GloWave"
                 buttonText={getButtonText("Premium", "monthly")}
                 features={FEATURES_PREMIUM}
@@ -306,7 +306,7 @@ const SubscriptionPricing = ({
               <Packages
                 title="Premium"
                 badge="2 mois offerts"
-                price="74,58"
+                price="7,46"
                 description="/mois/GloWave"
                 subDescription="Prélèvement annuel de 895€"
                 buttonText={getButtonText("Premium", "yearly")}
