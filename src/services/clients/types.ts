@@ -9,6 +9,16 @@ export type Clients = {
   countGlowaves: number;
   countTemplates: number;
   notificationsSent: number;
+  countPVC: number;
+  moneyUsed: number;
+  membership: {
+    _id: string;
+    expiredAt: string;
+    tier: "FREE" | "BASIC" | "PREMIUM";
+    paymentType: "MONTHLY" | "YEARLY";
+    isTrial: boolean;
+    amount: number;
+  };
 };
 
 export type GetClientsRequest = {

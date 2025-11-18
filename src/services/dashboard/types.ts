@@ -4,7 +4,8 @@ export type StatisticsType =
   | "SHARE"
   | "EXCHANGE"
   | "FOLLOW"
-  | "NOTIFICATION";
+  | "NOTIFICATION"
+  | "READ_NOTIFICATION";
 
 export type Trend = "UP" | "DOWN" | "NONE";
 export type GetStatisticsRequest = {

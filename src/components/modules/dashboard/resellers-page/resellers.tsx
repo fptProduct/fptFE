@@ -34,8 +34,8 @@ export interface ItemResellers {
   activeCustomers: number;
   trialVersion: number;
   cardPVC: number;
-  commissionPaid: number;
-  commissionCollected: number;
+  commissionPaid: string;
+  commissionCollected: string;
   date: string;
 }
 
@@ -140,11 +140,11 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
         id: item._id,
         accountHolder: `${item.firstName} ${item.lastName}`,
         accountId: item.userId,
-        activeCustomers: 0,
-        trialVersion: 0,
-        cardPVC: 0,
-        commissionPaid: 0,
-        commissionCollected: 0,
+        activeCustomers: item.membershipUserCount,
+        trialVersion: item.trialUserCount,
+        cardPVC: item.pvcCount,
+        commissionPaid: item.commission.toLocaleString("fr-FR"),
+        commissionCollected: item.pendingCommission.toLocaleString("fr-FR"),
         date: toDayMonthYear(item.createdAt),
       }));
       setData(data);

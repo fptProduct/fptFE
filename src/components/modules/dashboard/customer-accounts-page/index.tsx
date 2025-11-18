@@ -34,7 +34,7 @@ export interface Item {
   cardPVC: number;
   notificationSent: number;
   modelsCreated: number;
-  CAGenerated: number;
+  CAGenerated: string;
 }
 
 const fromDefault: string | undefined = undefined;
@@ -42,6 +42,19 @@ const fromDefault: string | undefined = undefined;
 const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
+
+const getPlan = (
+  tier: "FREE" | "BASIC" | "PREMIUM" | undefined,
+  paymentType: "MONTHLY" | "YEARLY" | undefined,
+) => {
+  if (!tier || !paymentType) {
+    return "";
+  }
+  const subscriptionType =
+    tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
+  const subscriptionPeriod = paymentType === "YEARLY" ? "an" : "mois";
+  return `${subscriptionType} / ${subscriptionPeriod}`;
+};
 
 const CustomerAccountsPage = () => {
   const { control } = useForm();
@@ -137,12 +150,15 @@ const CustomerAccountsPage = () => {
           date: toDayMonthYear(client.createdAt),
           accountId: client.userId,
           subcription: client.countTeamMembers,
-          plan: "",
+          plan: getPlan(
+            client.membership?.tier,
+            client.membership?.paymentType,
+          ),
           gloWavePublished: client.countGlowaves,
-          cardPVC: 0,
+          cardPVC: client.countPVC,
           notificationSent: client.notificationsSent,
           modelsCreated: client.countTemplates,
-          CAGenerated: 0,
+          CAGenerated: client.moneyUsed.toLocaleString("fr-FR"),
         }));
         setData(data);
         setTotalItems(res.payload.total);

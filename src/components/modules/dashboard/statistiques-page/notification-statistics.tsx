@@ -81,29 +81,30 @@ const NotificationStatistics = () => {
       }
     };
 
-    // const fetchNotificationsViewedStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "VIEW",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    const fetchNotificationsViewedStatistics = async () => {
+      const data: AudienceRequest = {
+        type: "READ_NOTIFICATION",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setNotificationsViewedchart((prev) => ({
-    //       ...prev,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     }));
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
+      try {
+        const res = await StatisticsActions.AudienceStatistics(data);
+        setNotificationsViewedchart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     // const fetchConsultationRateStatistics = async () => {
     //   const data: AudienceRequest = {
     //     type: "SHARE",
@@ -130,15 +131,9 @@ const NotificationStatistics = () => {
 
     if (tier !== null && tier !== "FREE") {
       fetchNotificationSentChartStatistics();
-      // fetchNotificationsViewedStatistics();
+      fetchNotificationsViewedStatistics();
       // fetchConsultationRateStatistics();
-      setNotificationsViewedchart((prev) => ({
-        ...prev,
-        value: 0,
-        change: 0,
-        changeType: "neutral",
-        chartData: [],
-      }));
+
       setConsultationRateChart((prev) => ({
         ...prev,
         value: 0,
