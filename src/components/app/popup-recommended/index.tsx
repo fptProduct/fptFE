@@ -41,7 +41,7 @@ const PopupRecommended = ({ onRecommended }: PopupRecommendedProps) => {
       <CommonButton
         variant="primary"
         className="mx-auto mt-[30px] block w-full sm:w-[400px]"
-        disabled={!isChecked}
+        // disabled={!isChecked}
         onClick={onRecommended}
       >
         <span className="text-base">Continuer</span>
