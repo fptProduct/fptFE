@@ -50,12 +50,12 @@ const PopupSubscription = ({
     if (plan === "Free") return 0;
     if (tab === "Annually") {
       // monthly-equivalent when billed annually
-      if (plan === "Basic") return 41.25;
-      return 74.58;
+      if (plan === "Basic") return 4.13;
+      return 7.46;
     }
     // monthly price when billed monthly
-    if (plan === "Basic") return 49.5;
-    return 89.5;
+    if (plan === "Basic") return 4.95;
+    return 8.95;
   };
 
   const currentPrice = getMonthlyDisplayed(selectedPlan, activeTab);
