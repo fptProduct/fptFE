@@ -169,5 +169,6 @@
   "CANNOT_DELETE_GLOWAVE": "Vous n’avez pas la permission de supprimer certains Glowaves",
   "USER_NOT_FOUND": "Utilisateur non trouvé",
   "CANNOT_UPDATE_GLOWAVE": "Vous n'avez pas la permission de mettre à jour ce Glowave",
-  "NOT_PERMISSION_TO_UPDATE_MEMBER": "Vous n'avez pas la permission de mettre à jour ce membre"
+  "NOT_PERMISSION_TO_UPDATE_MEMBER": "Vous n'avez pas la permission de mettre à jour ce membre",
+  "TIER_GLOWAVE_TEMPLATE_LIMIT_EXCEEDED": "Votre forfait BASIC ne permet qu'un seul modèle Glowave"
 }

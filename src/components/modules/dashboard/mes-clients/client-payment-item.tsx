@@ -72,7 +72,7 @@ const ClientPaymentItem = ({
       {/* Mid: Payment Package*/}
       <div className="flex w-full flex-1 justify-between md:w-0">
         <div className="flex flex-1 items-center justify-start md:justify-center">
-          <div className="card-border-2 card-border-5 flex w-[240px] items-center justify-center rounded-xl py-2 text-sm font-medium text-translucentWhite md:w-[160px]">
+          <div className="card-border-2 card-border-5 flex min-w-[200px] items-center justify-center rounded-xl py-2 text-sm font-medium text-translucentWhite">
             <p>{packagePayment}</p>
           </div>
         </div>

@@ -33,16 +33,16 @@ const SavingsStatistics = () => {
     chartData: [],
   });
 
-  const [financialSavingsChart, setFinancialSavingsChart] = useState<StatItem>({
-    name: "Économies financières",
-    value: 0,
-    suffix: "€",
-    type: "number",
-    change: 0,
-    changeType: "neutral",
-    dateType: "month",
-    chartData: [],
-  });
+  // const [prospectsSavingsChart, setProspectsChart] = useState<StatItem>({
+  //   name: "Nombre de prospects",
+  //   value: 0,
+  //   suffix: "€",
+  //   type: "number",
+  //   change: 0,
+  //   changeType: "neutral",
+  //   dateType: "month",
+  //   chartData: [],
+  // });
 
   useEffect(() => {
     const fetchWaterSavingsStatistics = async () => {
@@ -68,9 +68,9 @@ const SavingsStatistics = () => {
         handleError(error);
       }
     };
-    // const fetchFinancialSavingsStatistics = async () => {
+    // const fetchProspectsStatistics = async () => {
     //   const data: AudienceRequest = {
-    //     type: "SHARE",
+    //     type: "EXCHANGE",
     //     startAt: dataRequest.startAt,
     //     endAt: dataRequest.endAt,
     //     timeType: dataRequest.timeType,
@@ -79,7 +79,7 @@ const SavingsStatistics = () => {
 
     //   try {
     //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setFinancialSavingsChart((prev) => ({
+    //     setProspectsChart((prev) => ({
     //       ...prev,
     //       value: res.payload.total,
     //       change: res.payload.percentageChange,
@@ -94,19 +94,11 @@ const SavingsStatistics = () => {
 
     if (tier !== null && tier !== "FREE") {
       fetchWaterSavingsStatistics();
-      // fetchFinancialSavingsStatistics();
-      setFinancialSavingsChart((prev) => ({
-        ...prev,
-        value: 0,
-        change: 0,
-        changeType: "neutral",
-        dateType: "month",
-        chartData: [],
-      }));
+      // fetchProspectsStatistics();
     }
   }, [dataRequest, tier]);
 
-  const charts = [waterSavingsChart, financialSavingsChart];
+  const charts = [waterSavingsChart];
 
   return (
     <div className="relative">

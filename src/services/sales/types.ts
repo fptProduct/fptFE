@@ -32,10 +32,11 @@ export type PayloadSaleAccount = {
   city: string;
   postalCode: string;
   createdAt: string;
-  countTeamMembers: number;
-  countGlowaves: number;
-  countTemplates: number;
-  notificationsSent: number;
+  membershipUserCount: number;
+  trialUserCount: number;
+  pvcCount: number;
+  commission: number;
+  pendingCommission: number;
 };
 
 export type CreateSaleAccountResponse = {
