@@ -15,6 +15,7 @@ import {
   WidgetStatisticsRequest,
 } from "@/services/statistics/types";
 import { useUserStores } from "@/services/user/stores";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import MiniLineChart from "./mini-line-analytic";
@@ -172,7 +173,7 @@ const ChartAnalytic = () => {
                 icon={getGrowthIcon(widgetOverview.trend)}
               />
               <span className="text-sm font-medium">
-                {widgetOverview.percentageChange}%
+                {formatEuroIntl(widgetOverview.percentageChange)}%
               </span>
             </div>
           </div>
@@ -242,12 +243,13 @@ const ChartAnalytic = () => {
                         "py-4 text-center text-sm font-medium text-lavenderGray",
                       )}
                     >
-                      {((widgetStatistics?.totalViews || 0) > 0
-                        ? ((widgetStatistics?.visit || 0) /
-                            (widgetStatistics?.totalViews || 0)) *
-                          100
-                        : 0
-                      ).toFixed(2)}
+                      {formatEuroIntl(
+                        (widgetStatistics?.totalViews || 0) > 0
+                          ? ((widgetStatistics?.visit || 0) /
+                              (widgetStatistics?.totalViews || 0)) *
+                              100
+                          : 0,
+                      )}
                       %
                     </td>
 

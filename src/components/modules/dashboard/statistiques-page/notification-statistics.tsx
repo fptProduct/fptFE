@@ -50,10 +50,10 @@ const NotificationStatistics = () => {
     value: 0,
     suffix: "",
     type: "percentage",
-    change: 0,
-    changeType: "neutral",
-    dateType: "month",
-    chartData: [],
+    change: undefined,
+    changeType: undefined,
+    dateType: undefined,
+    chartData: undefined,
   });
 
   useEffect(() => {
@@ -133,16 +133,29 @@ const NotificationStatistics = () => {
       fetchNotificationSentChartStatistics();
       fetchNotificationsViewedStatistics();
       // fetchConsultationRateStatistics();
+    }
+  }, [dataRequest, tier]);
 
+  useEffect(() => {
+    if (tier === null || tier === "FREE") {
+      return;
+    }
+
+    if (!notificationSentChart.value) {
       setConsultationRateChart((prev) => ({
         ...prev,
         value: 0,
-        change: 0,
-        changeType: "neutral",
-        chartData: [],
       }));
+      return;
     }
-  }, [dataRequest, tier]);
+
+    setConsultationRateChart((prev) => ({
+      ...prev,
+      value:
+        (notificationsViewedchart.value / notificationSentChart.value) * 100 ||
+        0,
+    }));
+  }, [tier, notificationSentChart.value, notificationsViewedchart.value]);
 
   const charts = [
     notificationSentChart,

@@ -22,6 +22,7 @@ import {
   XAxis,
 } from "recharts";
 
+import { formatEuroIntl } from "@/utils/format-currency";
 import {
   getLastSevenDaysRange,
   getLastThirtyDaysRange,
@@ -34,9 +35,9 @@ const formatValue = (value: number, type: "number" | "percentage") => {
   if (type === "number") {
     if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + "M";
     if (value >= 1_000) return (value / 1_000).toFixed(0) + "k";
-    return value.toLocaleString();
+    return formatEuroIntl(value);
   }
-  return `${value}%`;
+  return `${formatEuroIntl(value)}%`;
 };
 
 const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
@@ -265,6 +266,8 @@ export default function ChartDashboard({
                     className={cn(
                       "flex w-full flex-col gap-2 rounded-medium p-3 transition-colors",
                       { "bg-default-100": activeIndex === index },
+                      chart.name === "Taux de consultation" &&
+                        "pointer-events-none",
                     )}
                     onClick={() => setActiveIndex(index)}
                   >
@@ -280,42 +283,44 @@ export default function ChartDashboard({
                       <span className="text-3xl font-bold text-foreground">
                         {formatValue(chart.value, chart.type || "number")}
                       </span>
-                      <Chip
-                        classNames={{ content: "font-medium" }}
-                        color={
-                          chart.changeType === "positive"
-                            ? "success"
-                            : chart.changeType === "negative"
-                              ? "danger"
-                              : "default"
-                        }
-                        radius="sm"
-                        size="sm"
-                        startContent={
-                          chart.changeType === "positive" ? (
-                            <Icon
-                              height={16}
-                              width={16}
-                              icon="solar:arrow-right-up-linear"
-                            />
-                          ) : chart.changeType === "negative" ? (
-                            <Icon
-                              height={16}
-                              width={16}
-                              icon="solar:arrow-right-down-linear"
-                            />
-                          ) : (
-                            <Icon
-                              height={16}
-                              width={16}
-                              icon="solar:arrow-right-linear"
-                            />
-                          )
-                        }
-                        variant="flat"
-                      >
-                        <span>{chart.change}%</span>
-                      </Chip>
+                      {chart.name !== "Taux de consultation" && (
+                        <Chip
+                          classNames={{ content: "font-medium" }}
+                          color={
+                            chart.changeType === "positive"
+                              ? "success"
+                              : chart.changeType === "negative"
+                                ? "danger"
+                                : "default"
+                          }
+                          radius="sm"
+                          size="sm"
+                          startContent={
+                            chart.changeType === "positive" ? (
+                              <Icon
+                                height={16}
+                                width={16}
+                                icon="solar:arrow-right-up-linear"
+                              />
+                            ) : chart.changeType === "negative" ? (
+                              <Icon
+                                height={16}
+                                width={16}
+                                icon="solar:arrow-right-down-linear"
+                              />
+                            ) : (
+                              <Icon
+                                height={16}
+                                width={16}
+                                icon="solar:arrow-right-linear"
+                              />
+                            )
+                          }
+                          variant="flat"
+                        >
+                          <span>{formatEuroIntl(chart.change || 0)}%</span>
+                        </Chip>
+                      )}
                     </div>
                   </button>
                 ))}
