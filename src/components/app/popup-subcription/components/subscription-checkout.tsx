@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import {
   CardCvcElement,
@@ -29,6 +29,22 @@ import { pollMembershipChanges } from "@/utils/membership-polling";
 import PaymentMethod from "./payment-method";
 import PreviewPopup from "./preview-popup";
 import { PlanType } from "./subscription-pricing";
+
+// Helper function to generate fingerprint from subscription data
+const generateSubscriptionFingerprint = (
+  selectedPlan: PlanType | undefined,
+  pricingPlan: boolean,
+  quantity: number,
+  paymentMethodType: "card" | "sepa_debit",
+): string => {
+  const fingerprintData = {
+    selectedPlan: selectedPlan?.toLowerCase() || "",
+    pricingPlan,
+    quantity,
+    paymentMethodType,
+  };
+  return JSON.stringify(fingerprintData);
+};
 
 interface SubscriptionCheckoutProps {
   pricingPlan: boolean;
@@ -65,6 +81,16 @@ const SubscriptionCheckout = ({
   const [isLoading, setIsLoading] = useState(false);
   const [showPreviewPopup, setShowPreviewPopup] = useState(false);
 
+  // Save client_secret and subscriptionId when payment fails
+  const [savedClientSecret, setSavedClientSecret] = useState<string | null>(
+    null,
+  );
+  const [savedSubscriptionId, setSavedSubscriptionId] = useState<string | null>(
+    null,
+  );
+  const [savedSubscriptionFingerprint, setSavedSubscriptionFingerprint] =
+    useState<string | null>(null);
+
   const [formData, setFormData] = useState({
     card: { name: "", coupon: "" },
     sepa: { name: "", coupon: "", email: "" },
@@ -72,6 +98,24 @@ const SubscriptionCheckout = ({
 
   // const [showCouponInput, setShowCouponInput] = useState(true);
   const [brand, setBrand] = useState<string | null>(null);
+
+  // Clear saved data when subscription data changes
+  useEffect(() => {
+    if (!savedSubscriptionFingerprint) return;
+
+    const currentFingerprint = generateSubscriptionFingerprint(
+      selectedPlan,
+      pricingPlan,
+      quantity,
+      method === "carte" ? "card" : "sepa_debit",
+    );
+
+    if (savedSubscriptionFingerprint !== currentFingerprint) {
+      setSavedClientSecret(null);
+      setSavedSubscriptionId(null);
+      setSavedSubscriptionFingerprint(null);
+    }
+  }, [selectedPlan, pricingPlan, quantity, method]);
 
   // Calculate discounted price if stripeDiscount exists
   const calculateDiscountedPrice = (originalPrice: number): number => {
@@ -140,69 +184,107 @@ const SubscriptionCheckout = ({
         return;
       }
 
-      // Call membership API
-      const membershipData: {
-        priceId: typeof planConfig.priceId;
-        totalGlowaves: number;
-        paymentMethodType: "card" | "sepa_debit";
-      } = {
-        priceId: planConfig.priceId,
-        totalGlowaves: quantity,
-        paymentMethodType: method === "carte" ? "card" : "sepa_debit",
-      };
+      const paymentMethodType = method === "carte" ? "card" : "sepa_debit";
+      const currentFingerprint = generateSubscriptionFingerprint(
+        selectedPlan,
+        pricingPlan,
+        quantity,
+        paymentMethodType,
+      );
 
-      const response = await MembershipActions.BuyMembership(membershipData);
+      let clientSecret: string | undefined;
+      let subscriptionId: string | undefined;
 
-      if (response.status === 200) {
-        // Confirm payment intent using Elements directly (no createPaymentMethod)
-        let confirmError: string | undefined;
-
-        if (method === "carte") {
-          const res = await stripe.confirmCardPayment(
-            response.payload.clientSecret,
-            {
-              payment_method: {
-                card: cardElement!,
-                billing_details: { name: formData.card.name },
-              },
-              return_url: `${window.location.origin}/dashboard`,
-            },
-          );
-          confirmError = res.error?.message;
-        } else if (method === "sepa") {
-          const res = await stripe.confirmSepaDebitPayment(
-            response.payload.clientSecret,
-            {
-              payment_method: {
-                sepa_debit: ibanElement!,
-                billing_details: {
-                  name: formData.sepa.name,
-                  email: formData.sepa.email,
-                },
-              },
-              return_url: `${window.location.origin}/dashboard`,
-            },
-          );
-          confirmError = (res.error as any)?.message;
-        }
-
-        if (confirmError) {
-          toast.error(`Erreur de confirmation: ${confirmError}`);
-        } else {
-          toast.success("Abonnement créé avec succès!");
-          const initialMembershipState = useMembershipStore.getState();
-          await pollMembershipChanges(initialMembershipState, fetchMembership);
-          setTimeout(() => {
-            if (elements && stripe) {
-              onSuccess?.();
-            }
-          }, 300);
-        }
+      // Step 1: Check if there is a saved client_secret
+      if (
+        savedClientSecret &&
+        savedSubscriptionId &&
+        savedSubscriptionFingerprint === currentFingerprint
+      ) {
+        // Use saved client_secret (do not call BuyMembership API)
+        clientSecret = savedClientSecret;
+        subscriptionId = savedSubscriptionId;
       } else {
-        toast.error(
-          response.message || "Erreur lors de la création de l'abonnement",
-        );
+        // Step 1: Call BuyMembership API to get new client_secret
+        const membershipData: {
+          priceId: typeof planConfig.priceId;
+          totalGlowaves: number;
+          paymentMethodType: "card" | "sepa_debit";
+        } = {
+          priceId: planConfig.priceId,
+          totalGlowaves: quantity,
+          paymentMethodType,
+        };
+
+        const response = await MembershipActions.BuyMembership(membershipData);
+
+        if (response.status !== 200) {
+          toast.error(
+            response.message || "Erreur lors de la création de l'abonnement",
+          );
+          return;
+        }
+
+        clientSecret = response.payload.clientSecret;
+        subscriptionId = response.payload.subscriptionId;
+
+        if (!clientSecret) {
+          toast.error("client_secret missing");
+          return;
+        }
+
+        // Save client_secret and subscriptionId
+        setSavedClientSecret(clientSecret);
+        setSavedSubscriptionId(subscriptionId);
+        setSavedSubscriptionFingerprint(currentFingerprint);
       }
+
+      // Step 2: Confirm Payment Stripe
+      let confirmError: string | undefined;
+
+      if (method === "carte") {
+        const res = await stripe.confirmCardPayment(clientSecret, {
+          payment_method: {
+            card: cardElement!,
+            billing_details: { name: formData.card.name },
+          },
+          return_url: `${window.location.origin}/dashboard`,
+        });
+        confirmError = res.error?.message;
+      } else if (method === "sepa") {
+        const res = await stripe.confirmSepaDebitPayment(clientSecret, {
+          payment_method: {
+            sepa_debit: ibanElement!,
+            billing_details: {
+              name: formData.sepa.name,
+              email: formData.sepa.email,
+            },
+          },
+          return_url: `${window.location.origin}/dashboard`,
+        });
+        confirmError = (res.error as any)?.message;
+      }
+
+      // Step 3: Handle result
+      if (confirmError) {
+        // Payment failed => Keep client_secret for retry (go back to step 2)
+        toast.error(`Erreur de confirmation: ${confirmError}`);
+        return;
+      }
+
+      // Payment successful => Clear saved data and show notification
+      setSavedClientSecret(null);
+      setSavedSubscriptionId(null);
+      setSavedSubscriptionFingerprint(null);
+
+      toast.success("Abonnement créé avec succès!");
+      const initialMembershipState = useMembershipStore.getState();
+      await pollMembershipChanges(initialMembershipState, fetchMembership);
+      setTimeout(() => {
+        if (elements && stripe) {
+          onSuccess?.();
+        }
+      }, 300);
     } catch (error: any) {
       console.error("Error creating membership:", error);
       handleError(error);
