@@ -182,6 +182,18 @@ function updateAppleIcon(iconUrl: string) {
   );
   existingAppleIcons.forEach((icon) => icon.remove());
 
+  // Normalize icon URL - ensure it starts with / if it's a relative path
+  let normalizedIconUrl = iconUrl;
+  if (
+    !iconUrl.startsWith("http://") &&
+    !iconUrl.startsWith("https://") &&
+    !iconUrl.startsWith("/") &&
+    !iconUrl.startsWith("data:") &&
+    !iconUrl.startsWith("blob:")
+  ) {
+    normalizedIconUrl = `/${iconUrl}`;
+  }
+
   // Add new apple touch icons with different sizes
   const appleSizes = [
     "57x57",
@@ -199,15 +211,38 @@ function updateAppleIcon(iconUrl: string) {
     const appleIcon = document.createElement("link");
     appleIcon.setAttribute("rel", "apple-touch-icon");
     appleIcon.setAttribute("sizes", size);
-    appleIcon.setAttribute("href", iconUrl);
+    appleIcon.setAttribute("href", normalizedIconUrl);
     document.head.appendChild(appleIcon);
   });
 
   // Add precomposed icon for older iOS devices
   const precomposedIcon = document.createElement("link");
   precomposedIcon.setAttribute("rel", "apple-touch-icon-precomposed");
-  precomposedIcon.setAttribute("href", iconUrl);
+  precomposedIcon.setAttribute("href", normalizedIconUrl);
   document.head.appendChild(precomposedIcon);
+}
+
+// Function to update ONLY iOS icon without affecting Android manifest
+export function updateIOSIconOnly(iconUrl: string, appName: string) {
+  // Normalize icon URL
+  let normalizedIconUrl = iconUrl;
+  if (
+    !iconUrl.startsWith("http://") &&
+    !iconUrl.startsWith("https://") &&
+    !iconUrl.startsWith("/") &&
+    !iconUrl.startsWith("data:") &&
+    !iconUrl.startsWith("blob:")
+  ) {
+    normalizedIconUrl = `/${iconUrl}`;
+  }
+
+  // Update only iOS apple-touch-icon, not Android manifest
+  updateAppleIcon(normalizedIconUrl);
+  updateAppleMeta(appName);
+
+  // Save to localStorage for iOS only
+  localStorage.setItem("iosCustomIcon", iconUrl);
+  localStorage.setItem("iosCustomAppName", appName);
 }
 
 // Function to update Apple-specific meta tags
