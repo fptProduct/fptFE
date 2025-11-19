@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Control, Controller } from "react-hook-form";
+import toast from "react-hot-toast";
 
 import { Spinner } from "@/components/common/loading";
 
@@ -17,6 +18,8 @@ interface AvatarUploadProps {
   setPreview: (preview: string) => void;
 }
 
+const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
 const AvatarUpload = ({
   control,
   name,
@@ -30,19 +33,30 @@ const AvatarUpload = ({
 
   const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      try {
-        setIsUploading(true);
-        const res = await UploadActions.UploadFile(file);
-        const uploadedUrl = res?.payload?.[0];
-        if (uploadedUrl) {
-          setPreview(uploadedUrl);
-        }
-      } catch (err: any) {
-        handleError(err);
-      } finally {
-        setIsUploading(false);
+    if (!file) return;
+
+    const isAllowed =
+      ALLOWED_TYPES.includes(file.type) ||
+      /\.(png|jpe?g|webp)$/i.test(file.name);
+
+    if (!isAllowed) {
+      toast.error("Veuillez utiliser un fichier PNG, JPG, JPEG ou WEBP");
+      if (e.target) e.target.value = "";
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const res = await UploadActions.UploadFile(file);
+      const uploadedUrl = res?.payload?.[0];
+      if (uploadedUrl) {
+        setPreview(uploadedUrl);
       }
+    } catch (err: any) {
+      handleError(err);
+    } finally {
+      setIsUploading(false);
+      if (e.target) e.target.value = "";
     }
   };
 
@@ -55,7 +69,7 @@ const AvatarUpload = ({
           <input
             type="file"
             hidden
-            accept="image/*"
+            accept={ALLOWED_TYPES.join(",")}
             ref={fileInputRef}
             onChange={(e) => onFileChange(e)}
           />

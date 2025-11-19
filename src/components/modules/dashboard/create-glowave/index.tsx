@@ -848,19 +848,19 @@ const CreateGlowave = () => {
     // Validate max size 10MB
     const TEN_MB = 10 * 1000 * 1000;
 
+    const isAllowedType =
+      ["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+      /\.(png|jpe?g|webp)$/i.test(file.name);
+
     if (file.size > TEN_MB) {
       toast.error("L'image ne doit pas dépasser 10 Mo");
+      if (e.target) e.target.value = "";
       return;
     }
 
-    // validate don't allow svg
-    const isSvg =
-      file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
-    if (isSvg) {
-      toast.error(
-        "Le format SVG n'est pas pris en charge, veuillez choisir une image en JPG, JPEG, PNG ou WEBP",
-      );
-
+    if (!isAllowedType) {
+      toast.error("Veuillez utiliser un fichier PNG, JPG, JPEG ou WEBP");
+      if (e.target) e.target.value = "";
       return;
     }
 
@@ -876,6 +876,7 @@ const CreateGlowave = () => {
       handleError(err);
     } finally {
       setIsUploadingAvatar(false);
+      if (e.target) e.target.value = "";
     }
   };
 

@@ -42,8 +42,8 @@ export default defineConfig({
       },
 
       manifest: {
-        name: "GloWave",
-        short_name: "GloWave",
+        name: undefined,
+        short_name: undefined,
         description: "Custom PWA with dynamic icon",
         start_url: undefined,
         scope: "/",
