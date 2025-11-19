@@ -128,8 +128,8 @@ const PopupSubscription = ({
           subDescription={
             activeTab === "Annually" && selectedPlan !== "Free"
               ? selectedPlan === "Basic"
-                ? "Prélèvement annuel de 495€"
-                : "Prélèvement annuel de 895€"
+                ? "Prélèvement annuel de 49,5€"
+                : "Prélèvement annuel de 89,5€"
               : undefined
           }
           onSuccess={async () => {
