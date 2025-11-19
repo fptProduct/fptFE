@@ -79,9 +79,15 @@ export function parseFormattedNumber(
 
 export function formatEuroIntl(value: number | string): string {
   if (value === null || value === undefined || value === "") return "";
+
   const num =
     typeof value === "string" ? Number(value.replace(",", ".")) : Number(value);
+
   if (Number.isNaN(num)) return String(value);
+
+  if (num % 1 === 0) {
+    return new Intl.NumberFormat("fr-FR").format(num);
+  }
 
   return new Intl.NumberFormat("fr-FR", {
     minimumFractionDigits: 2,

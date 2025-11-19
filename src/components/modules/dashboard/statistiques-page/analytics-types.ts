@@ -10,6 +10,6 @@ export type StatItem = {
   type: ValueType;
   change?: number;
   changeType?: ChangeType;
-  chartData: ChartData[];
+  chartData?: ChartData[];
   dateType?: "day" | "month" | "hour";
 };

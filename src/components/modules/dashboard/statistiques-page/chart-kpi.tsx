@@ -9,6 +9,8 @@ import {
 } from "@heroui/react";
 import { Icon } from "@iconify/react";
 
+import { formatEuroIntl } from "@/utils/format-currency";
+
 import MiniLineKpi from "./mini-line-kpi";
 
 type Props = {
@@ -76,7 +78,7 @@ const ChartKpi = ({
                 }
                 variant="flat"
               >
-                <span>{change}%</span>
+                <span>{formatEuroIntl(change)}%</span>
               </Chip>
             </div>
           </div>
