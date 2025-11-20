@@ -233,6 +233,7 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
     const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
     if (file.size > MAX_FILE_SIZE) {
       toast.error("L'image ne doit pas dépasser 10 Mo");
+      if (event.target) event.target.value = "";
       return;
     }
 
@@ -244,9 +245,8 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
       "image/webp",
     ];
     if (!validImageTypes.includes(file.type)) {
-      toast.error(
-        "Format d'image non supporté. Veuillez choisir JPG, PNG ou WEBP",
-      );
+      toast.error("Veuillez utiliser un fichier PNG, JPG, JPEG ou WEBP");
+      if (event.target) event.target.value = "";
       return;
     }
 
@@ -254,9 +254,8 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
     const isSvg =
       file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
     if (isSvg) {
-      toast.error(
-        "Le format SVG n'est pas pris en charge, veuillez choisir une image en JPG, JPEG, PNG ou WEBP",
-      );
+      toast.error("Veuillez utiliser un fichier PNG, JPG, JPEG ou WEBP");
+      if (event.target) event.target.value = "";
       return;
     }
 
@@ -276,7 +275,7 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
       toast.error("Erreur lors du téléchargement de l'image");
     } finally {
       setIsUploadingImage(false);
-      event.target.value = "";
+      if (event.target) event.target.value = "";
     }
   };
 

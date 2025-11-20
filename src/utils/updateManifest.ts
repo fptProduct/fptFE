@@ -283,6 +283,16 @@ function updateAppleMeta(appName: string) {
   }
 }
 
+// Function to update only iOS app name (for Add to Home Screen)
+export function updateIOSAppName(appName: string) {
+  updateAppleMeta(appName);
+  // Also update the document title as iOS may use it as fallback
+  if (typeof document !== "undefined") {
+    document.title = appName;
+  }
+  localStorage.setItem("iosCustomAppName", appName);
+}
+
 // Function to update desktop favicon (ensure favicon.svg is used for desktop)
 function updateDesktopFavicon() {
   // Ensure favicon.svg exists for desktop
