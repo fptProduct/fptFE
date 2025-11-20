@@ -1,26 +1,26 @@
-// import { useEffect } from "react";
-// import { useNavigate } from "react-router";
+import { useEffect } from "react";
+import { useNavigate } from "react-router";
 
-// import { RouteNames } from "@/services/app/route-names";
 import PopupSubscription from "@/components/app/popup-subcription";
 
-// interface SubscriptionProps {
-//   isSubscriptionDisabled: boolean;
-// }
+import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
+
 const Subscription = () => {
-  // const navigate = useNavigate();
+  const { user } = useUserStores();
+  const navigate = useNavigate();
 
-  // useEffect(() => {
-  //   if (isSubscriptionDisabled) {
-  //     navigate(`${RouteNames.Billing}?tab=billing`, { replace: true });
-  //   }
-  // }, [isSubscriptionDisabled]);
+  const isDisabled = user?.role !== "OWNER";
 
-  return (
-    <div>
-      <PopupSubscription />
-    </div>
-  );
+  useEffect(() => {
+    if (isDisabled) {
+      navigate(`${RouteNames.Billing}?tab=billing`);
+    }
+  }, [isDisabled, navigate]);
+
+  if (isDisabled) return null;
+
+  return <PopupSubscription />;
 };
 
 export default Subscription;

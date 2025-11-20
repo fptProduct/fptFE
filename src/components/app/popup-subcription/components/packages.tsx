@@ -100,7 +100,7 @@ const Packages = ({
           }
 
           return hasDiscount ? (
-            <div className="flex flex-col gap-1 pt-3 sm:flex-row sm:gap-4 md:flex-col md:gap-1 lg:flex-row lg:gap-2 xl:flex-col xl:gap-1">
+            <div className="flex flex-col gap-1 pt-3 sm:flex-row sm:gap-4 md:flex-col md:gap-1 lg:gap-2 xl:flex-col xl:gap-1">
               {/* Original price with strikethrough */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-2xl font-medium text-lavenderGray line-through">
@@ -143,7 +143,7 @@ const Packages = ({
               "min-h-10",
               type === "Free" &&
                 hasDiscount &&
-                "min-h-10 md:min-h-[76px] lg:min-h-10 xl:min-h-[76px]",
+                "min-h-10 md:min-h-[76px] xl:min-h-[76px]",
             )}
           ></div>
         )}
