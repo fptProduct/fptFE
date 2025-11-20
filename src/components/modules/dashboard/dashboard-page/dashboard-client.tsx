@@ -8,6 +8,7 @@ import { RouteNames } from "@/services/app/route-names";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { GetStatisticsRequest, Statistics } from "@/services/dashboard/types";
 import { useMembershipStore } from "@/services/membership/stores";
+import { useUserStores } from "@/services/user/stores";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
@@ -19,6 +20,7 @@ const DashboardClient = () => {
   const navigate = useNavigate();
   const handleError = useHandleError();
   const { tier } = useMembershipStore();
+  const user = useUserStores((state) => state.user!);
 
   const [viewsStatistics, setViewStatistics] = useState<Statistics>({
     total: 0,
@@ -82,6 +84,10 @@ const DashboardClient = () => {
 
   const onSponsorship = () => {
     navigate(RouteNames.Sponsorship);
+  };
+
+  const onMyClients = () => {
+    navigate(RouteNames.MesClients);
   };
 
   useEffect(() => {
@@ -284,7 +290,19 @@ const DashboardClient = () => {
           title="Commander une carte PVC"
           onClick={onOrderCard}
         />
-        <Button key="sponsorship" title="Parrainage" onClick={onSponsorship} />
+        {user.userType === "C" ? (
+          <Button
+            key="sponsorship"
+            title="Parrainage"
+            onClick={onSponsorship}
+          />
+        ) : (
+          <Button
+            key="myClients"
+            title="Lien d'affiliation"
+            onClick={onMyClients}
+          />
+        )}
       </div>
     </>
   );
