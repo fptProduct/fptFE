@@ -8,6 +8,7 @@ import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { UserActions } from "@/services/user/actions";
+import { useUserStores } from "@/services/user/stores";
 import {
   GetReferralCommissionRequest,
   GetReferralRequest,
@@ -17,6 +18,7 @@ import {
 import { handleCopyReferralLink } from "@/utils/copy-referral-link";
 import { convertDateFormat } from "@/utils/format-date-time";
 
+import UnauthorizedPage from "../../unauthorized-page";
 // import PushTestPage from "../../push-test";
 import NavBar from "../_components/navbar";
 
@@ -40,6 +42,7 @@ const LIMIT = 6;
 const Sponsorship = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const handleError = useHandleError();
+  const user = useUserStores((state) => state.user!);
 
   const [referralList, setReferralList] = useState<{
     data: ReferralItem[];
@@ -86,8 +89,10 @@ const Sponsorship = () => {
       }
     };
 
-    fetchReferralList();
-  }, [referralList.page]);
+    if (user.userType === "C") {
+      fetchReferralList();
+    }
+  }, [referralList.page, user.userType]);
 
   useEffect(() => {
     const fetchReferralCommissionList = async () => {
@@ -112,8 +117,14 @@ const Sponsorship = () => {
       }
     };
 
-    fetchReferralCommissionList();
-  }, [referralCommissionList.page]);
+    if (user.userType === "C") {
+      fetchReferralCommissionList();
+    }
+  }, [referralCommissionList.page, user.userType]);
+
+  if (user.userType === "R") {
+    return <UnauthorizedPage />;
+  }
 
   return (
     <>

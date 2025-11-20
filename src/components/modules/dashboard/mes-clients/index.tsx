@@ -12,6 +12,7 @@ import {
   InProgressCommissionForSaleRequest,
 } from "@/services/user/types";
 
+import UnauthorizedPage from "../../unauthorized-page";
 import ButtonNavigate from "../_components/button-navigate";
 import NavBar from "../_components/navbar";
 
@@ -31,7 +32,7 @@ const LIMIT = 6;
 
 const MesClients = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
-  const { user } = useUserStores.getState();
+  const user = useUserStores((state) => state.user!);
   const handleError = useHandleError();
 
   const [activeTab, setActiveTab] = useState<TabType>("trial");
@@ -77,8 +78,14 @@ const MesClients = () => {
       }
     };
 
-    fetchInProgressCommissionList();
-  }, [inProgressCommissionList.page]);
+    if (user.userType === "R") {
+      fetchInProgressCommissionList();
+    }
+  }, [inProgressCommissionList.page, user.userType]);
+
+  if (user.userType === "C") {
+    return <UnauthorizedPage />;
+  }
 
   return (
     <>
@@ -90,7 +97,7 @@ const MesClients = () => {
             variant="primary"
             onClick={() => {
               navigator.clipboard.writeText(
-                `${URL_REFERRAL}/dashboard?referralCode=${user!.referralCode}`,
+                `${URL_REFERRAL}/dashboard?referralCode=${user.referralCode}`,
               );
               toast.success("Lien copié");
             }}

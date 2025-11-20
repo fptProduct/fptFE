@@ -7,6 +7,7 @@ import NavBar from "../_components/navbar";
 
 import StatisticsAdmin from "./statistics-admin";
 import StatisticsClient from "./statistics-client";
+import StatisticsSale from "./statistics-sale";
 
 const Statistics = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -16,8 +17,8 @@ const Statistics = () => {
     switch (true) {
       case user.adminRole === "ADMIN" && user.userType === "R":
         return <StatisticsAdmin />;
-      // case user.userType === "R":
-      //   return;
+      case user.userType === "R":
+        return <StatisticsSale />;
       default:
         return <StatisticsClient />;
     }

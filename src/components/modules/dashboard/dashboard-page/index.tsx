@@ -21,7 +21,6 @@ export const getTrendColor = (trend: Trend) => {
 
 const DashboardPage = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
-
   const user = useUserStores((state) => state.user!);
 
   const currentDasboard = () => {
