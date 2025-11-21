@@ -9,13 +9,14 @@ import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useAppStore } from "@/services/app/stores";
 import { MessageTopicActions } from "@/services/message-topic/actions";
+import { TeamActions } from "@/services/team/actions";
 import { UserActions } from "@/services/user/actions";
 import { disconnectSocket, initSocket } from "@/socket";
 import { delay } from "@/utils";
 import { readNotification } from "@/utils/read-notifcation";
 
 function InitLayout({ children }: { children: React.ReactNode }) {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   // const handleError = useHandleError();
   const navigate = useNavigate();
 
@@ -108,9 +109,43 @@ function InitLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const type = searchParams.get("type");
+    const t = searchParams.get("t");
+    const at = searchParams.get("at");
+
+    if (type !== "new" || !at || !t) return;
+
+    AppActions.setAccessToken(at);
+    setAxiosToken(at);
+    setAxiosTokenWithoutInterceptor(at);
+
+    UserActions.GetMe()
+      .then((r) => UserActions.setState({ user: r.payload }))
+      .catch(() => {
+        UserActions.setState({ user: null as any });
+        AppActions.setAccessToken("");
+        setAxiosToken("");
+        return null;
+      });
+
+    const joinTeam = async () => {
+      await TeamActions.JoinTeam(t);
+    };
+
+    joinTeam();
+
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete("type");
+    newSearchParams.delete("t");
+    newSearchParams.delete("at");
+
+    setSearchParams(newSearchParams, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
     const referralCode = searchParams.get(ReferralCodeQuery);
     if (referralCode) AppActions.setLSReferralCode(referralCode);
-  }, []);
+  }, [searchParams]);
 
   if (!isInitialized)
     return <div className="h-screen w-screen flex-center">...Loading</div>;

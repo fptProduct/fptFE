@@ -62,6 +62,7 @@ export type InviteMembersPayload = {
   role: string;
   isAccepted: boolean;
   _id: string;
+  confirmUrl: string;
 };
 
 export type InviteMembersResponse = {
