@@ -53,6 +53,13 @@ export const TeamActions = {
     return res.data;
   },
 
+  JoinTeam: async (code: string) => {
+    const res = await axios.post(TeamEndPoints.JoinTeam, {
+      code,
+    });
+    return res.data;
+  },
+
   UpdateMember: async (memberId: string, data: UpdateTeamMembersRequest) => {
     const { user } = useUserStores.getState();
 

@@ -6,6 +6,7 @@ import CardGradient from "@/components/common/card-gradient";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { UserActions } from "@/services/user/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 
 const WalletCard = () => {
   const handleError = useHandleError();
@@ -34,7 +35,7 @@ const WalletCard = () => {
       {/* Amount */}
       <div className="flex flex-col items-start justify-between md:flex-row md:items-center">
         <p className="text-[35px] font-semibold leading-[30.2px]">
-          €{wallet.toLocaleString("fr-FR")}
+          €{formatEuroIntl(wallet)}
         </p>
         <CommonButton
           variant="primary"

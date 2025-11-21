@@ -16,6 +16,7 @@ import {
   ReferralItem,
 } from "@/services/user/types";
 import { handleCopyReferralLink } from "@/utils/copy-referral-link";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { convertDateFormat } from "@/utils/format-date-time";
 
 import UnauthorizedPage from "../../unauthorized-page";
@@ -212,7 +213,7 @@ const Sponsorship = () => {
                   item.transactionParent.user.lastName
                 }
                 daytime={convertDateFormat(item.createdAt)}
-                price={item.amount.toLocaleString("fr-FR")}
+                price={formatEuroIntl(item.amount)}
               />
             ))}
           </div>
