@@ -107,6 +107,8 @@ const InfoPage = () => {
 
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
 
+  const isStandalone = isPWAInstalled();
+
   const isIOS = () => {
     if (typeof window === "undefined") return false;
     return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
@@ -262,7 +264,6 @@ const InfoPage = () => {
 
   const onFollowing = async () => {
     const isSafari = isMobileOrTabletSafari();
-    const isStandalone = isPWAInstalled();
 
     if (!isSafari && !isStandalone) {
       try {
@@ -524,23 +525,26 @@ const InfoPage = () => {
 
         {/* Action Buttons */}
         <div className="mt-6 flex w-full flex-col space-y-3">
-          <button
-            className={cn(
-              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
-              btnBg,
-              textMain,
-            )}
-            onClick={onInstall}
-          >
-            <AppIcon
-              src="/assets/download-icon.svg#id"
-              width={18}
-              height={18}
-            />
-            <p className={cn("text-sm font-medium", textMain)}>
-              Installer l'application
-            </p>
-          </button>
+          {!isStandalone && (
+            <button
+              className={cn(
+                "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                btnBg,
+                textMain,
+              )}
+              onClick={onInstall}
+            >
+              <AppIcon
+                src="/assets/download-icon.svg#id"
+                width={18}
+                height={18}
+              />
+              <p className={cn("text-sm font-medium", textMain)}>
+                Installer l'application
+              </p>
+            </button>
+          )}
+
           <PwaInstallButton
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
