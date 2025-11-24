@@ -5,6 +5,7 @@ import CardNotification from "@/components/common/card-notification";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { UserActions } from "@/services/user/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 
 interface WalletCardMesClientProps {
   totalAmountInProgressCommission: number;
@@ -43,14 +44,14 @@ const WalletCardMesClient = ({
             <p>Perçues</p>
           </div>
           <p className="mt-1 text-[35px] font-semibold leading-none">
-            {wallet.toLocaleString("fr-FR")}€
+            {formatEuroIntl(wallet)}€
           </p>
         </div>
 
         <div className="flex-1 p-3 text-orangeYellow">
           <p className="text-xs font-medium">À percevoir</p>
           <p className="mt-1 text-[35px] font-semibold leading-none">
-            {totalAmountInProgressCommission.toLocaleString("fr-FR")}€
+            {formatEuroIntl(totalAmountInProgressCommission)}€
           </p>
         </div>
       </div>

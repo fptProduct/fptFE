@@ -1,17 +1,11 @@
 // audience
 
 import { StatisticsType, Trend } from "../dashboard/types";
+import { CommissionType } from "../transaction/types";
 
 export type TimeType = "day" | "month" | "hour";
-export type AudienceRequest = {
-  type: StatisticsType;
-  startAt?: string;
-  endAt?: string;
-  timeType?: TimeType;
-  timeValue?: string;
-};
 
-export type AudienceResponse = {
+export type StatisticsResponse = {
   status: number;
   message: string;
   payload: {
@@ -25,6 +19,16 @@ export type AudienceResponse = {
     }[];
   };
 };
+
+export type AudienceRequest = {
+  type: StatisticsType;
+  startAt?: string;
+  endAt?: string;
+  timeType?: TimeType;
+  timeValue?: string;
+};
+
+export type AudienceResponse = StatisticsResponse;
 
 // widget overview
 export type WidgetOverviewRequest = {
@@ -73,3 +77,14 @@ export type WidgetStatisticsResponse = {
   message: string;
   payload: WidgetStatistics;
 };
+
+export type PVCSubscriptionStatisticsRequest = {
+  commissionType: CommissionType;
+  startAt?: string;
+  endAt?: string;
+  timeType?: TimeType;
+  timeValue?: string;
+};
+
+// PVC, Subscription statistics
+export type PVCSubscriptionStatisticsResponse = StatisticsResponse;

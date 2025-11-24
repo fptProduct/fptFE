@@ -6,6 +6,8 @@ import { StatisticsPoints } from "./constants";
 import {
   AudienceRequest,
   AudienceResponse,
+  PVCSubscriptionStatisticsRequest,
+  PVCSubscriptionStatisticsResponse,
   WidgetOverviewRequest,
   WidgetOverviewResponse,
   WidgetStatisticsRequest,
@@ -43,6 +45,16 @@ export const StatisticsActions = {
         ":widgetId",
         widgetId,
       ),
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  PVCSubscriptionStatistics: async (data: PVCSubscriptionStatisticsRequest) => {
+    const res = await axios.get<PVCSubscriptionStatisticsResponse>(
+      StatisticsPoints.PVCSubscriptionStatistics,
       {
         params: data,
       },
