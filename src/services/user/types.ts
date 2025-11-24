@@ -29,6 +29,7 @@ export type IUser = {
   isMembership: false;
   isInMembershipTeam: false;
   hasRegisteredTrial: false;
+  kycStatus: "PENDING" | "APPROVED" | "REJECTED";
   allowTrial: false;
   isVerified: false;
   team: string;
