@@ -47,6 +47,8 @@ const CardPVCPreview = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const locationState = location.state as { selectedGlowaveId?: string } | null;
+  const defaultGlowaveId = locationState?.selectedGlowaveId ?? null;
   // const { cartItems } = useCart();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const handleError = useHandleError();
@@ -78,6 +80,12 @@ const CardPVCPreview = () => {
 
     loadProduct();
   }, [productId, navigate]);
+
+  useEffect(() => {
+    if (defaultGlowaveId) {
+      setSelectedGloWave(defaultGlowaveId);
+    }
+  }, [defaultGlowaveId]);
 
   const basePrice = currentProduct?.price || 0;
   const newPrice = basePrice * quantity;
@@ -179,7 +187,10 @@ const CardPVCPreview = () => {
             />
 
             {/* Selector GloWave */}
-            <SelectorGloWave onSelectionChange={setSelectedGloWave} />
+            <SelectorGloWave
+              onSelectionChange={setSelectedGloWave}
+              defaultGlowaveId={defaultGlowaveId}
+            />
 
             <form className="mt-3">
               <div className="relative flex flex-col space-y-[1px]">
