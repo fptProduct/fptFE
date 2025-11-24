@@ -1,5 +1,6 @@
 import type { ISuccessApi } from "../app/types";
 import { Statistics } from "../dashboard/types";
+import { TimeType } from "../statistics/types";
 import {
   CommissionType,
   PVCProductItem,
@@ -242,8 +243,10 @@ export type GetReferralCommissionResponse = {
 
 // referral statistics
 export type ReferralStatisticsRequest = {
-  startAt: string;
-  endAt: string;
+  timeType: TimeType;
+  startAt?: string;
+  endAt?: string;
+  timeValue?: string;
 };
 
 export type ReferralStatisticsResponse = {

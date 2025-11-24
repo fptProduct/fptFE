@@ -24,7 +24,7 @@ export type AudienceRequest = {
   type: StatisticsType;
   startAt?: string;
   endAt?: string;
-  timeType?: TimeType;
+  timeType: TimeType;
   timeValue?: string;
 };
 
@@ -82,7 +82,7 @@ export type PVCSubscriptionStatisticsRequest = {
   commissionType: CommissionType;
   startAt?: string;
   endAt?: string;
-  timeType?: TimeType;
+  timeType: TimeType;
   timeValue?: string;
 };
 

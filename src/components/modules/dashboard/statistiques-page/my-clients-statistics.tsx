@@ -8,6 +8,11 @@ import {
   PVCSubscriptionStatisticsRequest,
   TimeType,
 } from "@/services/statistics/types";
+import { UserActions } from "@/services/user/actions";
+import {
+  CommissionsStatisticsRequest,
+  ReferralStatisticsRequest,
+} from "@/services/user/types";
 
 import { StatItem } from "./analytics-types";
 import ChartDashboard from "./chart";
@@ -89,6 +94,29 @@ const MyClientsStatistics = () => {
     });
 
   useEffect(() => {
+    const fetchCommissionsEarnedStatistics = async () => {
+      const data: CommissionsStatisticsRequest = {
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+
+      try {
+        const res = await UserActions.CommissionsStatistics(data);
+        setCommissionsEarnedChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     const fetchProductSalesGlowaveStatistics = async () => {
       const data: PVCSubscriptionStatisticsRequest = {
         commissionType: "SUBSCRIPTION",
@@ -137,28 +165,33 @@ const MyClientsStatistics = () => {
       }
     };
 
+    const fetchNumberOfCustomersStatistics = async () => {
+      const data: ReferralStatisticsRequest = {
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+
+      try {
+        const res = await UserActions.ReferralStatistics(data);
+        setNumberOfCustomersChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    fetchCommissionsEarnedStatistics();
     fetchProductSalesGlowaveStatistics();
     fetchProductSalesPVCStatistics();
-    //fetchProductSalesStatistics();
-    // fetchNumberOfCustomersStatistics();
-
-    setCommissionsEarnedChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setNumberOfCustomersChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
+    fetchNumberOfCustomersStatistics();
   }, [dataRequest, tier]);
 
   const charts = [

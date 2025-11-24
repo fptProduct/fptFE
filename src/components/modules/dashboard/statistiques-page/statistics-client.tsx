@@ -7,6 +7,7 @@ import {
   CommissionsStatisticsRequest,
   ReferralStatisticsRequest,
 } from "@/services/user/types";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import { getTrendColor } from "../dashboard-page";
@@ -26,6 +27,7 @@ const StatisticsClient = () => {
     percentageChange: 0,
     trend: "NONE",
     data: [],
+    timeType: "day",
   });
 
   const [commissionsStatistics, setCommissionsStatistics] =
@@ -34,12 +36,14 @@ const StatisticsClient = () => {
       percentageChange: 0,
       trend: "NONE",
       data: [],
+      timeType: "day",
     });
 
   useEffect(() => {
     const { startAt, endAt } = getLastThirtyDaysRange();
     const fetchReferralStatistics = async () => {
       const dataRequest: ReferralStatisticsRequest = {
+        timeType: "day",
         startAt,
         endAt,
       };
@@ -53,6 +57,7 @@ const StatisticsClient = () => {
 
     const fetchCommissionsStatistics = async () => {
       const dataRequest: CommissionsStatisticsRequest = {
+        timeType: "day",
         startAt,
         endAt,
       };
@@ -98,7 +103,7 @@ const StatisticsClient = () => {
         <ChartKpi
           title="Gains"
           subtitle="Total de gains"
-          value={`€ ${commissionsStatistics.total.toLocaleString("fr-FR")}`}
+          value={`€ ${formatEuroIntl(commissionsStatistics.total)}`}
           change={commissionsStatistics.percentageChange}
           color={getTrendColor(commissionsStatistics.trend)}
           chartData={commissionsStatistics.data}
