@@ -267,6 +267,8 @@ export type DeliveryAddress = {
   country: string;
   city: string;
   postalCode: string;
+  email: string;
+  phone: string;
   isDefault: boolean;
 };
 
@@ -278,7 +280,9 @@ export type CreateDeliveryAddressRequest = {
   additionalAddress?: string;
   country: string;
   city: string;
-  postalCode?: string;
+  postalCode: string;
+  email: string;
+  phone: string;
   isDefault?: boolean;
 };
 
@@ -313,7 +317,9 @@ export type UpdateDeliveryAddressRequest = {
   additionalAddress?: string | null;
   country: string;
   city: string;
-  postalCode?: string | null;
+  postalCode: string;
+  email: string;
+  phone: string;
   isDefault?: boolean;
 };
 
