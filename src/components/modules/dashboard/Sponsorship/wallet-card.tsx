@@ -3,25 +3,58 @@ import { useEffect, useState } from "react";
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
+import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { KycActions } from "@/services/kyc/actions";
 import { UserActions } from "@/services/user/actions";
+import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
+
+import WithdrawPopup from "./withdraw-popup";
 
 const WalletCard = () => {
   const handleError = useHandleError();
   const [wallet, setWallet] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showWithdrawPopup, setShowWithdrawPopup] = useState(false);
+  const { user } = useUserStores();
 
-  useEffect(() => {
-    const fetchWallet = async () => {
+  const canRequestWithdrawal =
+    user?.kycStatus === "PENDING" || user?.kycStatus === "REJECTED";
+
+  const handleRequestWithdraw = async () => {
+    if (isSubmitting) return;
+
+    if (canRequestWithdrawal) {
       try {
-        const res = await UserActions.GetWallet();
-        setWallet(res.payload.wallet);
+        setIsSubmitting(true);
+        const res = await KycActions.CreateKyc();
+        const accountLink = res.payload?.accountLink;
+
+        if (accountLink) {
+          window.open(accountLink, "_blank", "noopener,noreferrer");
+        }
       } catch (error: any) {
         handleError(error);
+      } finally {
+        setIsSubmitting(false);
       }
-    };
+    } else {
+      setShowWithdrawPopup(true);
+    }
+  };
 
+  const fetchWallet = async () => {
+    try {
+      const res = await UserActions.GetWallet();
+      setWallet(res.payload.wallet);
+    } catch (error: any) {
+      handleError(error);
+    }
+  };
+
+  useEffect(() => {
     fetchWallet();
   }, []);
   return (
@@ -38,12 +71,32 @@ const WalletCard = () => {
           €{formatEuroIntl(wallet)}
         </p>
         <CommonButton
+          onClick={handleRequestWithdraw}
           variant="primary"
           className="mt-6 w-full md:mt-0 md:w-[263px]"
+          disabled={isSubmitting}
         >
-          Demander un retrait
+          {isSubmitting ? "En cours..." : "Demander un retrait"}
         </CommonButton>
       </div>
+
+      {/* Withdraw Popup */}
+      {showWithdrawPopup && (
+        <Overlay
+          isOpen={showWithdrawPopup}
+          onClose={() => setShowWithdrawPopup(false)}
+        >
+          <div
+            className="background-calendar filter-blur relative z-10 w-full max-w-md rounded-2xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <WithdrawPopup
+              onClose={() => setShowWithdrawPopup(false)}
+              onSuccess={fetchWallet}
+            />
+          </div>
+        </Overlay>
+      )}
     </CardGradient>
   );
 };
