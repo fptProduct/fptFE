@@ -1,3 +1,5 @@
+import { TimeType } from "../statistics/types";
+
 export type StatisticsType =
   | "VIEW"
   | "DOWNLOAD"
@@ -18,6 +20,7 @@ export type Statistics = {
   total: number;
   percentageChange: number;
   trend: Trend;
+  timeType?: TimeType;
   data: {
     date: string;
     value: number;

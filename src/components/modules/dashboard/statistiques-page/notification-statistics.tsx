@@ -105,34 +105,9 @@ const NotificationStatistics = () => {
       }
     };
 
-    // const fetchConsultationRateStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "SHARE",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
-
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setConsultationRateChart((prev) => ({
-    //       ...prev,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     }));
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
-
     if (tier !== null && tier !== "FREE") {
       fetchNotificationSentChartStatistics();
       fetchNotificationsViewedStatistics();
-      // fetchConsultationRateStatistics();
     }
   }, [dataRequest, tier]);
 

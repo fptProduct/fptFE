@@ -146,6 +146,8 @@ const PopupBasicProfile = ({
                     type="text"
                     placeholder="Entrez le nom de votre référent"
                     error={error?.message}
+                    disabled={AppActions.getLSReferralCode() !== null}
+                    isShowClear={AppActions.getLSReferralCode() == null}
                   />
                 </>
               )}
