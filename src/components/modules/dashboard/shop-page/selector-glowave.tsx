@@ -17,9 +17,13 @@ import type { Glowaves } from "@/services/team/types";
 
 type SelectorGloWaveProps = {
   onSelectionChange?: (selected: string | null) => void;
+  defaultGlowaveId?: string | null;
 };
 
-const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
+const SelectorGloWave = ({
+  onSelectionChange,
+  defaultGlowaveId,
+}: SelectorGloWaveProps) => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [items, setItems] = useState<Glowaves[]>([]);
@@ -40,6 +44,17 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
 
     fetchGlowaves();
   }, []);
+
+  useEffect(() => {
+    if (
+      !selectedId &&
+      defaultGlowaveId &&
+      items.some((item) => item._id === defaultGlowaveId)
+    ) {
+      setSelectedId(defaultGlowaveId);
+      onSelectionChange?.(defaultGlowaveId);
+    }
+  }, [defaultGlowaveId, items, onSelectionChange, selectedId]);
 
   const handleValidate = () => {
     if (items.length === 0) {

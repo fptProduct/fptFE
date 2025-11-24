@@ -10,6 +10,7 @@ import InviteUser from "@/components/modules/dashboard/mes-gloWave/_components/i
 
 import Save from "@/assets/save.svg";
 import useClickOutside from "@/hooks/use-click-outside";
+import useDefaultPVCProduct from "@/hooks/use-default-pvc-product";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
@@ -42,6 +43,7 @@ const OptionsPopup = ({
   const navigate = useNavigate();
   const handleError = useHandleError();
   const { setGlowaves, tier } = useMembershipStore();
+  const { productId: pvcProductId } = useDefaultPVCProduct();
 
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [openInvite, setOpenInvite] = useState(false);
@@ -86,6 +88,23 @@ const OptionsPopup = ({
       return;
     }
     setOpenInvite(true);
+  };
+
+  const addOrderPVC = () => {
+    if (!pvcProductId) {
+      toast.error(
+        "Aucun produit PVC disponible. Veuillez réessayer plus tard.",
+      );
+      return;
+    }
+    navigate(
+      `${RouteNames.Shop}/${RouteNames.CardPVCPreview}?productId=${pvcProductId}`,
+      {
+        state: {
+          selectedGlowaveId: glowaveId,
+        },
+      },
+    );
   };
 
   const addNotification = () => {
@@ -260,7 +279,7 @@ const OptionsPopup = ({
                     addInviteMember();
                     break;
                   case "order-pvc":
-                    navigate(RouteNames.Shop);
+                    addOrderPVC();
                     break;
                   case "send-notification":
                     addNotification();
