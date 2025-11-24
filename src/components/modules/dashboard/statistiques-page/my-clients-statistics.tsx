@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 
-// import useHandleError from "@/hooks/use-handle-error";
+import useHandleError from "@/hooks/use-handle-error";
 import { Trend } from "@/services/dashboard/types";
 import { useMembershipStore } from "@/services/membership/stores";
-// import { StatisticsActions } from "@/services/statistics/actions";
-import { TimeType } from "@/services/statistics/types";
-
-import CheckFree from "../dashboard-page/check-free";
+import { StatisticsActions } from "@/services/statistics/actions";
+import {
+  PVCSubscriptionStatisticsRequest,
+  TimeType,
+} from "@/services/statistics/types";
 
 import { StatItem } from "./analytics-types";
 import ChartDashboard from "./chart";
@@ -30,7 +31,7 @@ export const getTrend = (trend: Trend) => {
 };
 
 const MyClientsStatistics = () => {
-  // const handleError = useHandleError();
+  const handleError = useHandleError();
   const { tier } = useMembershipStore();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
@@ -52,10 +53,22 @@ const MyClientsStatistics = () => {
       chartData: [],
     });
 
-  const [productSalesChart, setProductSalesChart] = useState<StatItem>({
-    name: "Vente de produit (Pack GloWave, Carte PVC)",
+  const [productSalesGlowaveChart, setProductSalesGlowaveChart] =
+    useState<StatItem>({
+      name: "Vente de produit (Pack GloWave)",
+      value: 0,
+      suffix: "pack glowave",
+      type: "number",
+      change: 0,
+      changeType: "neutral",
+      dateType: "month",
+      chartData: [],
+    });
+
+  const [productSalesPVCChart, setProductSalesPVCChart] = useState<StatItem>({
+    name: "Vente de produit (Carte PVC)",
     value: 0,
-    suffix: "€",
+    suffix: "cartes PVC",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -76,127 +89,91 @@ const MyClientsStatistics = () => {
     });
 
   useEffect(() => {
-    // const fetchCommissionsEarnedStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "VIEW",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    const fetchProductSalesGlowaveStatistics = async () => {
+      const data: PVCSubscriptionStatisticsRequest = {
+        commissionType: "SUBSCRIPTION",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setCommissionsEarnedChart((prev) => ({
-    //       ...prev,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     }));
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
+      try {
+        const res = await StatisticsActions.PVCSubscriptionStatistics(data);
+        setProductSalesGlowaveChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    // const fetchProductSalesStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "SHARE",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    const fetchProductSalesPVCStatistics = async () => {
+      const data: PVCSubscriptionStatisticsRequest = {
+        commissionType: "PVC",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setProductSalesChart((prev) => ({
-    //       ...prev,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     }));
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
+      try {
+        const res = await StatisticsActions.PVCSubscriptionStatistics(data);
+        setProductSalesPVCChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    // const fetchNumberOfCustomersStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "DOWNLOAD",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    fetchProductSalesGlowaveStatistics();
+    fetchProductSalesPVCStatistics();
+    //fetchProductSalesStatistics();
+    // fetchNumberOfCustomersStatistics();
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setNumberOfCustomersChart((prev) => ({
-    //       ...prev,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     }));
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
+    setCommissionsEarnedChart((prev) => ({
+      ...prev,
+      value: 0,
+      change: 0,
+      changeType: "neutral",
+      dateType: "month",
+      chartData: [],
+    }));
 
-    if (tier !== null && tier !== "FREE") {
-      // fetchCommissionsEarnedStatistics();
-      //fetchProductSalesStatistics();
-      // fetchNumberOfCustomersStatistics();
-
-      setCommissionsEarnedChart((prev) => ({
-        ...prev,
-        value: 0,
-        change: 0,
-        changeType: "neutral",
-        dateType: "month",
-        chartData: [],
-      }));
-
-      setProductSalesChart((prev) => ({
-        ...prev,
-        value: 0,
-        change: 0,
-        changeType: "neutral",
-        dateType: "month",
-        chartData: [],
-      }));
-
-      setNumberOfCustomersChart((prev) => ({
-        ...prev,
-        value: 0,
-        change: 0,
-        changeType: "neutral",
-        dateType: "month",
-        chartData: [],
-      }));
-    }
+    setNumberOfCustomersChart((prev) => ({
+      ...prev,
+      value: 0,
+      change: 0,
+      changeType: "neutral",
+      dateType: "month",
+      chartData: [],
+    }));
   }, [dataRequest, tier]);
 
   const charts = [
     commissionsEarnedChart,
-    productSalesChart,
+    productSalesGlowaveChart,
+    productSalesPVCChart,
     numberOfCustomersChart,
   ];
 
   return (
-    <div className="relative">
-      {tier === "FREE" && <CheckFree className="lg:text-base" />}
-      <ChartDashboard
-        title="Mes clients"
-        charts={charts}
-        setDataRequest={setDataRequest}
-      />
-    </div>
+    <ChartDashboard
+      title="Mes clients"
+      charts={charts}
+      setDataRequest={setDataRequest}
+    />
   );
 };
 
