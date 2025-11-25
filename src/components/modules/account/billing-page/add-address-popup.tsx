@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import CountrySelect from "@/components/common/country-select";
 
 import useHandleError from "@/hooks/use-handle-error";
 import useHandleFormError from "@/hooks/use-handle-form-error";
@@ -16,7 +17,6 @@ import {
   UpdateDeliveryAddressRequest,
 } from "@/services/user/types";
 
-// import { UserActions } from "@/services/user/actions";
 import {
   DeliveryAddressFormValues,
   deliveryAddressSchema,
@@ -295,23 +295,7 @@ const AddAddressPopup = ({
             />
           </div>
 
-          <div className="mt-3 space-y-1">
-            <BaseLabel title="Pays" />
-            <Controller
-              name="country"
-              control={control}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <BaseInput
-                    {...field}
-                    placeholder="Entrez votre pays"
-                    error={error?.message}
-                    className="h-[35px]"
-                  />
-                </>
-              )}
-            />
-          </div>
+          <CountrySelect control={control} name="country" />
 
           <div className="mt-3 space-y-1">
             <BaseLabel title="Email" />

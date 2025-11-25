@@ -6,6 +6,7 @@ import { z } from "zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
+import CountrySelect from "@/components/common/country-select";
 import TitleCommon from "@/components/common/title";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
@@ -175,20 +176,11 @@ const PopupProfile = ({
         </div>
 
         {/* Country */}
-        <div className="mt-3 space-y-2">
-          <BaseLabel title="Pays" />
-          <Controller
-            name="country"
-            control={control}
-            render={({ field, fieldState: { error } }) => (
-              <BaseInput
-                {...field}
-                placeholder="Entrez votre pays"
-                error={error?.message}
-              />
-            )}
-          />
-        </div>
+        <CountrySelect
+          control={control}
+          name="country"
+          className="mt-3 space-y-2"
+        />
 
         <ButtonPrimary
           title="Continuer"
