@@ -27,7 +27,6 @@ const StatisticsClient = () => {
     percentageChange: 0,
     trend: "NONE",
     data: [],
-    timeType: "day",
   });
 
   const [commissionsStatistics, setCommissionsStatistics] =
@@ -36,7 +35,6 @@ const StatisticsClient = () => {
       percentageChange: 0,
       trend: "NONE",
       data: [],
-      timeType: "day",
     });
 
   useEffect(() => {
