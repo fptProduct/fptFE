@@ -133,9 +133,21 @@ const SubscriptionCheckout = ({
     return originalPrice * (1 - discountPercentage);
   };
 
+  const billingType = pricingPlan ? "yearly" : "monthly";
+
+  const planConfig = useMemo(() => {
+    if (!selectedPlan) return null;
+    return getPlanConfig(selectedPlan.toLowerCase(), billingType);
+  }, [selectedPlan, billingType]);
+
   const discountedPrice = calculateDiscountedPrice(currentPrice);
   const finalPrice =
     discountedPrice !== currentPrice ? discountedPrice : currentPrice;
+  const hasDiscount = finalPrice !== currentPrice;
+
+  const glowaveBasePrice = planConfig?.price ?? currentPrice;
+  const glowaveFinalPrice = calculateDiscountedPrice(glowaveBasePrice);
+  const glowaveHasDiscount = glowaveFinalPrice !== glowaveBasePrice;
 
   const elementOptions = useMemo(
     () => ({
@@ -161,10 +173,6 @@ const SubscriptionCheckout = ({
     setIsLoading(true);
 
     try {
-      // Get plan configuration
-      const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(selectedPlan.toLowerCase(), billingType);
-
       if (!planConfig) {
         toast.error("Configuration du plan non trouvée");
         return;
@@ -306,33 +314,24 @@ const SubscriptionCheckout = ({
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
-          {(() => {
-            const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
-            const discountInfo = stripeDiscount?.find(
-              (d) => d.paymentType === paymentType,
-            );
-            const hasDiscount =
-              discountInfo?.discount && discountInfo.discount > 0;
-
-            return hasDiscount ? (
-              <div className="flex items-end gap-2">
-                {/* Original price with strikethrough */}
-                <span className="text-3xl font-bold text-lavenderGray line-through">
-                  {formatEuroIntl(currentPrice * quantity) + " "}
-                </span>
-                {/* Discounted price */}
-                <span className="title-gradient text-5xl font-bold text-white">
-                  {formatEuroIntl(finalPrice * quantity) + " "}
-                </span>
-              </div>
-            ) : (
+          {hasDiscount ? (
+            <div className="flex items-end gap-2">
+              {/* Original price with strikethrough */}
+              <span className="text-3xl font-bold text-lavenderGray line-through">
+                {formatEuroIntl(currentPrice * quantity) + " "}
+              </span>
+              {/* Discounted price */}
               <span className="title-gradient text-5xl font-bold text-white">
                 {formatEuroIntl(finalPrice * quantity) + " "}
               </span>
-            );
-          })()}
+            </div>
+          ) : (
+            <span className="title-gradient text-5xl font-bold text-white">
+              {formatEuroIntl(finalPrice * quantity) + " "}
+            </span>
+          )}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-            /mois
+            {pricingPlan ? "/an" : "/mois"}
           </span>
         </div>
         <div className="mb-2 gap-[6px] flex-center">
@@ -357,46 +356,34 @@ const SubscriptionCheckout = ({
           </div>
 
           <div className="flex items-end gap-[6px] pt-3">
-            {(() => {
-              const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
-              const discountInfo = stripeDiscount?.find(
-                (d) => d.paymentType === paymentType,
-              );
-              const hasDiscount =
-                discountInfo?.discount && discountInfo.discount > 0;
-
-              return hasDiscount ? (
-                <div className="flex items-end gap-2">
-                  {/* Original price with strikethrough */}
-                  <div className="flex items-end gap-[6px]">
-                    <p className="text-2xl font-medium text-lavenderGray line-through">
-                      {formatEuroIntl(currentPrice) + " "}
-                    </p>
-                    <p className="text-sm font-medium text-lavenderGray">
-                      /mois/Glowave
-                    </p>
-                  </div>
-                  {/* Discounted price */}
-                  <div className="flex items-end gap-[6px]">
-                    <p className="text-3xl font-medium text-white">
-                      {formatEuroIntl(finalPrice) + " "}
-                    </p>
-                    <p className="text-base font-medium text-lavenderGray">
-                      /mois/Glowave
-                    </p>
-                  </div>
+            {glowaveHasDiscount ? (
+              <div className="flex items-end gap-2">
+                {/* Original price with strikethrough */}
+                <div className="flex items-end gap-[6px]">
+                  <p className="text-2xl font-medium text-lavenderGray line-through">
+                    {formatEuroIntl(glowaveBasePrice) + " "}
+                  </p>
                 </div>
-              ) : (
-                <>
+                {/* Discounted price */}
+                <div className="flex items-end gap-[6px]">
                   <p className="text-3xl font-medium text-white">
-                    {formatEuroIntl(finalPrice) + " "}
+                    {formatEuroIntl(glowaveFinalPrice) + " "}
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
                     /mois/Glowave
                   </p>
-                </>
-              );
-            })()}
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-3xl font-medium text-white">
+                  {formatEuroIntl(glowaveFinalPrice) + " "}
+                </p>
+                <p className="text-base font-medium text-lavenderGray">
+                  /mois/Glowave
+                </p>
+              </>
+            )}
           </div>
 
           {pricingPlan && subDescription && (

@@ -235,7 +235,7 @@ const SubscriptionPricing = ({
           {/* Packages Free */}
           <Packages
             title="Free"
-            price="0"
+            price={0}
             description="pour toujours"
             buttonText={getButtonText("Free", "monthly")}
             features={FEATURES_FREE}
@@ -249,7 +249,7 @@ const SubscriptionPricing = ({
           {activeTab === "Monthly" ? (
             <Packages
               title="Basic"
-              price="4,95"
+              price={4.95}
               description="/mois/GloWave"
               buttonText={getButtonText("Basic", "monthly")}
               features={FEATURES_BASIC}
@@ -263,9 +263,9 @@ const SubscriptionPricing = ({
             <Packages
               title="Basic"
               badge="2 mois offerts"
-              price="4,13"
+              price={4.13}
               description="/mois/GloWave"
-              subDescription="Prélèvement annuel de 49,5€"
+              subDescription="Prélèvement annuel de 49,50€"
               buttonText={getButtonText("Basic", "yearly")}
               features={FEATURES_BASIC}
               className="h-[650px] flex-1"
@@ -292,7 +292,7 @@ const SubscriptionPricing = ({
             {activeTab === "Monthly" ? (
               <Packages
                 title="Premium"
-                price="8,95"
+                price={8.95}
                 description="/mois/GloWave"
                 buttonText={getButtonText("Premium", "monthly")}
                 features={FEATURES_PREMIUM}
@@ -306,9 +306,9 @@ const SubscriptionPricing = ({
               <Packages
                 title="Premium"
                 badge="2 mois offerts"
-                price="7,46"
+                price={7.46}
                 description="/mois/GloWave"
-                subDescription="Prélèvement annuel de 89,5€"
+                subDescription="Prélèvement annuel de 89,50€"
                 buttonText={getButtonText("Premium", "yearly")}
                 features={FEATURES_PREMIUM}
                 className="flex-1 !bg-DarkBurgundy"

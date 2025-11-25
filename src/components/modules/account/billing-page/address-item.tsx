@@ -2,6 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import AppIcon from "@/components/app/app-icon";
+import { LIST_COUNTRIES } from "@/components/app/popup-subcription/components/list-countries";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 
@@ -28,6 +29,9 @@ const AddressItem = ({
 }: AddressItemProps) => {
   const handleError = useHandleError();
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
+  const countryName =
+    LIST_COUNTRIES.find((country) => country.code === address.country)?.name ??
+    address.country;
   const onEdit = (id: string) => {
     setIdAddess(id);
     setIsOpenAddAddressPopup(true);
@@ -60,7 +64,7 @@ const AddressItem = ({
           {address.city}
         </span>
         <span className="line-clamp-1 break-all text-xs font-medium text-lavenderGray">
-          {address.country}
+          {countryName}
         </span>
       </div>
       <div

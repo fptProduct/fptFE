@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import CountrySelect from "@/components/common/country-select";
 
 import useHandleFormError from "@/hooks/use-handle-form-error";
 import { cn } from "@/lib/utils";
@@ -243,23 +244,7 @@ const UpdateProfile = ({
             />
           </div>
 
-          <div className="mt-3 space-y-1">
-            <BaseLabel title="Pays" />
-            <Controller
-              name="country"
-              control={control}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <BaseInput
-                    {...field}
-                    placeholder="Entrez votre pays"
-                    error={error?.message}
-                    className="h-[35px]"
-                  />
-                </>
-              )}
-            />
-          </div>
+          <CountrySelect control={control} name="country" />
 
           <div className="mt-[25px] flex flex-col gap-2 sm:flex-row">
             <CommonButton

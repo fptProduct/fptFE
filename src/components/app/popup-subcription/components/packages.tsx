@@ -1,12 +1,13 @@
 import CommonButton from "@/components/common/button";
 
 import { cn } from "@/lib/utils";
+import { formatEuroIntl } from "@/utils/format-currency";
 
 type Packages = "Free" | "Basic" | "Premium";
 
 interface PackagesProps {
   title: string;
-  price: string;
+  price: number;
   description: string;
   subDescription?: string;
   buttonText: string;
@@ -38,9 +39,9 @@ const Packages = ({
 }: PackagesProps) => {
   // Calculate discounted price if stripeDiscount exists
   const calculateDiscountedPrice = (
-    originalPrice: string,
+    originalPrice: number,
     billingType: "Monthly" | "Annually",
-  ): string => {
+  ): number => {
     if (!stripeDiscount || stripeDiscount.length === 0) return originalPrice;
 
     // Find the discount for the current billing type
@@ -51,15 +52,14 @@ const Packages = ({
 
     if (!discountInfo?.discount) return originalPrice;
 
-    const price = parseFloat(originalPrice.replace(",", "."));
+    const priceNum = price;
     const discountPercentage = discountInfo.discount / 100;
-    const discountedPrice = price * (1 - discountPercentage);
+    const discountedPrice = priceNum * (1 - discountPercentage);
 
-    return discountedPrice.toFixed(2).replace(".", ",");
+    return discountedPrice;
   };
 
   const discountedPrice = calculateDiscountedPrice(price, billingType);
-
   // Calculate hasDiscount for use in multiple places
   const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
   const discountInfo = stripeDiscount?.find(
@@ -91,7 +91,9 @@ const Packages = ({
           if (hasDiscount && type === "Free") {
             return (
               <div className="flex items-end gap-[6px] pt-3">
-                <p className="text-3xl font-medium text-white">{price}€</p>
+                <p className="text-3xl font-medium text-white">
+                  {formatEuroIntl(price)}€
+                </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
                 </p>
@@ -104,7 +106,7 @@ const Packages = ({
               {/* Original price with strikethrough */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-2xl font-medium text-lavenderGray line-through">
-                  {price}€
+                  {formatEuroIntl(price)}€
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
@@ -113,7 +115,7 @@ const Packages = ({
               {/* Discounted price */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-3xl font-medium text-white">
-                  {discountedPrice}€
+                  {formatEuroIntl(discountedPrice) + "€"}
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
@@ -123,7 +125,9 @@ const Packages = ({
           ) : (
             <>
               <div className="flex items-end gap-[6px] pt-3">
-                <p className="text-3xl font-medium text-white">{price}€</p>
+                <p className="text-3xl font-medium text-white">
+                  {formatEuroIntl(price)}€
+                </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
                 </p>
