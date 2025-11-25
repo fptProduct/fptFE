@@ -90,4 +90,14 @@ export const DashboardActions = {
     );
     return res.data;
   },
+
+  CAGeneratedStatistics: async (data: AdminStatisticsRequest) => {
+    const res = await axios.get<GetStatisticsResponse>(
+      DashboardEndPoints.CAgeneratedStatistics,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
 };

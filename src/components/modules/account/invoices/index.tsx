@@ -101,13 +101,7 @@ const InvoicesPage = () => {
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
-        invoices: getTransactionParentProduct({
-          pvcProducts: item.pvcProducts,
-          type: item.type,
-          subscriptionPriceId: item.subscriptionPriceId,
-          subscriptionGlowave: item.subscriptionGlowave,
-          subscriptionPaymentType: item.subscriptionPaymentType,
-        }),
+        invoices: getTransactionParentProduct(item),
         date: toDayMonthYear(item.createdAt),
         status: item.status,
         amount: item.amount,

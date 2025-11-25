@@ -3,14 +3,8 @@ import { PriceId } from "@/services/membership/types";
 import { TransactionItem } from "@/services/transaction/types";
 
 const getTransactionParentProduct = (
-  transactionParent: Pick<
-    TransactionItem,
-    | "type"
-    | "subscriptionPriceId"
-    | "subscriptionGlowave"
-    | "subscriptionPaymentType"
-    | "pvcProducts"
-  >,
+  transactionParent: TransactionItem,
+
   format: "dot" | "slash" = "dot",
   commissionType?: string,
 ) => {
