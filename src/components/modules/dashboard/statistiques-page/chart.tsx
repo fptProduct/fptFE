@@ -49,18 +49,16 @@ const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
 
   switch (type) {
     case "day": {
-      return new Intl.DateTimeFormat("fr-FR", {
+      return date.toLocaleString("fr-FR", {
         day: "numeric",
         month: "numeric",
-        timeZone: "Europe/Paris",
-      }).format(date);
+      });
     }
 
     case "month": {
-      const monthShort = new Intl.DateTimeFormat("fr-FR", {
+      const monthShort = date.toLocaleString("fr-FR", {
         month: "short",
-        timeZone: "Europe/Paris",
-      }).format(date);
+      });
       return (
         monthShort.charAt(0).toUpperCase() +
         monthShort.slice(1).replace(".", "")
@@ -68,19 +66,21 @@ const formatXAxisLabel = (label: string, type?: "day" | "month" | "hour") => {
     }
 
     case "hour": {
-      return new Intl.DateTimeFormat("fr-FR", {
+      return date.toLocaleString("fr-FR", {
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "Europe/Paris",
-      }).format(date);
+        hour12: false,
+      });
     }
 
     default: {
-      return new Intl.DateTimeFormat("fr-FR", {
-        day: "numeric",
-        month: "numeric",
-        timeZone: "Europe/Paris",
-      }).format(date);
+      const monthShort = date.toLocaleString("fr-FR", {
+        month: "short",
+      });
+      return (
+        monthShort.charAt(0).toUpperCase() +
+        monthShort.slice(1).replace(".", "")
+      );
     }
   }
 };
@@ -94,12 +94,11 @@ const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
 
   switch (type) {
     case "day": {
-      const dayLong = new Intl.DateTimeFormat("fr-FR", {
+      const dayLong = date.toLocaleString("fr-FR", {
         day: "numeric",
         month: "long",
         year: "numeric",
-        timeZone: "Europe/Paris",
-      }).format(date);
+      });
 
       const parts = dayLong.split(" ");
       if (parts.length >= 3) {
@@ -110,30 +109,29 @@ const formatDateLabel = (label: string, type?: "day" | "month" | "hour") => {
     }
 
     case "month": {
-      const monthLong = new Intl.DateTimeFormat("fr-FR", {
+      const monthLong = date.toLocaleString("fr-FR", {
         month: "long",
         year: "numeric",
-        timeZone: "Europe/Paris",
-      }).format(date);
+      });
 
       return monthLong.charAt(0).toUpperCase() + monthLong.slice(1);
     }
 
     case "hour": {
-      return new Intl.DateTimeFormat("fr-FR", {
+      return date.toLocaleString("fr-FR", {
         hour: "2-digit",
         minute: "2-digit",
-        timeZone: "Europe/Paris",
-      }).format(date);
+        hour12: false,
+      });
     }
 
     default: {
-      return new Intl.DateTimeFormat("fr-FR", {
-        day: "numeric",
+      const monthLong = date.toLocaleString("fr-FR", {
         month: "long",
         year: "numeric",
-        timeZone: "Europe/Paris",
-      }).format(date);
+      });
+
+      return monthLong.charAt(0).toUpperCase() + monthLong.slice(1);
     }
   }
 };
