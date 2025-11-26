@@ -36,8 +36,10 @@ export type GetStatisticsResponse = {
 
 // dashboard admin
 export type AdminStatisticsRequest = {
-  startAt: string;
-  endAt: string;
+  timeType?: TimeType;
+  startAt?: string;
+  endAt?: string;
+  timeValue?: string;
   type?: StatisticsType;
 };
 

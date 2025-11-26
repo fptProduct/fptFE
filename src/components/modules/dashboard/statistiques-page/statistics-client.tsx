@@ -101,7 +101,7 @@ const StatisticsClient = () => {
         <ChartKpi
           title="Gains"
           subtitle="Total de gains"
-          value={`€ ${formatEuroIntl(commissionsStatistics.total)}`}
+          value={`€${formatEuroIntl(commissionsStatistics.total)}`}
           change={commissionsStatistics.percentageChange}
           color={getTrendColor(commissionsStatistics.trend)}
           chartData={commissionsStatistics.data}

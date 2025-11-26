@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useHandleError from "@/hooks/use-handle-error";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { AdminStatisticsRequest, Statistics } from "@/services/dashboard/types";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
@@ -233,7 +234,7 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="CA généré"
           subtitle="Total des revenus générés"
-          value={CAgeneratedStatistics.total.toLocaleString("fr-FR")}
+          value={`€${formatEuroIntl(CAgeneratedStatistics.total)}`}
           change={CAgeneratedStatistics.percentageChange}
           color={getTrendColor(CAgeneratedStatistics.trend)}
           chartData={CAgeneratedStatistics.data}
