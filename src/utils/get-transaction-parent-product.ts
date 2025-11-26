@@ -1,10 +1,7 @@
-import { getPlanTypeFromPriceId } from "@/services/membership/stores";
-import { PriceId } from "@/services/membership/types";
 import { TransactionItem } from "@/services/transaction/types";
 
 const getTransactionParentProduct = (
   transactionParent: TransactionItem,
-
   format: "dot" | "slash" = "dot",
   commissionType?: string,
 ) => {
@@ -12,13 +9,16 @@ const getTransactionParentProduct = (
     commissionType === "SUBSCRIPTION" ||
     transactionParent.type === "SUBSCRIPTION"
   ) {
-    const subscriptionType = getPlanTypeFromPriceId(
-      transactionParent.subscriptionPriceId as PriceId | null,
-    );
-    const subscriptionGlowave = transactionParent.subscriptionGlowave;
+    const subscriptionType =
+      transactionParent.subscriptionTier.charAt(0).toUpperCase() +
+      transactionParent.subscriptionTier.slice(1).toLowerCase();
 
-    const subscriptionPeriod =
-      transactionParent.subscriptionPaymentType === "YEARLY" ? "an" : "mois";
+    const subscriptionGlowave = transactionParent.subscriptionGlowave;
+    const subscriptionPeriod = transactionParent.subscriptionTrial
+      ? "15 jours"
+      : transactionParent.subscriptionPaymentType === "YEARLY"
+        ? "an"
+        : "mois";
 
     // dot
     if (format === "dot") {
