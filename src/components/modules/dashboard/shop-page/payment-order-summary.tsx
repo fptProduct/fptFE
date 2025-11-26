@@ -1,13 +1,11 @@
+import { formatEuroIntl } from "@/utils/format-currency";
+
 interface OrderSummaryProps {
   originalAmount: number;
   amount: number;
 }
 
 const OrderSummary = ({ originalAmount, amount }: OrderSummaryProps) => {
-  const formatPrice = (value: number) => {
-    return value.toFixed(2).replace(".", ",");
-  };
-
   return (
     <div className="background-card-2 card-border-3 rounded-[18px] p-6">
       {/* Cost of items */}
@@ -16,7 +14,7 @@ const OrderSummary = ({ originalAmount, amount }: OrderSummaryProps) => {
           Coût des articles
         </span>
         <span className="text-base font-medium text-white">
-          {formatPrice(originalAmount)}€
+          {formatEuroIntl(originalAmount)}€
         </span>
       </div>
 
@@ -35,7 +33,7 @@ const OrderSummary = ({ originalAmount, amount }: OrderSummaryProps) => {
         <div className="flex justify-between text-lg font-semibold">
           <span className="text-white">Total</span>
           <span className="text-base font-medium text-white">
-            {formatPrice(amount)}€
+            {formatEuroIntl(amount)}€
           </span>
         </div>
       </div>
