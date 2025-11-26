@@ -22,6 +22,7 @@ import type { CartRequest } from "@/services/cart/types";
 import { ProductsActions } from "@/services/products/actions";
 import type { products as ProductType } from "@/services/products/types";
 import { UploadActions } from "@/services/upload-image/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
@@ -102,10 +103,6 @@ const CardPVCPreview = () => {
         subtitle: "",
       },
     });
-
-  const formatPrice = (value: number) => {
-    return value.toFixed(2).replace(".", ",");
-  };
 
   const onSubmit = async () => {
     let cardImage = "";
@@ -256,7 +253,7 @@ const CardPVCPreview = () => {
                 <QuantityCounter value={quantity} onChange={setQuantity} />
                 <div className="flex items-end gap-1">
                   <p className="text-[22px] font-semibold leading-[30.2px]">
-                    {formatPrice(newPrice)}€
+                    {formatEuroIntl(newPrice)}€
                   </p>
                   <p className="text-xs font-semibold leading-[22px]">HT</p>
                 </div>

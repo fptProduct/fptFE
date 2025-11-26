@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { formatEuroIntl } from "@/utils/format-currency";
 
 import { CartItem } from "./cart-types";
 
@@ -8,10 +9,6 @@ interface OrderSummaryProps {
 }
 
 const OrderSummary = ({ items, className }: OrderSummaryProps) => {
-  const formatPrice = (value: number) => {
-    return value.toFixed(2).replace(".", ",");
-  };
-
   const totalArticles = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
 
@@ -36,7 +33,7 @@ const OrderSummary = ({ items, className }: OrderSummaryProps) => {
                     {item.quantity} x {item.productName} - {item.glowave}
                   </span>
                   <span className="text-white">
-                    {formatPrice(item.totalPrice)}€
+                    {formatEuroIntl(item.totalPrice)}€
                   </span>
                 </div>
               ))}
@@ -67,7 +64,7 @@ const OrderSummary = ({ items, className }: OrderSummaryProps) => {
               <div className="flex justify-between text-lg font-semibold">
                 <span className="text-white">Total</span>
                 <span className="text-base font-medium text-white">
-                  {formatPrice(subtotal)}€
+                  {formatEuroIntl(subtotal)}€
                 </span>
               </div>
             </div>
