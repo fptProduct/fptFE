@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { Trend } from "@/services/dashboard/types";
+import useHandleError from "@/hooks/use-handle-error";
+import { DashboardActions } from "@/services/dashboard/actions";
+import { AdminStatisticsRequest, Trend } from "@/services/dashboard/types";
 import { TimeType } from "@/services/statistics/types";
 
 import { StatItem } from "./analytics-types";
@@ -25,7 +27,7 @@ export const getTrend = (trend: Trend) => {
 };
 
 const UseAndDistributionStatistics = () => {
-  // const handleError = useHandleError();
+  const handleError = useHandleError();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
@@ -48,17 +50,6 @@ const UseAndDistributionStatistics = () => {
 
   const [glowavePublishedChart, setGlowavePublishedChart] = useState<StatItem>({
     name: "GloWave publiées",
-    value: 0,
-    suffix: "gloWaves",
-    type: "number",
-    change: 0,
-    changeType: "neutral",
-    dateType: "month",
-    chartData: [],
-  });
-
-  const [glowaveOfflineChart, setGlowaveOfflineChart] = useState<StatItem>({
-    name: "GloWave Hors ligne",
     value: 0,
     suffix: "gloWaves",
     type: "number",
@@ -105,138 +96,80 @@ const UseAndDistributionStatistics = () => {
   });
 
   useEffect(() => {
-    // const fetchViewStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "VIEW",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    const fetchActiveCustomerAccountsStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res =
+          await DashboardActions.ActiveCustomerAccountsStatistics(data);
+        setActiveCustomerAccountsChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setViewChart({
-    //       ...viewChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
-    // const fetchShareStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "SHARE",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    const fetchGlowavePublishedStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "PUBLISHED",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await DashboardActions.GlowavePublishedStatistics(data);
+        setGlowavePublishedChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setShareChart({
-    //       ...shareChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
+    const fetchViewsGlowaveStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "VIEW",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await DashboardActions.WaterSavingsStatistics(data);
+        setviewsGlowaveChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    // const fetchDownloadStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "DOWNLOAD",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
-
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setDownloadChart({
-    //       ...downloadChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
-
-    // const fetchFollowStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "FOLLOW",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
-
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setFollowChart({
-    //       ...followChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
-
-    setActiveCustomerAccountsChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setGlowavePublishedChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
+    fetchActiveCustomerAccountsStatistics();
+    fetchGlowavePublishedStatistics();
+    fetchViewsGlowaveStatistics();
 
     setGlowaveApplicationInstalledChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setviewsGlowaveChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setGlowaveOfflineChart((prev) => ({
       ...prev,
       value: 0,
       change: 0,
@@ -258,7 +191,6 @@ const UseAndDistributionStatistics = () => {
   const charts = [
     activeCustomerAccountsChart,
     glowavePublishedChart,
-    glowaveOfflineChart,
     glowaveApplicationInstalledChart,
     viewsGlowaveChart,
     numberOfShareChart,

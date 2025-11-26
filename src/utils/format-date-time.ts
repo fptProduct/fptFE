@@ -91,12 +91,9 @@ export const getLastSevenDaysRange = () => {
 export const convertDateFormat = (isoString: string) => {
   const date = new Date(isoString);
 
-  const formatter = new Intl.DateTimeFormat("fr-FR", {
+  return date.toLocaleString("fr-FR", {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: "UTC",
   });
-
-  return formatter.format(date);
 };
