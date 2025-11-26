@@ -20,6 +20,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { SalesActions } from "@/services/sales/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
@@ -143,8 +144,8 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
         activeCustomers: item.membershipUserCount,
         trialVersion: item.trialUserCount,
         cardPVC: item.pvcCount,
-        commissionPaid: item.commission.toLocaleString("fr-FR"),
-        commissionCollected: item.pendingCommission.toLocaleString("fr-FR"),
+        commissionPaid: formatEuroIntl(item.commission),
+        commissionCollected: formatEuroIntl(item.pendingCommission),
         date: toDayMonthYear(item.createdAt),
       }));
       setData(data);

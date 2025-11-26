@@ -11,6 +11,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { SalesActions } from "@/services/sales/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
@@ -135,7 +136,7 @@ const Commission = () => {
           "dot",
           item.commissionType,
         ),
-        commissionPaid: item.transactionParent.amount.toLocaleString("fr-FR"),
+        commissionPaid: formatEuroIntl(item.transactionParent.amount),
         status: item.status,
         date: toDayMonthYear(item.createdAt),
       }));

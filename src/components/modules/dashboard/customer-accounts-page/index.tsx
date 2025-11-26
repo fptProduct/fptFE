@@ -15,6 +15,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { ClientActions } from "@/services/clients/actions";
 import type { Clients } from "@/services/clients/types";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
@@ -158,7 +159,7 @@ const CustomerAccountsPage = () => {
           cardPVC: client.countPVC,
           notificationSent: client.notificationsSent,
           modelsCreated: client.countTemplates,
-          CAGenerated: client.moneyUsed.toLocaleString("fr-FR"),
+          CAGenerated: formatEuroIntl(client.moneyUsed),
         }));
         setData(data);
         setTotalItems(res.payload.total);

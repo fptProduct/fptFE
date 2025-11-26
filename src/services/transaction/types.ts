@@ -133,6 +133,7 @@ export type TransactionItem = {
   subscriptionId: string;
   subscriptionGlowave: number;
   subscriptionUnitPrice: number;
+  subscriptionTier: "FREE" | "BASIC" | "PREMIUM";
   subscriptionPaymentType: "MONTHLY" | "YEARLY";
   subscriptionTeam: {
     _id: string;
