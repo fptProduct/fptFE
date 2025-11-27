@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useHandleError from "@/hooks/use-handle-error";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { AdminStatisticsRequest, Trend } from "@/services/dashboard/types";
+import { StatisticsActions } from "@/services/statistics/actions";
 import { TimeType } from "@/services/statistics/types";
 
 import { StatItem } from "./analytics-types";
@@ -73,7 +74,7 @@ const UseAndDistributionStatistics = () => {
     chartData: [],
   });
 
-  const [viewsGlowaveChart, setviewsGlowaveChart] = useState<StatItem>({
+  const [viewsGlowaveChart, setViewsGlowaveChart] = useState<StatItem>({
     name: "Vues sur les GloWave",
     value: 0,
     suffix: "vues",
@@ -142,6 +143,29 @@ const UseAndDistributionStatistics = () => {
       }
     };
 
+    const fetchGlowaveApplicationInstalledStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "DOWNLOAD",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await StatisticsActions.AudienceAdmin(data);
+        setGlowaveApplicationInstalledChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     const fetchViewsGlowaveStatistics = async () => {
       const data: AdminStatisticsRequest = {
         type: "VIEW",
@@ -152,7 +176,30 @@ const UseAndDistributionStatistics = () => {
       };
       try {
         const res = await DashboardActions.WaterSavingsStatistics(data);
-        setviewsGlowaveChart((prev) => ({
+        setViewsGlowaveChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    const fetchNumberOfShareStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "SHARE",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await StatisticsActions.AudienceAdmin(data);
+        setNumberOfShareChart((prev) => ({
           ...prev,
           value: res.payload.total,
           change: res.payload.percentageChange,
@@ -167,25 +214,9 @@ const UseAndDistributionStatistics = () => {
 
     fetchActiveCustomerAccountsStatistics();
     fetchGlowavePublishedStatistics();
+    fetchGlowaveApplicationInstalledStatistics();
     fetchViewsGlowaveStatistics();
-
-    setGlowaveApplicationInstalledChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setNumberOfShareChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
+    fetchNumberOfShareStatistics();
   }, [dataRequest]);
 
   const charts = [

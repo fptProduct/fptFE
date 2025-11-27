@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useHandleError from "@/hooks/use-handle-error";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { AdminStatisticsRequest, Trend } from "@/services/dashboard/types";
+import { StatisticsActions } from "@/services/statistics/actions";
 import { TimeType } from "@/services/statistics/types";
 
 import { StatItem } from "./analytics-types";
@@ -72,6 +73,29 @@ const ImpactAndCommitmentStatistics = () => {
   });
 
   useEffect(() => {
+    const fetchTotalGloWaveSubscribersStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "FOLLOW",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await StatisticsActions.AudienceAdmin(data);
+        setTotalGloWaveSubscribersChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     const fetchNotificationsSentStatistics = async () => {
       const data: AdminStatisticsRequest = {
         startAt: dataRequest.startAt,
@@ -94,25 +118,32 @@ const ImpactAndCommitmentStatistics = () => {
       }
     };
 
+    const fetchTotalExchangeStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "EXCHANGE",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await StatisticsActions.AudienceAdmin(data);
+        setTotalExchangeChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    fetchTotalGloWaveSubscribersStatistics();
     fetchNotificationsSentStatistics();
-
-    setTotalGloWaveSubscribersChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setTotalExchangeChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
+    fetchTotalExchangeStatistics();
   }, [dataRequest]);
 
   const charts = [
