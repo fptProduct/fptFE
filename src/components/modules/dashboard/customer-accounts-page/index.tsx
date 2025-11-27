@@ -147,7 +147,7 @@ const CustomerAccountsPage = () => {
         });
         const data = res.payload.data.map((client: Clients) => ({
           id: client._id,
-          accountHolder: `${client.firstName} ${client.lastName}`,
+          accountHolder: `${client.firstName || ""} ${client.lastName || ""}`,
           date: toDayMonthYear(client.createdAt),
           accountId: client.userId,
           subcription: client.countTeamMembers,

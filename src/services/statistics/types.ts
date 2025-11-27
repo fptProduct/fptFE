@@ -35,13 +35,14 @@ export type WidgetOverviewRequest = {
   icons?: string;
   startAt: string;
   endAt: string;
+  type: "icon" | "widget";
 };
 
 export type WidgetOverview = {
   total: number;
   percentageChange: number;
   trend: Trend;
-  widgets: string[];
+  icons: string[];
 };
 
 export type WidgetOverviewResponse = {

@@ -40,6 +40,16 @@ export const StatisticsActions = {
     return res.data;
   },
 
+  WidgetAdminOverview: async (data: WidgetOverviewRequest) => {
+    const res = await axios.get<WidgetOverviewResponse>(
+      StatisticsPoints.WidgetAdminOverview,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
   WidgetStatistics: async (widgetId: string, data: WidgetStatisticsRequest) => {
     const { user } = useUserStores.getState();
     const res = await axios.get<WidgetStatisticsResponse>(
@@ -47,6 +57,33 @@ export const StatisticsActions = {
         ":widgetId",
         widgetId,
       ),
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  IconStatistics: async (iconId: string, data: WidgetStatisticsRequest) => {
+    const { user } = useUserStores.getState();
+    const res = await axios.get<WidgetStatisticsResponse>(
+      StatisticsPoints.IconStatistics.replace(":id", user!.team).replace(
+        ":iconId",
+        iconId,
+      ),
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  IconAdminStatistics: async (
+    iconId: string,
+    data: WidgetStatisticsRequest,
+  ) => {
+    const res = await axios.get<WidgetStatisticsResponse>(
+      StatisticsPoints.IconAdminStatistics.replace(":iconId", iconId),
       {
         params: data,
       },
