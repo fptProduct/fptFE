@@ -36,4 +36,5 @@ export const RouteNames = {
   NotFound: "*",
   Success: "/kyc/success",
   RefreshKyc: "/kyc/refresh",
+  Policy: "/policy",
 };

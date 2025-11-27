@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import NotificationAdminPopup from "@/components/app/notification-admin-popup";
 import CloseButton from "@/components/common/close-button";
@@ -175,8 +175,12 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
 const FOOTER_MENU_ITEMS = [
   // { label: "FAQ" },
   // { label: "Contact support" },
-  { label: "Rejoindre la communauté" },
-  { label: "Conditions" },
+  {
+    label: "Rejoindre la communauté",
+    to: RouteNames.Policy,
+    contentType: "community",
+  },
+  { label: "Conditions", to: RouteNames.Policy, contentType: "conditions" },
 ];
 
 interface SideBarProps {
@@ -189,6 +193,7 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   const user = useUserStores((state) => state.user!);
   const { totalGlowave, fetchMembership, getPackageName } =
     useMembershipStore();
+  const navigate = useNavigate();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -385,6 +390,11 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
                   {FOOTER_MENU_ITEMS.map((item) => (
                     <DropdownMenuItem
                       key={item.label}
+                      onClick={() =>
+                        navigate(item.to, {
+                          state: { contentType: item.contentType },
+                        })
+                      }
                       className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-faintWhite"
                     >
                       {item.label}
