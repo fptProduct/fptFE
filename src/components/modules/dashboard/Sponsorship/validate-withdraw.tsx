@@ -16,10 +16,10 @@ export const withdrawSchema = z.object({
     .refine(
       (val) => {
         const numValue = parseFloat(val);
-        return numValue >= 0.01;
+        return numValue >= 10;
       },
       {
-        message: "Le montant minimum est de 0.01",
+        message: "Le montant minimum est de 10€",
       },
     ),
 });
