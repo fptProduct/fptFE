@@ -9,6 +9,7 @@ import CommonButton from "@/components/common/button";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { WithdrawActions } from "@/services/withdraw/actions";
+import { formatCurrencyInput, unformatCurrency } from "@/utils/format-currency";
 
 import { WithdrawFormValues, withdrawSchema } from "./validate-withdraw";
 
@@ -38,7 +39,7 @@ const WithdrawPopup = ({
 
   const onSubmit = async (data: WithdrawFormValues) => {
     try {
-      const amount = parseFloat(data.amount);
+      const amount = Number(unformatCurrency(data.amount));
       await WithdrawActions.Withdraw({ amount });
       toast.success("Demande de retrait envoyée avec succès");
       reset();
@@ -74,9 +75,10 @@ const WithdrawPopup = ({
                 placeholder="Entrez le montant à retirer"
                 error={error?.message}
                 className="h-[35px]"
+                value={formatCurrencyInput(field.value)}
                 onChange={(e) => {
-                  const cleaned = e.target.value.replace(/[^0-9.]/g, "");
-                  field.onChange(cleaned);
+                  const formatted = formatCurrencyInput(e.target.value);
+                  field.onChange(formatted);
                 }}
               />
             )}
