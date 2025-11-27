@@ -62,7 +62,7 @@ const ChartAnalytic = () => {
   const [widgetOverview, setWidgetOverview] = useState<WidgetOverview>({
     total: 0,
     percentageChange: 0,
-    widgets: [],
+    icons: [],
     trend: "NONE",
   });
 
@@ -76,6 +76,7 @@ const ChartAnalytic = () => {
         icons: undefined,
         startAt,
         endAt,
+        type: "icon",
       };
       try {
         const res = await StatisticsActions.WidgetOverview(dataRequest);
@@ -85,14 +86,34 @@ const ChartAnalytic = () => {
       }
     };
 
+    const fetchWidgetAdminOverview = async () => {
+      const dataRequest: WidgetOverviewRequest = {
+        icons: undefined,
+        startAt,
+        endAt,
+        type: "icon",
+      };
+      try {
+        const res = await StatisticsActions.WidgetAdminOverview(dataRequest);
+        setWidgetOverview(res.payload);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     if (!user.adminRole && tier === "PREMIUM") {
       fetchWidgetOverview();
+      return;
+    }
+
+    if (user.adminRole) {
+      fetchWidgetAdminOverview();
     }
   }, [user.adminRole, tier]);
 
   useEffect(() => {
-    const fetchAllWidgetStatistics = async () => {
-      const ids = widgetOverview.widgets;
+    const fetchAllIconStatistics = async () => {
+      const ids = widgetOverview.icons;
       if (!ids || ids.length === 0) return;
 
       const dataRequest: WidgetStatisticsRequest = {
@@ -104,7 +125,45 @@ const ChartAnalytic = () => {
         const results = await Promise.all(
           ids.map(async (id) => {
             try {
-              const res = await StatisticsActions.WidgetStatistics(
+              const res = await StatisticsActions.IconStatistics(
+                id as string,
+                dataRequest,
+              );
+              return [id as string, res.payload] as const;
+            } catch (err) {
+              handleError(err);
+              return null;
+            }
+          }),
+        );
+
+        const map: Record<string, WidgetStatistics> = {};
+        results.forEach((entry) => {
+          if (entry) {
+            const [id, stats] = entry;
+            map[id] = stats;
+          }
+        });
+        setWidgetStatsMap(map);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    const fetchAllIconAdminStatistics = async () => {
+      const ids = widgetOverview.icons;
+      if (!ids || ids.length === 0) return;
+
+      const dataRequest: WidgetStatisticsRequest = {
+        startAt,
+        endAt,
+      };
+
+      try {
+        const results = await Promise.all(
+          ids.map(async (id) => {
+            try {
+              const res = await StatisticsActions.IconAdminStatistics(
                 id as string,
                 dataRequest,
               );
@@ -130,9 +189,14 @@ const ChartAnalytic = () => {
     };
 
     if (tier === "PREMIUM" && !user.adminRole) {
-      fetchAllWidgetStatistics();
+      fetchAllIconStatistics();
+      return;
     }
-  }, [widgetOverview.widgets, startAt, endAt]);
+
+    if (user.adminRole) {
+      fetchAllIconAdminStatistics();
+    }
+  }, [widgetOverview.icons, startAt, endAt, user.adminRole, tier]);
 
   return (
     <div className="relative z-10">
@@ -185,7 +249,7 @@ const ChartAnalytic = () => {
           <table
             className={cn(
               "sticky top-0 w-[825px] bg-[#1d2530] text-left text-sm md:min-w-full",
-              tier === "PREMIUM" && "z-10",
+              (tier === "PREMIUM" || user.adminRole) && "z-10",
             )}
           >
             <ColGroup list={[222, 382, 382, 222]} />
@@ -213,7 +277,7 @@ const ChartAnalytic = () => {
             <ColGroup list={[222, 382, 382, 222]} />
 
             <tbody>
-              {widgetOverview.widgets.map((id, index) => {
+              {widgetOverview.icons.map((id, index) => {
                 const widgetStatistics = widgetStatsMap[id];
 
                 return (
