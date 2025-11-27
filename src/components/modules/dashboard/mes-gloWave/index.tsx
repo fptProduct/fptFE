@@ -95,7 +95,7 @@ const MesGloWare = () => {
   const [currentPageTemplates, setCurrentPageTemplates] = useState(1);
   const [totalPagesTemplates, setTotalPagesTemplates] = useState(0);
 
-  const { totalGlowave, usedGlowave, getPlanDisplayName, fetchMembership } =
+  const { totalGlowave, usedGlowave, getPackageName, fetchMembership } =
     useMembershipStore();
   const { isUser } = useFieldDisabled({});
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -387,7 +387,7 @@ const MesGloWare = () => {
         )}
       >
         <PackProgress
-          packageName={getPlanDisplayName()}
+          packageName={getPackageName()}
           total={totalGlowave}
           // onManage={() => setIsShowSubscription(true)}
         />

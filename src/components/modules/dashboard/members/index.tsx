@@ -147,7 +147,7 @@ const Members = () => {
             variant="primary"
             className="h-[38px] lg:hidden"
             classNameContent="gap-1"
-            onClick={() => setIsOpenInvite(true)}
+            onClick={onAddInviteMember}
           >
             <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <span className="text-base">Inviter</span>
