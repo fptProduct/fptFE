@@ -1,5 +1,6 @@
 import type { ISuccessApi } from "../app/types";
 import { Statistics } from "../dashboard/types";
+import { TimeType } from "../statistics/types";
 import {
   CommissionType,
   PVCProductItem,
@@ -29,6 +30,8 @@ export type IUser = {
   isMembership: false;
   isInMembershipTeam: false;
   hasRegisteredTrial: false;
+  kycStatus: "PENDING" | "APPROVED" | "REJECTED";
+  allowTrial: false;
   isVerified: false;
   team: string;
   userId: string;
@@ -125,7 +128,8 @@ export type SendType =
   | "SYSTEM_NEWS"
   | "NEW_EXCHANGE"
   | "NEW_FOLLOWER"
-  | "REFERAL_REWARD";
+  | "REFERAL_REWARD"
+  | "SYSTEM_MARKETING";
 
 export type NotificationItem = {
   _id: string;
@@ -134,6 +138,7 @@ export type NotificationItem = {
     sendType: SendType;
     title: string;
     description: string;
+    content?: string;
   };
   sendData: {
     glowave: string;
@@ -238,8 +243,10 @@ export type GetReferralCommissionResponse = {
 
 // referral statistics
 export type ReferralStatisticsRequest = {
-  startAt: string;
-  endAt: string;
+  timeType: TimeType;
+  startAt?: string;
+  endAt?: string;
+  timeValue?: string;
 };
 
 export type ReferralStatisticsResponse = {
@@ -264,6 +271,8 @@ export type DeliveryAddress = {
   country: string;
   city: string;
   postalCode: string;
+  email: string;
+  phone: string;
   isDefault: boolean;
 };
 
@@ -275,7 +284,9 @@ export type CreateDeliveryAddressRequest = {
   additionalAddress?: string;
   country: string;
   city: string;
-  postalCode?: string;
+  postalCode: string;
+  email: string;
+  phone: string;
   isDefault?: boolean;
 };
 
@@ -310,7 +321,9 @@ export type UpdateDeliveryAddressRequest = {
   additionalAddress?: string | null;
   country: string;
   city: string;
-  postalCode?: string | null;
+  postalCode: string;
+  email: string;
+  phone: string;
   isDefault?: boolean;
 };
 

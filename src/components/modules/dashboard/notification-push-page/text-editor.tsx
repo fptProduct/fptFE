@@ -19,8 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 
+// import { Switch } from "@/components/ui/switch";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { UploadActions } from "@/services/upload-image/actions";
@@ -233,6 +233,7 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
     const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
     if (file.size > MAX_FILE_SIZE) {
       toast.error("L'image ne doit pas dépasser 10 Mo");
+      if (event.target) event.target.value = "";
       return;
     }
 
@@ -244,9 +245,8 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
       "image/webp",
     ];
     if (!validImageTypes.includes(file.type)) {
-      toast.error(
-        "Format d'image non supporté. Veuillez choisir JPG, PNG ou WEBP",
-      );
+      toast.error("Veuillez utiliser un fichier PNG, JPG, JPEG ou WEBP");
+      if (event.target) event.target.value = "";
       return;
     }
 
@@ -254,9 +254,8 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
     const isSvg =
       file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
     if (isSvg) {
-      toast.error(
-        "Le format SVG n'est pas pris en charge, veuillez choisir une image en JPG, JPEG, PNG ou WEBP",
-      );
+      toast.error("Veuillez utiliser un fichier PNG, JPG, JPEG ou WEBP");
+      if (event.target) event.target.value = "";
       return;
     }
 
@@ -276,7 +275,7 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
       toast.error("Erreur lors du téléchargement de l'image");
     } finally {
       setIsUploadingImage(false);
-      event.target.value = "";
+      if (event.target) event.target.value = "";
     }
   };
 
@@ -481,16 +480,19 @@ const TextEditor = ({ value, onChange }: TextEditorProps) => {
         </div>
       </div>
 
-      <div className="card-border-2 card-border-5 mt-3 rounded-[18px] border p-4">
-        <EditorContent editor={editor} />
-        <div className="mt-3 flex items-center justify-between">
+      <div className="card-border-2 card-border-5 mt-3 overflow-hidden rounded-[18px] border pl-4">
+        <EditorContent
+          editor={editor}
+          className="max-h-[300px] overflow-y-auto py-2 pr-2"
+        />
+        {/* <div className="mt-3 flex items-center justify-between">
           <h4 className="text-base font-semibold">Mode popup</h4>
           <Switch
             className="h-4 w-[28px]"
             // checked={isEditorActive}
             // onCheckedChange={(val) => setIsEditorActive(val)}
           />
-        </div>
+        </div> */}
       </div>
     </>
   );

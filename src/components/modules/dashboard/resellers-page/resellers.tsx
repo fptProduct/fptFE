@@ -20,6 +20,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { SalesActions } from "@/services/sales/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
@@ -34,8 +35,8 @@ export interface ItemResellers {
   activeCustomers: number;
   trialVersion: number;
   cardPVC: number;
-  commissionPaid: number;
-  commissionCollected: number;
+  commissionPaid: string;
+  commissionCollected: string;
   date: string;
 }
 
@@ -75,6 +76,8 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -120,6 +123,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
 
   const fetchGetSaleAccount = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await SalesActions.GetSaleAccount({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -130,22 +134,26 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
         endAt: selectedDateRange.to
           ? toYearMonthDay(selectedDateRange.to)
           : undefined,
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
         accountHolder: `${item.firstName} ${item.lastName}`,
         accountId: item.userId,
-        activeCustomers: 0,
-        trialVersion: 0,
-        cardPVC: 0,
-        commissionPaid: 0,
-        commissionCollected: 0,
+        activeCustomers: item.membershipUserCount,
+        trialVersion: item.trialUserCount,
+        cardPVC: item.pvcCount,
+        commissionPaid: formatEuroIntl(item.commission),
+        commissionCollected: formatEuroIntl(item.pendingCommission),
         date: toDayMonthYear(item.createdAt),
       }));
       setData(data);
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -190,7 +198,7 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
 
   useEffect(() => {
     fetchGetSaleAccount(currentPage);
-  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
+  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
     <div className="bg-black">
@@ -312,6 +320,9 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
           setSearchParams={setSearchParams}
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
+          isLoading={isLoading}
+          orderBy={orderBy}
+          setOrderBy={setOrderBy}
         />
       </div>
 

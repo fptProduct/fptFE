@@ -1,10 +1,14 @@
+import { TimeType } from "../statistics/types";
+
 export type StatisticsType =
   | "VIEW"
   | "DOWNLOAD"
   | "SHARE"
   | "EXCHANGE"
   | "FOLLOW"
-  | "NOTIFICATION";
+  | "NOTIFICATION"
+  | "READ_NOTIFICATION"
+  | "PUBLISHED";
 
 export type Trend = "UP" | "DOWN" | "NONE";
 export type GetStatisticsRequest = {
@@ -17,6 +21,7 @@ export type Statistics = {
   total: number;
   percentageChange: number;
   trend: Trend;
+  timeType?: TimeType;
   data: {
     date: string;
     value: number;
@@ -31,7 +36,25 @@ export type GetStatisticsResponse = {
 
 // dashboard admin
 export type AdminStatisticsRequest = {
-  startAt: string;
-  endAt: string;
+  timeType?: TimeType;
+  startAt?: string;
+  endAt?: string;
+  timeValue?: string;
   type?: StatisticsType;
+};
+
+export type WidgetStatistics = {
+  _id: string;
+  icon: {
+    name: string;
+    image: string;
+  };
+  percentageChange: number;
+  visit: number;
+  totalViews: number;
+  trend: Trend;
+  data: {
+    date: string;
+    value: number;
+  }[];
 };

@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { Trend } from "@/services/dashboard/types";
+import useHandleError from "@/hooks/use-handle-error";
+import { DashboardActions } from "@/services/dashboard/actions";
+import { AdminStatisticsRequest, Trend } from "@/services/dashboard/types";
+import { StatisticsActions } from "@/services/statistics/actions";
 import { TimeType } from "@/services/statistics/types";
 
 import { StatItem } from "./analytics-types";
@@ -25,7 +28,7 @@ export const getTrend = (trend: Trend) => {
 };
 
 const ImpactAndCommitmentStatistics = () => {
-  // const handleError = useHandleError();
+  const handleError = useHandleError();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
     startAt: undefined,
@@ -69,156 +72,84 @@ const ImpactAndCommitmentStatistics = () => {
     chartData: [],
   });
 
-  const [totalValidatedReferralsChart, setTotalValidatedReferralsChart] =
-    useState<StatItem>({
-      name: "Total parrainage validés",
-      value: 0,
-      suffix: "parrainages",
-      type: "number",
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    });
-
   useEffect(() => {
-    // const fetchViewStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "VIEW",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    const fetchTotalGloWaveSubscribersStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "FOLLOW",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await StatisticsActions.AudienceAdmin(data);
+        setTotalGloWaveSubscribersChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setViewChart({
-    //       ...viewChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
-    // const fetchShareStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "SHARE",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
+    const fetchNotificationsSentStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await DashboardActions.NotificationsSentStatistics(data);
+        setTotalNotificationsSentChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setShareChart({
-    //       ...shareChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
+    const fetchTotalExchangeStatistics = async () => {
+      const data: AdminStatisticsRequest = {
+        type: "EXCHANGE",
+        startAt: dataRequest.startAt,
+        endAt: dataRequest.endAt,
+        timeType: dataRequest.timeType,
+        timeValue: dataRequest.timeValue,
+      };
+      try {
+        const res = await StatisticsActions.AudienceAdmin(data);
+        setTotalExchangeChart((prev) => ({
+          ...prev,
+          value: res.payload.total,
+          change: res.payload.percentageChange,
+          changeType: getTrend(res.payload.trend),
+          dateType: res.payload.timeType,
+          chartData: res.payload.data,
+        }));
+      } catch (error) {
+        handleError(error);
+      }
+    };
 
-    // const fetchDownloadStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "DOWNLOAD",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
-
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setDownloadChart({
-    //       ...downloadChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
-
-    // const fetchFollowStatistics = async () => {
-    //   const data: AudienceRequest = {
-    //     type: "FOLLOW",
-    //     startAt: dataRequest.startAt,
-    //     endAt: dataRequest.endAt,
-    //     timeType: dataRequest.timeType,
-    //     timeValue: dataRequest.timeValue,
-    //   };
-
-    //   try {
-    //     const res = await StatisticsActions.AudienceStatistics(data);
-    //     setFollowChart({
-    //       ...followChart,
-    //       value: res.payload.total,
-    //       change: res.payload.percentageChange,
-    //       changeType: getTrend(res.payload.trend),
-    //       dateType: res.payload.timeType,
-    //       chartData: res.payload.data,
-    //     });
-    //   } catch (error) {
-    //     handleError(error);
-    //   }
-    // };
-
-    setTotalGloWaveSubscribersChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setTotalNotificationsSentChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setTotalValidatedReferralsChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
-
-    setTotalExchangeChart((prev) => ({
-      ...prev,
-      value: 0,
-      change: 0,
-      changeType: "neutral",
-      dateType: "month",
-      chartData: [],
-    }));
+    fetchTotalGloWaveSubscribersStatistics();
+    fetchNotificationsSentStatistics();
+    fetchTotalExchangeStatistics();
   }, [dataRequest]);
 
   const charts = [
     totalGloWaveSubscribersChart,
     totalNotificationsSentChart,
     totalExchangeChart,
-    totalValidatedReferralsChart,
   ];
 
   return (

@@ -1,12 +1,13 @@
 import CommonButton from "@/components/common/button";
 
 import { cn } from "@/lib/utils";
+import { formatEuroIntl } from "@/utils/format-currency";
 
 type Packages = "Free" | "Basic" | "Premium";
 
 interface PackagesProps {
   title: string;
-  price: string;
+  price: number;
   description: string;
   subDescription?: string;
   buttonText: string;
@@ -38,9 +39,9 @@ const Packages = ({
 }: PackagesProps) => {
   // Calculate discounted price if stripeDiscount exists
   const calculateDiscountedPrice = (
-    originalPrice: string,
+    originalPrice: number,
     billingType: "Monthly" | "Annually",
-  ): string => {
+  ): number => {
     if (!stripeDiscount || stripeDiscount.length === 0) return originalPrice;
 
     // Find the discount for the current billing type
@@ -51,14 +52,20 @@ const Packages = ({
 
     if (!discountInfo?.discount) return originalPrice;
 
-    const price = parseFloat(originalPrice.replace(",", "."));
+    const priceNum = price;
     const discountPercentage = discountInfo.discount / 100;
-    const discountedPrice = price * (1 - discountPercentage);
+    const discountedPrice = priceNum * (1 - discountPercentage);
 
-    return discountedPrice.toFixed(2).replace(".", ",");
+    return discountedPrice;
   };
 
   const discountedPrice = calculateDiscountedPrice(price, billingType);
+  // Calculate hasDiscount for use in multiple places
+  const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
+  const discountInfo = stripeDiscount?.find(
+    (d) => d.paymentType === paymentType,
+  );
+  const hasDiscount = discountInfo?.discount && discountInfo.discount > 0;
 
   return (
     <div
@@ -80,19 +87,26 @@ const Packages = ({
           )}
         </div>
         {(() => {
-          const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
-          const discountInfo = stripeDiscount?.find(
-            (d) => d.paymentType === paymentType,
-          );
-          const hasDiscount =
-            discountInfo?.discount && discountInfo.discount > 0;
+          // For Free package, don't show discounted price even if discount exists
+          if (hasDiscount && type === "Free") {
+            return (
+              <div className="flex items-end gap-[6px] pt-3">
+                <p className="text-3xl font-medium text-white">
+                  {formatEuroIntl(price)}€
+                </p>
+                <p className="text-base font-medium text-lavenderGray">
+                  {description}
+                </p>
+              </div>
+            );
+          }
 
           return hasDiscount ? (
-            <div className="flex items-center gap-4 pt-3">
+            <div className="flex flex-col gap-1 pt-3 sm:flex-row sm:gap-4 md:flex-col md:gap-1 lg:gap-2 xl:flex-col xl:gap-1">
               {/* Original price with strikethrough */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-2xl font-medium text-lavenderGray line-through">
-                  {price}€
+                  {formatEuroIntl(price)}€
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
@@ -101,7 +115,7 @@ const Packages = ({
               {/* Discounted price */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-3xl font-medium text-white">
-                  {discountedPrice}€
+                  {formatEuroIntl(discountedPrice) + "€"}
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
@@ -111,7 +125,9 @@ const Packages = ({
           ) : (
             <>
               <div className="flex items-end gap-[6px] pt-3">
-                <p className="text-3xl font-medium text-white">{price}€</p>
+                <p className="text-3xl font-medium text-white">
+                  {formatEuroIntl(price)}€
+                </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
                 </p>
@@ -125,7 +141,16 @@ const Packages = ({
             {subDescription}
           </p>
         )}
-        {!subDescription && <div className="min-h-10"></div>}
+        {!subDescription && (
+          <div
+            className={cn(
+              "min-h-10",
+              type === "Free" &&
+                hasDiscount &&
+                "min-h-10 md:min-h-[76px] xl:min-h-[76px]",
+            )}
+          ></div>
+        )}
 
         {type === "Premium" ? (
           <CommonButton

@@ -11,6 +11,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { SalesActions } from "@/services/sales/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
@@ -59,6 +60,8 @@ const Commission = () => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -104,6 +107,7 @@ const Commission = () => {
 
   const fetchSaleCommission = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await SalesActions.GetSaleCommission({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -116,6 +120,8 @@ const Commission = () => {
           : undefined,
         type: "COMMISSION",
         accountType: "R",
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
@@ -130,7 +136,7 @@ const Commission = () => {
           "dot",
           item.commissionType,
         ),
-        commissionPaid: item.transactionParent.amount.toLocaleString("fr-FR"),
+        commissionPaid: formatEuroIntl(item.transactionParent.amount),
         status: item.status,
         date: toDayMonthYear(item.createdAt),
       }));
@@ -138,6 +144,8 @@ const Commission = () => {
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -156,7 +164,7 @@ const Commission = () => {
 
   useEffect(() => {
     fetchSaleCommission(currentPage);
-  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange]);
+  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
     <div className="bg-black pb-[0.5px] md:pb-0">
@@ -264,6 +272,9 @@ const Commission = () => {
           // handleSelectAll={handleSelectAll}
           // isAllSelected={isAllSelected}
           // fetchSaleCommission={fetchSaleCommission}
+          isLoading={isLoading}
+          orderBy={orderBy}
+          setOrderBy={setOrderBy}
         />
       </div>
     </div>

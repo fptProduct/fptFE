@@ -1,4 +1,5 @@
 import AppIcon from "@/components/app/app-icon";
+import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -54,6 +55,9 @@ interface TableDataProps {
   isAllSelected(): boolean;
   handleSelectAll: (checked: boolean) => void;
   fetchGetLeads: () => void;
+  isLoading: boolean;
+  orderBy: "asc" | "desc";
+  setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
 }
 
 const TableData = ({
@@ -66,12 +70,23 @@ const TableData = ({
   setSearchParams,
   isAllSelected,
   handleSelectAll,
+  isLoading,
+  orderBy,
+  setOrderBy,
 }: TableDataProps) => {
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
     setSearchParams({ page: validPage.toString() });
+  };
+
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
   };
 
   return (
@@ -86,7 +101,7 @@ const TableData = ({
           <col className="w-[220px]" />
           <col className="w-[160px]" />
           <col className="w-[130px]" />
-          <col className="w-[120px]" />
+          <col className="w-[170px]" />
           <col className="w-[141px]" />
           <col className="w-[91px]" />
           <col className="w-[168px]" />
@@ -108,7 +123,7 @@ const TableData = ({
             <TableHead className="input-border border-y p-3 text-sm font-medium text-lavenderGray">
               <div className="flex items-center justify-between">
                 <span>{dateColumn.label}</span>
-                <div className="flex flex-col">
+                <div className="flex cursor-pointer flex-col" onClick={onSort}>
                   <AppIcon
                     src="/assets/sort-up-icon.svg#id"
                     width={8}
@@ -137,40 +152,57 @@ const TableData = ({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((row, index) => (
-            <TableRow key={index} className="input-border border">
-              {/* Cell checkbox */}
-              <TableCell className="input-border border-y px-0 text-center">
-                <Checkbox
-                  className="border-whiteSmokeTransparent"
-                  checked={selectedItems.includes(row.id)}
-                  onCheckedChange={(checked) =>
-                    onSelectItem(row.id, checked as boolean)
-                  }
+          {isLoading ? (
+            <TableRow>
+              <TableCell
+                colSpan={11}
+                className="input-border border-y p-6 text-center"
+              >
+                <Loading
+                  className="py-1"
+                  classNameContent="size-8 border-[4px]"
                 />
               </TableCell>
-
-              {/* cell date */}
-              <TableCell className="input-border border-y p-3 text-sm font-medium">
-                {row[dateColumn.key]}
-              </TableCell>
-
-              {/* cell others */}
-              {columns.map((col) => (
-                <TableCell key={col.key} className="input-border border-y p-3">
-                  <p
-                    className={cn(
-                      "min-w-[150px] text-sm font-medium break-word-table",
-                      col.key === "accountId" && "text-lightPurple",
-                    )}
-                  >
-                    {row[col.key]} {col.key === "CAGenerated" && "€"}{" "}
-                    {col.key === "subcription" && "membres"}
-                  </p>
-                </TableCell>
-              ))}
             </TableRow>
-          ))}
+          ) : (
+            data.map((row, index) => (
+              <TableRow key={index} className="input-border border">
+                {/* Cell checkbox */}
+                <TableCell className="input-border border-y px-0 text-center">
+                  <Checkbox
+                    className="border-whiteSmokeTransparent"
+                    checked={selectedItems.includes(row.id)}
+                    onCheckedChange={(checked) =>
+                      onSelectItem(row.id, checked as boolean)
+                    }
+                  />
+                </TableCell>
+
+                {/* cell date */}
+                <TableCell className="input-border border-y p-3 text-sm font-medium">
+                  {row[dateColumn.key]}
+                </TableCell>
+
+                {/* cell others */}
+                {columns.map((col) => (
+                  <TableCell
+                    key={col.key}
+                    className="input-border border-y p-3"
+                  >
+                    <p
+                      className={cn(
+                        "min-w-[150px] text-sm font-medium break-word-table",
+                        col.key === "accountId" && "text-lightPurple",
+                      )}
+                    >
+                      {row[col.key]} {col.key === "CAGenerated" && "€"}{" "}
+                      {col.key === "subcription" && "membres"}
+                    </p>
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
 

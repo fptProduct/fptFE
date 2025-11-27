@@ -91,12 +91,11 @@ const PaymentPage = () => {
   };
 
   const handleTrackOrder = () => {
-    if (transaction) console.log("Track order:", transaction.orderId);
+    navigate(RouteNames.OrderTracking);
   };
 
   const handleViewInvoice = () => {
-    if (transaction)
-      console.log("View invoice for order:", transaction.orderId);
+    navigate(RouteNames.Invoices);
   };
 
   return (

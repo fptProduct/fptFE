@@ -15,6 +15,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { ClientActions } from "@/services/clients/actions";
 import type { Clients } from "@/services/clients/types";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
@@ -34,7 +35,7 @@ export interface Item {
   cardPVC: number;
   notificationSent: number;
   modelsCreated: number;
-  CAGenerated: number;
+  CAGenerated: string;
 }
 
 const fromDefault: string | undefined = undefined;
@@ -42,6 +43,19 @@ const fromDefault: string | undefined = undefined;
 const toDefault: string | undefined = undefined;
 
 const PAGE_SIZE = 20;
+
+const getPlan = (
+  tier: "FREE" | "BASIC" | "PREMIUM" | undefined,
+  paymentType: "MONTHLY" | "YEARLY" | undefined,
+) => {
+  if (!tier || !paymentType) {
+    return "";
+  }
+  const subscriptionType =
+    tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
+  const subscriptionPeriod = paymentType === "YEARLY" ? "an" : "mois";
+  return `${subscriptionType} / ${subscriptionPeriod}`;
+};
 
 const CustomerAccountsPage = () => {
   const { control } = useForm();
@@ -69,6 +83,8 @@ const CustomerAccountsPage = () => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -115,6 +131,7 @@ const CustomerAccountsPage = () => {
   const fetchGetClients = useCallback(
     async (currentPage: number = 1) => {
       try {
+        setIsLoading(true);
         const res = await ClientActions.GetClients({
           page: currentPage,
           limit: PAGE_SIZE,
@@ -125,27 +142,34 @@ const CustomerAccountsPage = () => {
           endAt: selectedDateRange.to
             ? toYearMonthDay(selectedDateRange.to)
             : undefined,
+          sortBy: "createdAt",
+          orderBy: orderBy,
         });
         const data = res.payload.data.map((client: Clients) => ({
           id: client._id,
-          accountHolder: `${client.firstName} ${client.lastName}`,
+          accountHolder: `${client.firstName || ""} ${client.lastName || ""}`,
           date: toDayMonthYear(client.createdAt),
           accountId: client.userId,
           subcription: client.countTeamMembers,
-          plan: "",
+          plan: getPlan(
+            client.membership?.tier,
+            client.membership?.paymentType,
+          ),
           gloWavePublished: client.countGlowaves,
-          cardPVC: 0,
+          cardPVC: client.countPVC,
           notificationSent: client.notificationsSent,
           modelsCreated: client.countTemplates,
-          CAGenerated: 0,
+          CAGenerated: formatEuroIntl(client.moneyUsed),
         }));
         setData(data);
         setTotalItems(res.payload.total);
       } catch (error) {
         handleError(error);
+      } finally {
+        setIsLoading(false);
       }
     },
-    [debouncedSearch, selectedDateRange.from, selectedDateRange.to],
+    [debouncedSearch, selectedDateRange.from, selectedDateRange.to, orderBy],
   );
 
   const handleDeleteUser = async () => {
@@ -182,7 +206,13 @@ const CustomerAccountsPage = () => {
 
   useEffect(() => {
     fetchGetClients(currentPage);
-  }, [currentPage, debouncedSearch, selectedDateRange, fetchGetClients]);
+  }, [
+    currentPage,
+    debouncedSearch,
+    selectedDateRange,
+    fetchGetClients,
+    orderBy,
+  ]);
 
   return (
     <div className="bg-black">
@@ -309,6 +339,9 @@ const CustomerAccountsPage = () => {
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
           fetchGetLeads={fetchGetClients}
+          isLoading={isLoading}
+          orderBy={orderBy}
+          setOrderBy={setOrderBy}
         />
       </div>
 

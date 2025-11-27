@@ -10,6 +10,7 @@ import InviteUser from "@/components/modules/dashboard/mes-gloWave/_components/i
 
 import Save from "@/assets/save.svg";
 import useClickOutside from "@/hooks/use-click-outside";
+import useDefaultPVCProduct from "@/hooks/use-default-pvc-product";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
@@ -41,7 +42,8 @@ const OptionsPopup = ({
   const location = useLocation();
   const navigate = useNavigate();
   const handleError = useHandleError();
-  const { setGlowaves } = useMembershipStore();
+  const { setGlowaves, tier } = useMembershipStore();
+  const { productId: pvcProductId } = useDefaultPVCProduct();
 
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [openInvite, setOpenInvite] = useState(false);
@@ -76,6 +78,47 @@ const OptionsPopup = ({
       handleCloseDeleteCard();
       onClose();
     }
+  };
+
+  const addInviteMember = () => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas d'inviter des utilisateurs. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+    setOpenInvite(true);
+  };
+
+  const addOrderPVC = () => {
+    if (!pvcProductId) {
+      toast.error(
+        "Aucun produit PVC disponible. Veuillez réessayer plus tard.",
+      );
+      return;
+    }
+    navigate(
+      `${RouteNames.Shop}/${RouteNames.CardPVCPreview}?productId=${pvcProductId}`,
+      {
+        state: {
+          selectedGlowaveId: glowaveId,
+        },
+      },
+    );
+  };
+
+  const addNotification = () => {
+    if (tier === "FREE") {
+      toast.error(
+        "Votre forfait Free ne permet pas de créer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+    navigate(`${RouteNames.Notifications}/push?tab=notification`, {
+      state: {
+        selectedGlowaveId: glowaveId,
+      },
+    });
   };
 
   // Duplicate Glowave
@@ -233,20 +276,13 @@ const OptionsPopup = ({
                     await onSaveDraft(false);
                     break;
                   case "user-management":
-                    setOpenInvite(true);
+                    addInviteMember();
                     break;
                   case "order-pvc":
-                    navigate(RouteNames.Shop);
+                    addOrderPVC();
                     break;
                   case "send-notification":
-                    navigate(
-                      `${RouteNames.Notifications}/push?tab=notification`,
-                      {
-                        state: {
-                          selectedGlowaveId: glowaveId,
-                        },
-                      },
-                    );
+                    addNotification();
                     break;
                   default:
                     onOptionSelect?.(item.id);
@@ -269,14 +305,17 @@ const OptionsPopup = ({
           {/* Footer with ID */}
           {glowaveIdFormat && (
             <button
-              className="flex w-full items-center gap-3 rounded-lg bg-lavenderGray/20 px-4 py-2"
+              className={cn(
+                "flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left transition-colors",
+                "text-white/80 hover:bg-lavenderGray/20",
+              )}
               onClick={() => {
                 navigator.clipboard.writeText(glowaveIdFormat);
                 toast.success("ID copié");
               }}
             >
               <img src={Save} alt="" className="size-4" />
-              <span className="text-sm text-white">{glowaveIdFormat}</span>
+              <span className="text-sm">{glowaveIdFormat}</span>
             </button>
           )}
         </div>

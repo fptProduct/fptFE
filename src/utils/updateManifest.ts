@@ -1,11 +1,20 @@
-export function updateManifestWithIcon(iconUrl: string, appName: string) {
-  const path = window.location.pathname;
-  const id = path.split("/").pop();
+export function updateManifestWithIcon(
+  iconUrl: string,
+  appName: string,
+  userIdOverride?: string | null,
+) {
+  const pathSegments = window.location.pathname.split("/").filter(Boolean);
+  const derivedUserId = pathSegments[pathSegments.length - 1];
+  const userId =
+    userIdOverride !== undefined ? userIdOverride : derivedUserId || null;
+
+  const scopeSuffix = userId ? `/info/${userId}/` : `/dashboard/`;
 
   // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
   const origin = window.location.origin;
-  const absoluteStartUrl = `${origin}/info/${id}`;
-  const absoluteScope = `${origin}/dashboard`;
+  const absoluteStartUrl = `${origin}${scopeSuffix}`;
+  const absoluteScope = absoluteStartUrl;
+  const manifestId = absoluteStartUrl;
 
   const customManifest = {
     name: appName,
@@ -17,7 +26,7 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
     theme_color: "#000",
     orientation: "any",
     scope: absoluteScope,
-    id: absoluteScope,
+    id: manifestId,
     categories: ["productivity", "utilities"],
     lang: "fr",
     dir: "ltr",
@@ -107,6 +116,12 @@ export function updateManifestWithIcon(iconUrl: string, appName: string) {
   }
 
   // save to localStorage
+  const storageSuffix = userId ?? "default";
+
+  localStorage.setItem(`customIcon_${storageSuffix}`, iconUrl);
+  localStorage.setItem(`customAppName_${storageSuffix}`, appName);
+
+  // Backward compatibility for existing flows that rely on generic keys
   localStorage.setItem("customIcon", iconUrl);
   localStorage.setItem("customAppName", appName);
 }
@@ -167,6 +182,18 @@ function updateAppleIcon(iconUrl: string) {
   );
   existingAppleIcons.forEach((icon) => icon.remove());
 
+  // Normalize icon URL - ensure it starts with / if it's a relative path
+  let normalizedIconUrl = iconUrl;
+  if (
+    !iconUrl.startsWith("http://") &&
+    !iconUrl.startsWith("https://") &&
+    !iconUrl.startsWith("/") &&
+    !iconUrl.startsWith("data:") &&
+    !iconUrl.startsWith("blob:")
+  ) {
+    normalizedIconUrl = `/${iconUrl}`;
+  }
+
   // Add new apple touch icons with different sizes
   const appleSizes = [
     "57x57",
@@ -184,15 +211,38 @@ function updateAppleIcon(iconUrl: string) {
     const appleIcon = document.createElement("link");
     appleIcon.setAttribute("rel", "apple-touch-icon");
     appleIcon.setAttribute("sizes", size);
-    appleIcon.setAttribute("href", iconUrl);
+    appleIcon.setAttribute("href", normalizedIconUrl);
     document.head.appendChild(appleIcon);
   });
 
   // Add precomposed icon for older iOS devices
   const precomposedIcon = document.createElement("link");
   precomposedIcon.setAttribute("rel", "apple-touch-icon-precomposed");
-  precomposedIcon.setAttribute("href", iconUrl);
+  precomposedIcon.setAttribute("href", normalizedIconUrl);
   document.head.appendChild(precomposedIcon);
+}
+
+// Function to update ONLY iOS icon without affecting Android manifest
+export function updateIOSIconOnly(iconUrl: string, appName: string) {
+  // Normalize icon URL
+  let normalizedIconUrl = iconUrl;
+  if (
+    !iconUrl.startsWith("http://") &&
+    !iconUrl.startsWith("https://") &&
+    !iconUrl.startsWith("/") &&
+    !iconUrl.startsWith("data:") &&
+    !iconUrl.startsWith("blob:")
+  ) {
+    normalizedIconUrl = `/${iconUrl}`;
+  }
+
+  // Update only iOS apple-touch-icon, not Android manifest
+  updateAppleIcon(normalizedIconUrl);
+  updateAppleMeta(appName);
+
+  // Save to localStorage for iOS only
+  localStorage.setItem("iosCustomIcon", iconUrl);
+  localStorage.setItem("iosCustomAppName", appName);
 }
 
 // Function to update Apple-specific meta tags
@@ -231,6 +281,16 @@ function updateAppleMeta(appName: string) {
     statusBar.setAttribute("content", "default");
     document.head.appendChild(statusBar);
   }
+}
+
+// Function to update only iOS app name (for Add to Home Screen)
+export function updateIOSAppName(appName: string) {
+  updateAppleMeta(appName);
+  // Also update the document title as iOS may use it as fallback
+  if (typeof document !== "undefined") {
+    document.title = appName;
+  }
+  localStorage.setItem("iosCustomAppName", appName);
 }
 
 // Function to update desktop favicon (ensure favicon.svg is used for desktop)

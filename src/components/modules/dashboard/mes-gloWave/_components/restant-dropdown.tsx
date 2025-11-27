@@ -15,7 +15,12 @@ const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
   const navigate = useNavigate();
   const { user } = useUserStores();
 
-  const isDisabled = Boolean(user?.isInMembershipTeam && !user?.isMembership);
+  const isSubscriptionDisabled = Boolean(
+    user?.isInMembershipTeam && !user?.isMembership,
+  );
+  const isDisabled = user?.role !== "OWNER";
+  const isButtonDisabled = isSubscriptionDisabled || isDisabled;
+
   return (
     <div className="w-[232px] bg-glassWhite p-3 text-white">
       {/* Content */}
@@ -30,7 +35,7 @@ const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
         <CommonButton
           variant="primary"
           className="w-full"
-          disabled={isDisabled}
+          disabled={isButtonDisabled}
           onClick={() => navigate(`${RouteNames.Billing}?tab=subscription`)}
         >
           Gérer

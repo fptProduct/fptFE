@@ -34,4 +34,6 @@ export const RouteNames = {
   Invoices: "/invoices",
   OrderTracking: "/order-tracking",
   NotFound: "*",
+  Success: "/kyc/success",
+  RefreshKyc: "/kyc/refresh",
 };

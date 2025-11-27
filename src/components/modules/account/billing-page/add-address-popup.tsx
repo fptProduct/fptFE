@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import CountrySelect from "@/components/common/country-select";
 
 import useHandleError from "@/hooks/use-handle-error";
 import useHandleFormError from "@/hooks/use-handle-form-error";
@@ -16,7 +17,6 @@ import {
   UpdateDeliveryAddressRequest,
 } from "@/services/user/types";
 
-// import { UserActions } from "@/services/user/actions";
 import {
   DeliveryAddressFormValues,
   deliveryAddressSchema,
@@ -53,6 +53,8 @@ const AddAddressPopup = ({
       country: "",
       city: "",
       postalCode: "",
+      email: "",
+      phone: "",
     },
   });
 
@@ -72,6 +74,8 @@ const AddAddressPopup = ({
           country: res.payload.country,
           city: res.payload.city,
           postalCode: res.payload.postalCode,
+          email: res.payload.email,
+          phone: res.payload.phone,
         });
       } catch (error) {
         handleError(error);
@@ -90,6 +94,8 @@ const AddAddressPopup = ({
         country: "",
         city: "",
         postalCode: "",
+        email: "",
+        phone: "",
       });
     }
   }, [isOpen, reset, id]);
@@ -104,6 +110,8 @@ const AddAddressPopup = ({
       country: data.country,
       city: data.city,
       postalCode: data.postalCode,
+      email: data.email,
+      phone: data.phone,
     };
 
     const dataUpdateRequest: UpdateDeliveryAddressRequest = {
@@ -114,7 +122,9 @@ const AddAddressPopup = ({
       additionalAddress: data.additionalAddress ? data.additionalAddress : null,
       country: data.country,
       city: data.city,
-      postalCode: data.postalCode ? data.postalCode : null,
+      postalCode: data.postalCode,
+      email: data.email,
+      phone: data.phone,
     };
 
     if (id) {
@@ -285,16 +295,36 @@ const AddAddressPopup = ({
             />
           </div>
 
+          <CountrySelect control={control} name="country" />
+
           <div className="mt-3 space-y-1">
-            <BaseLabel title="Pays" />
+            <BaseLabel title="Email" />
             <Controller
-              name="country"
+              name="email"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <>
                   <BaseInput
                     {...field}
-                    placeholder="Entrez votre pays"
+                    placeholder="Entrez votre email"
+                    error={error?.message}
+                    className="h-[35px]"
+                  />
+                </>
+              )}
+            />
+          </div>
+
+          <div className="mt-3 space-y-1">
+            <BaseLabel title="Téléphone" />
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <BaseInput
+                    {...field}
+                    placeholder="Entrez votre numéro de téléphone"
                     error={error?.message}
                     className="h-[35px]"
                   />

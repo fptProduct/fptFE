@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import NotificationAdminPopup from "@/components/app/notification-admin-popup";
 import CloseButton from "@/components/common/close-button";
 import {
   DropdownMenu,
@@ -186,13 +187,24 @@ interface SideBarProps {
 const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   const location = useLocation();
   const user = useUserStores((state) => state.user!);
-  const { totalGlowave, fetchMembership, getPlanDisplayName } =
+  const { totalGlowave, fetchMembership, getPackageName } =
     useMembershipStore();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [totalNotification, setTotalNotification] = useState(0);
+  const [popupData, setPopupData] = useState<{
+    isOpen: boolean;
+    title: string;
+    description: string;
+    content?: string;
+  }>({
+    isOpen: false,
+    title: "",
+    description: "",
+    content: "",
+  });
 
   const currentNavigationLinks = useMemo(() => {
     switch (true) {
@@ -244,6 +256,22 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
       setTotalNotification(0);
     }
   }, []);
+
+  useEffect(() => {
+    if (
+      location.state?.isOpen &&
+      location.state?.title &&
+      location.state?.body
+    ) {
+      setPopupData({
+        isOpen: true,
+        title: location.state.title,
+        description: location.state.body,
+        content: location.state.content || "",
+      });
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   return (
     <div
@@ -330,7 +358,7 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
         <div className={cn("mt-auto", isCollapsed && "hidden")}>
           <div className="mb-[60px]">
             <PackProgress
-              packageName={getPlanDisplayName()}
+              packageName={getPackageName()}
               total={totalGlowave}
               // onManage={() => setIsShowSubscription(true)}
             />
@@ -386,6 +414,15 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
                 {isNotificationOpen && (
                   <NotificationSidebar
                     onClose={() => setIsNotificationOpen(false)}
+                    onOpenPopup={(title, description, content) => {
+                      setPopupData({
+                        isOpen: true,
+                        title,
+                        description,
+                        content,
+                      });
+                      setIsNotificationOpen(false);
+                    }}
                   />
                 )}
               </DropdownMenu>
@@ -415,6 +452,21 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
           </div>
         </div>
       )}
+
+      <NotificationAdminPopup
+        isOpen={popupData.isOpen}
+        title={popupData.title}
+        description={popupData.description}
+        content={popupData.content}
+        onClose={() => {
+          setPopupData({
+            isOpen: false,
+            title: "",
+            description: "",
+            content: "",
+          });
+        }}
+      />
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useHandleError from "@/hooks/use-handle-error";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { AdminStatisticsRequest, Statistics } from "@/services/dashboard/types";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
@@ -12,7 +13,7 @@ import { getTrendColor } from ".";
 const DashboardAdmin = () => {
   const handleError = useHandleError();
 
-  const [saleAccountCreatedStatistics, setSaleAccountCreatedStatistics] =
+  const [CAgeneratedStatistics, setCAgeneratedStatistics] =
     useState<Statistics>({
       total: 0,
       percentageChange: 0,
@@ -78,17 +79,25 @@ const DashboardAdmin = () => {
       data: [],
     });
 
+  const [saleAccountCreatedStatistics, setSaleAccountCreatedStatistics] =
+    useState<Statistics>({
+      total: 0,
+      percentageChange: 0,
+      trend: "NONE",
+      data: [],
+    });
+
   useEffect(() => {
     const { startAt, endAt } = getLastThirtyDaysRange();
-    const fetchSaleAccountCreatedStatistics = async () => {
+
+    const fetchCAgeneratedStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt,
         endAt,
       };
       try {
-        const res =
-          await DashboardActions.SaleAccountCreatedStatistics(dataRequest);
-        setSaleAccountCreatedStatistics(res.payload);
+        const res = await DashboardActions.CAGeneratedStatistics(dataRequest);
+        setCAgeneratedStatistics(res.payload);
       } catch (error) {
         handleError(error);
       }
@@ -124,6 +133,7 @@ const DashboardAdmin = () => {
 
     const fetchGlowavePublishedStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
+        type: "PUBLISHED",
         startAt,
         endAt,
       };
@@ -192,7 +202,21 @@ const DashboardAdmin = () => {
       }
     };
 
-    fetchSaleAccountCreatedStatistics();
+    const fetchSaleAccountCreatedStatistics = async () => {
+      const dataRequest: AdminStatisticsRequest = {
+        startAt,
+        endAt,
+      };
+      try {
+        const res =
+          await DashboardActions.SaleAccountCreatedStatistics(dataRequest);
+        setSaleAccountCreatedStatistics(res.payload);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    fetchCAgeneratedStatistics();
     fetchActiveCustomerAccountsStatistics();
     fetchCustomerTrialAccountsStatistics();
     fetchGlowavePublishedStatistics();
@@ -200,6 +224,7 @@ const DashboardAdmin = () => {
     fetchNotificationsSentStatistics();
     fetchRecoveredProspectsStatistics();
     fetchWaterSavingsStatistics();
+    fetchSaleAccountCreatedStatistics();
   }, []);
 
   return (
@@ -209,10 +234,10 @@ const DashboardAdmin = () => {
         <ChartKpi
           title="CA généré"
           subtitle="Total des revenus générés"
-          value={saleAccountCreatedStatistics.total.toLocaleString("fr-FR")}
-          change={saleAccountCreatedStatistics.percentageChange}
-          color={getTrendColor(saleAccountCreatedStatistics.trend)}
-          chartData={saleAccountCreatedStatistics.data}
+          value={`€${formatEuroIntl(CAgeneratedStatistics.total)}`}
+          change={CAgeneratedStatistics.percentageChange}
+          color={getTrendColor(CAgeneratedStatistics.trend)}
+          chartData={CAgeneratedStatistics.data}
           index={0}
         />
 
@@ -293,14 +318,14 @@ const DashboardAdmin = () => {
           index={7}
         />
 
-        {/* Financial savings */}
+        {/* sale account */}
         <ChartKpi
-          title="Économies financières"
-          subtitle="Total économisé"
-          value={"0"}
-          change={0}
-          color="default"
-          chartData={[]}
+          title="Compte de vente"
+          subtitle="Total des comptes de ventes"
+          value={saleAccountCreatedStatistics.total.toLocaleString("fr-FR")}
+          change={saleAccountCreatedStatistics.percentageChange}
+          color={getTrendColor(saleAccountCreatedStatistics.trend)}
+          chartData={saleAccountCreatedStatistics.data}
           index={8}
         />
       </div>

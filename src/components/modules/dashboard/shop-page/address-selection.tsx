@@ -1,3 +1,4 @@
+import { LIST_COUNTRIES } from "@/components/app/popup-subcription/components/list-countries";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 
 import { cn } from "@/lib/utils";
@@ -20,6 +21,9 @@ interface AddressSelectionProps {
 }
 
 const AddressSelection = ({ address, isLast }: AddressSelectionProps) => {
+  const countryName =
+    LIST_COUNTRIES.find((country) => country.code === address.country)?.name ??
+    address.country;
   return (
     <div
       className={cn("flex items-start gap-4 p-3", !isLast && "custom-border")}
@@ -29,7 +33,7 @@ const AddressSelection = ({ address, isLast }: AddressSelectionProps) => {
         <h3 className="text-base font-semibold text-white">{address.name}</h3>
         <p className="text-sm text-lavenderGray">
           {address.address}, {address.additionalAddress} {address.postalCode}{" "}
-          {address.city}, {address.country}
+          {address.city}, {countryName}
         </p>
       </div>
     </div>

@@ -79,12 +79,57 @@ export function parseFormattedNumber(
 
 export function formatEuroIntl(value: number | string): string {
   if (value === null || value === undefined || value === "") return "";
+
   const num =
     typeof value === "string" ? Number(value.replace(",", ".")) : Number(value);
+
   if (Number.isNaN(num)) return String(value);
+
+  if (num % 1 === 0) {
+    return new Intl.NumberFormat("fr-FR").format(num);
+  }
 
   return new Intl.NumberFormat("fr-FR", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(num);
 }
+
+export const formatCurrencyInput = (value: string): string => {
+  if (!value) return "";
+
+  // Change . to , to let user input 2
+  const standardized = value.replace(/\./g, ",");
+
+  // Split integer + decimal parts
+  const parts = standardized.split(",");
+  const integerPart = parts[0].replace(/\D/g, ""); // only keep integer digits
+  const formattedInt = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+  if (parts.length > 1) {
+    let decimalPart = parts[1].replace(/[^\d]/g, ""); // only keep digits in decimal
+    decimalPart = decimalPart.slice(0, 2); // limit to 2 digits
+    return `${formattedInt},${decimalPart}`;
+  }
+
+  return formattedInt;
+};
+
+export const unformatCurrency = (value: string): string => {
+  if (!value) return "";
+  // Remove spaces and normalize all commas to dots
+  const standardized = value.replace(/\s/g, "").replace(/,/g, ".");
+
+  // Keep only digits and dots
+  const cleaned = standardized.replace(/[^0-9.]/g, "");
+
+  // Split integer and decimal parts (take only the first dot)
+  const [integerPart = "", decimalRest = ""] = cleaned.split(".");
+  const intDigits = integerPart.replace(/\D/g, "");
+  const decDigits = decimalRest.replace(/\D/g, "").slice(0, 2); // max 2 decimal digits
+
+  if (!intDigits && !decDigits) return "";
+  if (!decDigits) return intDigits;
+
+  return `${intDigits}.${decDigits}`;
+};

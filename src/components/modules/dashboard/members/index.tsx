@@ -112,9 +112,10 @@ const Members = () => {
   };
 
   useEffect(() => {
+    if (tier === "FREE" || tier === null) return;
     fetchMembers(paginationState.searchQuery, paginationState.currentPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginationState.currentPage, paginationState.searchQuery]);
+  }, [paginationState.currentPage, paginationState.searchQuery, tier]);
 
   // debounce search
   const debouncedSearch = useMemo(
@@ -202,7 +203,13 @@ const Members = () => {
         </div>
 
         <div className="mt-[30px] space-y-3 pb-16 lg:pb-0">
-          {isLoading ? (
+          {tier === "FREE" ? (
+            <p className="py-6 text-center text-sm font-medium text-lavenderGray">
+              Votre forfait gratuit ne vous permet pas de consulter la liste des
+              membres de l'équipe. Veuillez passer à un forfait supérieur pour
+              utiliser cette fonctionnalité.
+            </p>
+          ) : isLoading ? (
             <Loading className="py-6" />
           ) : members.length === 0 ? (
             <p className="py-6 text-center text-gray-500">

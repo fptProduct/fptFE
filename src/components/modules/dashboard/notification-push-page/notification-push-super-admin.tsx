@@ -20,7 +20,10 @@ import {
   NotificationStatus,
 } from "@/services/notification/types";
 import { NotificationAdminActions } from "@/services/notification-admin/actions";
-import { CreateNotificationAdminRequest } from "@/services/notification-admin/types";
+import {
+  CreateNotificationAdminRequest,
+  ReceiveType,
+} from "@/services/notification-admin/types";
 import { formatDateTime } from "@/utils/format-date-time";
 
 import SelectButton from "../_components/select-button";
@@ -59,6 +62,10 @@ const NotificationPushSuperAdmin = () => {
 
   const [openSenTo, setOpenSenTo] = useState(false);
   const [selectedSenTo, setSelectedSenTo] = useState<SendTo[]>([]);
+  const [selectSentToValue, setSelectSentToValue] = useState<ReceiveType[]>([]);
+
+  const [receiverCountClient, setReceiverCountClient] = useState(0);
+  const [receiverCountSale, setReceiverCountSale] = useState(0);
 
   const notificationId = searchParams.get("notification_id") || "";
   const isSchedulingActive =
@@ -95,16 +102,19 @@ const NotificationPushSuperAdmin = () => {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : undefined,
-        content: data.content,
+        content: isEditorActive ? data.content : undefined,
         sendType: sendTypeValue,
+        receiveTypes:
+          selectSentToValue.length > 0 ? selectSentToValue : undefined,
       };
 
       const dataRequestUpdate: CreateNotificationAdminRequest = {
         ...data,
         status: status,
         sendAt: isDate ? scheduledDate : null,
-        content: data.content,
+        content: isEditorActive ? data.content : null,
         sendType: sendTypeValue,
+        receiveTypes: selectSentToValue.length > 0 ? selectSentToValue : [],
       };
 
       if (notificationId) {
@@ -121,7 +131,7 @@ const NotificationPushSuperAdmin = () => {
             toast.success("Notification mis à jour");
           }
 
-          navigate(RouteNames.Notifications);
+          navigate(`${RouteNames.Notifications}?tab=${queryTab}`);
         } catch (error) {
           handleError(error);
         } finally {
@@ -143,7 +153,7 @@ const NotificationPushSuperAdmin = () => {
           toast.success("Notification créée avec succès");
         }
 
-        navigate(RouteNames.Notifications);
+        navigate(`${RouteNames.Notifications}?tab=${queryTab}`);
       } catch (error) {
         handleError(error);
       } finally {
@@ -156,6 +166,7 @@ const NotificationPushSuperAdmin = () => {
       return;
     }
     setSelectedSenTo((prev) => [...prev, { type: type, quantity: quantity }]);
+    setSelectSentToValue((prev) => [...prev, type]);
   };
 
   const handleRemoveTag = (
@@ -165,6 +176,9 @@ const NotificationPushSuperAdmin = () => {
     e.stopPropagation();
     setSelectedSenTo(
       selectedSenTo.filter((filterItem) => filterItem.type !== typeToRemove),
+    );
+    setSelectSentToValue((prev) =>
+      prev.filter((item) => item !== typeToRemove),
     );
   };
 
@@ -180,37 +194,75 @@ const NotificationPushSuperAdmin = () => {
     try {
       await NotificationAdminActions.DeleteNotificationAdmin(notificationId);
       toast.success("Le notification a été supprimé");
-      navigate(RouteNames.Notifications);
+      navigate(`${RouteNames.Notifications}?tab=${queryTab}`);
     } catch (error) {
       handleError(error);
     }
   };
 
   useEffect(() => {
-    const fetchNotificationDetail = async () => {
+    const fetchReceiverCountClient = async () => {
       try {
-        const res =
-          await NotificationAdminActions.GetNotificationAdminDetail(
-            notificationId,
-          );
-        reset({
-          title: res.payload.title,
-          description: res.payload.description,
-          content: res.payload.content || "",
-        });
-        setScheduledDate(res.payload.sendAt);
-        if (res.payload.sendAt) {
-          setIsSwitchManuallyOff(false);
-        }
+        const res = await NotificationAdminActions.GetReceiverCount("C");
+        setReceiverCountClient(res.payload);
+        return res.payload;
       } catch (error) {
         handleError(error);
+        return 0;
       }
     };
 
-    if (notificationId) {
-      fetchNotificationDetail();
-      return;
-    }
+    const fetchReceiverCountSale = async () => {
+      try {
+        const res = await NotificationAdminActions.GetReceiverCount("R");
+        setReceiverCountSale(res.payload);
+        return res.payload;
+      } catch (error) {
+        handleError(error);
+        return 0;
+      }
+    };
+
+    const fetchAll = async () => {
+      const [clientCount, saleCount] = await Promise.all([
+        fetchReceiverCountClient(),
+        fetchReceiverCountSale(),
+      ]);
+
+      if (notificationId) {
+        try {
+          const res =
+            await NotificationAdminActions.GetNotificationAdminDetail(
+              notificationId,
+            );
+          reset({
+            title: res.payload.title,
+            description: res.payload.description,
+            content: res.payload.content || "",
+          });
+          setScheduledDate(res.payload.sendAt);
+          setSelectSentToValue(res.payload.receiveTypes);
+
+          setSelectedSenTo(
+            res.payload.receiveTypes.map((type) => ({
+              type,
+              quantity: type === "C" ? clientCount : saleCount,
+            })),
+          );
+
+          if (res.payload.sendAt) {
+            setIsSwitchManuallyOff(false);
+          }
+          if (res.payload.content) {
+            setIsEditorActive(true);
+          }
+        } catch (error) {
+          handleError(error);
+        }
+      }
+    };
+
+    fetchAll();
   }, []);
 
   return (
@@ -328,17 +380,23 @@ const NotificationPushSuperAdmin = () => {
             >
               <div
                 className="flex items-center justify-between"
-                onClick={() => handleAddTag("client", 1852)}
+                onClick={() => handleAddTag("C", receiverCountClient)}
               >
-                <TabSuperAdmin type="client" />
-                <TabUser quantity={1852} className="border-none p-0 text-xs" />
+                <TabSuperAdmin type="C" />
+                <TabUser
+                  quantity={receiverCountClient}
+                  className="border-none p-0 text-xs"
+                />
               </div>
               <div
                 className="flex items-center justify-between"
-                onClick={() => handleAddTag("dealer", 26)}
+                onClick={() => handleAddTag("R", receiverCountSale)}
               >
-                <TabSuperAdmin type="dealer" />
-                <TabUser quantity={26} className="border-none p-0 text-xs" />
+                <TabSuperAdmin type="R" />
+                <TabUser
+                  quantity={receiverCountSale}
+                  className="border-none p-0 text-xs"
+                />
               </div>
               {/* <div
                 className="flex items-center justify-between"

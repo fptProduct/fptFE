@@ -1,12 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { Lead } from "@/services/team/types";
 
 import NoteEdit from "./note-edit";
 import NoteInfo from "./note-info";
 
-const NoteGroup = () => {
+interface NoteGroupProps {
+  lead?: Lead | null;
+  fetchGetLeads?: (currentPage?: number) => void;
+  currentPage?: number;
+}
+
+const NoteGroup = ({ lead, fetchGetLeads, currentPage }: NoteGroupProps) => {
   const [showEditForm, setShowEditForm] = useState(false);
+  const [leadInfo, setLeadInfo] = useState<Lead | null>(lead || null);
+
+  useEffect(() => {
+    setLeadInfo(lead || null);
+  }, [lead]);
 
   const handleShowEditForm = () => {
     setShowEditForm(true);
@@ -26,7 +38,7 @@ const NoteGroup = () => {
             : "h-0 overflow-hidden opacity-0",
         )}
       >
-        <NoteInfo onShowEditForm={handleShowEditForm} />
+        <NoteInfo onShowEditForm={handleShowEditForm} leadInfo={leadInfo} />
       </div>
 
       <div
@@ -39,6 +51,10 @@ const NoteGroup = () => {
           showEditForm={showEditForm}
           onShowEditForm={handleShowEditForm}
           onCloseEditForm={handleCloseEditForm}
+          leadInfo={leadInfo}
+          setLeadInfo={setLeadInfo}
+          fetchGetLeads={fetchGetLeads}
+          currentPage={currentPage}
         />
       </div>
     </>

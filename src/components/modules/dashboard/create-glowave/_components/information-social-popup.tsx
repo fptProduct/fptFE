@@ -66,9 +66,7 @@ const InformationSocialPopup = ({
 
   const handleClose = () => {
     setIsClosing(true);
-    setTimeout(() => {
-      onBackToRoot?.();
-    }, 300);
+    onBackToRoot?.();
   };
 
   const handleDelete = () => {
@@ -88,9 +86,7 @@ const InformationSocialPopup = ({
       };
       onWidgetAdded(widgetData);
       // Close the popup after adding the social network
-      setTimeout(() => {
-        onBackToRoot?.();
-      }, 1000);
+      onBackToRoot?.();
     }
   };
 

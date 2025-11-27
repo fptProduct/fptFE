@@ -12,14 +12,17 @@ interface MembershipStore {
   amount: number | null;
   expiredAt: string | null;
   isTrial: boolean | null;
-  tier: "FREE" | "BASIC" | "PREMIUM";
+  isCancelled: boolean | null;
+  tier: "FREE" | "BASIC" | "PREMIUM" | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
   setStripePriceId: (stripePriceId: PriceId) => void;
   getMembershipType: () => "Free" | "Basic" | "Premium";
   getPlanDisplayName: () => string;
+  getPackageName: () => string;
   getPaymentPeriod: () => string;
   getCurrentPackage: () => string;
+  totalPrice: () => number;
 }
 
 // Helper function to get plan type from stripePriceId
@@ -30,13 +33,13 @@ export const getPlanTypeFromPriceId = (
   if (!id) return "Free";
 
   const basicPriceIds: PriceId[] = [
-    "price_1SDHDzBqUyG9ERI1WUXLJGjq", // Glowave Basic Monthly
-    "price_1SDH2ABqUyG9ERI1sq01lrLT", // Glowave Basic Yearly
+    import.meta.env.VITE_BASIC_MONTHLY as string, // Glowave Basic Monthly
+    import.meta.env.VITE_BASIC_YEARLY as string, // Glowave Basic Yearly
   ];
 
   const premiumPriceIds: PriceId[] = [
-    "price_1SDHEdBqUyG9ERI1GheObSUh", // Glowave Premium Monthly
-    "price_1SDHAaBqUyG9ERI1m32ES89g", // Glowave Premium Yearly
+    import.meta.env.VITE_PREMIUM_MONTHLY as string, // Glowave Premium Monthly
+    import.meta.env.VITE_PREMIUM_YEARLY as string, // Glowave Premium Yearly
   ];
 
   if (basicPriceIds.includes(id as PriceId)) return "Basic";
@@ -53,7 +56,8 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   amount: null,
   expiredAt: null,
   isTrial: null,
-  tier: "FREE",
+  isCancelled: null,
+  tier: null,
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
   setStripePriceId: (stripePriceId) => set({ stripePriceId }),
@@ -70,6 +74,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         amount: res.payload.amount,
         expiredAt: res.payload.expiredAt,
         isTrial: res.payload.isTrial,
+        isCancelled: res.payload.isCancelled,
         tier: res.payload.tier,
       });
     } catch (error) {
@@ -106,5 +111,28 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
 
     if (!stripePriceId) return "Free";
     return `${planType}-${paymentType?.toLowerCase() || ""}`;
+  },
+
+  getPackageName: () => {
+    const tier = get().tier;
+    switch (tier) {
+      case "FREE":
+        return "Free";
+      case "BASIC":
+        return "Basic";
+      case "PREMIUM":
+        return "Premium";
+      default:
+        return "Free";
+    }
+  },
+
+  totalPrice: () => {
+    const { totalGlowave, pricing } = get();
+
+    if (!pricing) return 0;
+
+    const priceNum = parseFloat(pricing.toString());
+    return isNaN(priceNum) ? 0 : totalGlowave * priceNum;
   },
 }));

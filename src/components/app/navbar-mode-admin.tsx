@@ -17,7 +17,7 @@ const NavbarModeAdmin = ({ className = "" }: NavbarModeAdminProps) => {
   return (
     <div
       className={cn(
-        "bg-darkRoseRed fixed top-0 z-[999] flex h-[43px] w-full cursor-pointer justify-between px-3 py-[6px]",
+        "fixed top-0 z-[999] flex h-[43px] w-full cursor-pointer justify-between bg-darkRoseRed px-3 py-[6px]",
         className,
       )}
       onClick={onLeave}

@@ -22,11 +22,12 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const { notificationId, type, title, body, sendData } = payload.data;
+  const { notificationId, type, title, body, sendData, content } = payload.data;
+
 
   self.registration.showNotification(title, {
     body,
-    data: { notificationId, type, sendData },
+    data: { notificationId, type, sendData, content, body, title },
   });
 });
 
@@ -34,7 +35,8 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const { sendData, type } = event.notification.data || {};
+  const { sendData, type, content, title, body } =
+    event.notification.data || {};
 
   const glowaveId = JSON.parse(sendData).glowave;
 
@@ -45,7 +47,7 @@ self.addEventListener("notificationclick", (event) => {
         if (clientList.length > 0) {
           const client = clientList[0];
           client.focus();
-          client.postMessage({ glowaveId, type });
+          client.postMessage({ glowaveId, type, content, title, body });
         }
       }),
   );

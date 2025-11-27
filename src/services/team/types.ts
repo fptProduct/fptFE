@@ -62,6 +62,7 @@ export type InviteMembersPayload = {
   role: string;
   isAccepted: boolean;
   _id: string;
+  confirmUrl: string;
 };
 
 export type InviteMembersResponse = {
@@ -121,6 +122,11 @@ export type Lead = {
   meetingAddress: string;
   adminNotes: string[];
   address: string;
+  companyName: string;
+  companyAddress: string;
+  companySiret: string;
+  companyPosition: string;
+  companyWeb: string;
 };
 
 export type PayloadLeads = {
@@ -135,6 +141,8 @@ export type GetLeadsRequest = {
   startAt?: string;
   endAt?: string;
   glowaves?: string;
+  sortBy: string;
+  orderBy: "asc" | "desc";
 };
 
 export type GetLeadsResponse = {
@@ -162,6 +170,12 @@ export type UpdateLeadRequest = {
   email: string;
   address?: string;
   meetingAddress?: string;
+  adminNotes?: string[];
+  companyName?: string;
+  companyAddress?: string;
+  companySiret?: string;
+  companyPosition?: string;
+  companyWeb?: string;
 };
 
 export type UpdateLeadResponse = {

@@ -12,6 +12,7 @@ interface SortableWidgetCardProps {
     image: string;
     _id: string | undefined;
     totalViews?: number;
+    isShowTotalViews?: boolean;
   };
   onDelete?: () => void;
   onEdit?: (widget: {

@@ -74,11 +74,10 @@ const CartItem = ({
                 <div className="h-3 w-3">
                   <AppIcon src="/assets/info-icon.svg" width={14} height={12} />
                 </div>
-                {item.subtitle && (
-                  <p className="text-xs font-medium leading-3 text-lavenderGray">
-                    {item.name}, {item.subtitle}
-                  </p>
-                )}
+                <p className="text-xs font-medium leading-3 text-lavenderGray">
+                  {item.name}
+                  {item.subtitle && `, ${item.subtitle}`}
+                </p>
               </div>
             </div>
           </div>

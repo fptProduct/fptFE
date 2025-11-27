@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import {
   CardCvcElement,
@@ -24,10 +24,27 @@ import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { getCardIcon } from "@/utils/get-card-icon";
+import { pollMembershipChanges } from "@/utils/membership-polling";
 
 import PaymentMethod from "./payment-method";
 import PreviewPopup from "./preview-popup";
 import { PlanType } from "./subscription-pricing";
+
+// Helper function to generate fingerprint from subscription data
+const generateSubscriptionFingerprint = (
+  selectedPlan: PlanType | undefined,
+  pricingPlan: boolean,
+  quantity: number,
+  paymentMethodType: "card" | "sepa_debit",
+): string => {
+  const fingerprintData = {
+    selectedPlan: selectedPlan?.toLowerCase() || "",
+    pricingPlan,
+    quantity,
+    paymentMethodType,
+  };
+  return JSON.stringify(fingerprintData);
+};
 
 interface SubscriptionCheckoutProps {
   pricingPlan: boolean;
@@ -55,13 +72,24 @@ const SubscriptionCheckout = ({
   const elements = useElements();
   const handleError = useHandleError();
   const { user } = useUserStores();
-  const { isTrial } = useMembershipStore();
+  const isTrial = useMembershipStore((state) => state.isTrial);
+  const fetchMembership = useMembershipStore((state) => state.fetchMembership);
   const isMembership = Boolean(user?.isMembership);
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
   const [quantity, setQuantity] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [showPreviewPopup, setShowPreviewPopup] = useState(false);
+
+  // Save client_secret and subscriptionId when payment fails
+  const [savedClientSecret, setSavedClientSecret] = useState<string | null>(
+    null,
+  );
+  const [savedSubscriptionId, setSavedSubscriptionId] = useState<string | null>(
+    null,
+  );
+  const [savedSubscriptionFingerprint, setSavedSubscriptionFingerprint] =
+    useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     card: { name: "", coupon: "" },
@@ -70,6 +98,24 @@ const SubscriptionCheckout = ({
 
   // const [showCouponInput, setShowCouponInput] = useState(true);
   const [brand, setBrand] = useState<string | null>(null);
+
+  // Clear saved data when subscription data changes
+  useEffect(() => {
+    if (!savedSubscriptionFingerprint) return;
+
+    const currentFingerprint = generateSubscriptionFingerprint(
+      selectedPlan,
+      pricingPlan,
+      quantity,
+      method === "carte" ? "card" : "sepa_debit",
+    );
+
+    if (savedSubscriptionFingerprint !== currentFingerprint) {
+      setSavedClientSecret(null);
+      setSavedSubscriptionId(null);
+      setSavedSubscriptionFingerprint(null);
+    }
+  }, [selectedPlan, pricingPlan, quantity, method]);
 
   // Calculate discounted price if stripeDiscount exists
   const calculateDiscountedPrice = (originalPrice: number): number => {
@@ -87,9 +133,21 @@ const SubscriptionCheckout = ({
     return originalPrice * (1 - discountPercentage);
   };
 
+  const billingType = pricingPlan ? "yearly" : "monthly";
+
+  const planConfig = useMemo(() => {
+    if (!selectedPlan) return null;
+    return getPlanConfig(selectedPlan.toLowerCase(), billingType);
+  }, [selectedPlan, billingType]);
+
   const discountedPrice = calculateDiscountedPrice(currentPrice);
   const finalPrice =
     discountedPrice !== currentPrice ? discountedPrice : currentPrice;
+  const hasDiscount = finalPrice !== currentPrice;
+
+  const glowaveBasePrice = planConfig?.price ?? currentPrice;
+  const glowaveFinalPrice = calculateDiscountedPrice(glowaveBasePrice);
+  const glowaveHasDiscount = glowaveFinalPrice !== glowaveBasePrice;
 
   const elementOptions = useMemo(
     () => ({
@@ -115,10 +173,6 @@ const SubscriptionCheckout = ({
     setIsLoading(true);
 
     try {
-      // Get plan configuration
-      const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(selectedPlan.toLowerCase(), billingType);
-
       if (!planConfig) {
         toast.error("Configuration du plan non trouvée");
         return;
@@ -138,68 +192,107 @@ const SubscriptionCheckout = ({
         return;
       }
 
-      // Call membership API
-      const membershipData: {
-        priceId: typeof planConfig.priceId;
-        totalGlowaves: number;
-        paymentMethodType: "card" | "sepa_debit";
-      } = {
-        priceId: planConfig.priceId,
-        totalGlowaves: quantity,
-        paymentMethodType: method === "carte" ? "card" : "sepa_debit",
-      };
+      const paymentMethodType = method === "carte" ? "card" : "sepa_debit";
+      const currentFingerprint = generateSubscriptionFingerprint(
+        selectedPlan,
+        pricingPlan,
+        quantity,
+        paymentMethodType,
+      );
 
-      const response = await MembershipActions.BuyMembership(membershipData);
+      let clientSecret: string | undefined;
+      let subscriptionId: string | undefined;
 
-      if (response.status === 200) {
-        // Confirm payment intent using Elements directly (no createPaymentMethod)
-        let confirmError: string | undefined;
-
-        if (method === "carte") {
-          const res = await stripe.confirmCardPayment(
-            response.payload.clientSecret,
-            {
-              payment_method: {
-                card: cardElement!,
-                billing_details: { name: formData.card.name },
-              },
-              return_url: `${window.location.origin}/dashboard`,
-            },
-          );
-          confirmError = res.error?.message;
-        } else if (method === "sepa") {
-          const res = await stripe.confirmSepaDebitPayment(
-            response.payload.clientSecret,
-            {
-              payment_method: {
-                sepa_debit: ibanElement!,
-                billing_details: {
-                  name: formData.sepa.name,
-                  email: formData.sepa.email,
-                },
-              },
-              return_url: `${window.location.origin}/dashboard`,
-            },
-          );
-          confirmError = (res.error as any)?.message;
-        }
-
-        if (confirmError) {
-          toast.error(`Erreur de confirmation: ${confirmError}`);
-        } else {
-          toast.success("Abonnement créé avec succès!");
-
-          setTimeout(() => {
-            if (elements && stripe) {
-              onSuccess?.();
-            }
-          }, 300);
-        }
+      // Step 1: Check if there is a saved client_secret
+      if (
+        savedClientSecret &&
+        savedSubscriptionId &&
+        savedSubscriptionFingerprint === currentFingerprint
+      ) {
+        // Use saved client_secret (do not call BuyMembership API)
+        clientSecret = savedClientSecret;
+        subscriptionId = savedSubscriptionId;
       } else {
-        toast.error(
-          response.message || "Erreur lors de la création de l'abonnement",
-        );
+        // Step 1: Call BuyMembership API to get new client_secret
+        const membershipData: {
+          priceId: typeof planConfig.priceId;
+          totalGlowaves: number;
+          paymentMethodType: "card" | "sepa_debit";
+        } = {
+          priceId: planConfig.priceId,
+          totalGlowaves: quantity,
+          paymentMethodType,
+        };
+
+        const response = await MembershipActions.BuyMembership(membershipData);
+
+        if (response.status !== 200) {
+          toast.error(
+            response.message || "Erreur lors de la création de l'abonnement",
+          );
+          return;
+        }
+
+        clientSecret = response.payload.clientSecret;
+        subscriptionId = response.payload.subscriptionId;
+
+        if (!clientSecret) {
+          toast.error("client_secret missing");
+          return;
+        }
+
+        // Save client_secret and subscriptionId
+        setSavedClientSecret(clientSecret);
+        setSavedSubscriptionId(subscriptionId);
+        setSavedSubscriptionFingerprint(currentFingerprint);
       }
+
+      // Step 2: Confirm Payment Stripe
+      let confirmError: string | undefined;
+
+      if (method === "carte") {
+        const res = await stripe.confirmCardPayment(clientSecret, {
+          payment_method: {
+            card: cardElement!,
+            billing_details: { name: formData.card.name },
+          },
+          return_url: `${window.location.origin}/dashboard`,
+        });
+        confirmError = res.error?.message;
+      } else if (method === "sepa") {
+        const res = await stripe.confirmSepaDebitPayment(clientSecret, {
+          payment_method: {
+            sepa_debit: ibanElement!,
+            billing_details: {
+              name: formData.sepa.name,
+              email: formData.sepa.email,
+            },
+          },
+          return_url: `${window.location.origin}/dashboard`,
+        });
+        confirmError = (res.error as any)?.message;
+      }
+
+      // Step 3: Handle result
+      if (confirmError) {
+        // Payment failed => Keep client_secret for retry (go back to step 2)
+        toast.error(`Erreur de confirmation: ${confirmError}`);
+        return;
+      }
+
+      // Payment successful => Clear saved data and show notification
+      setSavedClientSecret(null);
+      setSavedSubscriptionId(null);
+      setSavedSubscriptionFingerprint(null);
+
+      toast.success("Abonnement créé avec succès!");
+      const initialMembershipState = useMembershipStore.getState();
+      await pollMembershipChanges(initialMembershipState, fetchMembership);
+      setTimeout(() => {
+        if (elements && stripe) {
+          onSuccess?.();
+        }
+      }, 300);
     } catch (error: any) {
       console.error("Error creating membership:", error);
       handleError(error);
@@ -221,33 +314,24 @@ const SubscriptionCheckout = ({
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
-          {(() => {
-            const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
-            const discountInfo = stripeDiscount?.find(
-              (d) => d.paymentType === paymentType,
-            );
-            const hasDiscount =
-              discountInfo?.discount && discountInfo.discount > 0;
-
-            return hasDiscount ? (
-              <div className="flex items-end gap-2">
-                {/* Original price with strikethrough */}
-                <span className="text-3xl font-bold text-lavenderGray line-through">
-                  {formatEuroIntl(currentPrice * quantity) + " "}
-                </span>
-                {/* Discounted price */}
-                <span className="title-gradient text-5xl font-bold text-white">
-                  {formatEuroIntl(finalPrice * quantity) + " "}
-                </span>
-              </div>
-            ) : (
+          {hasDiscount ? (
+            <div className="flex items-end gap-2">
+              {/* Original price with strikethrough */}
+              <span className="text-3xl font-bold text-lavenderGray line-through">
+                {formatEuroIntl(currentPrice * quantity) + " "}
+              </span>
+              {/* Discounted price */}
               <span className="title-gradient text-5xl font-bold text-white">
                 {formatEuroIntl(finalPrice * quantity) + " "}
               </span>
-            );
-          })()}
+            </div>
+          ) : (
+            <span className="title-gradient text-5xl font-bold text-white">
+              {formatEuroIntl(finalPrice * quantity) + " "}
+            </span>
+          )}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-            /mois
+            {pricingPlan ? "/an" : "/mois"}
           </span>
         </div>
         <div className="mb-2 gap-[6px] flex-center">
@@ -272,46 +356,34 @@ const SubscriptionCheckout = ({
           </div>
 
           <div className="flex items-end gap-[6px] pt-3">
-            {(() => {
-              const paymentType = pricingPlan ? "YEARLY" : "MONTHLY";
-              const discountInfo = stripeDiscount?.find(
-                (d) => d.paymentType === paymentType,
-              );
-              const hasDiscount =
-                discountInfo?.discount && discountInfo.discount > 0;
-
-              return hasDiscount ? (
-                <div className="flex items-end gap-2">
-                  {/* Original price with strikethrough */}
-                  <div className="flex items-end gap-[6px]">
-                    <p className="text-2xl font-medium text-lavenderGray line-through">
-                      {formatEuroIntl(currentPrice) + " "}
-                    </p>
-                    <p className="text-sm font-medium text-lavenderGray">
-                      /mois
-                    </p>
-                  </div>
-                  {/* Discounted price */}
-                  <div className="flex items-end gap-[6px]">
-                    <p className="text-3xl font-medium text-white">
-                      {formatEuroIntl(finalPrice) + " "}
-                    </p>
-                    <p className="text-base font-medium text-lavenderGray">
-                      /mois
-                    </p>
-                  </div>
+            {glowaveHasDiscount ? (
+              <div className="flex items-end gap-2">
+                {/* Original price with strikethrough */}
+                <div className="flex items-end gap-[6px]">
+                  <p className="text-2xl font-medium text-lavenderGray line-through">
+                    {formatEuroIntl(glowaveBasePrice) + " "}
+                  </p>
                 </div>
-              ) : (
-                <>
+                {/* Discounted price */}
+                <div className="flex items-end gap-[6px]">
                   <p className="text-3xl font-medium text-white">
-                    {formatEuroIntl(finalPrice) + " "}
+                    {formatEuroIntl(glowaveFinalPrice) + " "}
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
-                    /mois
+                    /mois/Glowave
                   </p>
-                </>
-              );
-            })()}
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-3xl font-medium text-white">
+                  {formatEuroIntl(glowaveFinalPrice) + " "}
+                </p>
+                <p className="text-base font-medium text-lavenderGray">
+                  /mois/Glowave
+                </p>
+              </>
+            )}
           </div>
 
           {pricingPlan && subDescription && (
@@ -400,22 +472,6 @@ const SubscriptionCheckout = ({
                     />
                   </div>
 
-                  {/* coupon */}
-                  <div className="space-y-1">
-                    <BaseLabel title="Coupons" />
-                    <input
-                      className="w-full rounded-xl border bg-transparent p-3"
-                      placeholder="Code de coupon"
-                      value={formData.card.coupon}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          card: { ...prev.card, coupon: e.target.value },
-                        }))
-                      }
-                    />
-                  </div>
-
                   {/* buttons */}
                   <div className="mt-6 flex flex-col gap-3">
                     <CommonButton
@@ -484,21 +540,6 @@ const SubscriptionCheckout = ({
                         setFormData((prev) => ({
                           ...prev,
                           sepa: { ...prev.sepa, name: e.target.value },
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <BaseLabel title="Coupons" />
-                    <input
-                      className="w-full rounded-xl border bg-transparent p-3"
-                      placeholder="Code de coupon"
-                      value={formData.sepa.coupon}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          sepa: { ...prev.sepa, coupon: e.target.value },
                         }))
                       }
                     />

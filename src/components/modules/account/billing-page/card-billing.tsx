@@ -8,6 +8,7 @@ interface CardBillingProps {
   desc?: string;
   icon: string;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
 const CardBilling = ({
@@ -16,6 +17,7 @@ const CardBilling = ({
   desc,
   icon,
   onClick,
+  disabled = false,
 }: CardBillingProps) => {
   return (
     <CardAccount className="items-center justify-between">
@@ -30,6 +32,7 @@ const CardBilling = ({
         title={type === "modify" ? "Modifier" : "Voir"}
         className="w-max p-2"
         onModify={onClick}
+        disabled={disabled}
       />
     </CardAccount>
   );

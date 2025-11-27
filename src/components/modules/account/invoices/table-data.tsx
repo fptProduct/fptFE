@@ -1,4 +1,5 @@
 import AppIcon from "@/components/app/app-icon";
+import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 import {
   Table,
@@ -9,9 +10,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { useGeneratePDF } from "@/hooks/use-generate-pdf";
 import { cn } from "@/lib/utils";
 import { TransactionStatus } from "@/services/transaction/types";
 import checkTransactionStatus from "@/utils/check-transaction-status";
+import { formatDateForPDF, InvoiceItem } from "@/utils/generate-invoice-pdf";
 
 import type { Item } from "./index";
 
@@ -37,6 +40,9 @@ interface TableDataProps {
   totalItems: number;
   data: Item[];
   setSearchParams: (params: { [key: string]: string }) => void;
+  isLoading: boolean;
+  orderBy: "asc" | "desc";
+  setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
 }
 
 const TableData = ({
@@ -45,12 +51,43 @@ const TableData = ({
   totalItems,
   data,
   setSearchParams,
+  isLoading,
+  orderBy,
+  setOrderBy,
 }: TableDataProps) => {
+  const { generatePDF } = useGeneratePDF();
+
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
     setSearchParams({ page: validPage.toString() });
+  };
+
+  const handleDownloadPDF = async (row: Item) => {
+    const items: InvoiceItem[] = [
+      {
+        amount: row.amount,
+        description: row.invoices.replace("・", "-"),
+        qty: 1,
+        rate: 0,
+      },
+    ];
+
+    generatePDF({
+      id: `INV-${row.id.slice(0, 8).toUpperCase()}`,
+      items,
+      invoiceDate: formatDateForPDF(row.date),
+      dueDate: formatDateForPDF(row.date),
+    });
+  };
+
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
   };
 
   return (
@@ -69,44 +106,110 @@ const TableData = ({
         <TableHeader>
           <TableRow className="border hover:bg-transparent sm:border-x-0">
             {/* column others */}
-            {columns.map((col) => (
-              <TableHead
-                key={col.key}
-                className={cn(
-                  "input-border border-y p-3 text-sm text-lavenderGray",
-                )}
-              >
-                {col.label}
-              </TableHead>
-            ))}
+            {columns.map((col) => {
+              if (col.key === "date") {
+                return (
+                  <TableHead
+                    key={col.key}
+                    className={cn(
+                      "input-border border-y p-3 text-sm text-lavenderGray",
+                    )}
+                  >
+                    <div className="flex w-[35%] items-center justify-between">
+                      <span>{col.label}</span>
+                      <div
+                        className="flex cursor-pointer flex-col"
+                        onClick={onSort}
+                      >
+                        <AppIcon
+                          src="/assets/sort-up-icon.svg#id"
+                          width={8}
+                          height={8}
+                        />
+                        <AppIcon
+                          src="/assets/sort-down-icon.svg#id"
+                          width={8}
+                          height={8}
+                        />
+                      </div>
+                    </div>
+                  </TableHead>
+                );
+              }
+              return (
+                <TableHead
+                  key={col.key}
+                  className={cn(
+                    "input-border border-y p-3 text-sm text-lavenderGray",
+                  )}
+                >
+                  {col.label}
+                </TableHead>
+              );
+            })}
             <TableHead className="input-border border-y p-3"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((row, index) => (
-            <TableRow key={index} className="input-border border sm:border-l-0">
-              {columns.map((col) => {
-                if (col.key === "status") {
-                  const { color, text } = checkTransactionStatus(
-                    row.status as TransactionStatus,
-                  );
-                  return (
-                    <TableCell
-                      key={col.key}
-                      className="input-border border-y p-3 text-sm font-medium"
-                    >
-                      <div className={cn("flex items-center gap-[6px]", color)}>
+          {isLoading ? (
+            <TableRow>
+              <TableCell
+                colSpan={5}
+                className="input-border border-y p-6 text-center"
+              >
+                <Loading
+                  className="py-1"
+                  classNameContent="size-8 border-[4px]"
+                />
+              </TableCell>
+            </TableRow>
+          ) : (
+            data.map((row, index) => (
+              <TableRow
+                key={index}
+                className="input-border border sm:border-l-0"
+              >
+                {columns.map((col) => {
+                  if (col.key === "status") {
+                    const { color, text } = checkTransactionStatus(
+                      row.status as TransactionStatus,
+                    );
+                    return (
+                      <TableCell
+                        key={col.key}
+                        className="input-border border-y p-3 text-sm font-medium"
+                      >
                         <div
-                          className="size-[6px] rounded-full"
-                          style={{ backgroundColor: "currentcolor" }}
-                        ></div>
-                        <p className="text-sm font-medium text-white">{text}</p>
-                      </div>
-                    </TableCell>
-                  );
-                }
+                          className={cn("flex items-center gap-[6px]", color)}
+                        >
+                          <div
+                            className="size-[6px] rounded-full"
+                            style={{ backgroundColor: "currentcolor" }}
+                          ></div>
+                          <p className="text-sm font-medium text-white">
+                            {text}
+                          </p>
+                        </div>
+                      </TableCell>
+                    );
+                  }
 
-                if (col.key === "amount") {
+                  if (col.key === "amount") {
+                    return (
+                      <TableCell
+                        key={col.key}
+                        className="input-border border-y p-3"
+                      >
+                        <p
+                          className={cn(
+                            "min-w-[150px] text-sm font-medium break-word-table",
+                          )}
+                        >
+                          {row[col.key].toLocaleString("fr-FR")} €
+                        </p>
+                      </TableCell>
+                    );
+                  }
                   return (
                     <TableCell
                       key={col.key}
@@ -117,35 +220,23 @@ const TableData = ({
                           "min-w-[150px] text-sm font-medium break-word-table",
                         )}
                       >
-                        {row[col.key].toLocaleString("fr-FR")} €
+                        {row[col.key]}
                       </p>
                     </TableCell>
                   );
-                }
-                return (
-                  <TableCell
-                    key={col.key}
-                    className="input-border border-y p-3"
-                  >
-                    <p
-                      className={cn(
-                        "min-w-[150px] text-sm font-medium break-word-table",
-                      )}
-                    >
-                      {row[col.key]}
-                    </p>
-                  </TableCell>
-                );
-              })}
-              <TableCell>
-                <AppIcon
-                  src="/assets/sheet-icon.svg#id"
-                  width={20}
-                  height={20}
-                />
-              </TableCell>
-            </TableRow>
-          ))}
+                })}
+                <TableCell>
+                  <button onClick={() => handleDownloadPDF(row)}>
+                    <AppIcon
+                      src="/assets/sheet-icon.svg#id"
+                      width={20}
+                      height={20}
+                    />
+                  </button>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
 

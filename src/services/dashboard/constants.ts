@@ -8,4 +8,5 @@ export const DashboardEndPoints = {
   PVCCardsOrderedStatistics: "/client/dashboard/pvc-cards-ordered",
   NotificationsSentStatistics: "/client/dashboard/notifications-sent",
   WaterSavingsStatistics: "/client/dashboard/water-saving",
+  CAgeneratedStatistics: "/client/dashboard/revenue",
 };

@@ -93,4 +93,12 @@ export const MembershipActions = {
     );
     return res.data;
   },
+
+  // Register free
+  RegisterFree: async () => {
+    const res = await axios.post<MembershipOverviewResponse>(
+      MembershipEndPoints.RegisterFree,
+    );
+    return res.data;
+  },
 };

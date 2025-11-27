@@ -1,28 +1,26 @@
-// import { useState } from "react";
+import { useEffect } from "react";
+import { useNavigate } from "react-router";
 
 import PopupSubscription from "@/components/app/popup-subcription";
 
-// import SubscriptionPricing from "@/components/app/popup-subcription/components/subscriptionPricing";
-
-// import { SUBSCRIPTION_PLAN } from "@/services/app/constants";
+import { RouteNames } from "@/services/app/route-names";
+import { useUserStores } from "@/services/user/stores";
 
 const Subscription = () => {
-  // const [pricingPlan, setPricingPlan] = useState(SUBSCRIPTION_PLAN.MONTH);
-  // const [memberCount, setMemberCount] = useState(1);
+  const { user } = useUserStores();
+  const navigate = useNavigate();
 
-  return (
-    <div>
-      <PopupSubscription />
-      {/* <SubscriptionPricing
-        pricingPlan={pricingPlan}
-        setPricingPlan={setPricingPlan}
-        memberCount={memberCount}
-        setMemberCount={setMemberCount}
-        className="w-full"
-        classNameContent="px-4 md:px-8"
-      /> */}
-    </div>
-  );
+  const isDisabled = user?.role !== "OWNER";
+
+  useEffect(() => {
+    if (isDisabled) {
+      navigate(`${RouteNames.Billing}?tab=billing`);
+    }
+  }, [isDisabled, navigate]);
+
+  if (isDisabled) return null;
+
+  return <PopupSubscription />;
 };
 
 export default Subscription;

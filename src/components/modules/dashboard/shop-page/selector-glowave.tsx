@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
@@ -10,19 +11,25 @@ import {
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { RouteNames } from "@/services/app/route-names";
 import { TeamActions } from "@/services/team/actions";
 import type { Glowaves } from "@/services/team/types";
 
 type SelectorGloWaveProps = {
   onSelectionChange?: (selected: string | null) => void;
+  defaultGlowaveId?: string | null;
 };
 
-const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
+const SelectorGloWave = ({
+  onSelectionChange,
+  defaultGlowaveId,
+}: SelectorGloWaveProps) => {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [items, setItems] = useState<Glowaves[]>([]);
 
   const handleError = useHandleError();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchGlowaves = async () => {
@@ -38,9 +45,28 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
     fetchGlowaves();
   }, []);
 
+  useEffect(() => {
+    if (
+      !selectedId &&
+      defaultGlowaveId &&
+      items.some((item) => item._id === defaultGlowaveId)
+    ) {
+      setSelectedId(defaultGlowaveId);
+      onSelectionChange?.(defaultGlowaveId);
+    }
+  }, [defaultGlowaveId, items, onSelectionChange, selectedId]);
+
   const handleValidate = () => {
-    setOpen(false);
+    if (items.length === 0) {
+      navigate(`${RouteNames.MesGloWave}/create?mode=glowave`);
+    } else {
+      setOpen(false);
+    }
   };
+
+  const selectedName = selectedId
+    ? items.find((item) => item._id === selectedId)?.name
+    : null;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -49,7 +75,7 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
         className="flex cursor-pointer items-center justify-between gap-3"
       >
         <div className="card-border-5 select-gradient w-[190px] justify-between rounded-xl px-3 py-2 text-sm font-medium text-white">
-          {selected || "Choix de la GloWave"}
+          {selectedName || "Choix de la GloWave"}
           <AppIcon src="/assets/select-icon.svg#id" width={7} height={14} />
         </div>
       </PopoverTrigger>
@@ -69,12 +95,12 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
               <button
                 key={u._id}
                 onClick={() => {
-                  setSelected(u.name);
+                  setSelectedId(u._id);
                   onSelectionChange?.(u._id);
                 }}
                 className={cn(
                   "flex w-full items-center gap-[5px] rounded-md p-2 transition-all",
-                  selected === u.name && "bg-lavenderGray/10",
+                  selectedId === u._id && "bg-lavenderGray/10",
                 )}
               >
                 <div className="text-lavenderGray">
@@ -93,7 +119,7 @@ const SelectorGloWave = ({ onSelectionChange }: SelectorGloWaveProps) => {
               className="mt-3 w-full"
               onClick={handleValidate}
             >
-              Valider
+              {items.length === 0 ? "Créer une GloWave" : "Valider"}
             </CommonButton>
           </div>
         </div>

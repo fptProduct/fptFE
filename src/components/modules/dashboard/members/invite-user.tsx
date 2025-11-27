@@ -130,17 +130,27 @@ const InviteUser = ({
   const handleSelectAddTo = (
     e: React.MouseEvent<HTMLSpanElement>,
     value: string,
-    label: string,
   ) => {
     e.stopPropagation();
 
     if (value === "None") {
       setSelectedGlowaves([]);
       setSelectedGlowaveNames([]);
-    } else {
-      setSelectedGlowaves((prev) => addOrRemoveStringArray(prev, value));
-      setSelectedGlowaveNames((prev) => addOrRemoveStringArray(prev, label));
+      return;
     }
+
+    setSelectedGlowaves((prev) => {
+      const updatedGlowaveIds = addOrRemoveStringArray(prev, value);
+      const updatedGlowaveLabels = listAddTo
+        .filter(
+          (option) =>
+            updatedGlowaveIds.includes(option.value) && option.value !== "None",
+        )
+        .map((option) => option.label);
+
+      setSelectedGlowaveNames(updatedGlowaveLabels);
+      return updatedGlowaveIds;
+    });
   };
 
   const resetForm = () => {

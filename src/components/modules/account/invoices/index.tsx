@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { TransactionActions } from "@/services/transaction/actions";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
+import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
 import ButtonReturn from "../../dashboard/_components/button-return";
 import SidebarIphone from "../../dashboard/_components/sidebar-mobile";
@@ -59,6 +60,8 @@ const InvoicesPage = () => {
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const isAdminMode = useCheckAdmin();
 
@@ -81,6 +84,7 @@ const InvoicesPage = () => {
 
   const fetchTransactionList = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await TransactionActions.GetTransactionList({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -92,10 +96,12 @@ const InvoicesPage = () => {
           ? toYearMonthDay(selectedDateRange.to)
           : undefined,
         type: "SUBSCRIPTION",
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
-        invoices: "Abonnement",
+        invoices: getTransactionParentProduct(item),
         date: toDayMonthYear(item.createdAt),
         status: item.status,
         amount: item.amount,
@@ -104,6 +110,8 @@ const InvoicesPage = () => {
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -122,7 +130,7 @@ const InvoicesPage = () => {
 
   useEffect(() => {
     fetchTransactionList(currentPage);
-  }, [currentPage, debouncedSearch, selectedDateRange]);
+  }, [currentPage, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
     <div className="bg-black">
@@ -248,6 +256,9 @@ const InvoicesPage = () => {
             totalItems={totalItems}
             data={data}
             setSearchParams={setSearchParams}
+            isLoading={isLoading}
+            orderBy={orderBy}
+            setOrderBy={setOrderBy}
           />
         </div>
       </main>

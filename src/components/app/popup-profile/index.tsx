@@ -6,6 +6,7 @@ import { z } from "zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
+import CountrySelect from "@/components/common/country-select";
 import TitleCommon from "@/components/common/title";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
 
@@ -18,6 +19,7 @@ import {
   countryValidate,
   postalCodeValidate,
 } from "@/services/app/validate";
+import { useMembershipStore } from "@/services/membership/stores";
 import { UserActions } from "@/services/user/actions";
 import { IUserUpdate } from "@/services/user/types";
 import { optionalEmpty } from "@/utils/optional-empty-validation";
@@ -46,6 +48,7 @@ const PopupProfile = ({
   basicProfile,
 }: PopupProfileProps) => {
   const handleError = useHandleFormError();
+  const { fetchMembership } = useMembershipStore();
 
   const {
     handleSubmit,
@@ -78,11 +81,14 @@ const PopupProfile = ({
       toast.success("Profil mis à jour avec succès");
       AppActions.removeLSReferralCode();
 
-      const res = await UserActions.GetMe();
-      UserActions.setState({ user: res.payload });
+      const userRes = await UserActions.GetMe();
+
+      UserActions.setState({ user: userRes.payload });
 
       onClose();
       onComplete();
+
+      fetchMembership();
     } catch (error: any) {
       handleError(form as any, error);
     }
@@ -170,20 +176,11 @@ const PopupProfile = ({
         </div>
 
         {/* Country */}
-        <div className="mt-3 space-y-2">
-          <BaseLabel title="Pays" />
-          <Controller
-            name="country"
-            control={control}
-            render={({ field, fieldState: { error } }) => (
-              <BaseInput
-                {...field}
-                placeholder="Entrez votre pays"
-                error={error?.message}
-              />
-            )}
-          />
-        </div>
+        <CountrySelect
+          control={control}
+          name="country"
+          className="mt-3 space-y-2"
+        />
 
         <ButtonPrimary
           title="Continuer"

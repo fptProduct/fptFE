@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { detectIncognito } from "detect-incognito";
 
 import AppIcon from "@/components/app/app-icon";
+import NotificationAdminPopup from "@/components/app/notification-admin-popup";
 import { Spinner } from "@/components/common/loading";
 import PwaInstallButton from "@/components/common/pwa-install-button";
 
@@ -25,17 +26,20 @@ import {
 } from "@/services/glowave/types";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
+import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
 import { getColorScheme } from "@/utils/colorScheme";
 import { isPWAInstalled } from "@/utils/pwaDetection";
+import { updateIOSAppName, updateIOSIconOnly } from "@/utils/updateManifest";
 
 import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
 
+import NotificationPermissionPopup from "./notification-permission-popup";
 import NotificationPopup from "./notification-popup";
 
 export type BasicInfo = {
@@ -55,6 +59,10 @@ const InfoPage = () => {
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [
+    isNotificationPermissionPopupOpen,
+    setIsNotificationPermissionPopupOpen,
+  ] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -85,8 +93,26 @@ const InfoPage = () => {
   );
 
   const [totalNotification, setTotalNotification] = useState(0);
+  const [popupData, setPopupData] = useState<{
+    isOpen: boolean;
+    title: string;
+    description: string;
+    content?: string;
+  }>({
+    isOpen: false,
+    title: "",
+    description: "",
+    content: "",
+  });
 
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
+
+  const isStandalone = isPWAInstalled();
+
+  const isIOS = () => {
+    if (typeof window === "undefined") return false;
+    return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+  };
 
   const handleNotification = (newCount: number) => {
     setTotalNotification(newCount);
@@ -111,6 +137,15 @@ const InfoPage = () => {
   //     );
   //   }
   // };
+
+  useEffect(() => {
+    if (isIOS() && logo && appName) {
+      updateIOSIconOnly(logo, appName);
+    }
+    if (isIOS() && appName) {
+      updateIOSAppName(appName);
+    }
+  }, [logo, appName]);
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -158,8 +193,17 @@ const InfoPage = () => {
   }, [id]);
 
   useEffect(() => {
+    const fetchUnreadNotification = async () => {
+      try {
+        const res = await UserActions.GetMe();
+        setTotalNotification(res.payload.notificationUnreadCount);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
     if (user) {
-      setTotalNotification(user.notificationUnreadCount);
+      fetchUnreadNotification();
     } else {
       setTotalNotification(0);
     }
@@ -220,7 +264,6 @@ const InfoPage = () => {
 
   const onFollowing = async () => {
     const isSafari = isMobileOrTabletSafari();
-    const isStandalone = isPWAInstalled();
 
     if (!isSafari && !isStandalone) {
       try {
@@ -235,6 +278,7 @@ const InfoPage = () => {
         console.warn("detectIncognito check failed:", error);
       }
     }
+
     if (isSafari && !isStandalone) {
       toast.error(
         "Pour recevoir des notifications, veuillez installer l'application",
@@ -242,62 +286,59 @@ const InfoPage = () => {
       return;
     }
 
-    if (!AppActions.getFcmToken()) {
-      if (isSafari && isStandalone) {
-        try {
-          setIsLoadingFollow(true);
+    if (Notification.permission === "denied") {
+      setIsNotificationPermissionPopupOpen(true);
+      return;
+    }
+
+    setIsLoadingFollow(true);
+
+    try {
+      if (!AppActions.getFcmToken()) {
+        if (isSafari && isStandalone) {
           const fcmToken = await requestPermission();
           if (fcmToken) {
             AppActions.setFcmToken(fcmToken);
+          } else {
+            toast.error(
+              "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+            );
+            setIsLoadingFollow(false);
+            return;
           }
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        } catch (error) {
+        }
+      }
+
+      if (user) {
+        const res = await GlowaveActions.FollowGlowave(id as string);
+        setIsFollowing(res.payload.isFollowing);
+      } else {
+        const fcmToken = AppActions.getFcmToken();
+        if (!fcmToken) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
           );
-        } finally {
           setIsLoadingFollow(false);
+          return;
         }
-      }
-    }
 
-    if (user) {
-      try {
-        setIsLoadingFollow(true);
-        const res = await GlowaveActions.FollowGlowave(id as string);
-        setIsFollowing(res.payload.isFollowing);
-      } catch (error: any) {
-        handleError(error);
-      } finally {
-        setIsLoadingFollow(false);
-      }
-    } else {
-      const dataRequest: SubscribeGlowaveRequest = {
-        fcmToken: AppActions.getFcmToken() as string,
-        glowaveId: id as string,
-      };
+        const dataRequest: SubscribeGlowaveRequest = {
+          fcmToken: fcmToken,
+          glowaveId: id as string,
+        };
 
-      if (isFollowing) {
-        try {
-          setIsLoadingFollow(true);
+        if (isFollowing) {
           await MessageTopicActions.UnSubscribeGlowave(dataRequest);
           setIsFollowing(false);
-        } catch (error: any) {
-          handleError(error);
-        } finally {
-          setIsLoadingFollow(false);
-        }
-      } else {
-        try {
-          setIsLoadingFollow(true);
+        } else {
           await MessageTopicActions.SubscribeGlowave(dataRequest);
           setIsFollowing(true);
-        } catch (error: any) {
-          handleError(error);
-        } finally {
-          setIsLoadingFollow(false);
         }
       }
+    } catch (error: any) {
+      handleError(error);
+    } finally {
+      setIsLoadingFollow(false);
     }
   };
 
@@ -387,6 +428,10 @@ const InfoPage = () => {
                 <NotificationPopup
                   id={id || ""}
                   onClose={() => setIsNotificationPopup(false)}
+                  onOpenPopup={(title, description, content) => {
+                    setPopupData({ isOpen: true, title, description, content });
+                    setIsNotificationPopup(false);
+                  }}
                 />
               </div>
             )}
@@ -480,23 +525,26 @@ const InfoPage = () => {
 
         {/* Action Buttons */}
         <div className="mt-6 flex w-full flex-col space-y-3">
-          <button
-            className={cn(
-              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
-              btnBg,
-              textMain,
-            )}
-            onClick={onInstall}
-          >
-            <AppIcon
-              src="/assets/download-icon.svg#id"
-              width={18}
-              height={18}
-            />
-            <p className={cn("text-sm font-medium", textMain)}>
-              Installer l'application
-            </p>
-          </button>
+          {!isStandalone && (
+            <button
+              className={cn(
+                "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                btnBg,
+                textMain,
+              )}
+              onClick={onInstall}
+            >
+              <AppIcon
+                src="/assets/download-icon.svg#id"
+                width={18}
+                height={18}
+              />
+              <p className={cn("text-sm font-medium", textMain)}>
+                Installer l'application
+              </p>
+            </button>
+          )}
+
           <PwaInstallButton
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
@@ -577,6 +625,29 @@ const InfoPage = () => {
             </div>
           )}
         </div>
+
+        {isNotificationPermissionPopupOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <NotificationPermissionPopup
+              onClose={() => setIsNotificationPermissionPopupOpen(false)}
+            />
+          </div>
+        )}
+
+        <NotificationAdminPopup
+          isOpen={popupData.isOpen}
+          title={popupData.title}
+          description={popupData.description}
+          content={popupData.content || ""}
+          onClose={() => {
+            setPopupData({
+              isOpen: false,
+              title: "",
+              description: "",
+              content: "",
+            });
+          }}
+        />
 
         {/* widgets */}
         {widgets && widgets.length > 0 && (

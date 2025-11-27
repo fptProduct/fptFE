@@ -12,6 +12,7 @@ import {
   InProgressCommissionForSaleItem,
   ReferralCommissionItem,
 } from "@/services/user/types";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import getTransactionCommission from "@/utils/get-transaction-commissions";
 import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
@@ -139,8 +140,8 @@ const MyPayment = ({
             userId={item.user.userId}
             packagePayment={getTransactionParentProduct(item, "slash")}
             price={
-              getTransactionCommission(user.userType, item)?.toLocaleString(
-                "fr-FR",
+              formatEuroIntl(
+                getTransactionCommission(user.userType, item) || 0,
               ) || "0"
             }
             type="inprogress"
@@ -171,7 +172,7 @@ const MyPayment = ({
           align="start"
         />
         <p className="pr-4 text-end text-lg font-semibold text-Green">
-          {totalAmountReferralCommission.toLocaleString("fr-FR")}€
+          {formatEuroIntl(totalAmountReferralCommission)}€
         </p>
       </div>
       <div className="mb-[30px] space-y-3">
@@ -198,10 +199,12 @@ const MyPayment = ({
               item.commissionType,
             )}
             price={
-              getTransactionCommission(
-                user.userType,
-                item.transactionParent,
-              )?.toLocaleString("fr-FR") || "0"
+              formatEuroIntl(
+                getTransactionCommission(
+                  user.userType,
+                  item.transactionParent,
+                ) || 0,
+              ) || "0"
             }
             type="history"
           />

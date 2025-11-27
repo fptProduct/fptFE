@@ -1,4 +1,5 @@
 import AppIcon from "@/components/app/app-icon";
+import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 // import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -54,6 +55,9 @@ interface TransactionTableDataProps {
   // isAllSelected(): boolean;
   // handleSelectAll: (checked: boolean) => void;
   // fetchSaleCommission: () => void;
+  isLoading: boolean;
+  orderBy: "asc" | "desc";
+  setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
 }
 
 const TransactionTableData = ({
@@ -66,12 +70,23 @@ const TransactionTableData = ({
   setSearchParams,
   // isAllSelected,
   // handleSelectAll,
+  isLoading,
+  orderBy,
+  setOrderBy,
 }: TransactionTableDataProps) => {
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
     setSearchParams({ page: validPage.toString() });
+  };
+
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
   };
 
   return (
@@ -86,7 +101,7 @@ const TransactionTableData = ({
           <col className="w-[220px]" />
           <col className="w-[160px]" />
           <col className="w-[152px]" />
-          <col className="w-[152px]" />
+          <col className="w-[250px]" />
           <col className="w-[164px]" />
           <col className="w-[200px]" />
         </colgroup>
@@ -105,7 +120,7 @@ const TransactionTableData = ({
             <TableHead className="input-border border-y p-3 align-bottom text-sm font-medium text-lavenderGray">
               <div className="flex items-center justify-between">
                 <span>{dateColumn.label}</span>
-                <div className="flex flex-col">
+                <div className="flex cursor-pointer flex-col" onClick={onSort}>
                   <AppIcon
                     src="/assets/sort-up-icon.svg#id"
                     width={8}
@@ -151,10 +166,23 @@ const TransactionTableData = ({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((row, index) => (
-            <TableRow key={index} className="input-border border">
-              {/* Cell checkbox */}
-              {/* <TableCell className="input-border border-y px-0 text-center">
+          {isLoading ? (
+            <TableRow>
+              <TableCell
+                colSpan={7}
+                className="input-border border-y p-6 text-center"
+              >
+                <Loading
+                  className="py-1"
+                  classNameContent="size-8 border-[4px]"
+                />
+              </TableCell>
+            </TableRow>
+          ) : (
+            data.map((row, index) => (
+              <TableRow key={index} className="input-border border">
+                {/* Cell checkbox */}
+                {/* <TableCell className="input-border border-y px-0 text-center">
                 <Checkbox
                   className="border-whiteSmokeTransparent"
                   checked={selectedItems.includes(row.id)}
@@ -164,57 +192,58 @@ const TransactionTableData = ({
                 />
               </TableCell> */}
 
-              {/* cell date */}
-              <TableCell className="input-border border-y p-3 text-sm font-medium">
-                {row[dateColumn.key]}
-              </TableCell>
+                {/* cell date */}
+                <TableCell className="input-border border-y p-3 text-sm font-medium">
+                  {row[dateColumn.key]}
+                </TableCell>
 
-              {/* cell others */}
-              {columns.map((col) => {
-                if (col.key === "status") {
-                  const { color, text } = checkTransactionStatus(
-                    row.status as TransactionStatus,
-                  );
+                {/* cell others */}
+                {columns.map((col) => {
+                  if (col.key === "status") {
+                    const { color, text } = checkTransactionStatus(
+                      row.status as TransactionStatus,
+                    );
+                    return (
+                      <TableCell
+                        key={col.key}
+                        className="input-border border-y p-3 text-sm font-medium"
+                      >
+                        <div
+                          className={cn(
+                            "input-border flex h-[27px] w-max items-center gap-[6px] rounded-xl border bg-glassWhite px-2 text-orangeYellow",
+                            color,
+                          )}
+                        >
+                          <div
+                            className="size-[6px] rounded-full"
+                            style={{
+                              backgroundColor: "currentcolor",
+                            }}
+                          ></div>
+                          <p className="text-sm font-medium">{text}</p>
+                        </div>
+                      </TableCell>
+                    );
+                  }
                   return (
                     <TableCell
                       key={col.key}
-                      className="input-border border-y p-3 text-sm font-medium"
+                      className="input-border border-y p-3"
                     >
-                      <div
+                      <p
                         className={cn(
-                          "input-border flex h-[27px] w-max items-center gap-[6px] rounded-xl border bg-glassWhite px-2 text-orangeYellow",
-                          color,
+                          "min-w-[150px] text-sm font-medium break-word-table",
+                          col.key === "accountId" && "text-lightPurple",
                         )}
                       >
-                        <div
-                          className="size-[6px] rounded-full"
-                          style={{
-                            backgroundColor: "currentcolor",
-                          }}
-                        ></div>
-                        <p className="text-sm font-medium">{text}</p>
-                      </div>
+                        {row[col.key]} {col.key === "commissionPaid" && "€"}
+                      </p>
                     </TableCell>
                   );
-                }
-                return (
-                  <TableCell
-                    key={col.key}
-                    className="input-border border-y p-3"
-                  >
-                    <p
-                      className={cn(
-                        "min-w-[150px] text-sm font-medium break-word-table",
-                        col.key === "accountId" && "text-lightPurple",
-                      )}
-                    >
-                      {row[col.key]} {col.key === "commissionPaid" && "€"}
-                    </p>
-                  </TableCell>
-                );
-              })}
-            </TableRow>
-          ))}
+                })}
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
 

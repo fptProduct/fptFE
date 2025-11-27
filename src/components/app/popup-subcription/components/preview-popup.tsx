@@ -16,6 +16,7 @@ import {
   PreviewChangeProration,
 } from "@/services/membership/types";
 import { formatCurrency } from "@/utils/format-currency";
+import { pollMembershipChanges } from "@/utils/membership-polling";
 
 import { PlanType } from "./subscription-pricing";
 
@@ -47,15 +48,20 @@ const PreviewPopup = ({
   const { fetchMembership } = useMembershipStore();
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setPreviewData(null);
+      return;
+    }
+
+    setPreviewData(null);
+    setIsLoading(true);
 
     const fetchPreviewData = async () => {
       if (!selectedPlan || selectedPlan === "Free") {
         setPreviewData(null);
+        setIsLoading(false);
         return;
       }
-
-      setIsLoading(true);
 
       try {
         const billingType = pricingPlan ? "yearly" : "monthly";
@@ -91,22 +97,19 @@ const PreviewPopup = ({
 
     try {
       const billingType = pricingPlan ? "yearly" : "monthly";
-      const planConfig = getPlanConfig(
-        selectedPlan.toLowerCase(),
-        billingType,
-      );
+      const planConfig = getPlanConfig(selectedPlan.toLowerCase(), billingType);
 
       if (!planConfig) {
         throw new Error("Plan configuration not found");
       }
 
+      const initialMembershipState = useMembershipStore.getState();
       await MembershipActions.UpdateMembership({
         newPriceId: planConfig.priceId,
         newQuantity: quantity,
       });
 
-      // Fetch updated membership data
-      await fetchMembership();
+      await pollMembershipChanges(initialMembershipState, fetchMembership);
 
       // Show success toast
       toast.success("Abonnement mis à niveau avec succès!");
@@ -225,9 +228,7 @@ const PreviewPopup = ({
               </div>
             </>
           ) : (
-            <div className="text-center">
-              <p className="text-white">Aucune donnée d'aperçu disponible</p>
-            </div>
+            <p></p>
           )}
         </div>
       </div>

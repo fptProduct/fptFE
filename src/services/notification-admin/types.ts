@@ -11,12 +11,15 @@ export type NotificationAdminItem = {
   status: NotificationStatus;
   sendAt: string;
   sendType?: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
+  receiveTypes: ReceiveType[];
+  sentCount: number;
 };
 export type GetNotificationAdminRequest = {
   q?: string;
   status: NotificationStatus;
   limit?: number;
   page?: number;
+  sendType: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
 };
 
 export type GetNotificationAdminResponse = {
@@ -28,15 +31,18 @@ export type GetNotificationAdminResponse = {
   };
 };
 
+export type ReceiveType = "C" | "R";
+
 // create notification
 export type CreateNotificationAdminRequest = {
   title: string;
   description: string;
-  content?: string;
+  content?: string | null;
   sendType: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
   url?: string;
   status: NotificationStatus;
   sendAt?: string | null;
+  receiveTypes?: ReceiveType[] | null;
 };
 
 export type PayloadCreateNotificationAdmin = {
@@ -50,6 +56,8 @@ export type PayloadCreateNotificationAdmin = {
   notificationId: string;
   status: NotificationStatus;
   sendAt: string;
+  receiveTypes: ReceiveType[];
+  content: string;
 };
 
 export type CreateNotificationAdminResponse = {
@@ -75,4 +83,12 @@ export type DeleteNotificationAdminResponse = {
   status: number;
   message: string;
   payload: string;
+};
+
+// receiver count
+
+export type GetReceiverCountResponse = {
+  status: number;
+  message: string;
+  payload: number;
 };

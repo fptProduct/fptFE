@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useMembershipStore } from "@/services/membership/stores";
+import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear } from "@/utils/format-date-time";
@@ -24,11 +25,12 @@ const BillingPage = () => {
   // Use membership store
   const {
     totalGlowave,
-    pricing,
     amount,
     expiredAt,
-    getPlanDisplayName,
+    isCancelled,
+    getPackageName,
     getPaymentPeriod,
+    totalPrice,
     fetchMembership,
   } = useMembershipStore();
 
@@ -38,10 +40,21 @@ const BillingPage = () => {
     user?.isInMembershipTeam && !user?.isMembership,
   );
 
+  const isDisabled = user?.role !== "OWNER";
+
   // Fetch membership data on component mount
   useEffect(() => {
     fetchMembership();
   }, [fetchMembership]);
+
+  useEffect(() => {
+    const fetchGetMe = async () => {
+      const res = await UserActions.GetMe();
+      UserActions.setState({ user: res.payload });
+    };
+
+    fetchGetMe();
+  }, []);
 
   const handleChangeTab = (tab: TabBillingType) => {
     setSearchParams({ tab });
@@ -60,49 +73,53 @@ const BillingPage = () => {
                 <div className="size-[6px] rounded-full bg-emerald"></div>
                 <div className="flex items-center gap-1 text-sm font-medium">
                   <p className="text-sm font-medium text-LavenderMist">
-                    {getPlanDisplayName()} · {totalGlowave} GloWave
+                    {getPackageName()} · {totalGlowave} GloWave
                   </p>
                 </div>
               </div>
 
-              <p className="ml-[10px] text-xs font-medium text-lavenderGray">
-                {pricing
-                  ? `${formatEuroIntl(pricing)}€ par ${getPaymentPeriod()}`
-                  : "Essai gratuit - Premium"}
-              </p>
+              {amount ? (
+                <p className="ml-[10px] text-xs font-medium text-lavenderGray">
+                  {`${formatEuroIntl(amount)}€ par ${getPaymentPeriod()}`}
+                </p>
+              ) : null}
             </div>
 
-            <div className="text-right text-xs font-medium">
-              <p className="text-lavenderGray">
-                Prochaine facture :{" "}
-                {expiredAt ? toDayMonthYear(expiredAt) : "N/A"}
-              </p>
-
-              <p>
-                {totalGlowave} GloWave :
-                {amount ? ` ${formatEuroIntl(amount)}€` : " Gratuit"}
-              </p>
-            </div>
+            {expiredAt && (
+              <div className="text-right text-xs font-medium">
+                <p className="text-lavenderGray">
+                  Prochaine facture : {toDayMonthYear(expiredAt)}
+                </p>
+                <p>
+                  {isCancelled
+                    ? "Free · 1 GloWave : 0,00€"
+                    : `${getPackageName()} · ${totalGlowave} GloWave : ${totalPrice ? `${formatEuroIntl(totalPrice())}€` : " Gratuit"}`}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="mt-[30px] flex gap-[6px]">
-          {tabs.map((tab) => (
-            <ButtonActive
-              key={tab.id}
-              title={tab.label}
-              isActive={activeTab === tab.id}
-              className={
-                tab.id === "subscription" && isSubscriptionDisabled
-                  ? "cursor-not-allowed opacity-50"
-                  : undefined
-              }
-              onChangeTab={() => {
-                if (tab.id === "subscription" && isSubscriptionDisabled) return;
-                handleChangeTab(tab.id);
-              }}
-            />
-          ))}
+          {tabs.map((tab) => {
+            const isTabDisabled =
+              tab.id === "subscription" &&
+              (isSubscriptionDisabled || isDisabled);
+            return (
+              <ButtonActive
+                key={tab.id}
+                title={tab.label}
+                isActive={activeTab === tab.id}
+                className={
+                  isTabDisabled ? "cursor-not-allowed opacity-50" : undefined
+                }
+                onChangeTab={() => {
+                  if (isTabDisabled) return;
+                  handleChangeTab(tab.id);
+                }}
+              />
+            );
+          })}
         </div>
       </div>
       <div className="mx-auto mt-[30px] max-w-[1100px] p-0 md:px-6">

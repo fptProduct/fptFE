@@ -13,7 +13,7 @@ export const cardPVCPreviewModelSchema = z.object({
     ),
   subtitle: z
     .string()
-    .min(1, "Champs requis")
+    // .min(1, "Champs requis")
     .max(25, "La bio ne doit pas dépasser 25 caractères"),
 });
 

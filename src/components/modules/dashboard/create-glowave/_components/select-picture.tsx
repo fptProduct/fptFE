@@ -20,17 +20,7 @@ interface SelectPictureProps {
   isUploadingPWA: boolean;
 }
 
-const ACCEPTED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "image/svg+xml",
-  "image/bmp",
-  "image/heic",
-  "image/heif",
-];
+const ACCEPTED_TYPES = ["image/jpeg", "image/png"];
 
 const SelectPicture = ({
   open,
@@ -73,6 +63,16 @@ const SelectPicture = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      const isAllowedType =
+        ACCEPTED_TYPES.includes(file.type) || /\.(png|jpe?g)$/i.test(file.name);
+
+      if (!isAllowedType) {
+        toast.error("Veuillez utiliser un fichier PNG, JPG ou JPEG");
+        if (e.target) {
+          e.target.value = "";
+        }
+        return;
+      }
 
       // Validate image dimensions
       const img = new Image();
@@ -82,9 +82,20 @@ const SelectPicture = ({
         // Clean up the temporary URL
         URL.revokeObjectURL(url);
 
+        if (img.width < 80 || img.height < 80) {
+          toast.error(
+            `La taille de l'image doit être d'au moins 80x80 pixels. Taille actuelle: ${img.width}x${img.height} pixels.`,
+          );
+
+          if (e.target) {
+            e.target.value = "";
+          }
+          return;
+        }
+
         if (img.width > 512 || img.height > 512) {
           toast.error(
-            `La taille de l'image ne doit pas dépasser 512x512 pixels. Taille actuelle : ${img.width}x${img.height} pixels.`,
+            `La taille de l'image ne doit pas dépasser 512x512 pixels. Taille actuelle: ${img.width}x${img.height} pixels.`,
           );
           // Reset the input
           if (e.target) {
@@ -116,6 +127,13 @@ const SelectPicture = ({
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
+      const isAllowedType =
+        ACCEPTED_TYPES.includes(file.type) || /\.(png|jpe?g)$/i.test(file.name);
+
+      if (!isAllowedType) {
+        toast.error("Veuillez utiliser un fichier PNG, JPG ou JPEG");
+        return;
+      }
 
       // Validate image dimensions
       const img = new Image();
@@ -125,9 +143,16 @@ const SelectPicture = ({
         // Clean up the temporary URL
         URL.revokeObjectURL(url);
 
+        if (img.width < 80 || img.height < 80) {
+          toast.error(
+            `La taille de l'image doit être d'au moins 80x80 pixels. Taille actuelle: ${img.width}x${img.height} pixels.`,
+          );
+          return;
+        }
+
         if (img.width > 512 || img.height > 512) {
           toast.error(
-            `La taille de l'image ne doit pas dépasser 512x512 pixels. Taille actuelle : ${img.width}x${img.height} pixels.`,
+            `La taille de l'image ne doit pas dépasser 512x512 pixels. Taille actuelle: ${img.width}x${img.height} pixels.`,
           );
           return;
         }
@@ -250,11 +275,10 @@ const SelectPicture = ({
                 glisser-déposer
               </p>
               <p className="text-[10px] text-textMeglowave">
-                Types de fichiers acceptés : JPEG, PNG, GIF, WebP, AVIF, SVG,
-                BMP, HEIC, HEIF
+                Types de fichiers acceptés : JPEG, JPG, PNG
               </p>
               <p className="text-[10px] text-textMeglowave">
-                Taille maximale : 512x512 pixels
+                Taille : 80x80 à 512x512 pixels
               </p>
             </>
           )}

@@ -6,6 +6,7 @@ import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
+import CommonButton from "@/components/common/button";
 // import CommonButton from "@/components/common/button";
 import ColGroup from "@/components/common/col-group";
 import DeleteCard from "@/components/common/delete-card";
@@ -34,7 +35,8 @@ import SelectAttached, {
   SelectAttachedType,
 } from "../_components/select-attached";
 
-import ProspectsExportButton from "./prospects-export-button";
+// import ProspectsExportButton from "./prospects-export-button";
+import { exportAllLeadsToExcel } from "./export-detail-button";
 import TableData from "./table-data";
 
 export interface Item {
@@ -88,6 +90,10 @@ const ProspectsPage = () => {
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isAttachedLoaded, setIsAttachedLoaded] = useState(false);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const isAdminMode = useCheckAdmin();
 
@@ -145,29 +151,46 @@ const ProspectsPage = () => {
     }
   };
 
+  const onSort = () => {
+    if (orderBy === "asc") {
+      setOrderBy("desc");
+    } else {
+      setOrderBy("asc");
+    }
+  };
+
   const fetchGetLeads = async (currentPage: number = 1) => {
-    const res = await TeamActions.GetLeads({
-      page: currentPage,
-      limit: PAGE_SIZE,
-      q: debouncedSearch,
-      startAt: selectedDateRange.from
-        ? toYearMonthDay(selectedDateRange.from)
-        : undefined,
-      endAt: selectedDateRange.to
-        ? toYearMonthDay(selectedDateRange.to)
-        : undefined,
-      glowaves: selectedAttached.join(","),
-    });
-    const data = res.payload.data.map((item) => ({
-      id: item._id,
-      nom: item.lastName,
-      prenom: item.firstName,
-      email: item.email,
-      telephone: item.phoneNumber,
-      date: formatDateTime(item.createdAt),
-    }));
-    setData(data);
-    setTotalItems(res.payload.total);
+    try {
+      setIsLoading(true);
+      const res = await TeamActions.GetLeads({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        q: debouncedSearch,
+        startAt: selectedDateRange.from
+          ? toYearMonthDay(selectedDateRange.from)
+          : undefined,
+        endAt: selectedDateRange.to
+          ? toYearMonthDay(selectedDateRange.to)
+          : undefined,
+        glowaves: selectedAttached.join(","),
+        sortBy: "createdAt",
+        orderBy: orderBy,
+      });
+      const data = res.payload.data.map((item) => ({
+        id: item._id,
+        nom: item.lastName,
+        prenom: item.firstName,
+        email: item.email,
+        telephone: item.phoneNumber,
+        date: formatDateTime(item.createdAt),
+      }));
+      setData(data);
+      setTotalItems(res.payload.total);
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleDeleteUser = async () => {
@@ -202,15 +225,18 @@ const ProspectsPage = () => {
     }
   };
 
-  useEffect(() => {
-    fetchGetLeads(currentPage);
-  }, [
-    currentPage,
-    PAGE_SIZE,
-    debouncedSearch,
-    selectedDateRange,
-    selectedAttached,
-  ]);
+  const handleExport = async () => {
+    setIsLoadingExport(true);
+    try {
+      await exportAllLeadsToExcel({
+        fileName: "Prospects",
+      });
+    } catch (err) {
+      handleError(err);
+    } finally {
+      setIsLoadingExport(false);
+    }
+  };
 
   useEffect(() => {
     const fetchAttached = async () => {
@@ -229,13 +255,29 @@ const ProspectsPage = () => {
         setAttached(dataAttached);
         // Set all GloWaves as selected by default
         setSelectedAttached(dataAttached.map((item) => item.value));
+        setIsAttachedLoaded(true);
       } catch (error) {
         handleError(error);
+        setIsAttachedLoaded(true);
       }
     };
 
     fetchAttached();
   }, []);
+
+  useEffect(() => {
+    if (isAttachedLoaded) {
+      fetchGetLeads(currentPage);
+    }
+  }, [
+    currentPage,
+    PAGE_SIZE,
+    debouncedSearch,
+    selectedDateRange,
+    selectedAttached,
+    isAttachedLoaded,
+    orderBy,
+  ]);
 
   return (
     <div className="bg-black">
@@ -246,7 +288,12 @@ const ProspectsPage = () => {
             <p className="mt-[1px] text-xs font-medium">?</p>
           </div>
 
-          <ProspectsExportButton />
+          {/* <ProspectsExportButton />  */}
+
+          <CommonButton onClick={handleExport} disabled={isLoadingExport}>
+            <AppIcon src="/assets/share-icon.svg#id" width={18} height={18} />
+            <span>Export</span>
+          </CommonButton>
         </div>
       </NavBar>
 
@@ -432,7 +479,10 @@ const ProspectsPage = () => {
               <TableHead className="input-border border-y p-3 text-sm text-lavenderGray">
                 <div className="flex items-center justify-between">
                   <span>{dateColumn.label}</span>
-                  <div className="flex flex-col">
+                  <div
+                    className="flex cursor-pointer flex-col"
+                    onClick={onSort}
+                  >
                     <AppIcon
                       src="/assets/sort-up-icon.svg#id"
                       width={8}
@@ -467,6 +517,8 @@ const ProspectsPage = () => {
           handleSelectAll={handleSelectAll}
           isAllSelected={isAllSelected}
           fetchGetLeads={fetchGetLeads}
+          isLoading={isLoading}
+          onSort={onSort}
         />
       </div>
 

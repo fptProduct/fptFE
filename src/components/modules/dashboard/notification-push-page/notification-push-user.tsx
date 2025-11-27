@@ -204,10 +204,13 @@ const NotificationPushUser = () => {
           value: item._id,
         }));
         setAttached(dataAttached);
-        if (selectedGlowaveId) {
-          setSelectedAttached([selectedGlowaveId]);
-        } else {
-          setSelectedAttached(dataAttached.map((item) => item.value));
+
+        if (!notificationId && !notificationTemplateId) {
+          if (selectedGlowaveId) {
+            setSelectedAttached([selectedGlowaveId]);
+          } else {
+            setSelectedAttached(dataAttached.map((item) => item.value));
+          }
         }
       } catch (error) {
         handleError(error);
@@ -269,7 +272,7 @@ const NotificationPushUser = () => {
   }, []);
 
   useEffect(() => {
-    if (tier === "FREE") {
+    if (tier === "FREE" || tier === null) {
       toast.error(
         "Votre forfait Free ne permet pas de créer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );

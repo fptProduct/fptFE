@@ -4,7 +4,8 @@ import useHandleError from "@/hooks/use-handle-error";
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { AudienceRequest } from "@/services/statistics/types";
-import { useUserStores } from "@/services/user/stores";
+
+import CheckFree from "../dashboard-page/check-free";
 
 import { StatItem } from "./analytics-types";
 import { DataRequest, getTrend } from "./audience-statistics";
@@ -12,7 +13,6 @@ import ChartDashboard from "./chart";
 
 const ExchangeStatistics = () => {
   const handleError = useHandleError();
-  const user = useUserStores((state) => state.user!);
   const { tier } = useMembershipStore();
 
   const [dataRequest, setDataRequest] = useState<DataRequest>({
@@ -58,22 +58,16 @@ const ExchangeStatistics = () => {
       }
     };
 
-    if (!user.adminRole && tier !== "FREE") {
+    if (tier !== null && tier !== "FREE") {
       fetchExchangeStatistics();
     }
-  }, [dataRequest]);
+  }, [dataRequest, tier]);
 
   const charts = [exchangeChart];
 
   return (
     <div className="relative">
-      {tier === "FREE" && (
-        <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-          Votre forfait Free ne permet pas d'utiliser cette statistique.
-          Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-          fonctionnalité.
-        </div>
-      )}
+      {tier === "FREE" && <CheckFree className="lg:text-base" />}
       <ChartDashboard
         title="Échanges de coordonnées"
         charts={charts}

@@ -2,8 +2,8 @@ import { useNavigate } from "react-router";
 
 import Logo from "@/assets/Logo.svg";
 import { cn } from "@/lib/utils";
+import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
-import { UserActions } from "@/services/user/actions";
 
 interface HeaderSignInProps {
   email?: string;
@@ -19,8 +19,9 @@ const HeaderSignIn = ({
   handleNavigatePricing,
 }: HeaderSignInProps) => {
   const navigate = useNavigate();
+
   const handleLogout = () => {
-    UserActions.Logout();
+    Logout();
     navigate(RouteNames.SignIn);
   };
 

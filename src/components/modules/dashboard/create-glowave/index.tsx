@@ -15,12 +15,14 @@ import Share from "@/assets/share.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
+import { WidgetStatistics } from "@/services/dashboard/types";
 import { GlowaveActions } from "@/services/glowave/actions";
 import {
   CreateGlowaveRequest,
   CreateGlowaveTemplatesRequest,
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
+import { StatisticsActions } from "@/services/statistics/actions";
 import { UploadActions } from "@/services/upload-image/actions";
 
 import NotFoundPage from "../../not-found-page";
@@ -76,7 +78,7 @@ const LOGO_DEFAULT =
 
 const CreateGlowave = () => {
   const handleError = useHandleError();
-  const { setGlowaves } = useMembershipStore();
+  const { tier, setGlowaves } = useMembershipStore();
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
@@ -150,6 +152,10 @@ const CreateGlowave = () => {
     }[]
   >([]);
 
+  const [widgetStatsMap, setWidgetStatsMap] = useState<
+    Map<string, Omit<WidgetStatistics, "data">>
+  >(new Map());
+
   const [contact, setContact] = useState<ContactType>({
     firstName: undefined,
     lastName: undefined,
@@ -183,6 +189,7 @@ const CreateGlowave = () => {
         try {
           const res = await GlowaveActions.GetDetailGlowave(id);
           const glowaveData = res.payload;
+
           // profil
           setFormValues({
             name: glowaveData.name,
@@ -250,6 +257,61 @@ const CreateGlowave = () => {
 
           // glowave id format
           setGlowaveIdFormat(glowaveData.glowaveId);
+
+          // fetch all widget statistics
+          const fetchAllWidgetStatistics = async () => {
+            const ids = glowaveData.widgets.map((w) => w._id);
+            if (!ids || ids.length === 0) return;
+
+            try {
+              const results = await Promise.all(
+                ids.map(async (id) => {
+                  try {
+                    const res = await StatisticsActions.WidgetStatistics(
+                      id as string,
+                      {
+                        // startAt from 2025 to current date
+                        startAt: new Date("2025-01-01").toISOString(),
+                        endAt: new Date().toISOString(),
+                      },
+                    );
+
+                    return [
+                      id as string,
+                      {
+                        percentageChange: res.payload.percentageChange,
+                        totalViews: res.payload.totalViews,
+                        trend: res.payload.trend,
+                        visit: res.payload.visit,
+                        _id: id as string,
+                        icon: res.payload.icon,
+                      },
+                    ] as const;
+                  } catch (err) {
+                    handleError(err);
+                    return null;
+                  }
+                }),
+              );
+
+              const widgetStatsMap = new Map();
+
+              results.forEach((result) => {
+                if (result) {
+                  const [id, stats] = result;
+                  widgetStatsMap.set(id, stats);
+                }
+              });
+
+              setWidgetStatsMap(widgetStatsMap);
+            } catch (error) {
+              handleError(error);
+            }
+          };
+
+          if (tier === "PREMIUM") {
+            fetchAllWidgetStatistics();
+          }
         } catch (err: any) {
           if (err.response?.status === 404) {
             setStatus(err.response?.status);
@@ -746,11 +808,7 @@ const CreateGlowave = () => {
         );
         toast.success("Glowave mis à jour avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        if (res.payload.isPublished) {
-          setShowConfirmPopup(true);
-        } else {
-          navigate(`${RouteNames.MesGloWave}?tab=glowave`);
-        }
+        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -790,19 +848,19 @@ const CreateGlowave = () => {
     // Validate max size 10MB
     const TEN_MB = 10 * 1000 * 1000;
 
+    const isAllowedType =
+      ["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+      /\.(png|jpe?g|webp)$/i.test(file.name);
+
     if (file.size > TEN_MB) {
       toast.error("L'image ne doit pas dépasser 10 Mo");
+      if (e.target) e.target.value = "";
       return;
     }
 
-    // validate don't allow svg
-    const isSvg =
-      file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
-    if (isSvg) {
-      toast.error(
-        "Le format SVG n'est pas pris en charge, veuillez choisir une image en JPG, JPEG, PNG ou WEBP",
-      );
-
+    if (!isAllowedType) {
+      toast.error("Veuillez utiliser un fichier PNG, JPG, JPEG ou WEBP");
+      if (e.target) e.target.value = "";
       return;
     }
 
@@ -818,6 +876,7 @@ const CreateGlowave = () => {
       handleError(err);
     } finally {
       setIsUploadingAvatar(false);
+      if (e.target) e.target.value = "";
     }
   };
 
@@ -1005,6 +1064,7 @@ const CreateGlowave = () => {
       case "widgets":
         return (
           <WidgetPage
+            widgetStatsMap={widgetStatsMap}
             profileMode={profileMode}
             widgets={widgets}
             setSavedWidgets={setSavedWidgets}

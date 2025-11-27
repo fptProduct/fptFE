@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useState,
@@ -40,6 +41,15 @@ const PaymentMethod = forwardRef<PaymentMethodRef, PaymentMethodProps>(
     const [brand, setBrand] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
+    // Save client_secret and transactionId when payment fails
+    const [savedClientSecret, setSavedClientSecret] = useState<string | null>(
+      null,
+    );
+    const [savedTransactionId, setSavedTransactionId] = useState<string | null>(
+      null,
+    );
+    const [savedAddressId, setSavedAddressId] = useState<string | null>(null);
+
     const elementOptions = useMemo(
       () => ({
         style: {
@@ -61,6 +71,15 @@ const PaymentMethod = forwardRef<PaymentMethodRef, PaymentMethodProps>(
       card: { name: "" },
     });
 
+    // Clear saved data when addressId changes
+    useEffect(() => {
+      if (savedAddressId && savedAddressId !== selectedAddressId) {
+        setSavedClientSecret(null);
+        setSavedTransactionId(null);
+        setSavedAddressId(null);
+      }
+    }, [selectedAddressId, savedAddressId]);
+
     const submitPayment = useCallback(async () => {
       if (!selectedAddressId) {
         toast.error("Veuillez sélectionner une adresse de livraison");
@@ -77,24 +96,44 @@ const PaymentMethod = forwardRef<PaymentMethodRef, PaymentMethodProps>(
       setIsLoading(true);
       onLoadingChange?.(true);
       try {
-        const res = await TransactionActions.CheckoutTransactions({
-          userAddressId: selectedAddressId,
-        });
+        let clientSecret: string | undefined;
+        let transactionId: string | undefined;
 
-        if (res.status !== 200) {
-          toast.error(res.message || "Checkout échoué");
-          return;
+        // Step 1: Check if there is a saved client_secret
+        if (
+          savedClientSecret &&
+          savedTransactionId &&
+          savedAddressId === selectedAddressId
+        ) {
+          // Use saved client_secret (do not call CheckoutTransactions API)
+          clientSecret = savedClientSecret;
+          transactionId = savedTransactionId;
+        } else {
+          // Step 1: Call CheckoutTransactions API to get new client_secret
+          const res = await TransactionActions.CheckoutTransactions({
+            userAddressId: selectedAddressId,
+          });
+
+          if (res.status !== 200) {
+            toast.error(res.message || "Checkout échoué");
+            return;
+          }
+
+          clientSecret = res.payload?.client_secret;
+          transactionId = res.payload?.transaction?._id as string | undefined;
+
+          if (!clientSecret) {
+            toast.error("client_secret manquant");
+            return;
+          }
+
+          // Save client_secret and transactionId
+          setSavedClientSecret(clientSecret);
+          setSavedTransactionId(transactionId || null);
+          setSavedAddressId(selectedAddressId);
         }
 
-        const clientSecret = res.payload?.client_secret;
-        const transactionId = res.payload?.transaction?._id as
-          | string
-          | undefined;
-        if (!clientSecret) {
-          toast.error("client_secret manquant");
-          return;
-        }
-
+        // Step 2: Confirm Payment Stripe
         const confirm = await stripe.confirmCardPayment(clientSecret, {
           payment_method: {
             card: cardElement,
@@ -102,10 +141,17 @@ const PaymentMethod = forwardRef<PaymentMethodRef, PaymentMethodProps>(
           },
         });
 
+        // Step 3: Handle result
         if (confirm.error) {
+          // Payment failed => Keep client_secret for retry (go back to step 2)
           toast.error(confirm.error.message || "Erreur de confirmation");
           return;
         }
+
+        // Payment successful => Clear saved data and show notification
+        setSavedClientSecret(null);
+        setSavedTransactionId(null);
+        setSavedAddressId(null);
 
         toast.success("Paiement confirmé");
         if (transactionId) onSuccess?.(transactionId);
@@ -124,6 +170,9 @@ const PaymentMethod = forwardRef<PaymentMethodRef, PaymentMethodProps>(
       selectedAddressId,
       stripe,
       formData.card.name,
+      savedClientSecret,
+      savedTransactionId,
+      savedAddressId,
     ]);
 
     useImperativeHandle(ref, () => ({ submitPayment }), [submitPayment]);

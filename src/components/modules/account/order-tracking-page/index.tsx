@@ -53,6 +53,8 @@ const OrderTracking = () => {
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -71,6 +73,7 @@ const OrderTracking = () => {
 
   const fetchTransactionList = async (currentPage: number = 1) => {
     try {
+      setIsLoading(true);
       const res = await TransactionActions.GetTransactionList({
         page: currentPage,
         limit: PAGE_SIZE,
@@ -82,6 +85,8 @@ const OrderTracking = () => {
           ? toYearMonthDay(selectedDateRange.to)
           : undefined,
         type: "PVC_CARD",
+        sortBy: "createdAt",
+        orderBy: orderBy,
       });
       const data = res.payload.data.map((item) => ({
         id: item.orderId,
@@ -99,6 +104,8 @@ const OrderTracking = () => {
       setTotalItems(res.payload.total);
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -117,7 +124,7 @@ const OrderTracking = () => {
 
   useEffect(() => {
     fetchTransactionList(currentPage);
-  }, [currentPage, debouncedSearch, selectedDateRange]);
+  }, [currentPage, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
     <div className="absolute left-0 right-0 mt-8 bg-black md:static lg:mt-0 lg:h-screen">
@@ -218,6 +225,9 @@ const OrderTracking = () => {
           totalItems={totalItems}
           data={data}
           setSearchParams={setSearchParams}
+          isLoading={isLoading}
+          orderBy={orderBy}
+          setOrderBy={setOrderBy}
         />
       </div>
     </div>

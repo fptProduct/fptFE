@@ -8,16 +8,19 @@ import { RouteNames } from "@/services/app/route-names";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { GetStatisticsRequest, Statistics } from "@/services/dashboard/types";
 import { useMembershipStore } from "@/services/membership/stores";
+import { useUserStores } from "@/services/user/stores";
 import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
 
+import CheckFree from "./check-free";
 import { getTrendColor } from ".";
 
 const DashboardClient = () => {
   const navigate = useNavigate();
   const handleError = useHandleError();
   const { tier } = useMembershipStore();
+  const user = useUserStores((state) => state.user!);
 
   const [viewsStatistics, setViewStatistics] = useState<Statistics>({
     total: 0,
@@ -33,6 +36,13 @@ const DashboardClient = () => {
       trend: "NONE",
       data: [],
     });
+
+  const [prospectsStatistics, setProspectsStatistics] = useState<Statistics>({
+    total: 0,
+    percentageChange: 0,
+    trend: "NONE",
+    data: [],
+  });
 
   const [downloadStatistics, setDownloadStatistics] = useState<Statistics>({
     total: 0,
@@ -76,6 +86,10 @@ const DashboardClient = () => {
     navigate(RouteNames.Sponsorship);
   };
 
+  const onMyClients = () => {
+    navigate(RouteNames.MesClients);
+  };
+
   useEffect(() => {
     const { startAt, endAt } = getLastThirtyDaysRange();
     const fetchViewStatistics = async () => {
@@ -101,6 +115,20 @@ const DashboardClient = () => {
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
         setWaterSavingsStatistics(res.payload);
+      } catch (error) {
+        handleError(error);
+      }
+    };
+
+    const fetchProspectsStatistics = async () => {
+      const dataRequest: GetStatisticsRequest = {
+        type: "EXCHANGE",
+        startAt,
+        endAt,
+      };
+      try {
+        const res = await DashboardActions.GetStatistics(dataRequest);
+        setProspectsStatistics(res.payload);
       } catch (error) {
         handleError(error);
       }
@@ -148,12 +176,13 @@ const DashboardClient = () => {
       }
     };
 
-    if (tier !== "FREE") {
+    if (tier !== null && tier !== "FREE") {
       fetchViewStatistics();
       fetchDownloadStatistics();
       fetchFollowerStatistics();
       fetchNotificationStatistics();
       fetchWaterSavingStatistics();
+      fetchProspectsStatistics();
     }
   }, [tier]);
 
@@ -162,13 +191,7 @@ const DashboardClient = () => {
       <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2 lg:grid-cols-3">
         {/* Number of views */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Nombre de vues"
             subtitle="Total des vues"
@@ -182,13 +205,7 @@ const DashboardClient = () => {
 
         {/* Water savings */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Économies d'eau"
             subtitle="Total d'eau économisée"
@@ -200,35 +217,23 @@ const DashboardClient = () => {
           />
         </div>
 
-        {/* Financial savings */}
+        {/* Number of prospects */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
-            title="Économies financières"
-            subtitle="Total économisé"
-            value={"0"}
-            change={0}
-            color="default"
-            chartData={[]}
+            title="Nombre de prospects"
+            subtitle="Total de prospects"
+            value={prospectsStatistics.total.toLocaleString("fr-FR")}
+            change={prospectsStatistics.percentageChange}
+            color={getTrendColor(prospectsStatistics.trend)}
+            chartData={prospectsStatistics.data}
             index={2}
           />
         </div>
 
         {/* Installed applications */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Applications installées"
             subtitle="Total installations"
@@ -242,13 +247,7 @@ const DashboardClient = () => {
 
         {/* Subscribers */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Abonnés"
             subtitle="Total des abonnés"
@@ -262,13 +261,7 @@ const DashboardClient = () => {
 
         {/* Notifications sent */}
         <div className="relative">
-          {tier === "FREE" && (
-            <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-[18px] bg-black/50 px-[50px] text-center">
-              Votre forfait Free ne permet pas d'utiliser cette statistique.
-              Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-              fonctionnalité.
-            </div>
-          )}
+          {tier === "FREE" && <CheckFree />}
           <ChartKpi
             title="Notifications envoyées"
             subtitle="Total messages envoyés"
@@ -297,7 +290,19 @@ const DashboardClient = () => {
           title="Commander une carte PVC"
           onClick={onOrderCard}
         />
-        <Button key="sponsorship" title="Parrainage" onClick={onSponsorship} />
+        {user.userType === "C" ? (
+          <Button
+            key="sponsorship"
+            title="Parrainage"
+            onClick={onSponsorship}
+          />
+        ) : (
+          <Button
+            key="myClients"
+            title="Lien d'affiliation"
+            onClick={onMyClients}
+          />
+        )}
       </div>
     </>
   );

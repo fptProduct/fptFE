@@ -8,4 +8,5 @@ export const MembershipEndPoints = {
   GetPaymentMethod: "/client/memberships/update-payment-method",
   UpdatePaymentMethod: "/client/memberships/update-payment-method",
   GetBillingInfo: "/client/memberships/payment-methods",
+  RegisterFree: "/client/memberships/register-free",
 };

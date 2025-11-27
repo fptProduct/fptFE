@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
@@ -90,7 +91,13 @@ const CardSuperAdminItem = ({ card, type, tab }: CardSuperAdminItemProps) => {
         </p>
       </div>
 
-      <div className="mt-[10px] flex items-center justify-end gap-[2px]">
+      <div
+        className="mt-[10px] flex cursor-pointer items-center justify-end gap-[2px]"
+        onClick={() => {
+          navigator.clipboard.writeText(card?.notificationId || "");
+          toast.success("ID copié");
+        }}
+      >
         <span className="text-xs font-medium text-lavenderGray">
           {card?.notificationId}
         </span>
@@ -98,10 +105,11 @@ const CardSuperAdminItem = ({ card, type, tab }: CardSuperAdminItemProps) => {
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <TabSuperAdmin type="client" />
-        <TabSuperAdmin type="dealer" />
+        {card?.receiveTypes.map((type) => (
+          <TabSuperAdmin key={type} type={type} />
+        ))}
         {/* <TabSuperAdmin type="popup" /> */}
-        <TabUser quantity={0} />
+        <TabUser quantity={card?.sentCount || 0} />
       </div>
 
       {type !== NOTIFICATION_STATUS.SENT && (

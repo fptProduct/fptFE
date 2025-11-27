@@ -3,8 +3,10 @@ import z from "zod";
 import {
   additionalAddressValidate,
   companyNameValidate,
+  emailValidate,
   firstNameValidate,
   lastNameValidate,
+  phoneNumberValidate,
   postalCodeValidate,
 } from "@/services/app/validate";
 import { optionalEmpty } from "@/utils/optional-empty-validation";
@@ -29,7 +31,9 @@ export const deliveryAddressSchema = z.object({
     .trim()
     .min(1, "Champ requis")
     .max(100, "La ville doit comporter moins de 100 caractères"),
-  postalCode: optionalEmpty(postalCodeValidate),
+  postalCode: postalCodeValidate.min(1, "Champ requis"),
+  email: emailValidate,
+  phone: phoneNumberValidate.min(1, "Champ requis"),
 });
 
 export type DeliveryAddressFormValues = z.infer<typeof deliveryAddressSchema>;

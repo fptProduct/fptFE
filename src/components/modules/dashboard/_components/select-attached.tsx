@@ -91,10 +91,12 @@ const SelectAttached = ({
             onCheckedChange={(c) => toggleOne(item.value, c)}
           />
         ))}
+      </div>
 
+      <div className="pl-[18px] pr-[26px]">
         <CommonButton
           type="button"
-          className="mt-5 w-full"
+          className="mt-[15px] w-full px-[10px]"
           onClick={onValidator}
         >
           <span className="text-base">Valider</span>
