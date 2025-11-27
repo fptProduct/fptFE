@@ -88,3 +88,6 @@ export type PVCSubscriptionStatisticsRequest = {
 
 // PVC, Subscription statistics
 export type PVCSubscriptionStatisticsResponse = StatisticsResponse;
+
+// admin statistics
+export type AudienceAdminResponse = StatisticsResponse;

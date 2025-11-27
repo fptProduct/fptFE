@@ -1,9 +1,11 @@
 import axios from "@/lib/axios";
 
+import { AdminStatisticsRequest } from "../dashboard/types";
 import { useUserStores } from "../user/stores";
 
 import { StatisticsPoints } from "./constants";
 import {
+  AudienceAdminResponse,
   AudienceRequest,
   AudienceResponse,
   PVCSubscriptionStatisticsRequest,
@@ -55,6 +57,16 @@ export const StatisticsActions = {
   PVCSubscriptionStatistics: async (data: PVCSubscriptionStatisticsRequest) => {
     const res = await axios.get<PVCSubscriptionStatisticsResponse>(
       StatisticsPoints.PVCSubscriptionStatistics,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
+  AudienceAdmin: async (data: AdminStatisticsRequest) => {
+    const res = await axios.get<AudienceAdminResponse>(
+      StatisticsPoints.AudienceAdmin,
       {
         params: data,
       },
