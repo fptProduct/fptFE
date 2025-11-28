@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,11 +19,13 @@ interface withdrawPopupProps {
   onClose?: () => void;
   className?: string;
   onSuccess?: () => void;
+  onLoadingChange?: (isLoading: boolean) => void;
 }
 const WithdrawPopup = ({
   onClose,
   className = "",
   onSuccess,
+  onLoadingChange,
 }: withdrawPopupProps) => {
   const handleError = useHandleError();
   const {
@@ -36,6 +39,10 @@ const WithdrawPopup = ({
       amount: "",
     },
   });
+
+  useEffect(() => {
+    onLoadingChange?.(isLoading);
+  }, [isLoading, onLoadingChange]);
 
   const onSubmit = async (data: WithdrawFormValues) => {
     try {

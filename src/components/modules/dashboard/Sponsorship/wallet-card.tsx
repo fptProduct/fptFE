@@ -22,9 +22,16 @@ const WalletCard = ({ fetchReferralCommissionList }: WalletCardProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showWithdrawPopup, setShowWithdrawPopup] = useState(false);
   const { user } = useUserStores();
+  const [isWithdrawLoading, setIsWithdrawLoading] = useState(false);
 
   const canRequestWithdrawal =
     user?.kycStatus === "PENDING" || user?.kycStatus === "REJECTED";
+
+  const handleCloseWithdrawPopup = () => {
+    if (!isWithdrawLoading) {
+      setShowWithdrawPopup(false);
+    }
+  };
 
   const handleRequestWithdraw = async () => {
     if (isSubmitting) return;
@@ -90,17 +97,15 @@ const WalletCard = ({ fetchReferralCommissionList }: WalletCardProps) => {
 
       {/* Withdraw Popup */}
       {showWithdrawPopup && (
-        <Overlay
-          isOpen={showWithdrawPopup}
-          onClose={() => setShowWithdrawPopup(false)}
-        >
+        <Overlay isOpen={showWithdrawPopup} onClose={handleCloseWithdrawPopup}>
           <div
             className="background-calendar filter-blur relative z-10 w-full max-w-md rounded-2xl p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <WithdrawPopup
-              onClose={() => setShowWithdrawPopup(false)}
               onSuccess={onSuccess}
+              onClose={handleCloseWithdrawPopup}
+              onLoadingChange={setIsWithdrawLoading}
             />
           </div>
         </Overlay>
