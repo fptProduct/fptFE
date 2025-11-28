@@ -13,7 +13,10 @@ import { formatEuroIntl } from "@/utils/format-currency";
 
 import WithdrawPopup from "./withdraw-popup";
 
-const WalletCard = () => {
+interface WalletCardProps {
+  fetchReferralCommissionList: () => void;
+}
+const WalletCard = ({ fetchReferralCommissionList }: WalletCardProps) => {
   const handleError = useHandleError();
   const [wallet, setWallet] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,6 +57,11 @@ const WalletCard = () => {
     }
   };
 
+  const onSuccess = () => {
+    fetchWallet();
+    fetchReferralCommissionList();
+  };
+
   useEffect(() => {
     fetchWallet();
   }, []);
@@ -92,7 +100,7 @@ const WalletCard = () => {
           >
             <WithdrawPopup
               onClose={() => setShowWithdrawPopup(false)}
-              onSuccess={fetchWallet}
+              onSuccess={onSuccess}
             />
           </div>
         </Overlay>

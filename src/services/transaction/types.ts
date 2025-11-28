@@ -88,7 +88,12 @@ export type TransactionDetailResponse = {
   payload: TransactionDetail;
 };
 
-export type TransactionType = "SUBSCRIPTION" | "PVC_CARD" | "COMMISSION";
+export type TransactionType =
+  | "SUBSCRIPTION"
+  | "PVC_CARD"
+  | "COMMISSION"
+  | "WITHDRAW"
+  | "COMMISSION,WITHDRAW";
 export type TransactionStatus =
   | "PAYMENT_PENDING"
   | "PAYMENT_FAILED"

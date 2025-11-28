@@ -10,6 +10,7 @@ import { DateRangePicker } from "@/components/ui/date-range-picker";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { TransactionActions } from "@/services/transaction/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 
 import TableData from "./table-data";
@@ -21,7 +22,7 @@ export interface Item {
   order: string;
   article: number;
   status: string;
-  amount: number;
+  amount: string;
 }
 
 const fromDefault: string | undefined = undefined;
@@ -98,7 +99,7 @@ const OrderTracking = () => {
           0,
         ),
         status: item.status,
-        amount: item.amount,
+        amount: formatEuroIntl(item.amount),
       }));
       setData(data);
       setTotalItems(res.payload.total);
