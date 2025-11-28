@@ -42,17 +42,29 @@ const ButtonNavigate = ({
           classNameContent,
         )}
       >
-        {icon && (
-          <AppIcon
-            src={icon}
-            className={cn(
-              "transition-all duration-200",
-              isActive && "brightness-125 contrast-125",
-            )}
-            width={widthIcon}
-            height={heightIcon}
-          />
-        )}
+        {icon &&
+          (icon.includes("#") ? (
+            <AppIcon
+              src={icon}
+              className={cn(
+                "transition-all duration-200",
+                isActive && "brightness-125 contrast-125",
+              )}
+              width={widthIcon}
+              height={heightIcon}
+            />
+          ) : (
+            <img
+              src={icon}
+              alt=""
+              width={widthIcon}
+              height={heightIcon}
+              className={cn(
+                "transition-all duration-200",
+                isActive && "brightness-125 contrast-125",
+              )}
+            />
+          ))}
         <span className="whitespace-nowrap">{children}</span>
       </div>
     </button>
