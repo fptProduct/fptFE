@@ -69,6 +69,28 @@ const Sponsorship = () => {
   const [isLoadingReferralCommission, setIsLoadingReferralCommission] =
     useState(false);
 
+  const fetchReferralCommissionList = async () => {
+    const dataRequest: GetReferralCommissionRequest = {
+      limit: LIMIT,
+      page: referralCommissionList.page,
+      type: "COMMISSION,WITHDRAW",
+      status: "FINISHED",
+    };
+    try {
+      setIsLoadingReferralCommission(true);
+      const res = await UserActions.GetReferralCommission(dataRequest);
+      setReferralCommissionList((prev) => ({
+        ...prev,
+        data: res.payload.data,
+        totalPages: Math.ceil(res.payload.total / LIMIT),
+      }));
+    } catch (error: any) {
+      handleError(error);
+    } finally {
+      setIsLoadingReferralCommission(false);
+    }
+  };
+
   useEffect(() => {
     const fetchReferralList = async () => {
       const dataRequest: GetReferralRequest = {
@@ -96,28 +118,6 @@ const Sponsorship = () => {
   }, [referralList.page, user.userType]);
 
   useEffect(() => {
-    const fetchReferralCommissionList = async () => {
-      const dataRequest: GetReferralCommissionRequest = {
-        limit: LIMIT,
-        page: referralCommissionList.page,
-        type: "COMMISSION",
-        status: "FINISHED",
-      };
-      try {
-        setIsLoadingReferralCommission(true);
-        const res = await UserActions.GetReferralCommission(dataRequest);
-        setReferralCommissionList((prev) => ({
-          ...prev,
-          data: res.payload.data,
-          totalPages: Math.ceil(res.payload.total / LIMIT),
-        }));
-      } catch (error: any) {
-        handleError(error);
-      } finally {
-        setIsLoadingReferralCommission(false);
-      }
-    };
-
     if (user.userType === "C") {
       fetchReferralCommissionList();
     }
@@ -153,7 +153,7 @@ const Sponsorship = () => {
           {/* <PushTestPage /> */}
         </div>
 
-        <WalletCard />
+        <WalletCard fetchReferralCommissionList={fetchReferralCommissionList} />
 
         <ReferralCard />
 
@@ -208,12 +208,13 @@ const Sponsorship = () => {
               <Historical
                 key={item._id}
                 name={
-                  item.transactionParent.user.firstName +
-                  " " +
-                  item.transactionParent.user.lastName
+                  item.type === "COMMISSION"
+                    ? `${item.transactionParent.user.firstName} ${item.transactionParent.user.lastName}`
+                    : `${item.user.firstName} ${item.user.lastName}`
                 }
                 daytime={convertDateFormat(item.createdAt)}
                 price={formatEuroIntl(item.amount)}
+                type={item.type}
               />
             ))}
           </div>

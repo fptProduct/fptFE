@@ -195,7 +195,8 @@ const TableData = ({
                         col.key === "accountId" && "text-lightPurple",
                       )}
                     >
-                      {row[col.key]} {col.key === "CAGenerated" && "€"}{" "}
+                      {row[col.key]}
+                      {col.key === "CAGenerated" && "€"}{" "}
                       {col.key === "subcription" && "membres"}
                     </p>
                   </TableCell>
