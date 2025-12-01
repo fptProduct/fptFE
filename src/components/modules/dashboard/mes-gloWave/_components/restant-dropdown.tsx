@@ -19,7 +19,8 @@ const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
     user?.isInMembershipTeam && !user?.isMembership,
   );
   const isDisabled = user?.role !== "OWNER";
-  const isButtonDisabled = isSubscriptionDisabled || isDisabled;
+  const isButtonDisabled =
+    isSubscriptionDisabled || isDisabled || user.userType === "R";
 
   return (
     <div className="w-[232px] bg-glassWhite p-3 text-white">

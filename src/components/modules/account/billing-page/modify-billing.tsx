@@ -158,7 +158,10 @@ const ModifyBilling = () => {
         {isOpenPaymentPopup && (
           <div className="fixed left-1/2 top-1/2 z-40 w-full max-w-[520px] -translate-x-1/2 -translate-y-1/2 px-4">
             <SubscriptionCheckoutPopup
-              onSuccess={() => setIsOpenPaymentPopup(false)}
+              onSuccess={() => {
+                setIsOpenPaymentPopup(false);
+                fetchBillingInfo();
+              }}
               onNavigateBack={() => setIsOpenPaymentPopup(false)}
               onLoadingChange={setIsProcessingPayment}
             />

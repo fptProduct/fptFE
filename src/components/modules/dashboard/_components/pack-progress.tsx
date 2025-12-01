@@ -19,7 +19,8 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
   );
 
   const isDisabled = user?.role !== "OWNER";
-  const isButtonDisabled = isSubscriptionDisabled || isDisabled;
+  const isButtonDisabled =
+    isSubscriptionDisabled || isDisabled || user.userType === "R";
 
   return (
     <div

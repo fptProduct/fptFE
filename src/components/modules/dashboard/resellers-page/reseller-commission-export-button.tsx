@@ -2,6 +2,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import AppIcon from "@/components/app/app-icon";
+import { Loading } from "@/components/common/loading";
+import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { SalesActions } from "@/services/sales/actions";
@@ -104,6 +106,15 @@ const ResellerCommissionExportButton = ({
         onClick={handleExport}
         disabled={loading}
       />
+
+      {loading && (
+        <>
+          <Overlay isOpen={loading} onClose={() => {}} className="z-[60]" />
+          <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center">
+            <Loading />
+          </div>
+        </>
+      )}
     </div>
   );
 };
