@@ -72,7 +72,7 @@ const StatisticsAdmin = () => {
         <UseAndDistributionStatistics />
       </div>
 
-      <div className="py-3">
+      <div className="card-border-2 card-border-5 rounded-[18px] p-3">
         <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
           Clics par Widget (prédéfinis)
         </h2>
