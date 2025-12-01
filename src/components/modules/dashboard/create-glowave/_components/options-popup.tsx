@@ -25,6 +25,7 @@ interface OptionsPopupProps {
   glowaveId: string;
   glowaveIdFormat: string;
   glowaveTemplateId: string;
+  glowaveTitle?: string;
   className?: string;
 }
 
@@ -36,6 +37,7 @@ const OptionsPopup = ({
   glowaveId,
   glowaveIdFormat,
   glowaveTemplateId,
+  glowaveTitle,
   className = "",
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
@@ -102,6 +104,7 @@ const OptionsPopup = ({
       {
         state: {
           selectedGlowaveId: glowaveId,
+          cardTitle: glowaveTitle,
         },
       },
     );
