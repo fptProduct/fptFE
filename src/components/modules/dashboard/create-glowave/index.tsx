@@ -52,7 +52,7 @@ const tabs = [
   {
     id: "design" as TabType,
     label: "Design",
-    icon: "/assets/design-icon.svg#id",
+    icon: "/assets/design-icon.svg",
   },
   {
     id: "widgets" as TabType,

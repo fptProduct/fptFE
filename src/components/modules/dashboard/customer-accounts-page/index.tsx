@@ -47,13 +47,23 @@ const PAGE_SIZE = 20;
 const getPlan = (
   tier: "FREE" | "BASIC" | "PREMIUM" | undefined,
   paymentType: "MONTHLY" | "YEARLY" | undefined,
+  isTrial: boolean | undefined,
 ) => {
-  if (!tier || !paymentType) {
+  if (!tier) {
     return "";
   }
+
+  if (tier === "FREE") {
+    return "Free";
+  }
+
   const subscriptionType =
     tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
-  const subscriptionPeriod = paymentType === "YEARLY" ? "an" : "mois";
+  const subscriptionPeriod = isTrial
+    ? "15 jours"
+    : paymentType === "YEARLY"
+      ? "an"
+      : "mois";
   return `${subscriptionType} / ${subscriptionPeriod}`;
 };
 
@@ -154,6 +164,7 @@ const CustomerAccountsPage = () => {
           plan: getPlan(
             client.membership?.tier,
             client.membership?.paymentType,
+            client.membership?.isTrial,
           ),
           gloWavePublished: client.countGlowaves,
           cardPVC: client.countPVC,

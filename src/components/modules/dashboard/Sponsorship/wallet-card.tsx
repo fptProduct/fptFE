@@ -13,15 +13,25 @@ import { formatEuroIntl } from "@/utils/format-currency";
 
 import WithdrawPopup from "./withdraw-popup";
 
-const WalletCard = () => {
+interface WalletCardProps {
+  fetchReferralCommissionList: () => void;
+}
+const WalletCard = ({ fetchReferralCommissionList }: WalletCardProps) => {
   const handleError = useHandleError();
   const [wallet, setWallet] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showWithdrawPopup, setShowWithdrawPopup] = useState(false);
   const { user } = useUserStores();
+  const [isWithdrawLoading, setIsWithdrawLoading] = useState(false);
 
   const canRequestWithdrawal =
     user?.kycStatus === "PENDING" || user?.kycStatus === "REJECTED";
+
+  const handleCloseWithdrawPopup = () => {
+    if (!isWithdrawLoading) {
+      setShowWithdrawPopup(false);
+    }
+  };
 
   const handleRequestWithdraw = async () => {
     if (isSubmitting) return;
@@ -54,6 +64,11 @@ const WalletCard = () => {
     }
   };
 
+  const onSuccess = () => {
+    fetchWallet();
+    fetchReferralCommissionList();
+  };
+
   useEffect(() => {
     fetchWallet();
   }, []);
@@ -82,17 +97,15 @@ const WalletCard = () => {
 
       {/* Withdraw Popup */}
       {showWithdrawPopup && (
-        <Overlay
-          isOpen={showWithdrawPopup}
-          onClose={() => setShowWithdrawPopup(false)}
-        >
+        <Overlay isOpen={showWithdrawPopup} onClose={handleCloseWithdrawPopup}>
           <div
             className="background-calendar filter-blur relative z-10 w-full max-w-md rounded-2xl p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <WithdrawPopup
-              onClose={() => setShowWithdrawPopup(false)}
-              onSuccess={fetchWallet}
+              onSuccess={onSuccess}
+              onClose={handleCloseWithdrawPopup}
+              onLoadingChange={setIsWithdrawLoading}
             />
           </div>
         </Overlay>

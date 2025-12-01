@@ -104,7 +104,7 @@ const BillingPage = () => {
           {tabs.map((tab) => {
             const isTabDisabled =
               tab.id === "subscription" &&
-              (isSubscriptionDisabled || isDisabled);
+              (isSubscriptionDisabled || isDisabled || user.userType === "R");
             return (
               <ButtonActive
                 key={tab.id}

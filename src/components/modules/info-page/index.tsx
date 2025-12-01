@@ -378,11 +378,14 @@ const InfoPage = () => {
           btnDarkBg,
         )}
       >
-        <p className="flex items-center gap-2 text-sm font-medium text-white">
+        <p
+          className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
+          onClick={() => navigate(RouteNames.DashBoard)}
+        >
           <img src={Logo} alt="logo" className="size-[18px]" />
           Voici votre GloWave.
         </p>
-        {currentUserRole && (
+        {currentUserRole && currentUserRole !== "USER" && (
           <button onClick={onEdit} className="flex items-center gap-2">
             <img
               src={ArrowLeft}

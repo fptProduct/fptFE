@@ -124,7 +124,7 @@ const GloWaveItem = ({
             </div>
 
             {/* info */}
-            <div className="flex w-full items-start justify-between xl:w-[200px]">
+            <div className="mt-3 flex w-full items-start justify-between md:mt-0 xl:w-[200px]">
               <div className="flex flex-col">
                 {/* online */}
                 <div className="flex">

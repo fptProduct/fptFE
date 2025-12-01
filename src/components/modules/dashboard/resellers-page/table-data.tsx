@@ -211,7 +211,7 @@ const TableData = ({
                           : undefined
                       }
                     >
-                      {row[col.key]}{" "}
+                      {row[col.key]}
                       {(col.key === "commissionPaid" ||
                         col.key === "commissionCollected") &&
                         "€"}

@@ -70,7 +70,7 @@ const TableData = ({
   const handleDownloadPDF = async (row: Item) => {
     const items: InvoiceItem[] = [
       {
-        amount: row.amount,
+        amount: Number(row.amount.replace(",", ".")),
         description: row.order,
         qty: row.article,
         rate: 0,
@@ -235,7 +235,7 @@ const TableData = ({
                             "min-w-[150px] text-sm font-medium break-word-table",
                           )}
                         >
-                          {row[col.key].toLocaleString("fr-FR")} €
+                          {row[col.key]}€
                         </p>
                       </TableCell>
                     );

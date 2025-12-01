@@ -405,7 +405,7 @@ export async function generateInvoicePDF(data: InvoiceData) {
   doc.setTextColor(darkGray[0], darkGray[1], darkGray[2]);
   doc.text("TOTAL", summaryX, yPos - 2);
   doc.text(
-    `$ ${total.toFixed(2)}`,
+    `€ ${total.toFixed(2)}`,
     summaryX + summaryWidth - totalBarPadding,
     yPos - 2,
     {

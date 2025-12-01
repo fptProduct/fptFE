@@ -11,14 +11,15 @@ const Subscription = () => {
   const navigate = useNavigate();
 
   const isDisabled = user?.role !== "OWNER";
+  const isButtonDisabled = isDisabled || user.userType === "R";
 
   useEffect(() => {
-    if (isDisabled) {
+    if (isButtonDisabled) {
       navigate(`${RouteNames.Billing}?tab=billing`);
     }
-  }, [isDisabled, navigate]);
+  }, [isButtonDisabled, navigate]);
 
-  if (isDisabled) return null;
+  if (isButtonDisabled) return null;
 
   return <PopupSubscription />;
 };

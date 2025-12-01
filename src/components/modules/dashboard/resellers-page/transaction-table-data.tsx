@@ -236,7 +236,8 @@ const TransactionTableData = ({
                           col.key === "accountId" && "text-lightPurple",
                         )}
                       >
-                        {row[col.key]} {col.key === "commissionPaid" && "€"}
+                        {row[col.key]}
+                        {col.key === "commissionPaid" && "€"}
                       </p>
                     </TableCell>
                   );

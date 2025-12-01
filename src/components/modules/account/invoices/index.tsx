@@ -14,6 +14,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { TransactionActions } from "@/services/transaction/actions";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
@@ -27,7 +28,7 @@ export interface Item {
   invoices: string;
   date: string;
   status: string;
-  amount: number;
+  amount: string;
 }
 
 const fromDefault: string | undefined = undefined;
@@ -104,7 +105,7 @@ const InvoicesPage = () => {
         invoices: getTransactionParentProduct(item),
         date: toDayMonthYear(item.createdAt),
         status: item.status,
-        amount: item.amount,
+        amount: formatEuroIntl(item.amount),
       }));
       setData(data);
       setTotalItems(res.payload.total);
