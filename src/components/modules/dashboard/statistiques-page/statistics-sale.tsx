@@ -19,7 +19,7 @@ const StatisticsSale = () => {
         <ExchangeStatistics />
       </div>
 
-      <div className="py-3">
+      <div className="card-border-2 card-border-5 mb-3 rounded-[18px] p-3">
         <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
           Widgets
         </h2>

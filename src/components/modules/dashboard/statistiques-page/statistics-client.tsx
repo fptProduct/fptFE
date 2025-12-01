@@ -80,33 +80,38 @@ const StatisticsClient = () => {
         <ExchangeStatistics />
       </div>
 
-      <div className="py-3">
+      <div className="card-border-2 card-border-5 rounded-[18px] p-3">
         <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
           Widgets
         </h2>
         <ChartAnalytic />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
-        <ChartKpi
-          title="Nombre de filleuls"
-          subtitle="Total de filleuls"
-          value={referralStatistics.total.toLocaleString("fr-FR")}
-          change={referralStatistics.percentageChange}
-          color={getTrendColor(referralStatistics.trend)}
-          chartData={referralStatistics.data}
-          index={0}
-        />
+      <div className="card-border-2 card-border-5 mb-3 mt-3 rounded-[18px] p-3">
+        <p className="mb-2 text-lg font-semibold text-lavenderGray">
+          Parrainage
+        </p>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <ChartKpi
+            title="Nombre de filleuls"
+            subtitle="Total de filleuls"
+            value={referralStatistics.total.toLocaleString("fr-FR")}
+            change={referralStatistics.percentageChange}
+            color={getTrendColor(referralStatistics.trend)}
+            chartData={referralStatistics.data}
+            index={0}
+          />
 
-        <ChartKpi
-          title="Gains"
-          subtitle="Total de gains"
-          value={`€${formatEuroIntl(commissionsStatistics.total)}`}
-          change={commissionsStatistics.percentageChange}
-          color={getTrendColor(commissionsStatistics.trend)}
-          chartData={commissionsStatistics.data}
-          index={1}
-        />
+          <ChartKpi
+            title="Gains"
+            subtitle="Total de gains"
+            value={`€${formatEuroIntl(commissionsStatistics.total)}`}
+            change={commissionsStatistics.percentageChange}
+            color={getTrendColor(commissionsStatistics.trend)}
+            chartData={commissionsStatistics.data}
+            index={1}
+          />
+        </div>
       </div>
     </>
   );
