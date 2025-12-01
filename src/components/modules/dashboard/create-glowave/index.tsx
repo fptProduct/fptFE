@@ -1135,6 +1135,7 @@ const CreateGlowave = () => {
                 glowaveId={id}
                 glowaveTemplateId={glowaveTemplateId || ""}
                 glowaveIdFormat={glowaveIdFormat}
+                glowaveTitle={formValues.name}
                 className="hidden md:block"
               />
             </div>
@@ -1190,6 +1191,7 @@ const CreateGlowave = () => {
           glowaveId={id}
           glowaveTemplateId={glowaveTemplateId || ""}
           glowaveIdFormat={glowaveIdFormat}
+          glowaveTitle={formValues.name}
           className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
         />
       </div>

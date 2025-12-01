@@ -16,7 +16,10 @@ import { TeamActions } from "@/services/team/actions";
 import type { Glowaves } from "@/services/team/types";
 
 type SelectorGloWaveProps = {
-  onSelectionChange?: (selected: string | null) => void;
+  onSelectionChange?: (selected: {
+    id: string | null;
+    name: string | null;
+  }) => void;
   defaultGlowaveId?: string | null;
 };
 
@@ -52,7 +55,9 @@ const SelectorGloWave = ({
       items.some((item) => item._id === defaultGlowaveId)
     ) {
       setSelectedId(defaultGlowaveId);
-      onSelectionChange?.(defaultGlowaveId);
+      const defaultName =
+        items.find((item) => item._id === defaultGlowaveId)?.name || null;
+      onSelectionChange?.({ id: defaultGlowaveId, name: defaultName });
     }
   }, [defaultGlowaveId, items, onSelectionChange, selectedId]);
 
@@ -96,7 +101,7 @@ const SelectorGloWave = ({
                 key={u._id}
                 onClick={() => {
                   setSelectedId(u._id);
-                  onSelectionChange?.(u._id);
+                  onSelectionChange?.({ id: u._id, name: u.name || null });
                 }}
                 className={cn(
                   "flex w-full items-center gap-[5px] rounded-md p-2 transition-all",
