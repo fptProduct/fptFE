@@ -4,6 +4,7 @@ import { motion, Variants } from "framer-motion";
 
 import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
+import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
@@ -63,9 +64,9 @@ const EditOption = ({
   const handleCloseDeleteCard = () => {
     setIsOpenDeleteCard(false);
   };
-
   const handleExport = async () => {
     setIsLoadingExport(true);
+
     try {
       await exportLeadToExcel({ leadId: id, fileName: "Prospect" });
     } catch (err) {
@@ -144,8 +145,13 @@ const EditOption = ({
             className="w-full"
             onClick={handleExport}
             disabled={isLoadingExport}
+            isLoading={isLoadingExport}
           >
-            <span className="text-base">Télécharger la fiche contact</span>
+            {isLoadingExport ? (
+              <Loading classNameContent="size-5" />
+            ) : (
+              <span className="text-base">Télécharger la fiche contact</span>
+            )}
           </CommonButton>
           <p
             className="mt-[10px] cursor-pointer text-center text-base text-lavenderGray underline transition duration-300 hover:text-blueViolet"
@@ -155,6 +161,19 @@ const EditOption = ({
           </p>
         </div>
       </motion.div>
+
+      {isLoadingExport && (
+        <>
+          <Overlay
+            isOpen={isLoadingExport}
+            onClose={() => {}}
+            className="z-[60]"
+          />
+          <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center">
+            <Loading />
+          </div>
+        </>
+      )}
 
       {
         <>

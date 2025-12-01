@@ -6,6 +6,7 @@ import z from "zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import CountrySelect from "@/components/common/country-select";
 import TitleCommon from "@/components/common/title";
 
 import useHandleError from "@/hooks/use-handle-error";
@@ -328,26 +329,7 @@ const ResellerAccount = ({
               </div>
 
               {/* Country */}
-              <div className="mt-3 space-y-1">
-                <BaseLabel title="Pays" />
-                <div className="relative">
-                  <Controller
-                    name="country"
-                    control={control}
-                    render={({ field, fieldState: { error } }) => (
-                      <>
-                        <BaseInput
-                          {...field}
-                          type="text"
-                          placeholder="Entrez votre pays"
-                          className="text-sm font-medium"
-                          error={error?.message}
-                        />
-                      </>
-                    )}
-                  />
-                </div>
-              </div>
+              <CountrySelect control={control} name="country" />
             </div>
           )}
         </form>
