@@ -136,7 +136,15 @@ const Commission = () => {
           "dot",
           item.commissionType,
         ),
-        commissionPaid: formatEuroIntl(item.transactionParent.amount),
+        commissionPaid:
+          item.commissionType === "PVC"
+            ? formatEuroIntl(
+                item.transactionParent.pvcProducts.reduce(
+                  (total, product) => total + product.quantity,
+                  0,
+                ) * 10,
+              )
+            : formatEuroIntl(item.transactionParent.amount),
         status: item.status,
         date: toDayMonthYear(item.createdAt),
       }));
