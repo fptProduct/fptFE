@@ -48,8 +48,12 @@ const CardPVCPreview = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state as { selectedGlowaveId?: string } | null;
+  const locationState = location.state as {
+    selectedGlowaveId?: string;
+    cardTitle?: string;
+  } | null;
   const defaultGlowaveId = locationState?.selectedGlowaveId ?? null;
+  const defaultCardTitle = locationState?.cardTitle ?? "";
   // const { cartItems } = useCart();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const handleError = useHandleError();
@@ -95,7 +99,7 @@ const CardPVCPreview = () => {
     navigate(RouteNames.Shop);
   };
 
-  const { control, getValues, handleSubmit } =
+  const { control, getValues, handleSubmit, setValue } =
     useForm<CardPVCPreviewModelFormValues>({
       resolver: zodResolver(cardPVCPreviewModelSchema),
       defaultValues: {
@@ -103,6 +107,16 @@ const CardPVCPreview = () => {
         subtitle: "",
       },
     });
+
+  useEffect(() => {
+    if (defaultCardTitle) {
+      setFormValues((prev) => ({
+        ...prev,
+        name: defaultCardTitle,
+      }));
+      setValue("name", defaultCardTitle);
+    }
+  }, [defaultCardTitle, setValue]);
 
   const onSubmit = async () => {
     let cardImage = "";
@@ -185,7 +199,16 @@ const CardPVCPreview = () => {
 
             {/* Selector GloWave */}
             <SelectorGloWave
-              onSelectionChange={setSelectedGloWave}
+              onSelectionChange={({ id, name }) => {
+                setSelectedGloWave(id);
+                if (name) {
+                  setFormValues((prev) => ({
+                    ...prev,
+                    name,
+                  }));
+                  setValue("name", name);
+                }
+              }}
               defaultGlowaveId={defaultGlowaveId}
             />
 
