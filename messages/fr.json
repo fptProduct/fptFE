@@ -176,5 +176,6 @@
   "TIER_INVITE_MEMBER_NOT_ALLOWED": "Votre forfait FREE ne permet pas d'inviter des membres. Veuillez passer à un forfait supérieur",
   "TIER_SOCIAL_NETWORKS_LIMIT_EXCEEDED": "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
   "TIER_WIDGETS_LIMIT_EXCEEDED": "Votre forfait Basic permet uniquement 5 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-  "EMAIL_ALREADY_EXISTS": "Cette adresse email est deja utilisée"
+  "EMAIL_ALREADY_EXISTS": "Cette adresse email est deja utilisée",
+  "USER_IS_BLOCKED": "L'utilisateur est bloqué"
 }

@@ -34,7 +34,7 @@ import { getColorScheme } from "@/utils/colorScheme";
 import { isPWAInstalled } from "@/utils/pwaDetection";
 import { updateIOSAppName, updateIOSIconOnly } from "@/utils/updateManifest";
 
-import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
+// import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
 import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
 import NotFoundPage from "../not-found-page";
@@ -55,7 +55,7 @@ const currentPath = `${location.pathname}${location.search}${location.hash}`;
 const InfoPage = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
-  const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
+  // const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
@@ -366,6 +366,26 @@ const InfoPage = () => {
     return <NotFoundPage />;
   }
 
+  const downloadVcf = () => {
+    const vcfContent =
+      "BEGIN:VCARD\r\n" +
+      "VERSION:3.0\r\n" +
+      `N:${contact?.lastName ?? ""};${contact?.firstName ?? ""};;;\r\n` +
+      `FN:${contact?.firstName ?? ""} ${contact?.lastName ?? ""}\r\n` +
+      `TEL;TYPE=CELL:${contact?.phoneNumber ?? ""}\r\n` +
+      `EMAIL:${contact?.email ?? ""}\r\n` +
+      "END:VCARD\r\n";
+
+    const blob = new Blob([vcfContent], { type: "text/vcard" });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "contact.vcf";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div
       className="flex min-h-screen flex-col"
@@ -582,16 +602,28 @@ const InfoPage = () => {
               "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
-              contact?.isPublished === false && "opacity-50",
+              (contact?.isPublished === false ||
+                !contact ||
+                (!contact.firstName &&
+                  !contact.lastName &&
+                  !contact.phoneNumber &&
+                  !contact.email)) &&
+                "opacity-50",
             )}
-            onClick={() => {
-              setIsContactPopupOpen(true);
-            }}
-            disabled={contact?.isPublished === false}
+            onClick={downloadVcf}
+            disabled={
+              contact?.isPublished === false ||
+              !contact ||
+              (!contact.firstName &&
+                !contact.lastName &&
+                !contact.phoneNumber &&
+                !contact.email)
+            }
           >
             <AppIcon src="/assets/contact-icon.svg#id" width={18} height={18} />
             Contact
           </button>
+
           <button
             className={cn(
               "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
@@ -608,7 +640,7 @@ const InfoPage = () => {
             Échange
           </button>
 
-          {isContactPopupOpen && (
+          {/* {isContactPopupOpen && (
             <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-max w-[276px] items-center justify-center sm:top-[100px]">
               <ContactPopup
                 onClose={() => setIsContactPopupOpen(false)}
@@ -620,7 +652,7 @@ const InfoPage = () => {
                 }}
               />
             </div>
-          )}
+          )} */}
 
           {isExchangePopupOpen && (
             <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[513px] w-[276px] items-center justify-center sm:top-[100px]">

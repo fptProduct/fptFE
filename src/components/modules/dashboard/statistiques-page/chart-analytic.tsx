@@ -27,7 +27,7 @@ export interface MiniChartDataPoint {
 
 const tableHeaders = [
   "Types de widgets",
-  "Bounce Rate",
+  "% DE CLIC PAR WIDGET",
   "Nombre de clic par widget",
 ];
 
