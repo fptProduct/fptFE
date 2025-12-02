@@ -141,7 +141,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
         </p>
       ) : (
         <div>
-          <SectionCard title="Programmée" className="mt-[30px]">
+          <SectionCard title="Programmé" className="mt-[30px]">
             {isLoadingScheduled && <Loading className="mx-auto" />}
             {NotificationsScheduled.data.length === 0 &&
               !isLoadingScheduled && (

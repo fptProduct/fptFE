@@ -136,7 +136,7 @@ const NewsNotification = ({ activeTab, search }: NewsNotificationProps) => {
   }, [search]);
   return (
     <div>
-      <SectionCard title="Programmée" className="mt-[30px]">
+      <SectionCard title="Programmé" className="mt-[30px]">
         {isLoadingScheduled && <Loading className="mx-auto" />}
         {NotificationsScheduled.data.length === 0 && !isLoadingScheduled && (
           <p className="text-center text-sm font-medium text-lavenderGray">
