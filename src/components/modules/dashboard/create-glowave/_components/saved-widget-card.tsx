@@ -63,6 +63,9 @@ const SavedWidgetCard = ({
                   e.stopPropagation();
                   if (!disabled) onEdit?.(widget);
                 }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                }}
               >
                 <span className="line-clamp-1 max-w-[100px] break-all text-sm font-medium text-white">
                   {widget.name}
@@ -81,6 +84,9 @@ const SavedWidgetCard = ({
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   if (!disabled) onEdit?.(widget);
+                }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
                 }}
               >
                 <span className="line-clamp-1 max-w-[160px] break-all text-sm font-medium text-lavenderGray">
@@ -133,6 +139,9 @@ const SavedWidgetCard = ({
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   if (!disabled) onEdit?.(widget);
+                }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
                 }}
               >
                 <AppIcon src="/assets/dot-icon.svg#id" width={24} height={24} />
