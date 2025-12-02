@@ -90,7 +90,7 @@ const AddSocial = ({
           className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
           onClick={handleClose}
         >
-          <AppIcon src="/assets/Close.svg" width={18} height={18} />
+          <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
         </button>
       </div>
 
