@@ -12,8 +12,10 @@ import ButtonNavigate from "@/components/modules/dashboard/_components/button-na
 
 import Pen from "@/assets/pen-icon.svg";
 import Share from "@/assets/share.svg";
+import useCheckAdmin from "@/hooks/use-check-admin";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { WidgetStatistics } from "@/services/dashboard/types";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -78,6 +80,7 @@ const LOGO_DEFAULT =
 
 const CreateGlowave = () => {
   const handleError = useHandleError();
+  const isAdminMode = useCheckAdmin();
   const { tier, setGlowaves } = useMembershipStore();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -1192,7 +1195,10 @@ const CreateGlowave = () => {
           glowaveTemplateId={glowaveTemplateId || ""}
           glowaveIdFormat={glowaveIdFormat}
           glowaveTitle={formValues.name}
-          className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
+          className={cn(
+            "fixed left-0 right-0 block min-w-[100px] md:hidden",
+            isAdminMode ? "top-[175px]" : "top-[132px]",
+          )}
         />
       </div>
       {/* Split Layout Content */}
