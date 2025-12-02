@@ -30,7 +30,7 @@ const ResellerCommissionExportButton = ({
   > => {
     const res = await SalesActions.GetSaleCommission({
       page: 1,
-      limit: 50,
+      limit: 10000,
       type: "COMMISSION",
       accountType: "R",
     });
