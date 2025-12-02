@@ -229,12 +229,22 @@ const WidgetPage = ({
     _id: string | undefined;
   }) => {
     setSavedWidgets((prev) =>
-      prev.map((widget) =>
-        widget.name === editingWidget?.name &&
-        widget.icon === editingWidget?.icon
-          ? updatedWidget
-          : widget,
-      ),
+      prev.map((widget) => {
+        const isSameById =
+          updatedWidget._id && widget._id === updatedWidget._id;
+        const isSameByNameAndIcon =
+          widget.name === editingWidget?.name &&
+          widget.icon === editingWidget?.icon;
+
+        if (isSameById || isSameByNameAndIcon) {
+          return {
+            ...widget,
+            ...updatedWidget,
+          };
+        }
+
+        return widget;
+      }),
     );
   };
 
