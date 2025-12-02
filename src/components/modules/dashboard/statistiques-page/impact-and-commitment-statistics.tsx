@@ -62,7 +62,7 @@ const ImpactAndCommitmentStatistics = () => {
     });
 
   const [totalExchangeChart, setTotalExchangeChart] = useState<StatItem>({
-    name: "Total échange de coordonnées",
+    name: "Total Prospects récupérés",
     value: 0,
     suffix: "exchanges",
     type: "number",
