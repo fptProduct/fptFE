@@ -99,7 +99,9 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
         </div>
 
         <p className="text-xs font-medium text-lavenderGray">
-          {card?.sendAt ? `Propgrammé le ${formatDateTime(card?.sendAt)} ` : ""}
+          {card?.sendAt
+            ? `${type === NOTIFICATION_STATUS.SENT ? "Envoyée le" : "Programmée le"} ${formatDateTime(card?.sendAt)} `
+            : ""}
         </p>
       </div>
       <div className="mt-[6px]">

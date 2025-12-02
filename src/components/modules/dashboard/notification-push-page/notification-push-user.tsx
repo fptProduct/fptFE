@@ -83,6 +83,11 @@ const NotificationPushUser = () => {
   const onSubmit =
     (buttonName: string, status: NotificationStatus, isDate: boolean) =>
     async (data: NotificationPushFormValues) => {
+      if (!scheduledDate && isSchedulingActive) {
+        toast.error("Veuillez choisir une date et une heure");
+        return;
+      }
+
       const dataRequestCreate: CreateNotificationRequest = {
         ...data,
         glowaves: selectedAttached,
@@ -430,7 +435,11 @@ const NotificationPushUser = () => {
                 height={18}
                 className="mt-[1px]"
               />
-              <span className="text-base">Envoyez maintenant</span>
+              <span className="text-base">
+                {isSchedulingActive
+                  ? "Programmer l'envoi"
+                  : "Envoyez maintenant"}
+              </span>
             </div>
           </CommonButton>
         </div>
