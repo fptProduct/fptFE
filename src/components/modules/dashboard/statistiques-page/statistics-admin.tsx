@@ -85,7 +85,7 @@ const StatisticsAdmin = () => {
 
       <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
         <ChartKpi
-          title="Économies d'eau"
+          title="Économies d'eau (en litre)"
           subtitle="Total d'eau économisée"
           value={waterSavingsStatistics.total.toLocaleString("fr-FR")}
           change={waterSavingsStatistics.percentageChange}
