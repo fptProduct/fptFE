@@ -128,7 +128,7 @@ const OrderTracking = () => {
   }, [currentPage, debouncedSearch, selectedDateRange, orderBy]);
 
   return (
-    <div className="absolute left-0 right-0 mt-8 bg-black md:static lg:mt-0 lg:h-screen">
+    <div className="absolute left-0 right-0 mt-8 bg-blackViolet md:static lg:mt-0 lg:h-screen">
       <div
         className={cn(
           "custom-border sticky top-0 z-20 flex h-[72px] items-center gap-[10px] border-b bg-shadowGrape px-3 transition-all duration-200",

@@ -1,4 +1,4 @@
-import LogoGlowave from "@/assets/LogoGlowave.svg";
+import LogoGlowave from "@/assets/LogoGlowave-1.svg";
 import union from "@/assets/Union.svg";
 
 interface HeaderProps {
@@ -18,7 +18,7 @@ const Header = ({ showVerification = false, onBackToEmail }: HeaderProps) => {
           onClick={onBackToEmail}
         >
           <img src={union} className="size-4" alt="" />
-          <button className="text-sm text-white transition-colors">
+          <button className="text-sm font-medium text-lavenderGray">
             Retour à la connexion
           </button>
         </div>

@@ -12,7 +12,7 @@ import {
 
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
-import Logo from "@/assets/Logo.svg";
+import Logo from "@/assets/Logo-1.svg";
 import Mes from "@/assets/logo-glowave-icon.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
@@ -291,7 +291,7 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
       {/* Header */}
       <div className="relative">
         <div
-          className="background-card-4 hover:background-card-5 mb-[15px] flex cursor-pointer items-center gap-[10px] rounded-[6px] px-2 py-[6px] transition-all duration-200"
+          className="background-card-4 hover:background-card-3 mb-[15px] flex cursor-pointer items-center gap-[10px] rounded-[6px] px-2 py-[6px] transition-all duration-200"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <img

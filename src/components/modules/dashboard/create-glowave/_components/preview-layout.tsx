@@ -4,7 +4,7 @@ import AppIcon from "@/components/app/app-icon";
 
 // import PwaInstallButton from "@/components/common/pwa-install-button";
 import ArrowLeft from "@/assets/arrow-left.svg";
-import Logo from "@/assets/Logo.svg";
+import Logo from "@/assets/Logo-1.svg";
 import Picture from "@/assets/picture-icon.svg";
 import useCheckAdmin from "@/hooks/use-check-admin";
 import { cn } from "@/lib/utils";

@@ -63,7 +63,7 @@ const TableBenefitPackages = () => {
             <div className="flex-center">
               <button
                 onClick={scrollToPackages}
-                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
+                className="background-iphone card-border-8 hover:bg-darkGrey m-6 w-full rounded-xl p-2"
               >
                 Commencer
               </button>
@@ -109,7 +109,7 @@ const TableBenefitPackages = () => {
             <div className="flex-center">
               <button
                 onClick={scrollToPackages}
-                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2"
+                className="background-iphone card-border-8 hover:bg-darkGrey m-6 w-full rounded-xl p-2"
               >
                 {user?.allowTrial ? "Essai gratuit" : "Commencer"}
               </button>

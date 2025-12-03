@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
-import Logo from "@/assets/Logo.svg";
+import Logo from "@/assets/Logo-1.svg";
 import { RouteNames } from "@/services/app/route-names";
 
 const PolicyPage = () => {
