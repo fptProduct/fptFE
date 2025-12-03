@@ -261,7 +261,7 @@ const PreviewLayout = ({
             {widgets.map((widget, idx) => (
               <div
                 key={idx}
-                className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center"
+                className="relative cursor-not-allowed rounded-xl border border-darkTranslucen px-4 py-3 text-center"
                 style={{
                   backgroundColor: widgetBackgroundColor,
                   color: widgetTextColor,

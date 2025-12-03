@@ -74,6 +74,7 @@ const SubscriptionCheckout = ({
   const { user } = useUserStores();
   const isTrial = useMembershipStore((state) => state.isTrial);
   const fetchMembership = useMembershipStore((state) => state.fetchMembership);
+  const totalGlowave = useMembershipStore((state) => state.totalGlowave);
   const isMembership = Boolean(user?.isMembership);
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
@@ -98,6 +99,13 @@ const SubscriptionCheckout = ({
 
   // const [showCouponInput, setShowCouponInput] = useState(true);
   const [brand, setBrand] = useState<string | null>(null);
+
+  // set quantity to totalGlowave if user is a member
+  useEffect(() => {
+    if (isMembership && !isTrial && totalGlowave > 0) {
+      setQuantity(totalGlowave);
+    }
+  }, [isMembership, isTrial, totalGlowave]);
 
   // Clear saved data when subscription data changes
   useEffect(() => {

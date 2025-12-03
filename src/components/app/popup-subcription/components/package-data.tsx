@@ -222,6 +222,7 @@ export const FEATURES_BASIC = [
   "5 liens en bio + 5 widgets",
   "Prospects illimités",
   "Création d'un modèle",
+  "1 Notification Push / GloWave / mois",
   "Personnalisation de l'icône de l'application",
   "Statistiques",
   "Gestion d'équipe",
