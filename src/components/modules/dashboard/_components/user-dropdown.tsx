@@ -67,7 +67,9 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   const visibleItems = user.adminRole
     ? menuItems.filter(
         (item) =>
-          item.label !== "Facturation" && item.label !== "Suivie de commande",
+          item.label !== "Facturation" &&
+          item.label !== "Suivie de commande" &&
+          item.label !== "Notifications",
       )
     : menuItems;
 

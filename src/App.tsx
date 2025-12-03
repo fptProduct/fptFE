@@ -362,7 +362,11 @@ const router = createBrowserRouter([
 
           {
             path: RouteNames.ManageNotifications,
-            element: <ManageNotificationsPage />,
+            element: (
+              <UserRoute>
+                <ManageNotificationsPage />
+              </UserRoute>
+            ),
           },
         ],
       },
