@@ -100,13 +100,15 @@ const PopupProfile = ({
     <div className="relative flex w-full max-w-md flex-col items-center px-4 pt-20 sm:pt-0 md:w-[400px] md:px-0">
       {/* Close Button */}
 
-      <div className="mb-5 text-center">
+      <div className="mb-4 text-center">
         <TitleCommon
           title="Bienvenue sur GloWave"
-          className="mb-2 text-5xl"
+          className="mb-[10px] text-5xl"
           width={300}
         />
-        <p className="text-sm text-lavenderGray">Parlez-nous un peu de vous.</p>
+        <p className="text-sm font-medium text-lavenderGray">
+          Renseignez votre adresse pour profiter de GloWave
+        </p>
       </div>
 
       {/* Form */}

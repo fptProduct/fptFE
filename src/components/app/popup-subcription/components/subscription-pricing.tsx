@@ -338,7 +338,7 @@ const SubscriptionPricing = ({
           </div>
 
           <a
-            className="background-iphone card-border-8 mt-3 w-[250px] cursor-pointer rounded-xl py-2 flex-center sm:mt-0"
+            className="background-iphone card-border-8 hover:bg-darkGrey mt-3 w-[250px] cursor-pointer rounded-xl py-2 flex-center sm:mt-0"
             href={`mailto:${import.meta.env.VITE_EMAIL_CONTACT}`}
           >
             Contactez-nous
@@ -366,7 +366,7 @@ const SubscriptionPricing = ({
           <div className="flex justify-center">
             <button
               onClick={scrollToSection}
-              className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90"
+              className="background-iphone card-border-8 hover:bg-darkGrey group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90"
             >
               <span>Comparer les plans</span>
 

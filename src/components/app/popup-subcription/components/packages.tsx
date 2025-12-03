@@ -162,7 +162,7 @@ const Packages = ({
           </CommonButton>
         ) : (
           <button
-            className="background-iphone card-border-8 w-full rounded-xl py-2"
+            className="background-iphone card-border-8 w-full rounded-xl py-2 hover:bg-[#5A4A6F]"
             onClick={() => onSelect?.(type)}
           >
             {buttonText}

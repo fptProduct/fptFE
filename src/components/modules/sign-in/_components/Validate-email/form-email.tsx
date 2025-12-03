@@ -9,7 +9,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
-import logo from "@/assets/Logo.svg";
+import logo from "@/assets/Logo-1.svg";
 import { requestPermission } from "@/fcm";
 // import useHandleError from "@/hooks/use-handle-error";
 import useHandleFormError from "@/hooks/use-handle-form-error";
@@ -122,7 +122,7 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   }, [isVerification]);
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center px-8 md:w-[400px] md:px-0">
+    <div className="flex w-full max-w-md flex-col items-center px-8 font-semibold md:w-[400px] md:px-0">
       {/* Logo */}
       <img src={logo} alt="GloWave Logo" className="mb-1 size-10" />
 
