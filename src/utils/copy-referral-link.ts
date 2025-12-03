@@ -7,5 +7,5 @@ export const handleCopyReferralLink = () => {
   const URL_REFERRAL = window.location.origin;
   const referralLink = `${URL_REFERRAL}/dashboard?referralCode=${user!.referralCode}`;
   navigator.clipboard.writeText(referralLink);
-  toast.success("Lien copié !");
+  toast.success("Lien copié");
 };

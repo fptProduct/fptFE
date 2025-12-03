@@ -10,8 +10,15 @@ import useClickOutside from "@/hooks/use-click-outside";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { GlowaveActions } from "@/services/glowave/actions";
+import { isPWAInstalled } from "@/utils/pwaDetection";
 
 const URL_QR = window.location.origin;
+
+const isMobileDevice = () => {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent,
+  );
+};
 
 interface ExchangePopupProps {
   id: string;
@@ -33,14 +40,28 @@ const QrPopup = ({
 
   useClickOutside(qrRef, onClose);
 
-  //share glowave
-  const onShareCLickGlowave = async () => {
-    navigator.clipboard.writeText(`${URL_QR}/info/${id}`);
-    toast.success("Lien partagé et copié");
+  const shareUrl = `${URL_QR}/info/${id}`;
 
+  const onShareCLickGlowave = async () => {
     try {
-      await GlowaveActions.ShareGlowave(id);
-    } catch (error) {
+      const isMobileOrPWA = isMobileDevice() || isPWAInstalled();
+
+      if (isMobileOrPWA && navigator.share) {
+        await navigator.share({
+          title: "Partager GloWave",
+          text: "Découvrez ma GloWave",
+          url: shareUrl,
+        });
+        await GlowaveActions.ShareGlowave(id);
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success("Lien copié");
+        await GlowaveActions.ShareGlowave(id);
+      }
+    } catch (error: any) {
+      if (error.name === "AbortError") {
+        return;
+      }
       handleError(error);
     }
   };
