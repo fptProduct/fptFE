@@ -274,7 +274,7 @@ const IphoneLayout = ({
                   .map((widget, index) => (
                     <div
                       key={`${widget.name}-${widget.url}-${index}`}
-                      className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center text-white"
+                      className="relative cursor-not-allowed rounded-xl border border-darkTranslucen px-4 py-3 text-center text-white"
                       style={{
                         backgroundColor: widgetBackgroundColor,
                         color: widgetTextColor,
