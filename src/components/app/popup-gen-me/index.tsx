@@ -94,7 +94,7 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   }, [currentStep, selectedSocials, onNext]);
 
   return (
-    <div className="fixed inset-0 z-50 max-h-[100vh] overflow-y-auto bg-black scrollbar-hide">
+    <div className="fixed inset-0 z-50 max-h-[100vh] overflow-y-auto bg-blackViolet scrollbar-hide">
       <HeaderPopup
         progressValue={steps[currentStep].progress}
         onNext={
