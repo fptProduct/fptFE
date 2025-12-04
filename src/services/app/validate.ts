@@ -56,6 +56,7 @@ export const companyNameValidate = z
 export const addressValidate = z
   .string()
   .trim()
+  .min(1, "Champ requis")
   .max(200, "L'adresse doit comporter moins de 200 caractères");
 
 export const additionalAddressValidate = z
@@ -66,16 +67,19 @@ export const additionalAddressValidate = z
 export const countryValidate = z
   .string()
   .trim()
+  .min(1, "Champ requis")
   .max(100, "Le pays doit comporter moins de 100 caractères");
 
 export const cityValidate = z
   .string()
   .trim()
+  .min(1, "Champ requis")
   .max(100, "La ville doit comporter moins de 100 caractères");
 
 export const postalCodeValidate = z
   .string()
   .trim()
+  .min(1, "Champ requis")
   .regex(POSTAL_CODE_REGEX, "Code postal invalide");
 
 export const phoneNumberValidate = z

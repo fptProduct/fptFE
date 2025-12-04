@@ -32,9 +32,14 @@ type FormValues = z.infer<typeof emailSchema>;
 interface FormEmailProps {
   isVerification: boolean;
   setIsVerification: (show: boolean) => void;
+  onBackToEmail?: () => void;
 }
 
-const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
+const FormEmail = ({
+  isVerification,
+  setIsVerification,
+  onBackToEmail,
+}: FormEmailProps) => {
   const handleFormError = useHandleFormError();
   const [hasSubmitted, setHasSubmitted] = useState(false);
   // const handleError = useHandleError();
@@ -184,12 +189,28 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
           </div>
         )}
         {isVerification ? (
-          <ButtonPrimary
-            title="Continuer"
-            className="mt-8 w-full px-5 py-2 text-base"
-            type="submit"
-            isLoading={isLoading}
-          />
+          <>
+            <ButtonPrimary
+              title="Continuer"
+              className="mt-8 w-full px-5 py-2 text-base"
+              type="submit"
+              isLoading={isLoading}
+            />
+
+            <div>
+              <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
+                En vous inscrivant, vous acceptez nos <br /> conditions
+                d’utilisation et notre politique de confidentialité.
+              </p>
+
+              <p
+                className="mt-[20px] cursor-pointer text-center text-sm font-medium text-white underline"
+                onClick={onBackToEmail}
+              >
+                Changer l’adresse email
+              </p>
+            </div>
+          </>
         ) : (
           <ButtonPrimary
             title="Se connecter"

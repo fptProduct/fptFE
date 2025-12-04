@@ -55,10 +55,14 @@ const DashboardLayout = () => {
     referralParent: "",
   });
 
+  const shouldShowSubscriptionPopup =
+    !user.isMembership &&
+    !user.isInMembershipTeam &&
+    !user.adminRole &&
+    !user.hasRegisteredTrial;
+
   const hasPopup =
-    !isComplete &&
-    (!user.isUpdatedProfile ||
-      (!user.isMembership && !user.isInMembershipTeam && !user.adminRole));
+    !isComplete && (!user.isUpdatedProfile || shouldShowSubscriptionPopup);
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
@@ -122,7 +126,7 @@ const DashboardLayout = () => {
 
         {/* Popup flow */}
         {hasPopup && (
-          <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-black [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-blackViolet [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <HeaderSignIn
               className="fixed top-0 z-50 w-full"
               email={user?.email}
@@ -161,10 +165,7 @@ const DashboardLayout = () => {
               {(showSubscriptionPopup ||
                 (!showProfilePopup &&
                   user.isUpdatedProfile &&
-                  !user.isMembership &&
-                  !user.isInMembershipTeam &&
-                  !user.adminRole &&
-                  !user.hasRegisteredTrial)) && (
+                  shouldShowSubscriptionPopup)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
                   <PopupSubscription
                     onComplete={handleSubscriptionComplete}
