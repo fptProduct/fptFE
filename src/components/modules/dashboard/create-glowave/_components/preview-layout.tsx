@@ -44,8 +44,15 @@ const PreviewLayout = ({
   id,
   onClose,
 }: PreviewLayoutProps) => {
-  const { textMain, textLight, btnBg, avatarBg, btnLightBg, borderDark } =
-    getColorScheme(backgroundColor);
+  const {
+    textMain,
+    textLight,
+    btnBg,
+    avatarBg,
+    btnLightBg,
+    borderDark,
+    btnDarkBg,
+  } = getColorScheme(backgroundColor);
 
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isQrPopup, setIsQrPopup] = useState(false);
@@ -57,13 +64,18 @@ const PreviewLayout = ({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex flex-col",
+        "fixed inset-0 z-50 flex flex-col overflow-auto scrollbar-hide",
         isAdminMode && "top-[43px]",
       )}
       style={{ backgroundColor }}
     >
       {/* Header */}
-      <div className="flex flex-shrink-0 items-center justify-between border-b bg-black px-[15px] py-5">
+      <div
+        className={cn(
+          "sticky top-0 z-40 flex flex-shrink-0 items-center justify-between border-b px-[15px] py-5",
+          btnDarkBg,
+        )}
+      >
         <p className="flex items-center gap-2 text-sm font-medium">
           <img src={Logo} alt="logo" className="size-[18px]" />
           Voici votre GloWave.
@@ -75,21 +87,21 @@ const PreviewLayout = ({
       </div>
 
       {/* Content */}
-      <div className="container mx-auto min-h-0 max-w-[470px] flex-1 overflow-y-auto px-3 py-[28px] pb-24 scrollbar-hide">
+      <div className="container mx-auto max-w-[436px] flex-1 px-3 py-[28px] scrollbar-hide sm:px-0">
         <div
           className={cn("flex w-full items-start justify-between", textMain)}
         >
           <div className="relative">
             <button
               className={cn(
-                "h-6 w-6 rounded-full border flex-center",
+                "size-8 rounded-full border flex-center",
                 btnBg,
                 borderDark,
                 isNotificationPreview && "pointer-events-none cursor-default",
               )}
               onClick={() => setIsNotificationPreview(true)}
             >
-              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={12} />
+              <AppIcon src="/assets/bell-icon.svg#id" width={12} height={16} />
             </button>
 
             <div className="absolute -right-[5px] -top-[5px] flex size-4 items-center justify-center rounded-full bg-crimsonBloom text-xs text-white">
@@ -166,16 +178,16 @@ const PreviewLayout = ({
           <div className="relative">
             <button
               className={cn(
-                "h-6 w-6 rounded-full border flex-center",
+                "size-8 rounded-full border flex-center",
                 btnBg,
                 borderDark,
               )}
               onClick={() => setIsQrPopup(true)}
             >
-              <AppIcon src="/assets/share-icon.svg#id" width={10} height={12} />
+              <AppIcon src="/assets/share-icon.svg#id" width={12} height={16} />
             </button>
             {isQrPopup && (
-              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-50 mx-auto flex h-max w-[276px] rounded-2xl">
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-max w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsQrPopup(false)}
                   className="h-max w-full !bg-transparent"
@@ -227,7 +239,7 @@ const PreviewLayout = ({
         </div>
 
         {/* Contact and Exchange Buttons */}
-        <div className="mt-6 flex gap-3">
+        <div className="mt-[22px] flex gap-3">
           <button
             className={cn(
               "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
@@ -256,29 +268,30 @@ const PreviewLayout = ({
         </div>
 
         {/* widgets */}
-        {widgets && widgets.length > 0 && (
-          <div className="mt-4 flex w-full flex-col gap-2">
-            {widgets.map((widget, idx) => (
-              <div
-                key={idx}
-                className="relative cursor-not-allowed rounded-xl border border-darkTranslucen px-4 py-3 text-center"
-                style={{
-                  backgroundColor: widgetBackgroundColor,
-                  color: widgetTextColor,
-                }}
-              >
-                <SvgIcon
-                  alt={widget.name}
-                  url={widget.image}
-                  className="absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2"
-                />
-                <span className="flex-1 text-sm">{widget.name}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="mt-[22px] flex w-full flex-col gap-3">
+          {widgets.map((widget, idx) => (
+            <div
+              key={idx}
+              className="relative rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+              style={{
+                backgroundColor: widgetBackgroundColor,
+                color: widgetTextColor,
+              }}
+            >
+              <SvgIcon
+                alt={widget.name}
+                url={widget.image}
+                width="24"
+                height="24"
+                className="absolute left-4 top-1/2 -translate-y-1/2"
+              />
+              <span className="flex-1 text-sm font-medium">{widget.name}</span>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 md:hidden">
+
+      <div className="flex-center lg:hidden">
         {textMain === "text-black" ? (
           <img
             src="/assets/logo-glowave-black.svg"
@@ -293,6 +306,7 @@ const PreviewLayout = ({
           />
         )}
       </div>
+
       {isExchangePopupOpen && (
         <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[513px] w-[276px] items-center justify-center sm:top-[100px]">
           <ExchangePopup
