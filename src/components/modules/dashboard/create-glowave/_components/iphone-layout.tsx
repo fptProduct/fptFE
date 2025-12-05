@@ -56,7 +56,7 @@ const IphoneLayout = ({
   // const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
   return (
-    <div className="flex w-[300px] justify-center py-5 xl:w-[400px]">
+    <div className="flex w-[300px] justify-center pt-5 xl:w-[400px]">
       <div className="relative">
         {/* <div
           className="text-center text-xl font-bold"
@@ -90,7 +90,7 @@ const IphoneLayout = ({
           >
             <button
               className={cn(
-                "relative h-6 w-6 rounded-full border flex-center",
+                "relative size-8 rounded-full border flex-center",
                 isNotificationPreview && "pointer-events-none cursor-default",
                 btnBg,
                 borderDark,
@@ -99,7 +99,7 @@ const IphoneLayout = ({
                 setIsNotificationPreview(true);
               }}
             >
-              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={12} />
+              <AppIcon src="/assets/bell-icon.svg#id" width={12} height={16} />
 
               <div className="absolute -right-[7px] -top-[5px] size-4 rounded-full bg-crimsonBloom pt-[1px] text-[10px] text-white flex-center">
                 3
@@ -132,7 +132,7 @@ const IphoneLayout = ({
 
             <button
               className={cn(
-                "h-6 w-6 rounded-full border flex-center",
+                "size-8 rounded-full border flex-center",
                 isQrPopup && "pointer-events-none cursor-default",
                 btnBg,
                 borderDark,
@@ -141,7 +141,7 @@ const IphoneLayout = ({
                 setIsQrPopup(true);
               }}
             >
-              <AppIcon src="/assets/share-icon.svg#id" width={10} height={12} />
+              <AppIcon src="/assets/share-icon.svg#id" width={12} height={16} />
             </button>
           </div>
           {/* All Content - Scrollable */}
@@ -191,7 +191,7 @@ const IphoneLayout = ({
             )}
 
             {/* Action Buttons */}
-            <div className="mt-6 flex w-full flex-col space-y-3">
+            <div className="mt-6 flex w-full flex-col">
               <button
                 className={cn(
                   "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
@@ -217,7 +217,7 @@ const IphoneLayout = ({
 
               <button
                 className={cn(
-                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
+                  "mt-3 flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                 )}
@@ -231,7 +231,7 @@ const IphoneLayout = ({
               </button>
 
               {/* Contact and Exchange Buttons */}
-              <div className="mt-4 flex gap-3">
+              <div className="mt-[22px] flex gap-3">
                 <button
                   className={cn(
                     "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
@@ -267,33 +267,31 @@ const IphoneLayout = ({
             </div>
 
             {/* widgets */}
-            {widgets && widgets.length > 0 && (
-              <div className="mt-4 flex w-full flex-col gap-2">
-                {[...widgets]
-                  .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-                  .map((widget, index) => (
-                    <div
-                      key={`${widget.name}-${widget.url}-${index}`}
-                      className="relative cursor-not-allowed rounded-xl border border-darkTranslucen px-4 py-3 text-center text-white"
-                      style={{
-                        backgroundColor: widgetBackgroundColor,
-                        color: widgetTextColor,
-                      }}
-                    >
-                      <SvgIcon
-                        url={widget.image}
-                        alt={widget.name}
-                        width="24"
-                        height="24"
-                        className="absolute left-4 top-1/2 size-5 -translate-y-1/2 cursor-not-allowed"
-                      />
-                      <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
-                        {widget.name}
-                      </span>
-                    </div>
-                  ))}
-              </div>
-            )}
+            <div className="mt-[22px] flex w-full flex-col gap-3">
+              {[...widgets]
+                .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+                .map((widget, index) => (
+                  <div
+                    key={`${widget.name}-${widget.url}-${index}`}
+                    className="relative cursor-not-allowed rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+                    style={{
+                      backgroundColor: widgetBackgroundColor,
+                      color: widgetTextColor,
+                    }}
+                  >
+                    <SvgIcon
+                      url={widget.image}
+                      alt={widget.name}
+                      width="24"
+                      height="24"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 cursor-not-allowed"
+                    />
+                    <span className="line-clamp-1 flex-1 break-all px-7 text-sm font-medium">
+                      {widget.name}
+                    </span>
+                  </div>
+                ))}
+            </div>
           </div>
         </div>
 
