@@ -30,7 +30,7 @@ const NavBar = ({
         src={Burger}
         alt="Burger"
         className={cn(
-          "hidden cursor-pointer transition-transform duration-200 lg:block",
+          "hidden cursor-pointer transition-transform duration-500 ease-in-out lg:block",
           isCollapsed && "rotate-180",
         )}
         onClick={() => onToggle(!isCollapsed)}
