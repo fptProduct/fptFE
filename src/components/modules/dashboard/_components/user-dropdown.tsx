@@ -12,10 +12,11 @@ import { useUserStores } from "@/services/user/stores";
 
 interface UserDropdownProps {
   isOpen: boolean;
+  isCollapsed: boolean;
   onClose: () => void;
 }
 
-const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
+const UserDropdown = ({ isOpen, isCollapsed, onClose }: UserDropdownProps) => {
   const user = useUserStores((state) => state.user!);
   const navigate = useNavigate();
   const isAdminMode = useCheckAdmin();
@@ -80,6 +81,7 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
         className={cn(
           "fixed left-[10px] top-[50px] z-50",
           isAdminMode ? "top-[93px]" : "top-[50px]",
+          isCollapsed ? "top-[58px]" : "top-[50px]",
           "min-w-[var(--sidebar-full-width)] overflow-hidden rounded-xl border border-white/10",
         )}
       >

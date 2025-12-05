@@ -180,7 +180,7 @@ const Commission = () => {
         className={cn(
           "fixed left-0 right-0 top-[144px] z-30 md:top-[72px]",
           isCollapsed
-            ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+            ? "lg:ml-[calc(var(--sidebar-collapsed-width)+5px)]"
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
