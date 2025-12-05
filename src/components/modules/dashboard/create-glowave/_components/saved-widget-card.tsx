@@ -1,5 +1,9 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
+
 import AppIcon from "@/components/app/app-icon";
 import CardNotification from "@/components/common/card-notification";
+import DeleteCard from "@/components/common/delete-card";
 
 import { cn } from "@/lib/utils";
 
@@ -22,6 +26,7 @@ interface SavedWidgetCardProps {
     _id: string | undefined;
   }) => void;
   disabled?: boolean;
+  onToggleDeletePopup?: (open: boolean) => void;
 }
 
 const SavedWidgetCard = ({
@@ -29,7 +34,15 @@ const SavedWidgetCard = ({
   onDelete,
   onEdit,
   disabled = false,
+  onToggleDeletePopup,
 }: SavedWidgetCardProps) => {
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+
+  const handleDelete = () => {
+    onDelete?.();
+    setShowDeletePopup(false);
+  };
+
   return (
     <>
       <CardNotification classNameContent="!p-0" shadow>
@@ -159,7 +172,10 @@ const SavedWidgetCard = ({
                 onClick={(e) => {
                   e.stopPropagation();
                   e.preventDefault();
-                  if (!disabled) onDelete?.();
+                  if (!disabled) {
+                    setShowDeletePopup(true);
+                    onToggleDeletePopup?.(true);
+                  }
                 }}
                 className={cn(
                   "input-gradient input-border flex h-6 w-6 items-center justify-center rounded-md border transition-colors",
@@ -174,6 +190,35 @@ const SavedWidgetCard = ({
           </div>
         </div>
       </CardNotification>
+
+      {showDeletePopup &&
+        createPortal(
+          <div className="fixed inset-0 z-[10000]">
+            <div
+              className="absolute inset-0 bg-black/50"
+              onClick={() => {
+                setShowDeletePopup(false);
+                onToggleDeletePopup?.(false);
+              }}
+            />
+            <div className="relative z-[10001] flex h-full w-full items-center justify-center">
+              <DeleteCard
+                className="pointer-events-auto"
+                title="Supprimer le widget"
+                handleDelete={() => {
+                  handleDelete();
+                  onToggleDeletePopup?.(false);
+                }}
+                onClose={() => {
+                  setShowDeletePopup(false);
+                  onToggleDeletePopup?.(false);
+                }}
+                titleButton="Oui, supprimer"
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 };

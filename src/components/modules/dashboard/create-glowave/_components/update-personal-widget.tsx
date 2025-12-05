@@ -71,9 +71,7 @@ const UpdatePersonalWidget = ({
   return (
     <div className="input-border background-card card-border-3 rounded-xl p-5 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
-        <p className="text-base font-medium leading-[100%]">
-          Widget {widget.name}
-        </p>
+        <p className="text-base font-medium leading-[100%]">{widget.name}</p>
         <button
           className="card-social rounded-[5px] p-[2px] text-gray-400"
           onClick={onClose}

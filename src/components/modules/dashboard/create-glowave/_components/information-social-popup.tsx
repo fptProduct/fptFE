@@ -19,7 +19,7 @@ interface AddSocialProps {
   selectedSocialMedia?: { icon: string; name: string; image: string } | null;
   initialUrl?: string;
   editingIndex?: number;
-  onBackToCard?: () => void;
+  // onBackToCard?: () => void;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: {
     icon: string;
@@ -35,7 +35,7 @@ const InformationSocialPopup = ({
   selectedSocialMedia,
   initialUrl,
   editingIndex,
-  onBackToCard,
+  // onBackToCard,
   onBackToRoot,
   onWidgetAdded,
   onDeleteSocialNetwork,
@@ -106,20 +106,13 @@ const InformationSocialPopup = ({
             isClosing ? "pointer-events-none opacity-0" : "opacity-100",
           )}
         >
-          <div className="flex items-center justify-between">
-            <button
-              className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
-              onClick={onBackToCard}
-            >
-              <AppIcon
-                src="/assets/chevron-left.svg#id"
-                width={6}
-                height={14}
-              />
-            </button>
-            <p className="text-base font-medium leading-[100%]">
+          <div className="relative flex items-center justify-between">
+            <div className="h-[22px] w-[22px]" />
+
+            <p className="absolute left-1/2 -translate-x-1/2 text-base font-medium leading-[100%]">
               {selectedSocialMedia?.name || "Social Media"}
             </p>
+
             <button
               className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
               onClick={handleClose}
@@ -152,7 +145,7 @@ const InformationSocialPopup = ({
             onClick={handleSubmit(onSubmit)}
             type="button"
           >
-            <span className="text-base font-normal">Ajouter</span>
+            <span className="text-base font-normal">Enregistrer</span>
           </CommonButton>
 
           {isEditMode && (

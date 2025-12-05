@@ -66,7 +66,7 @@ const AddSocial = ({
     if (selectedSocialMedia && onWidgetAdded) {
       onWidgetAdded({
         icon: selectedSocialMedia.icon,
-        name: selectedSocialMedia.name,
+        name: data.name || selectedSocialMedia.name,
         image: selectedSocialMedia.image || "",
         url: data.url,
         _id: undefined,
