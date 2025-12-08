@@ -10,6 +10,7 @@ export const UserEndPoints = {
   ReadNotifications: "/client/me/notifications/:id/read",
   GetWallet: "/client/me/wallet",
   GetReferrals: "/client/me/referral-children",
+  GetReferralsNonMembership: "/client/me/referral-children/non-membership",
   GetReferralCommission: "/client/transactions",
   ReferralStatistics: "/client/me/dashboard/referral-children",
   CommissionsStatistics: "/client/me/dashboard/commissions",

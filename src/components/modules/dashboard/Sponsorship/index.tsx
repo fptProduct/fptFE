@@ -99,7 +99,7 @@ const Sponsorship = () => {
       };
       try {
         setIsLoadingReferral(true);
-        const res = await UserActions.GetReferrals(dataRequest);
+        const res = await UserActions.GetReferralsNonMembership(dataRequest);
         setReferralList((prev) => ({
           ...prev,
           data: res.payload.data,
@@ -170,11 +170,7 @@ const Sponsorship = () => {
               </p>
             )}
             {referralList.data.map((item) => (
-              <InProgress
-                key={item._id}
-                name={item.email}
-                isMembership={item.membership}
-              />
+              <InProgress key={item._id} name={item.email} />
             ))}
           </div>
 
