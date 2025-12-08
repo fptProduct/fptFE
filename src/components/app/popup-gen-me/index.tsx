@@ -105,7 +105,6 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
         onBack={onBack}
         canGoBack={currentStep > 0}
         canGoNext={true}
-        currentStep={currentStep}
       />
       {StepComponent}
     </div>
