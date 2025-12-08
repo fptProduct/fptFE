@@ -10,6 +10,7 @@ import CommonButton from "@/components/common/button";
 import useSocialMediaUrl from "@/hooks/use-social-media-url";
 import { cn } from "@/lib/utils";
 
+import { type WidgetItem } from "./types";
 import {
   type AddSocialFormValues,
   createAddSocialSchema,
@@ -22,13 +23,7 @@ interface AddSocialProps {
     image: string;
   } | null;
   onBackToRoot?: () => void;
-  onWidgetAdded?: (widget: {
-    icon: string;
-    name: string;
-    image: string;
-    url: string;
-    _id: string | undefined;
-  }) => void;
+  onWidgetAdded?: (widget: WidgetItem) => void;
 }
 
 const AddSocial = ({
@@ -65,8 +60,9 @@ const AddSocial = ({
   const onSubmit = (data: AddSocialFormValues) => {
     if (selectedSocialMedia && onWidgetAdded) {
       onWidgetAdded({
+        nameIcon: selectedSocialMedia.name,
         icon: selectedSocialMedia.icon,
-        name: data.name || selectedSocialMedia.name,
+        name: data.name,
         image: selectedSocialMedia.image || "",
         url: data.url,
         _id: undefined,

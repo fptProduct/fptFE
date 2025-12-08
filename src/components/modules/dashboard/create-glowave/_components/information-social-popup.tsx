@@ -19,7 +19,7 @@ interface AddSocialProps {
   selectedSocialMedia?: { icon: string; name: string; image: string } | null;
   initialUrl?: string;
   editingIndex?: number;
-  // onBackToCard?: () => void;
+  onBackToCard?: () => void;
   onBackToRoot?: () => void;
   onWidgetAdded?: (widget: {
     icon: string;
@@ -35,7 +35,7 @@ const InformationSocialPopup = ({
   selectedSocialMedia,
   initialUrl,
   editingIndex,
-  // onBackToCard,
+  onBackToCard,
   onBackToRoot,
   onWidgetAdded,
   onDeleteSocialNetwork,
@@ -66,7 +66,7 @@ const InformationSocialPopup = ({
 
   const handleClose = () => {
     setIsClosing(true);
-    onBackToRoot?.();
+    (onBackToCard || onBackToRoot)?.();
   };
 
   const handleDelete = () => {

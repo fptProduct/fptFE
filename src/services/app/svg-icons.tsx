@@ -49,11 +49,24 @@ const SvgIcon = ({
 
     if (svgEl) {
       svgEl.querySelectorAll("path").forEach((p) => {
+        const fill = p.getAttribute("fill");
         if (color) {
           p.setAttribute("fill", color);
-        } else {
-          p.setAttribute("fill", "currentColor");
+          return;
         }
+
+        if (fill) {
+          const normalizedFill = fill.toLowerCase();
+
+          // Keep transparent/none fills intact
+          if (normalizedFill === "#ffffff00" || normalizedFill === "none") {
+            p.setAttribute("fill", fill);
+            return;
+          }
+        }
+
+        // Default: apply currentColor for other cases
+        p.setAttribute("fill", "currentColor");
       });
 
       // set width/height

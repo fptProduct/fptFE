@@ -6,25 +6,14 @@ import CardNotification from "@/components/common/card-notification";
 import DeleteCard from "@/components/common/delete-card";
 
 import { cn } from "@/lib/utils";
+import SvgIcon from "@/services/app/svg-icons";
+
+import { type WidgetItem } from "./types";
 
 interface SavedWidgetCardProps {
-  widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-    totalViews?: number;
-    isShowTotalViews?: boolean;
-  };
+  widget: WidgetItem;
   onDelete?: () => void;
-  onEdit?: (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => void;
+  onEdit?: (widget: WidgetItem) => void;
   disabled?: boolean;
   onToggleDeletePopup?: (open: boolean) => void;
 }
@@ -63,7 +52,14 @@ const SavedWidgetCard = ({
             />
 
             {/* icon */}
-            <img alt={widget.name} src={widget.image} width={44} height={44} />
+            <div className="w-11 text-lavenderGray">
+              <SvgIcon
+                alt={widget.name}
+                url={widget.image}
+                width="30"
+                height="30"
+              />
+            </div>
 
             {/* Text content */}
             <div className="flex flex-col gap-1">

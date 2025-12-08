@@ -7,28 +7,18 @@ import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 
 import useSocialMediaUrl from "@/hooks/use-social-media-url";
+import SvgIcon from "@/services/app/svg-icons";
 
+import { type WidgetItem } from "./types";
 import {
   createAddSocialSchema,
   type UpdateWidgetFormValues,
 } from "./validate-input";
 
 interface UpdatePersonalWidgetProps {
-  widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  };
+  widget: WidgetItem;
   onClose?: () => void;
-  onUpdate?: (updatedWidget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => void;
+  onUpdate?: (updatedWidget: WidgetItem) => void;
 }
 
 const UpdatePersonalWidget = ({
@@ -64,14 +54,18 @@ const UpdatePersonalWidget = ({
         url: data.url,
         image: widget.image,
         _id: widget._id,
+        nameIcon: widget.nameIcon,
       });
       onClose?.();
     }
   };
+
   return (
     <div className="input-border background-card card-border-3 rounded-xl p-5 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
-        <p className="text-base font-medium leading-[100%]">{widget.name}</p>
+        <p className="text-base font-medium leading-[100%]">
+          {widget.nameIcon || "Widget personnalisé"}
+        </p>
         <button
           className="card-social rounded-[5px] p-[2px] text-gray-400"
           onClick={onClose}
@@ -81,8 +75,13 @@ const UpdatePersonalWidget = ({
       </div>
 
       <div className="my-[25px] flex gap-[15px]">
-        <div className="card-social shrink-0 rounded-xl p-[18px] flex-center">
-          <img alt={widget.name} src={widget.image} width={44} height={44} />
+        <div className="card-social shrink-0 rounded-xl p-[18px] text-lavenderGray flex-center">
+          <SvgIcon
+            alt={widget.name}
+            url={widget.image}
+            width="44"
+            height="44"
+          />
         </div>
       </div>
 

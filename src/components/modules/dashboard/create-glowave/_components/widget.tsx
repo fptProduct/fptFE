@@ -30,6 +30,7 @@ import PersonalWidget from "./personal-widget";
 import SelectPicture from "./personal-widget-pdf";
 import PopupAddUtilitiesWidget from "./popup-add-utilities-widget";
 import SortableWidgetCard from "./sortable-widget-card";
+import { type WidgetItem } from "./types";
 import UpdatePersonalWidget from "./update-personal-widget";
 
 // Replaced static SOCIAL_MEDIA with API-driven list
@@ -37,28 +38,8 @@ import UpdatePersonalWidget from "./update-personal-widget";
 interface WidgetProps {
   profileMode?: "glowave" | "model";
   widgetStatsMap: Map<string, Omit<WidgetStatistics, "data">>;
-  widgets: Array<{
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-    position?: number;
-    totalViews?: number;
-  }>;
-  setSavedWidgets: React.Dispatch<
-    React.SetStateAction<
-      Array<{
-        icon: string;
-        name: string;
-        url: string;
-        image: string;
-        _id: string | undefined;
-        position?: number;
-        totalViews?: number;
-      }>
-    >
-  >;
+  widgets: WidgetItem[];
+  setSavedWidgets: React.Dispatch<React.SetStateAction<WidgetItem[]>>;
   // Lock state props
   lockStates?: {
     widgets: boolean;
@@ -92,13 +73,7 @@ const WidgetPage = ({
   const [isPdfWidget, setIsPdfWidget] = useState(false);
   const [showEditPopup, setShowEditPopup] = useState(false);
   const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
-  const [editingWidget, setEditingWidget] = useState<{
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  } | null>(null);
+  const [editingWidget, setEditingWidget] = useState<WidgetItem | null>(null);
   const [search, setSearch] = useState("");
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
   const { tier } = useMembershipStore();
@@ -185,13 +160,7 @@ const WidgetPage = ({
     setShowPopup(false);
   };
 
-  const handleWidgetAdded = (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => {
+  const handleWidgetAdded = (widget: WidgetItem) => {
     setSavedWidgets((prev) => {
       const newPosition = prev.length;
       return [...prev, { ...widget, position: newPosition }];
@@ -202,13 +171,7 @@ const WidgetPage = ({
     setSavedWidgets((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleWidgetEdit = (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => {
+  const handleWidgetEdit = (widget: WidgetItem) => {
     // Determine if this widget is a PDF by looking up icon name
     const iconInfo = icons.find((i) => i._id === widget.icon);
     const isPdf = iconInfo?.name?.toLowerCase() === "pdf";
@@ -222,13 +185,7 @@ const WidgetPage = ({
     }
   };
 
-  const handleWidgetUpdated = (updatedWidget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => {
+  const handleWidgetUpdated = (updatedWidget: WidgetItem) => {
     setSavedWidgets((prev) =>
       prev.map((widget) => {
         const isSameById =
@@ -504,6 +461,7 @@ const WidgetPage = ({
                   <p className="text-base font-medium leading-[100%]">
                     Widget personnalisé
                   </p>
+
                   <CommonButton
                     variant="secondary"
                     className="mt-3 w-full"
@@ -569,6 +527,7 @@ const WidgetPage = ({
                       id={index}
                       widget={{
                         icon: widget.icon,
+                        nameIcon: widget.nameIcon,
                         name: widget.name,
                         url: widget.url,
                         image: widget.image,

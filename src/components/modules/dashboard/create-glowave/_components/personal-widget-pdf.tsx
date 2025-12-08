@@ -14,6 +14,8 @@ import { type Icon } from "@/services/icon/types";
 import { UploadActions } from "@/services/upload-image/actions";
 import { handleError } from "@/utils";
 
+import { type WidgetItem } from "./types";
+
 const ACCEPTED_TYPES = ["application/pdf"];
 
 interface PersonalWidgetPdfProps {
@@ -23,20 +25,8 @@ interface PersonalWidgetPdfProps {
   initialId?: string | undefined;
   onBackToRoot?: () => void;
   onBackToCard?: () => void;
-  onWidgetAdded?: (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => void;
-  onUpdate?: (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => void;
+  onWidgetAdded?: (widget: WidgetItem) => void;
+  onUpdate?: (widget: WidgetItem) => void;
 
   onDelete?: (index: number) => void;
   deleteIndex?: number;
@@ -102,6 +92,7 @@ const PersonalWidgetPdf = ({
         url: resolvedUrl,
         image: pdfIcon?.image || "",
         _id: mode === "create" ? undefined : initialId,
+        nameIcon: pdfIcon?.name || "",
       };
 
       if (mode === "edit") {
