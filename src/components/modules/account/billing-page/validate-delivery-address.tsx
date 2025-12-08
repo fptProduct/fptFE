@@ -2,7 +2,10 @@ import z from "zod";
 
 import {
   additionalAddressValidate,
+  addressValidate,
+  cityValidate,
   companyNameValidate,
+  countryValidate,
   emailValidate,
   firstNameValidate,
   lastNameValidate,
@@ -15,22 +18,10 @@ export const deliveryAddressSchema = z.object({
   firstName: firstNameValidate,
   lastName: lastNameValidate,
   companyName: optionalEmpty(companyNameValidate),
-  address: z
-    .string()
-    .trim()
-    .min(1, "Champ requis")
-    .max(200, "L'adresse doit comporter moins de 200 caractères"),
+  address: addressValidate,
   additionalAddress: optionalEmpty(additionalAddressValidate),
-  country: z
-    .string()
-    .trim()
-    .min(1, "Champ requis")
-    .max(100, "Le pays doit comporter moins de 100 caractères"),
-  city: z
-    .string()
-    .trim()
-    .min(1, "Champ requis")
-    .max(100, "La ville doit comporter moins de 100 caractères"),
+  country: countryValidate,
+  city: cityValidate,
   postalCode: postalCodeValidate.min(1, "Champ requis"),
   email: emailValidate,
   phone: phoneNumberValidate.min(1, "Champ requis"),

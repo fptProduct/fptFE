@@ -47,11 +47,11 @@ const accountSchema = z.object({
   firstName: firstNameValidate,
   lastName: lastNameValidate,
   companyName: optionalEmpty(companyNameValidate),
-  address: optionalEmpty(addressValidate),
+  address: addressValidate,
   additionalAddress: optionalEmpty(additionalAddressValidate),
-  country: optionalEmpty(countryValidate),
-  city: optionalEmpty(cityValidate),
-  postalCode: optionalEmpty(postalCodeValidate),
+  country: countryValidate,
+  city: cityValidate,
+  postalCode: postalCodeValidate,
 });
 
 export type accountFormValues = z.infer<typeof accountSchema>;
@@ -218,7 +218,7 @@ const ResellerAccount = ({
               </div>
               {/* Company */}
               <div className="mt-3 space-y-1">
-                <BaseLabel title="Entreprise (Facultatif)" />
+                <BaseLabel title="Entreprise (facultatif)" />
                 <div className="relative">
                   <Controller
                     name="companyName"
