@@ -124,6 +124,16 @@ export const UserActions = {
     return res.data;
   },
 
+  GetReferralsNonMembership: async (data: GetReferralRequest) => {
+    const res = await axios.get<GetReferralResponse>(
+      UserEndPoints.GetReferralsNonMembership,
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
+
   GetReferralCommission: async (data: GetReferralCommissionRequest) => {
     const res = await axios.get<GetReferralCommissionResponse>(
       UserEndPoints.GetReferralCommission,
