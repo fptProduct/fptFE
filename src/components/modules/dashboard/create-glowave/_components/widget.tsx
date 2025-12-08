@@ -91,6 +91,7 @@ const WidgetPage = ({
   const [showPopup, setShowPopup] = useState(false);
   const [isPdfWidget, setIsPdfWidget] = useState(false);
   const [showEditPopup, setShowEditPopup] = useState(false);
+  const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
   const [editingWidget, setEditingWidget] = useState<{
     icon: string;
     name: string;
@@ -554,7 +555,12 @@ const WidgetPage = ({
               items={widgets.map((_, i) => i)}
               strategy={verticalListSortingStrategy}
             >
-              <div className="mb-16 mt-6 space-y-4 sm:mb-0">
+              <div
+                className={cn(
+                  "mb-16 mt-6 space-y-4 sm:mb-0",
+                  isDeletePopupOpen && "pointer-events-none",
+                )}
+              >
                 {[...widgets]
                   .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
                   .map((widget, index) => (
@@ -571,6 +577,8 @@ const WidgetPage = ({
                           widgetStatsMap.get(widget._id as string)?.visit ?? 0,
                         isShowTotalViews: tier === "PREMIUM",
                       }}
+                      disableDrag={isDeletePopupOpen}
+                      onToggleDeletePopup={setIsDeletePopupOpen}
                       onDelete={() =>
                         !isFieldDisabled("widgets") &&
                         handleWidgetDeleted(index)

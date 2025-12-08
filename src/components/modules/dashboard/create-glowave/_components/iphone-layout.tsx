@@ -286,7 +286,7 @@ const IphoneLayout = ({
                       height="24"
                       className="absolute left-4 top-1/2 -translate-y-1/2 cursor-not-allowed"
                     />
-                    <span className="line-clamp-1 flex-1 break-all px-7 text-sm font-medium">
+                    <span className="line-clamp-1 flex-1 break-all px-8 text-sm font-medium">
                       {widget.name}
                     </span>
                   </div>
