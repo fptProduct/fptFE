@@ -9,10 +9,12 @@ import CommonButton from "@/components/common/button";
 
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import SvgIcon from "@/services/app/svg-icons";
 import { IconActions } from "@/services/icon/actions";
 import { Icon } from "@/services/icon/types";
 
 import CreateIcon from "./create-icon";
+import { type WidgetItem } from "./types";
 import {
   PersonalWidgetFormValues,
   personalWidgetSchema,
@@ -22,13 +24,7 @@ interface PersonalWidgetProps {
   selectedSocialMedia?: { icon: string; name: string } | null;
   onBackToCard?: () => void;
   onBackToRoot?: () => void;
-  onWidgetAdded?: (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => void;
+  onWidgetAdded?: (widget: WidgetItem) => void;
 }
 
 const PersonalWidget = ({
@@ -64,6 +60,7 @@ const PersonalWidget = ({
       url: data.url,
       image: selectedIconImage,
       _id: undefined,
+      nameIcon: selectedSocialMedia?.name || "",
     };
 
     // Call onWidgetAdded with the widget data
@@ -131,12 +128,12 @@ const PersonalWidget = ({
         </div>
         <div className="my-[25px] flex gap-[15px]">
           {/* icon displayed in widget */}
-          <div className="card-social shrink-0 rounded-xl p-[18px] flex-center">
-            <img
+          <div className="card-social h-20 w-20 shrink-0 rounded-xl p-[18px] text-lavenderGray flex-center">
+            <SvgIcon
               alt={selectedSocialMedia?.name}
-              src={selectedIconImage}
-              width={44}
-              height={44}
+              url={selectedIconImage}
+              width="44"
+              height="44"
             />
           </div>
           <div className="flex items-end">

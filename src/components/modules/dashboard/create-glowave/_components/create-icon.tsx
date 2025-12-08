@@ -4,6 +4,7 @@ import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 
 import { cn } from "@/lib/utils";
+import SvgIcon from "@/services/app/svg-icons";
 import { Icon } from "@/services/icon/types";
 import { searchItems } from "@/utils/filter-search";
 interface CreateIconProps {
@@ -78,7 +79,7 @@ const CreateIcon = ({
                 "card-social flex h-20 w-20 cursor-pointer items-center justify-center rounded-xl text-lavenderGray transition-all duration-300 ease-in-out hover:border-blueViolet",
               )}
             >
-              <img alt={item.name} src={item.icon} width={32} height={32} />
+              <SvgIcon alt={item.name} url={item.icon} width="32" height="32" />
             </div>
           ))}
         </div>

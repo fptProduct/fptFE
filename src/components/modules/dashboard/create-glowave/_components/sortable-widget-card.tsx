@@ -2,26 +2,13 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 import SavedWidgetCard from "./saved-widget-card";
+import { type WidgetItem } from "./types";
 
 interface SortableWidgetCardProps {
   id: number;
-  widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-    totalViews?: number;
-    isShowTotalViews?: boolean;
-  };
+  widget: WidgetItem;
   onDelete?: () => void;
-  onEdit?: (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => void;
+  onEdit?: (widget: WidgetItem) => void;
   disabled?: boolean;
   disableDrag?: boolean;
   onToggleDeletePopup?: (open: boolean) => void;
@@ -43,7 +30,10 @@ export default function SortableWidgetCard({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({
+    id,
+    animateLayoutChanges: () => false,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),

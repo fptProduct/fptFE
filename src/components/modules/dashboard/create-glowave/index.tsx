@@ -41,6 +41,7 @@ import OptionsPopup from "./_components/options-popup";
 import PreviewLayout from "./_components/preview-layout";
 import Profil from "./_components/profil";
 import QrPopup from "./_components/qr-popup";
+import { type WidgetItem } from "./_components/types";
 import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
@@ -167,17 +168,7 @@ const CreateGlowave = () => {
   });
 
   const navigate = useNavigate();
-  const [widgets, setSavedWidgets] = useState<
-    {
-      icon: string;
-      name: string;
-      url: string;
-      image: string;
-      _id: string | undefined;
-      position?: number;
-      totalViews?: number;
-    }[]
-  >([]);
+  const [widgets, setSavedWidgets] = useState<WidgetItem[]>([]);
 
   const profileMode =
     (searchParams.get("mode") as "glowave" | "model") || "glowave";
@@ -240,6 +231,7 @@ const CreateGlowave = () => {
                 _id: w._id || "",
                 position: w.position,
                 totalViews: w.totalViews,
+                nameIcon: w.icon.name || "",
               })),
             );
           }
@@ -386,6 +378,7 @@ const CreateGlowave = () => {
                 image: w.icon.image || "",
                 _id: w._id || "",
                 position: w.position,
+                nameIcon: w.icon.name || "",
               })),
             );
           }
@@ -489,6 +482,7 @@ const CreateGlowave = () => {
                 image: w.icon.image || "",
                 _id: w._id || "",
                 position: w.position,
+                nameIcon: w.icon.name || "",
               })),
             );
           }
