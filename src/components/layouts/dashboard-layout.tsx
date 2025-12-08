@@ -55,6 +55,8 @@ const DashboardLayout = () => {
     referralParent: "",
   });
 
+  const [acceptNotification, setAcceptNotification] = useState(false);
+
   const shouldShowSubscriptionPopup =
     !user.isMembership &&
     !user.isInMembershipTeam &&
@@ -139,7 +141,11 @@ const DashboardLayout = () => {
               {/* Popup recommended */}
               {showRecommendedPopup && !user?.isUpdatedProfile && (
                 <div className="relative z-10 max-h-[99vh] w-full overflow-y-auto rounded-2xl p-6 duration-300 animate-in fade-in zoom-in scrollbar-hide">
-                  <PopupRecommended onRecommended={handleRecommendedComplete} />
+                  <PopupRecommended
+                    onRecommended={handleRecommendedComplete}
+                    acceptNotification={acceptNotification}
+                    setAcceptNotification={setAcceptNotification}
+                  />
                 </div>
               )}
 
@@ -158,6 +164,7 @@ const DashboardLayout = () => {
                   onClose={() => setShowProfilePopup(false)}
                   onComplete={handleProfileComplete}
                   basicProfile={basicProfile}
+                  acceptNotification={acceptNotification}
                 />
               )}
 

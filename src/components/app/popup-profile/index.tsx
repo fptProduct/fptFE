@@ -29,6 +29,7 @@ interface PopupProfileProps {
   onClose: () => void;
   onComplete: () => void;
   basicProfile: BasicProfileFormValues;
+  acceptNotification: boolean;
 }
 
 export const profileSchema = z.object({
@@ -46,6 +47,7 @@ const PopupProfile = ({
   onClose,
   onComplete,
   basicProfile,
+  acceptNotification,
 }: PopupProfileProps) => {
   const handleError = useHandleFormError();
   const { fetchMembership } = useMembershipStore();
@@ -74,6 +76,7 @@ const PopupProfile = ({
       country: data.country,
       city: data.city,
       postalCode: data.postalCode,
+      acceptNotification: acceptNotification,
     };
 
     try {
