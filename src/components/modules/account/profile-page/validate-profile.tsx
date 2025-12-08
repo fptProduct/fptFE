@@ -17,11 +17,11 @@ export const profileSchema = z.object({
   firstName: firstNameValidate,
   lastName: lastNameValidate,
   companyName: optionalEmpty(companyNameValidate),
-  address: optionalEmpty(addressValidate),
+  address: addressValidate,
   additionalAddress: optionalEmpty(additionalAddressValidate),
-  country: optionalEmpty(countryValidate),
-  city: optionalEmpty(cityValidate),
-  postalCode: optionalEmpty(postalCodeValidate),
+  country: countryValidate,
+  city: cityValidate,
+  postalCode: postalCodeValidate,
 });
 
 export const passwordSchema = z

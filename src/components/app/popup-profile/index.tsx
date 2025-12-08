@@ -32,11 +32,11 @@ interface PopupProfileProps {
 }
 
 export const profileSchema = z.object({
-  address: optionalEmpty(addressValidate),
+  address: addressValidate,
   additionalAddress: optionalEmpty(additionalAddressValidate),
-  country: optionalEmpty(countryValidate),
-  city: optionalEmpty(cityValidate),
-  postalCode: optionalEmpty(postalCodeValidate),
+  country: countryValidate,
+  city: cityValidate,
+  postalCode: postalCodeValidate,
 });
 
 export type Profile = z.infer<typeof profileSchema>;

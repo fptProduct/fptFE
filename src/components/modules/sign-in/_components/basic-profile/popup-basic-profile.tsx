@@ -116,7 +116,7 @@ const PopupBasicProfile = ({
 
         {/* Company */}
         <div className="mt-3 space-y-2">
-          <BaseLabel title="Entreprise" />
+          <BaseLabel title="Entreprise (facultatif)" />
           <div className="relative">
             <Controller
               name="companyName"

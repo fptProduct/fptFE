@@ -155,7 +155,7 @@ const UpdateProfile = ({
           </div>
 
           <div className="mt-3 space-y-1">
-            <BaseLabel title="Entreprise" />
+            <BaseLabel title="Entreprise (facultatif)" />
             <Controller
               name="companyName"
               control={control}
