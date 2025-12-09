@@ -1,16 +1,18 @@
-import { useState } from "react";
-
 import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface PopupRecommendedProps {
   onRecommended: () => void;
+  acceptNotification: boolean;
+  setAcceptNotification: (acceptNotification: boolean) => void;
 }
 
-const PopupRecommended = ({ onRecommended }: PopupRecommendedProps) => {
-  const [isChecked, setIsChecked] = useState<boolean | "indeterminate">(false);
-
+const PopupRecommended = ({
+  onRecommended,
+  acceptNotification,
+  setAcceptNotification,
+}: PopupRecommendedProps) => {
   return (
     <div className="mx-auto max-w-[460px] px-[11px] py-[30px]">
       <TitleCommon
@@ -20,8 +22,8 @@ const PopupRecommended = ({ onRecommended }: PopupRecommendedProps) => {
       <div className="input-border mx-auto mt-[30px] flex w-full gap-3 rounded-[18px] border bg-glassWhite p-3 sm:w-[400px]">
         <Checkbox
           className="mt-1 border-lavenderGray"
-          checked={isChecked}
-          onCheckedChange={setIsChecked}
+          checked={acceptNotification}
+          onCheckedChange={setAcceptNotification}
         />
         <div className="space-y-6">
           <p className="text-sm font-bold text-lavenderGray">

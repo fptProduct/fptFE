@@ -70,6 +70,7 @@ export type IUserUpdate = {
   city?: string | null;
   postalCode?: string | null;
   referralParent?: string | null;
+  acceptNotification?: boolean;
 };
 
 export type BuyMemberShipRequest = {
