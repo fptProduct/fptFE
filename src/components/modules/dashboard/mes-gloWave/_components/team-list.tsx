@@ -59,7 +59,7 @@ export const TeamList = ({
       </div>
 
       {/* Templates Pagination */}
-      {totalPages > 0 && (
+      {totalPages > 1 && (
         <div className="flex items-center justify-center px-4 py-2">
           <Pagination
             currentPage={currentPage}

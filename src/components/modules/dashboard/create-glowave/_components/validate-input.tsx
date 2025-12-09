@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { PHONE_NUMBER_REGEX } from "@/services/app/regex";
 import {
-  addressValidate,
   emailValidate,
   firstNameValidate,
   lastNameValidate,
@@ -64,7 +63,10 @@ export const createExchangeSchema = z.object({
     .or(z.literal("")),
 
   email: emailValidate,
-  address: addressValidate,
+  address: z
+    .string()
+    .trim()
+    .max(200, "L'adresse doit comporter moins de 200 caractères"),
   meetingPlace: z.string().max(200, "Lieu de rencontre maximum 200 caractères"),
 });
 
