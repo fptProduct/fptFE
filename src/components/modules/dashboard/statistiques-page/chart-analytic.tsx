@@ -207,7 +207,7 @@ const ChartAnalytic = () => {
           fonctionnalité.`}
         </div>
       )}
-      <div className="rounded-xl border border-border bg-[#1d2530] p-6">
+      <div className="rounded-xl bg-transparent p-6">
         {/* Header */}
         <div className="mb-8">
           <div className="mb-2 flex items-center gap-3">
@@ -248,13 +248,13 @@ const ChartAnalytic = () => {
         <div className="h-[270px] overflow-x-auto scrollbar-hide">
           <table
             className={cn(
-              "sticky top-0 w-[825px] bg-[#1d2530] text-left text-sm md:min-w-full",
+              "sticky top-0 w-[825px] text-left text-sm md:min-w-full",
               (tier === "PREMIUM" || user.adminRole) && "z-10",
             )}
           >
             <ColGroup list={[222, 382, 382, 222]} />
             <thead>
-              <tr className="border-b border-border [border-bottom:1px_dashed_#2f3846]">
+              <tr className="filter-blur border-b border-border [border-bottom:1px_dashed_#2f3846]">
                 {tableHeaders.map((header, index) => (
                   <th
                     key={index}
@@ -266,7 +266,7 @@ const ChartAnalytic = () => {
                     {header}
                   </th>
                 ))}
-                <th className="flex items-center justify-end bg-[#1d2530] pb-3 text-base font-semibold uppercase">
+                <th className="flex items-center justify-end pb-3 text-base font-semibold uppercase">
                   Chart
                 </th>
               </tr>
