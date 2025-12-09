@@ -80,8 +80,13 @@ const UserDropdown = ({ isOpen, isCollapsed, onClose }: UserDropdownProps) => {
       <div
         className={cn(
           "fixed left-[10px] top-[50px] z-50",
-          isAdminMode ? "top-[93px]" : "top-[50px]",
-          isCollapsed ? "top-[58px]" : "top-[50px]",
+          isAdminMode
+            ? isCollapsed
+              ? "top-[98px]"
+              : "top-[91px]"
+            : isCollapsed
+              ? "top-[55px]"
+              : "top-[48px]",
           "min-w-[var(--sidebar-full-width)] overflow-hidden rounded-xl border border-white/10",
         )}
       >
