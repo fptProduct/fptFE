@@ -60,7 +60,7 @@ const getPlan = (
   const subscriptionType =
     tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
   const subscriptionPeriod = isTrial
-    ? "15 jours"
+    ? "7 jours"
     : paymentType === "YEARLY"
       ? "an"
       : "mois";
