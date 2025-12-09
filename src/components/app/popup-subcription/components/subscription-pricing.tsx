@@ -43,7 +43,7 @@ const SubscriptionPricing = ({
   onSelectPlan,
 }: SubscriptionPricingCopyProps) => {
   const { user } = useUserStores();
-  const { isTrial, stripePriceId, tier, fetchMembership } =
+  const { stripePriceId, tier, pricing, fetchMembership } =
     useMembershipStore();
   const [isCancelling, setIsCancelling] = useState(false);
   const handleError = useHandleError();
@@ -122,7 +122,7 @@ const SubscriptionPricing = ({
         return "Commencer";
 
       case "Basic":
-        if (user?.allowTrial) return "Essai gratuit";
+        if (user?.allowTrial) return "Commencer";
 
         if (
           planType.plan === "Basic" &&
@@ -203,6 +203,9 @@ const SubscriptionPricing = ({
           />
           <p className="mt-[10px] text-center text-sm font-medium text-lavenderGray">
             Commencez l’aventure GloWave
+          </p>
+          <p className="text-center text-sm font-medium text-lavenderGray">
+            Profitez d’une période d’essai gratuite de 7 jours.
           </p>
         </div>
       )}
@@ -338,7 +341,7 @@ const SubscriptionPricing = ({
           </div>
 
           <a
-            className="background-iphone card-border-8 hover:bg-darkGrey mt-3 w-[250px] cursor-pointer rounded-xl py-2 flex-center sm:mt-0"
+            className="background-iphone card-border-8 mt-3 w-[250px] cursor-pointer rounded-xl py-2 flex-center hover:bg-darkGrey sm:mt-0"
             href={`mailto:${import.meta.env.VITE_EMAIL_CONTACT}`}
           >
             Contactez-nous
@@ -347,7 +350,7 @@ const SubscriptionPricing = ({
       )}
 
       {/*Button delete package */}
-      {user?.isMembership && !isTrial && (
+      {user?.isMembership && pricing && (
         <div className="pb-16 flex-center lg:pb-0">
           <button
             className={`my-6 rounded-xl bg-maroonRed px-[20px] py-2 text-sm font-medium text-blackViolet transition-colors duration-300 ease-in-out hover:bg-crimsonRed ${
@@ -360,13 +363,14 @@ const SubscriptionPricing = ({
           </button>
         </div>
       )}
-      {(!user?.isMembership || isTrial) && (
+
+      {(!user?.isMembership || !pricing) && (
         // Button contact us
         <>
           <div className="flex justify-center">
             <button
               onClick={scrollToSection}
-              className="background-iphone card-border-8 hover:bg-darkGrey group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90"
+              className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90 hover:bg-darkGrey"
             >
               <span>Comparer les plans</span>
 
@@ -379,7 +383,10 @@ const SubscriptionPricing = ({
           </div>
 
           <div id="benefitPackages" className="">
-            <TableBenefitPackages />
+            <TableBenefitPackages
+              activeTab={activeTab}
+              getButtonText={getButtonText}
+            />
           </div>
         </>
       )}
