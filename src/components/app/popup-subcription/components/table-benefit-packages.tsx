@@ -1,12 +1,22 @@
 import CommonButton from "@/components/common/button";
 
-import { useUserStores } from "@/services/user/stores";
-
 import { basicData, freeData, premiumData } from "./package-data";
 
-const TableBenefitPackages = () => {
+type PlanType = "Free" | "Basic" | "Premium";
+type TabType = "Monthly" | "Annually";
+
+type GetButtonText = (plan: PlanType, type: "monthly" | "yearly") => string;
+
+interface TableBenefitPackagesProps {
+  activeTab: TabType;
+  getButtonText: GetButtonText;
+}
+
+const TableBenefitPackages = ({
+  activeTab,
+  getButtonText,
+}: TableBenefitPackagesProps) => {
   type IconType = "check" | "whiteCheck" | "cancel";
-  const { user } = useUserStores();
 
   const iconMap: Record<IconType, string> = {
     check: "/assets/check-icon.svg",
@@ -20,6 +30,9 @@ const TableBenefitPackages = () => {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  const billingPeriod = activeTab === "Monthly" ? "monthly" : "yearly";
+
   return (
     <>
       {/* <div className="bg-custom sticky top-0 z-10 mb-1 h-[58px]"></div> */}
@@ -63,9 +76,9 @@ const TableBenefitPackages = () => {
             <div className="flex-center">
               <button
                 onClick={scrollToPackages}
-                className="background-iphone card-border-8 hover:bg-darkGrey m-6 w-full rounded-xl p-2"
+                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2 hover:bg-darkGrey"
               >
-                Commencer
+                {getButtonText("Free", billingPeriod)}
               </button>
             </div>
           </div>
@@ -109,9 +122,9 @@ const TableBenefitPackages = () => {
             <div className="flex-center">
               <button
                 onClick={scrollToPackages}
-                className="background-iphone card-border-8 hover:bg-darkGrey m-6 w-full rounded-xl p-2"
+                className="background-iphone card-border-8 m-6 w-full rounded-xl p-2 hover:bg-darkGrey"
               >
-                {user?.allowTrial ? "Essai gratuit" : "Commencer"}
+                {getButtonText("Basic", billingPeriod)}
               </button>
             </div>
           </div>
@@ -153,7 +166,7 @@ const TableBenefitPackages = () => {
                   className="m-6 w-full py-1"
                   variant="primary"
                 >
-                  {user?.allowTrial ? "Essai gratuit" : "Commencer"}
+                  {getButtonText("Premium", billingPeriod)}
                 </CommonButton>
               </div>
             </div>

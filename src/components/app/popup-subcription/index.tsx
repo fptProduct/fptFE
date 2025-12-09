@@ -110,7 +110,7 @@ const PopupSubscription = ({
               return;
             }
 
-            if (user?.allowTrial) {
+            if (user?.allowTrial && plan === "Premium") {
               onTrialPlan();
               return;
             }
