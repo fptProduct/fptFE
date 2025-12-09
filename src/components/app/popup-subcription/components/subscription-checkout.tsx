@@ -72,10 +72,13 @@ const SubscriptionCheckout = ({
   const elements = useElements();
   const handleError = useHandleError();
   const { user } = useUserStores();
-  const isTrial = useMembershipStore((state) => state.isTrial);
-  const fetchMembership = useMembershipStore((state) => state.fetchMembership);
-  const totalGlowave = useMembershipStore((state) => state.totalGlowave);
+  // const isTrial = useMembershipStore((state) => state.isTrial);
+  // const fetchMembership = useMembershipStore((state) => state.fetchMembership);
+  // const totalGlowave = useMembershipStore((state) => state.totalGlowave);
   const isMembership = Boolean(user?.isMembership);
+
+  const { isTrial, totalGlowave, fetchMembership, pricing } =
+    useMembershipStore();
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
   const [quantity, setQuantity] = useState(1);
@@ -413,7 +416,7 @@ const SubscriptionCheckout = ({
         </div>
       </div>
 
-      {(!isMembership || isTrial) && (
+      {(!isMembership || !pricing) && (
         <div className="glow-purple mx-auto max-w-[390px] rounded-[18px] border border-darkLavenderGrey bg-darkEggplant p-8 shadow-2xl sm:max-w-[460px]">
           <PaymentMethod
             method={method}
@@ -579,7 +582,7 @@ const SubscriptionCheckout = ({
         </div>
       )}
 
-      {isMembership && !isTrial && (
+      {isMembership && pricing && (
         <div className="mx-auto mb-[30px] max-w-[390px] sm:max-w-[460px]">
           <CommonButton
             variant="primary"
