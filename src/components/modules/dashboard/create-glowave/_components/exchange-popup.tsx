@@ -56,6 +56,8 @@ const ExchangePopup = ({
   const handleError = useHandleError();
   const { id } = useParams<{ id: string }>();
 
+  const phoneInputRegex = /^[0-9+]*$/;
+
   const { control, handleSubmit, reset } = useForm<ExchangeFormValues>({
     resolver: zodResolver(createExchangeSchema),
     defaultValues: {
@@ -181,6 +183,10 @@ const ExchangePopup = ({
                   placeholder="Votre téléphone"
                   classNameInput="placeholder:text-white/40"
                   error={error?.message}
+                  onChange={(e) => {
+                    if (!phoneInputRegex.test(e.target.value)) return;
+                    field.onChange(e);
+                  }}
                 />
               )}
             />

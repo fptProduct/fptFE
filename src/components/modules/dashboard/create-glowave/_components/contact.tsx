@@ -64,6 +64,8 @@ const ContactPage = ({
     onToggleEnabled();
   };
 
+  const phoneInputRegex = /^[0-9+]*$/;
+
   const { control, handleSubmit, setValue } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
@@ -211,7 +213,10 @@ const ContactPage = ({
                 error={error?.message}
                 disabled={isFieldDisabled("contact")}
                 isShowClear={!isFieldDisabled("contact")}
-                onChange={(e) => onFieldChange(field, e)}
+                onChange={(e) => {
+                  if (!phoneInputRegex.test(e.target.value)) return;
+                  onFieldChange(field, e);
+                }}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)
                 }
