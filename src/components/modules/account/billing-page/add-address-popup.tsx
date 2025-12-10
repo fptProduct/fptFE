@@ -61,6 +61,8 @@ const AddAddressPopup = ({
   const handleFormError = useHandleFormError();
   const handleError = useHandleError();
 
+  const phoneInputRegex = /^[0-9+]*$/;
+
   useEffect(() => {
     const fetchAddressDetail = async () => {
       try {
@@ -327,6 +329,10 @@ const AddAddressPopup = ({
                     placeholder="Entrez votre numéro de téléphone"
                     error={error?.message}
                     className="h-[35px]"
+                    onChange={(e) => {
+                      if (!phoneInputRegex.test(e.target.value)) return;
+                      field.onChange(e);
+                    }}
                   />
                 </>
               )}

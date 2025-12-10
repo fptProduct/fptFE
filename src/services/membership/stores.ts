@@ -142,23 +142,15 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   },
 
   getRemainingDays: () => {
-    const { expiredAt, createdAt } = get();
+    const { expiredAt } = get();
 
-    if (!expiredAt || !createdAt) return 0;
+    if (!expiredAt) return 0;
 
     const expired = new Date(expiredAt).getTime();
-    const created = new Date(createdAt).getTime();
     const now = Date.now();
     const msPerDay = 1000 * 60 * 60 * 24;
 
-    // Total duration from the start date to the expiration date
-    const totalDurationMs = expired - created;
-
-    // Time passed since the start date
-    const elapsedTimeMs = Math.max(0, now - created);
-
-    // Time remaining until expiration
-    const remainingMs = Math.max(0, totalDurationMs - elapsedTimeMs);
+    const remainingMs = Math.max(0, expired - now);
 
     return Math.max(0, Math.ceil(remainingMs / msPerDay));
   },

@@ -67,6 +67,7 @@ const WidgetPage = ({
     image: string;
   } | null>(null);
   const [icons, setIcons] = useState<Icon[]>([]);
+  const [customIcons, setCustomIcons] = useState<Icon[]>([]);
   // Use widgets and setWidgets from props, not local state
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showPopup, setShowPopup] = useState(false);
@@ -91,6 +92,19 @@ const WidgetPage = ({
       }
     };
     fetchIcons();
+  }, []);
+
+  // Fetch custom icons from API (only once)
+  useEffect(() => {
+    const fetchCustomIcons = async () => {
+      try {
+        const res = await IconActions.GetListIcon(false);
+        setCustomIcons(res.payload);
+      } catch (err) {
+        handleError(err);
+      }
+    };
+    fetchCustomIcons();
   }, []);
 
   //user click social media item
@@ -240,6 +254,7 @@ const WidgetPage = ({
     ) : (
       <PersonalWidget
         selectedSocialMedia={selectedSocialMedia}
+        customIcons={customIcons}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
@@ -253,6 +268,7 @@ const WidgetPage = ({
         selectedSocialMedia={selectedSocialMedia}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
+        onBackToCard={handleBackToCard}
       />
     );
   }
@@ -261,6 +277,7 @@ const WidgetPage = ({
     return (
       <PersonalWidget
         selectedSocialMedia={null}
+        customIcons={customIcons}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
@@ -576,6 +593,7 @@ const WidgetPage = ({
           <div className="relative z-10 w-[600px] max-w-[600px]">
             <UpdatePersonalWidget
               widget={editingWidget}
+              customIcons={customIcons}
               onClose={() => {
                 setShowEditPopup(false);
                 setEditingWidget(null);

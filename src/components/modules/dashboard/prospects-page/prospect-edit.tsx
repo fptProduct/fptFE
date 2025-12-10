@@ -39,6 +39,8 @@ const ProspectEdit = ({
 }: ProspectEditProps) => {
   const handleError = useHandleFormError();
 
+  const phoneInputRegex = /^[0-9+]*$/;
+
   const {
     handleSubmit,
     control,
@@ -137,6 +139,10 @@ const ProspectEdit = ({
                   {...field}
                   placeholder="Votre téléphone"
                   error={error?.message}
+                  onChange={(e) => {
+                    if (!phoneInputRegex.test(e.target.value)) return;
+                    field.onChange(e);
+                  }}
                 />
               )}
             />
