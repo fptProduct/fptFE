@@ -352,8 +352,14 @@ const MesGloWare = () => {
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <CommonButton variant="secondary" className="hidden md:block">
-                  <img src={Logo} alt="Logo" className="size-4" />
-                  <p>restanst: {remaining || 0}</p>
+                  <img
+                    src={Logo}
+                    alt="Logo"
+                    className="size-4 brightness-0 invert filter"
+                  />
+                  <p>
+                    Publiée(s) : {usedGlowave}/{totalGlowave}
+                  </p>
                 </CommonButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="rounded-xl border-none bg-glassWhite p-0 backdrop-blur-[60px] backdrop-filter">
