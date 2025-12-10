@@ -805,7 +805,7 @@ const CreateGlowave = () => {
         );
         toast.success("Glowave mis à jour avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+        // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -820,7 +820,7 @@ const CreateGlowave = () => {
           submitDataUpdateTemplate,
         );
         toast.success("Glowave template mis à jour avec succès");
-        navigate(`${RouteNames.MesGloWave}?tab=model`);
+        // navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -905,6 +905,28 @@ const CreateGlowave = () => {
     image: string;
     url: string;
   }) => {
+    // Validation for tier limits
+    if (tier === "FREE" && selectedSocialNetworks.length >= 2) {
+      toast.error(
+        "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
+    if (tier === "BASIC" && selectedSocialNetworks.length >= 5) {
+      toast.error(
+        "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
+    if (tier === "PREMIUM" && selectedSocialNetworks.length >= 10) {
+      toast.error(
+        "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
     setSelectedSocialNetworks([
       ...selectedSocialNetworks,
       {

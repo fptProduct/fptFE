@@ -498,11 +498,11 @@ const InfoPage = () => {
             {socialNetworks && socialNetworks.length > 0 && (
               <div
                 className={cn(
-                  "mt-3 flex items-center justify-center gap-[10px] text-sm",
+                  "mt-3 flex flex-wrap items-center justify-center gap-[10px] text-sm",
                   textLight,
                 )}
               >
-                {socialNetworks.slice(0, 5).map((item) => (
+                {socialNetworks.map((item) => (
                   <a href={item.value} target="_blank" key={item.icon.name}>
                     <SvgIcon
                       key={item.icon.name}
@@ -512,11 +512,6 @@ const InfoPage = () => {
                     />
                   </a>
                 ))}
-                {socialNetworks.length > 5 && (
-                  <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
-                    ...
-                  </span>
-                )}
               </div>
             )}
           </div>

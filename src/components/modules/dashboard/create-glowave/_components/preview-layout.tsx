@@ -155,11 +155,11 @@ const PreviewLayout = ({
             {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
               <div
                 className={cn(
-                  "mt-4 flex items-center gap-2 text-sm",
+                  "mt-4 flex flex-wrap items-center justify-center gap-2 text-sm",
                   textLight,
                 )}
               >
-                {selectedSocialNetworks.slice(0, 5).map((item) => (
+                {selectedSocialNetworks.map((item) => (
                   <SvgIcon
                     key={item.name}
                     url={item.image}
@@ -167,11 +167,6 @@ const PreviewLayout = ({
                     className="size-5 cursor-not-allowed"
                   />
                 ))}
-                {selectedSocialNetworks.length > 5 && (
-                  <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
-                    ...
-                  </span>
-                )}
               </div>
             )}
           </div>
