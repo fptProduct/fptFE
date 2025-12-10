@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
-import ButtonPrimary from "@/components/common/button-primary";
+import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 
 import { RouteNames } from "@/services/app/route-names";
@@ -72,12 +72,14 @@ const CreateNameMode = ({ onClose }: CreateNameModeProps) => {
             )}
           />
         </div>
-        <ButtonPrimary
-          title="Continuer"
-          className="mt-8 w-max rounded-xl px-5 py-2 md:mt-[60px]"
+
+        <CommonButton
+          className="mt-8 h-[38px] w-max md:mt-[60px]"
           type="submit"
           isLoading={isLoading}
-        />
+        >
+          <span className="text-base">Continuer</span>
+        </CommonButton>
       </form>
     </div>
   );

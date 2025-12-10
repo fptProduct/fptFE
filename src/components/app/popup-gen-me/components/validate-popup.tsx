@@ -3,7 +3,7 @@ import { z } from "zod";
 import { profileGlowaveSchema } from "@/services/app/validate";
 
 export const createNameModeSchema = z.object({
-  name: z.string().min(1, "Champs requis."),
+  name: z.string().min(1, "Champ requis"),
 });
 
 export type CreateProfileFormValues = z.infer<typeof profileGlowaveSchema>;

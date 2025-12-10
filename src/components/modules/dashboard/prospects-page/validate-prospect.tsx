@@ -30,7 +30,7 @@ export const noteInfoSchema = z.object({
 });
 
 export const editPaginationSchema = z.object({
-  number: z.string().min(1, "Champs requis."),
+  number: z.string().min(1, "Champ requis"),
 });
 
 export type ProspectInfoSchemaFormValues = z.infer<typeof createExchangeSchema>;

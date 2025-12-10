@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
-import ButtonPrimary from "@/components/common/button-primary";
+import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 
 import { RouteNames } from "@/services/app/route-names";
@@ -92,7 +92,7 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
                     className="mt-1"
                     error={error?.message}
                   />
-                  <span className="absolute top-[70px] self-end text-[10px] font-medium opacity-40 md:top-[68px]">
+                  <span className="absolute top-[61px] self-end text-[10px] font-medium opacity-40">
                     {field.value.length}/25
                   </span>
                 </>
@@ -121,12 +121,14 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
             />
           </div>
         </div>
-        <ButtonPrimary
-          title="Découvrez votre GloWave !"
+
+        <CommonButton
           className="mb-10 mt-8 h-[38px] w-[237px] md:mb-0 md:mt-[60px]"
           type="submit"
           isLoading={isLoading}
-        />
+        >
+          <span className="text-base">Découvrez votre GloWave !</span>
+        </CommonButton>
       </form>
     </div>
   );
