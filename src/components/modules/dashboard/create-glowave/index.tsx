@@ -805,7 +805,7 @@ const CreateGlowave = () => {
         );
         toast.success("Glowave mis à jour avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+        // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -820,7 +820,7 @@ const CreateGlowave = () => {
           submitDataUpdateTemplate,
         );
         toast.success("Glowave template mis à jour avec succès");
-        navigate(`${RouteNames.MesGloWave}?tab=model`);
+        // navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
         handleError(error);
       } finally {
