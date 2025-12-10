@@ -50,6 +50,7 @@ const Commission = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<ItemTransaction[]>([]);
   const [totalItems, setTotalItems] = useState(0);
+  const [totalAmount, setTotalAmount] = useState<number>(0);
   const currentPage = getCurrentPage();
   const [selectedDateRange, setSelectedDateRange] = useState<{
     from: string | undefined;
@@ -125,11 +126,8 @@ const Commission = () => {
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
-        accountHolder:
-          item.transactionParent.user.firstName +
-          " " +
-          item.transactionParent.user.lastName,
-        accountId: item.transactionParent.user.userId,
+        accountHolder: item.user.firstName + " " + item.user.lastName,
+        accountId: item.user.userId,
         transactionId: item.transactionParent.orderId,
         product: getTransactionParentProduct(
           item.transactionParent,
@@ -150,6 +148,7 @@ const Commission = () => {
       }));
       setData(data);
       setTotalItems(res.payload.total);
+      setTotalAmount(res.payload.totalAmount);
     } catch (error) {
       handleError(error);
     } finally {
@@ -283,6 +282,7 @@ const Commission = () => {
           isLoading={isLoading}
           orderBy={orderBy}
           setOrderBy={setOrderBy}
+          totalAmount={totalAmount}
         />
       </div>
     </div>
