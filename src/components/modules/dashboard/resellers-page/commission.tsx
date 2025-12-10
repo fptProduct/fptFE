@@ -125,11 +125,8 @@ const Commission = () => {
       });
       const data = res.payload.data.map((item) => ({
         id: item._id,
-        accountHolder:
-          item.transactionParent.user.firstName +
-          " " +
-          item.transactionParent.user.lastName,
-        accountId: item.transactionParent.user.userId,
+        accountHolder: item.user.firstName + " " + item.user.lastName,
+        accountId: item.user.userId,
         transactionId: item.transactionParent.orderId,
         product: getTransactionParentProduct(
           item.transactionParent,
