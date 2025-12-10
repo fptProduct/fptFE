@@ -253,6 +253,13 @@ const Profil = ({
       return false;
     }
 
+    if (tier === "PREMIUM" && selectedSocialNetworks.length === 10) {
+      toast.error(
+        "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return false;
+    }
+
     return !isFieldDisabled("social") && setIsPopupOpen(true);
   };
 

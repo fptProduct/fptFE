@@ -905,6 +905,28 @@ const CreateGlowave = () => {
     image: string;
     url: string;
   }) => {
+    // Validation for tier limits
+    if (tier === "FREE" && selectedSocialNetworks.length >= 2) {
+      toast.error(
+        "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
+    if (tier === "BASIC" && selectedSocialNetworks.length >= 5) {
+      toast.error(
+        "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
+    if (tier === "PREMIUM" && selectedSocialNetworks.length >= 10) {
+      toast.error(
+        "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
     setSelectedSocialNetworks([
       ...selectedSocialNetworks,
       {

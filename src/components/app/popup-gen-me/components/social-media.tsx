@@ -37,6 +37,7 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
   const getMaxSelection = () => {
     if (tier === "FREE") return 2;
     if (tier === "BASIC") return 5;
+    if (tier === "PREMIUM") return 10;
     return Infinity;
   };
 
@@ -140,6 +141,12 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
       {tier === "BASIC" && (
         <p className="mt-[30px] text-sm font-medium text-lavenderGray">
           Abonnement Basic · Sélectionner cinq liens dans la bio
+        </p>
+      )}
+
+      {tier === "PREMIUM" && (
+        <p className="mt-[30px] text-sm font-medium text-lavenderGray">
+          Abonnement Premium · Sélectionner jusqu'à dix liens dans la bio
         </p>
       )}
 
