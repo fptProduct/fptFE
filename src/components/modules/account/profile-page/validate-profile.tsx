@@ -26,10 +26,10 @@ export const profileSchema = z.object({
 
 export const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Champs requis."),
-    newPassword: z.string().min(1, "Champs requis."),
+    currentPassword: z.string().min(1, "Champ requis"),
+    newPassword: z.string().min(1, "Champ requis"),
 
-    confirmPassword: z.string().min(1, "Champs requis."),
+    confirmPassword: z.string().min(1, "Champ requis"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Les mots de passe ne correspondent pas.",
@@ -37,12 +37,12 @@ export const passwordSchema = z
   });
 
 export const confirmPasswordSchema = z.object({
-  password: z.string().min(1, "Champs requis."),
+  password: z.string().min(1, "Champ requis"),
 });
 
 export const confirmEmailSchema = z.object({
   email: emailValidate,
-  code: z.string().min(1, "Champs requis"),
+  code: z.string().min(1, "Champ requis"),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;

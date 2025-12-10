@@ -24,7 +24,7 @@ import { UserActions } from "@/services/user/actions";
 
 const emailSchema = z.object({
   email: emailValidate,
-  code: z.string().min(1, "Champs requis"),
+  code: z.string().min(1, "Champ requis"),
 });
 
 type FormValues = z.infer<typeof emailSchema>;
