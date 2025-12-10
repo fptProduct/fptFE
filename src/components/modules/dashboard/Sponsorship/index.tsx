@@ -175,7 +175,7 @@ const Sponsorship = () => {
           </div>
 
           {/* pagination */}
-          {referralList.totalPages > 0 && (
+          {referralList.totalPages > 1 && (
             <div className="mt-3 flex justify-center">
               <Pagination
                 currentPage={referralList.page}
@@ -216,7 +216,7 @@ const Sponsorship = () => {
           </div>
 
           {/* pagination */}
-          {referralCommissionList.totalPages > 0 && (
+          {referralCommissionList.totalPages > 1 && (
             <div className="mt-3 flex justify-center">
               <Pagination
                 currentPage={referralCommissionList.page}

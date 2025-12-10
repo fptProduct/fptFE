@@ -212,8 +212,8 @@ const Members = () => {
           ) : isLoading ? (
             <Loading className="py-6" />
           ) : members.length === 0 ? (
-            <p className="py-6 text-center text-gray-500">
-              Aucun membre trouvé
+            <p className="py-6 text-center text-sm font-medium text-lavenderGray">
+              Aucun membre trouvé.
             </p>
           ) : (
             <>
@@ -222,17 +222,18 @@ const Members = () => {
                   key={member.code}
                   {...member}
                   options={options}
-                  onDeleteSuccess={() =>
-                    fetchMembers(
-                      paginationState.searchQuery,
-                      paginationState.currentPage,
-                    )
-                  }
+                  onDeleteSuccess={() => {
+                    fetchMembers(paginationState.searchQuery, 1);
+                    setPaginationState((prev) => ({
+                      ...prev,
+                      currentPage: 1,
+                    }));
+                  }}
                 />
               ))}
 
               {/* Pagination */}
-              {paginationState.totalPages > 0 && (
+              {paginationState.totalPages > 1 && (
                 <div className="mt-6 flex flex-col items-center gap-4">
                   <Pagination
                     currentPage={paginationState.currentPage}

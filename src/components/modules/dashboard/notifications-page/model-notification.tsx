@@ -92,7 +92,7 @@ const ModelNotification = ({ activeTab, search }: ModelNotificationProps) => {
               tab={activeTab}
             />
           ))}
-          {notificationTemplate.totalPages > 0 && (
+          {notificationTemplate.totalPages > 1 && (
             <div className="mt-3 flex justify-center">
               <Pagination
                 currentPage={notificationTemplate.page}

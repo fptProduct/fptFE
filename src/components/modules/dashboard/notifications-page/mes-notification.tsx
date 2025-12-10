@@ -157,7 +157,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
                 tab={activeTab}
               />
             ))}
-            {NotificationsScheduled.totalPages > 0 && (
+            {NotificationsScheduled.totalPages > 1 && (
               <div className="mt-3 flex justify-center">
                 <Pagination
                   currentPage={NotificationsScheduled.page}
@@ -185,7 +185,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
                 tab={activeTab}
               />
             ))}
-            {NotificationsDraft.totalPages > 0 && (
+            {NotificationsDraft.totalPages > 1 && (
               <div className="mt-3 flex justify-center">
                 <Pagination
                   currentPage={NotificationsDraft.page}
@@ -212,7 +212,7 @@ const MesNotification = ({ activeTab, search }: MesNotificationProps) => {
                 type={NOTIFICATION_STATUS.SENT}
               />
             ))}
-            {NotificationsSent.totalPages > 0 && (
+            {NotificationsSent.totalPages > 1 && (
               <div className="mt-3 flex justify-center">
                 <Pagination
                   currentPage={NotificationsSent.page}
