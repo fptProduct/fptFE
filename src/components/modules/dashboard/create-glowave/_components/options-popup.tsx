@@ -208,11 +208,11 @@ const OptionsPopup = ({
       icon: "/assets/delete-icon.svg#id",
       label: "Supprimer la GloWave",
     },
-    // {
-    //   id: "set-offline",
-    //   icon: "/assets/close-2.svg#id",
-    //   label: "Mettre en hors ligne",
-    // },
+    {
+      id: "set-offline",
+      icon: "/assets/close-2.svg#id",
+      label: "Mettre hors ligne",
+    },
   ];
 
   //setting edit glowave template

@@ -1170,7 +1170,7 @@ const CreateGlowave = () => {
               </CommonButton>
             )}
 
-            {profileMode === "glowave" && (
+            {/* {profileMode === "glowave" && (
               <CommonButton
                 variant="quaternary"
                 onClick={() => {
@@ -1180,7 +1180,7 @@ const CreateGlowave = () => {
               >
                 <p className="text-base font-normal">Brouillon</p>
               </CommonButton>
-            )}
+            )} */}
 
             <CommonButton
               variant="primary"
