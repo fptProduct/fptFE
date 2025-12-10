@@ -10,12 +10,16 @@ interface ButtonNavbarMobileProps {
   setShowPreview: (value: boolean) => void;
   setShowOptionsPopup: (value: boolean) => void;
   setShowQrPopup: (value: boolean) => void;
+  isEditMode: boolean;
+  profileMode: "glowave" | "model";
 }
 
 const ButtonNavbarMobile = ({
   setShowPreview,
   setShowOptionsPopup,
   setShowQrPopup,
+  isEditMode,
+  profileMode,
 }: ButtonNavbarMobileProps) => {
   const isAdminMode = useCheckAdmin();
 
@@ -29,13 +33,17 @@ const ButtonNavbarMobile = ({
         setShowOptionsPopup(true);
       },
     },
-    {
-      id: "share",
-      icon: Share,
-      label: "Partager",
-      alt: "Share",
-      onClick: () => setShowQrPopup(true),
-    },
+    ...(profileMode === "glowave" && isEditMode
+      ? [
+          {
+            id: "share",
+            icon: Share,
+            label: "Partager",
+            alt: "Share",
+            onClick: () => setShowQrPopup(true),
+          },
+        ]
+      : []),
     {
       id: "view",
       icon: View,
