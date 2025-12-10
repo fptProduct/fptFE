@@ -37,6 +37,31 @@ interface IphoneLayoutProps {
   id: string;
 }
 
+// Helper function to split social networks into balanced rows
+const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
+  if (items.length <= maxPerRow) {
+    return [items];
+  }
+
+  const rows: T[][] = [];
+  let currentRow: T[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    currentRow.push(items[i]);
+
+    // If current row is full or it's the last item, start a new row
+    if (
+      currentRow.length === maxPerRow ||
+      (i === items.length - 1 && currentRow.length > 0)
+    ) {
+      rows.push(currentRow);
+      currentRow = [];
+    }
+  }
+
+  return rows;
+};
+
 const IphoneLayout = ({
   name = "Votre titre de l'application",
   bio = "Votre bio ici...",
@@ -54,6 +79,10 @@ const IphoneLayout = ({
   const [isQrPopup, setIsQrPopup] = useState(false);
   const [isNotificationPreview, setIsNotificationPreview] = useState(false);
   // const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
+
+  const socialNetworksRows = selectedSocialNetworks
+    ? splitIntoRows(selectedSocialNetworks, 5)
+    : [];
 
   return (
     <div className="flex w-[300px] justify-center pt-5 xl:w-[400px]">
@@ -168,19 +197,26 @@ const IphoneLayout = ({
             {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
               <div
                 className={cn(
-                  "mt-2 flex flex-wrap items-center justify-center gap-2 text-sm",
+                  "mt-2 flex flex-col items-center justify-center gap-2 text-sm",
                   textLight,
                 )}
               >
-                {selectedSocialNetworks.map((item) => (
-                  <SvgIcon
-                    key={item.name}
-                    url={item.image}
-                    alt={item.name}
-                    width="20"
-                    height="20"
-                    className="cursor-not-allowed"
-                  />
+                {socialNetworksRows.map((row, rowIndex) => (
+                  <div
+                    key={rowIndex}
+                    className="flex items-center justify-center gap-2"
+                  >
+                    {row.map((item) => (
+                      <SvgIcon
+                        key={item.name}
+                        url={item.image}
+                        alt={item.name}
+                        width="20"
+                        height="20"
+                        className="cursor-not-allowed"
+                      />
+                    ))}
+                  </div>
                 ))}
               </div>
             )}
