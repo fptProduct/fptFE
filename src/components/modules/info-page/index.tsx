@@ -423,13 +423,15 @@ const InfoPage = () => {
           btnDarkBg,
         )}
       >
-        <p
-          className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
-          onClick={() => navigate(RouteNames.DashBoard)}
-        >
-          <img src={Logo} alt="logo" className="size-[18px]" />
-          Voici votre GloWave.
-        </p>
+        {user && currentUserRole && currentUserRole !== "USER" && (
+          <p
+            className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
+            onClick={() => navigate(RouteNames.DashBoard)}
+          >
+            <img src={Logo} alt="logo" className="size-[18px]" />
+            Voici votre GloWave.
+          </p>
+        )}
         {currentUserRole && currentUserRole !== "USER" && (
           <button onClick={onEdit} className="flex items-center gap-2">
             <img
@@ -512,11 +514,19 @@ const InfoPage = () => {
 
             {/* App Title */}
             <h2
-              className={cn("mt-3 text-center text-lg font-semibold", textMain)}
+              className={cn(
+                "mt-3 max-w-[200px] break-words text-center text-lg font-semibold",
+                textMain,
+              )}
             >
               {basicInfo.name}
             </h2>
-            <p className={cn("text-sm font-medium", textLight)}>
+            <p
+              className={cn(
+                "mt-1 max-w-[200px] break-words text-center text-sm font-medium",
+                textLight,
+              )}
+            >
               {basicInfo.bio}
             </p>
 

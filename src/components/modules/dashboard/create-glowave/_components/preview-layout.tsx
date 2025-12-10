@@ -12,8 +12,9 @@ import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
 
 import ExchangePopup from "./exchange-popup";
-import NotificationPreview from "./notification-preview";
-import QrPopup from "./qr-popup";
+// Popup components - commented out but kept for future use
+// import NotificationPreview from "./notification-preview";
+// import QrPopup from "./qr-popup";
 interface PreviewLayoutProps {
   name?: string;
   bio?: string;
@@ -29,7 +30,7 @@ interface PreviewLayoutProps {
     image: string;
     url: string;
   }[];
-  id: string;
+  id?: string;
 }
 
 // Helper function to split social networks into balanced rows
@@ -66,7 +67,8 @@ const PreviewLayout = ({
   widgetBackgroundColor,
   selectedSocialNetworks,
   widgetTextColor = "#ffffff",
-  id,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  id, // Used in commented QR popup code below
   onClose,
 }: PreviewLayoutProps) => {
   const {
@@ -80,8 +82,9 @@ const PreviewLayout = ({
   } = getColorScheme(backgroundColor);
 
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
-  const [isQrPopup, setIsQrPopup] = useState(false);
-  const [isNotificationPreview, setIsNotificationPreview] = useState(false);
+  // Popup states - commented out but kept for future use
+  // const [isQrPopup, setIsQrPopup] = useState(false);
+  // const [isNotificationPreview, setIsNotificationPreview] = useState(false);
   // const [showPwaPopup, setShowPwaPopup] = useState(false);
 
   const isAdminMode = useCheckAdmin();
@@ -123,12 +126,12 @@ const PreviewLayout = ({
           <div className="relative">
             <button
               className={cn(
-                "size-8 rounded-full border flex-center",
+                "size-8 cursor-not-allowed rounded-full border opacity-50 flex-center",
                 btnBg,
                 borderDark,
-                isNotificationPreview && "pointer-events-none cursor-default",
               )}
-              onClick={() => setIsNotificationPreview(true)}
+              disabled
+              // onClick={() => setIsNotificationPreview(true)}
             >
               <AppIcon src="/assets/bell-icon.svg#id" width={12} height={16} />
             </button>
@@ -137,13 +140,14 @@ const PreviewLayout = ({
               3
             </div>
 
+            {/* Notification popup - commented out but kept for future use
             {isNotificationPreview && (
               <div className="absolute inset-0 top-[30px] z-20 mx-auto flex h-[550px] w-[276px] items-center justify-center">
                 <NotificationPreview
                   onClose={() => setIsNotificationPreview(false)}
                 />
               </div>
-            )}
+            )} */}
           </div>
           {/* App Icon */}
           <div className="flex flex-col items-center">
@@ -173,11 +177,19 @@ const PreviewLayout = ({
 
             {/* App Title */}
             <h2
-              className={cn("mt-3 text-center text-lg font-semibold", textMain)}
+              className={cn(
+                "mt-3 max-w-[200px] break-words text-center text-lg font-semibold",
+                textMain,
+              )}
             >
               {name || "Votre titre de l'application"}
             </h2>
-            <p className={cn("text-sm font-medium", textLight)}>
+            <p
+              className={cn(
+                "mt-1 max-w-[200px] break-words text-center text-sm font-medium",
+                textLight,
+              )}
+            >
               {bio || "Votre bio ici..."}
             </p>
 
@@ -209,24 +221,26 @@ const PreviewLayout = ({
           <div className="relative">
             <button
               className={cn(
-                "size-8 rounded-full border flex-center",
+                "size-8 cursor-not-allowed rounded-full border opacity-50 flex-center",
                 btnBg,
                 borderDark,
               )}
-              onClick={() => setIsQrPopup(true)}
+              disabled
+              // onClick={() => setIsQrPopup(true)}
             >
               <AppIcon src="/assets/share-icon.svg#id" width={12} height={16} />
             </button>
+            {/* QR popup - commented out but kept for future use
             {isQrPopup && (
               <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-max w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsQrPopup(false)}
                   className="h-max w-full !bg-transparent"
-                  id={id}
+                  id={id || ""}
                   isDisabled={true}
                 />
               </div>
-            )}
+            )} */}
           </div>
         </div>
 
@@ -283,11 +297,11 @@ const PreviewLayout = ({
           </button>
           <button
             className={cn(
-              "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+              "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium opacity-50",
               btnLightBg,
               textMain,
             )}
-            onClick={() => setIsExchangePopupOpen(true)}
+            disabled
           >
             <AppIcon
               src="/assets/exchange-icon.svg#id"
