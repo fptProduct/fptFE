@@ -52,6 +52,31 @@ export type BasicInfo = {
 
 const currentPath = `${location.pathname}${location.search}${location.hash}`;
 
+// Helper function to split social networks into balanced rows
+const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
+  if (items.length <= maxPerRow) {
+    return [items];
+  }
+
+  const rows: T[][] = [];
+  let currentRow: T[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    currentRow.push(items[i]);
+
+    // If current row is full or it's the last item, start a new row
+    if (
+      currentRow.length === maxPerRow ||
+      (i === items.length - 1 && currentRow.length > 0)
+    ) {
+      rows.push(currentRow);
+      currentRow = [];
+    }
+  }
+
+  return rows;
+};
+
 const InfoPage = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
@@ -498,19 +523,26 @@ const InfoPage = () => {
             {socialNetworks && socialNetworks.length > 0 && (
               <div
                 className={cn(
-                  "mt-3 flex flex-wrap items-center justify-center gap-[10px] text-sm",
+                  "mt-3 flex flex-col items-center justify-center gap-[10px] text-sm",
                   textLight,
                 )}
               >
-                {socialNetworks.map((item) => (
-                  <a href={item.value} target="_blank" key={item.icon.name}>
-                    <SvgIcon
-                      key={item.icon.name}
-                      url={item.icon.image}
-                      alt={item.icon.name}
-                      className="size-5"
-                    />
-                  </a>
+                {splitIntoRows(socialNetworks, 5).map((row, rowIndex) => (
+                  <div
+                    key={rowIndex}
+                    className="flex items-center justify-center gap-[10px]"
+                  >
+                    {row.map((item) => (
+                      <a href={item.value} target="_blank" key={item.icon.name}>
+                        <SvgIcon
+                          key={item.icon.name}
+                          url={item.icon.image}
+                          alt={item.icon.name}
+                          className="size-5"
+                        />
+                      </a>
+                    ))}
+                  </div>
                 ))}
               </div>
             )}
