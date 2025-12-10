@@ -141,7 +141,7 @@ const SavedWidgetCard = ({
 
             {/* Action buttons */}
             <div className="flex flex-col gap-2">
-              <div
+              {/* <div
                 className={
                   disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                 }
@@ -154,7 +154,7 @@ const SavedWidgetCard = ({
                 }}
               >
                 <AppIcon src="/assets/dot-icon.svg#id" width={24} height={24} />
-              </div>
+              </div> */}
               <button
                 type="button"
                 disabled={disabled}
