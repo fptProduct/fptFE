@@ -1136,7 +1136,7 @@ const CreateGlowave = () => {
                 className="hidden md:block"
               />
             </div>
-            {profileMode === "glowave" && (
+            {profileMode === "glowave" && isEditMode && (
               <CommonButton
                 variant="secondary"
                 onClick={() => setShowQrPopup(true)}
@@ -1179,6 +1179,8 @@ const CreateGlowave = () => {
           setShowPreview={setShowPreview}
           setShowOptionsPopup={setShowOptionsPopup}
           setShowQrPopup={setShowQrPopup}
+          isEditMode={isEditMode}
+          profileMode={profileMode}
         />
         <OptionsPopup
           isOpen={showOptionsPopup}
