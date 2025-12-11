@@ -177,5 +177,6 @@
   "TIER_SOCIAL_NETWORKS_LIMIT_EXCEEDED": "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
   "TIER_WIDGETS_LIMIT_EXCEEDED": "Votre forfait Basic permet uniquement 5 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
   "EMAIL_ALREADY_EXISTS": "Cette adresse email est deja utilisée",
-  "USER_IS_BLOCKED": "L'utilisateur est bloqué"
+  "USER_IS_BLOCKED": "L'utilisateur est bloqué",
+  "KYC_NOT_APPROVED": "La demande de KYC n'a pas encore été approuvée"
 }
