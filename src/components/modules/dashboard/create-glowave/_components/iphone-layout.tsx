@@ -178,7 +178,7 @@ const IphoneLayout = ({
             {/* App Title */}
             <h2
               className={cn(
-                "mt-3 max-w-[200px] truncate text-center text-lg font-semibold",
+                "mt-3 max-w-[200px] break-words text-center text-lg font-semibold",
                 textMain,
               )}
             >
@@ -186,7 +186,7 @@ const IphoneLayout = ({
             </h2>
             <p
               className={cn(
-                "max-w-[100px] truncate text-sm font-medium",
+                "mt-1 max-w-[200px] break-words text-center text-sm font-medium",
                 textLight,
               )}
             >
