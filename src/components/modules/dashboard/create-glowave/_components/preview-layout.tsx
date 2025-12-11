@@ -296,7 +296,7 @@ const PreviewLayout = ({
           </button>
           <button
             className={cn(
-              "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium opacity-50",
+              "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
             )}

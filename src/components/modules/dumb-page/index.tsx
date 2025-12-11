@@ -1,7 +1,5 @@
 // import { useRef } from "react";
 
-import PopupGenMe from "@/components/app/popup-gen-me";
-
 // import ExportCard, { ExportCardHandle } from "@/components/app/export-card";
 
 const DumbPage = () => {
@@ -23,7 +21,6 @@ const DumbPage = () => {
         glowaveId="123"
       />
       <button onClick={handleClick}>Click me</button> */}
-      <PopupGenMe onClose={() => alert("close")} />
     </div>
   );
 };
