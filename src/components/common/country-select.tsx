@@ -52,8 +52,8 @@ export default function CountrySelect<
             >
               <SelectTrigger
                 className={cn(
-                  "input-border input-gradient h-[35px] w-full rounded-xl border text-left",
-                  error && "border-red-500 focus:border-red-500",
+                  "input-border input-gradient h-[35px] w-full rounded-xl border text-left focus:border-blueViolet focus:outline-none focus:ring-0",
+                  error && "border-crimsonRed focus:border-crimsonRed",
                 )}
               >
                 <SelectValue placeholder={placeholder} />
@@ -70,7 +70,11 @@ export default function CountrySelect<
                 ))}
               </SelectContent>
             </Select>
-            {error && <p className="text-xs text-red-500">{error.message}</p>}
+            {error && (
+              <p className="mt-1 text-sm font-medium text-rose">
+                {error.message}
+              </p>
+            )}
           </div>
         )}
       />

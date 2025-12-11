@@ -41,10 +41,6 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
     to: RouteNames.Profile,
     label: "Profil",
   },
-  {
-    to: RouteNames.ManageNotifications,
-    label: "Notifications",
-  },
 ];
 
 const linkVariants: Variants = {

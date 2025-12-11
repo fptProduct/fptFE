@@ -5,3 +5,11 @@ export type KycResponse = {
     accountLink: string;
   };
 };
+
+export type ExpressDashboardLinkResponse = {
+  status: number;
+  message: string;
+  payload: {
+    loginLink: string;
+  };
+};

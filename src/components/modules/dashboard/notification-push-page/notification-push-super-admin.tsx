@@ -94,6 +94,11 @@ const NotificationPushSuperAdmin = () => {
   const onSubmit =
     (buttonName: string, status: NotificationStatus, isDate: boolean) =>
     async (data: NotificationPushFormValues) => {
+      if (!scheduledDate && isSchedulingActive) {
+        toast.error("Veuillez choisir une date et une heure");
+        return;
+      }
+
       // Determine sendType from queryTab
       const sendTypeValue =
         queryTab === "news" ? "SYSTEM_NEWS" : "SYSTEM_MARKETING";
@@ -483,7 +488,11 @@ const NotificationPushSuperAdmin = () => {
                 height={18}
                 className="mt-[1px]"
               />
-              <span className="text-base">Envoyez maintenant</span>
+              <span className="text-base">
+                {isSchedulingActive
+                  ? "Programmer l'envoi"
+                  : "Envoyez maintenant"}
+              </span>
             </div>
           </CommonButton>
         </div>

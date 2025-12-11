@@ -11,6 +11,7 @@ interface MembershipStore {
   pricing: number | null;
   amount: number | null;
   expiredAt: string | null;
+  createdAt: string | null;
   isTrial: boolean | null;
   isCancelled: boolean | null;
   tier: "FREE" | "BASIC" | "PREMIUM" | null;
@@ -23,6 +24,7 @@ interface MembershipStore {
   getPaymentPeriod: () => string;
   getCurrentPackage: () => string;
   totalPrice: () => number;
+  getRemainingDays: () => number;
 }
 
 // Helper function to get plan type from stripePriceId
@@ -55,9 +57,11 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   pricing: null,
   amount: null,
   expiredAt: null,
+  createdAt: null,
   isTrial: null,
   isCancelled: null,
   tier: null,
+
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
   setStripePriceId: (stripePriceId) => set({ stripePriceId }),
@@ -73,6 +77,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         pricing: res.payload.pricing,
         amount: res.payload.amount,
         expiredAt: res.payload.expiredAt,
+        createdAt: res.payload.createdAt,
         isTrial: res.payload.isTrial,
         isCancelled: res.payload.isCancelled,
         tier: res.payload.tier,
@@ -134,5 +139,19 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
 
     const priceNum = parseFloat(pricing.toString());
     return isNaN(priceNum) ? 0 : totalGlowave * priceNum;
+  },
+
+  getRemainingDays: () => {
+    const { expiredAt } = get();
+
+    if (!expiredAt) return 0;
+
+    const expired = new Date(expiredAt).getTime();
+    const now = Date.now();
+    const msPerDay = 1000 * 60 * 60 * 24;
+
+    const remainingMs = Math.max(0, expired - now);
+
+    return Math.max(0, Math.ceil(remainingMs / msPerDay));
   },
 }));

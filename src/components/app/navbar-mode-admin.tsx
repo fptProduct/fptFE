@@ -17,13 +17,15 @@ const NavbarModeAdmin = ({ className = "" }: NavbarModeAdminProps) => {
   return (
     <div
       className={cn(
-        "fixed top-0 z-[999] flex h-[43px] w-full cursor-pointer justify-between bg-darkRoseRed px-3 py-[6px]",
+        "fixed top-0 z-[999] flex h-[43px] w-full justify-between bg-darkRoseRed px-3 py-[6px]",
         className,
       )}
-      onClick={onLeave}
     >
       <div className="sm:flex-1">
-        <div className="flex h-max w-max items-center gap-0 rounded-[6px] bg-transparent px-0 py-[6px] md:gap-[6px] md:bg-[#FFFFFF1A] md:px-2">
+        <div
+          className="flex h-max w-max cursor-pointer items-center gap-0 rounded-[6px] bg-transparent px-0 py-[6px] md:gap-[6px] md:bg-[#FFFFFF1A] md:px-2"
+          onClick={onLeave}
+        >
           <div className="text-white">
             <AppIcon
               src="/assets/return-icon.svg#id"

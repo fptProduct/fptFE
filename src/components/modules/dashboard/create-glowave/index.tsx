@@ -12,8 +12,10 @@ import ButtonNavigate from "@/components/modules/dashboard/_components/button-na
 
 import Pen from "@/assets/pen-icon.svg";
 import Share from "@/assets/share.svg";
+import useCheckAdmin from "@/hooks/use-check-admin";
 import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
+import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { WidgetStatistics } from "@/services/dashboard/types";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -39,6 +41,7 @@ import OptionsPopup from "./_components/options-popup";
 import PreviewLayout from "./_components/preview-layout";
 import Profil from "./_components/profil";
 import QrPopup from "./_components/qr-popup";
+import { type WidgetItem } from "./_components/types";
 import WidgetPage from "./_components/widget";
 
 type TabType = "profil" | "design" | "widgets" | "contact";
@@ -78,6 +81,7 @@ const LOGO_DEFAULT =
 
 const CreateGlowave = () => {
   const handleError = useHandleError();
+  const isAdminMode = useCheckAdmin();
   const { tier, setGlowaves } = useMembershipStore();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -164,17 +168,7 @@ const CreateGlowave = () => {
   });
 
   const navigate = useNavigate();
-  const [widgets, setSavedWidgets] = useState<
-    {
-      icon: string;
-      name: string;
-      url: string;
-      image: string;
-      _id: string | undefined;
-      position?: number;
-      totalViews?: number;
-    }[]
-  >([]);
+  const [widgets, setSavedWidgets] = useState<WidgetItem[]>([]);
 
   const profileMode =
     (searchParams.get("mode") as "glowave" | "model") || "glowave";
@@ -237,6 +231,7 @@ const CreateGlowave = () => {
                 _id: w._id || "",
                 position: w.position,
                 totalViews: w.totalViews,
+                nameIcon: w.icon.name || "",
               })),
             );
           }
@@ -383,6 +378,7 @@ const CreateGlowave = () => {
                 image: w.icon.image || "",
                 _id: w._id || "",
                 position: w.position,
+                nameIcon: w.icon.name || "",
               })),
             );
           }
@@ -486,6 +482,7 @@ const CreateGlowave = () => {
                 image: w.icon.image || "",
                 _id: w._id || "",
                 position: w.position,
+                nameIcon: w.icon.name || "",
               })),
             );
           }
@@ -502,6 +499,19 @@ const CreateGlowave = () => {
               glowaveTemplatesData.contact.value.isPublished || false,
             );
           }
+
+          setLockStates({
+            avatar: glowaveTemplatesData.avatar.isLocked,
+            name: glowaveTemplatesData.name.isLocked,
+            bio: glowaveTemplatesData.bio?.isLocked ?? false,
+            socialNetworks:
+              glowaveTemplatesData.socialNetworks?.isLocked ?? false,
+            widgets: glowaveTemplatesData.widgets?.isLocked ?? false,
+            contact: glowaveTemplatesData.contact?.isLocked ?? false,
+            designColor: glowaveTemplatesData.config.value.themeColor.isLocked,
+            designTitle: glowaveTemplatesData.config.value.name.isLocked,
+            designPreview: glowaveTemplatesData.config.value.logo.isLocked,
+          });
         } catch (err: any) {
           if (err.response?.status === 404) {
             setStatus(err.response?.status);
@@ -808,7 +818,7 @@ const CreateGlowave = () => {
         );
         toast.success("Glowave mis à jour avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
-        navigate(`${RouteNames.MesGloWave}?tab=glowave`);
+        // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -823,7 +833,7 @@ const CreateGlowave = () => {
           submitDataUpdateTemplate,
         );
         toast.success("Glowave template mis à jour avec succès");
-        navigate(`${RouteNames.MesGloWave}?tab=model`);
+        // navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
         handleError(error);
       } finally {
@@ -908,6 +918,28 @@ const CreateGlowave = () => {
     image: string;
     url: string;
   }) => {
+    // Validation for tier limits
+    if (tier === "FREE" && selectedSocialNetworks.length >= 2) {
+      toast.error(
+        "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
+    if (tier === "BASIC" && selectedSocialNetworks.length >= 5) {
+      toast.error(
+        "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
+    if (tier === "PREMIUM" && selectedSocialNetworks.length >= 10) {
+      toast.error(
+        "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+      );
+      return;
+    }
+
     setSelectedSocialNetworks([
       ...selectedSocialNetworks,
       {
@@ -1124,6 +1156,7 @@ const CreateGlowave = () => {
                   />
                 }
                 onClick={() => setShowOptionsPopup(true)}
+                className="transition-opacity hover:opacity-80"
               />
 
               {/* Options Popup positioned relative to button */}
@@ -1139,19 +1172,15 @@ const CreateGlowave = () => {
                 className="hidden md:block"
               />
             </div>
-            {profileMode === "glowave" && (
-              <CommonButton
-                variant="secondary"
+            {profileMode === "glowave" && isEditMode && (
+              <ButtonAction
+                icon={<img src={Share} alt="Share" width={18} height={18} />}
                 onClick={() => setShowQrPopup(true)}
-                className="hidden md:flex"
-              >
-                <img src={Share} alt="Share" className="size-[18px]" />
-
-                <p className="text-base font-normal">Partager</p>
-              </CommonButton>
+                className="hidden transition-opacity hover:opacity-80 md:flex"
+              />
             )}
 
-            {profileMode === "glowave" && (
+            {/* {profileMode === "glowave" && (
               <CommonButton
                 variant="quaternary"
                 onClick={() => {
@@ -1161,7 +1190,7 @@ const CreateGlowave = () => {
               >
                 <p className="text-base font-normal">Brouillon</p>
               </CommonButton>
-            )}
+            )} */}
 
             <CommonButton
               variant="primary"
@@ -1182,6 +1211,8 @@ const CreateGlowave = () => {
           setShowPreview={setShowPreview}
           setShowOptionsPopup={setShowOptionsPopup}
           setShowQrPopup={setShowQrPopup}
+          isEditMode={isEditMode}
+          profileMode={profileMode}
         />
         <OptionsPopup
           isOpen={showOptionsPopup}
@@ -1192,7 +1223,10 @@ const CreateGlowave = () => {
           glowaveTemplateId={glowaveTemplateId || ""}
           glowaveIdFormat={glowaveIdFormat}
           glowaveTitle={formValues.name}
-          className="left-0 right-0 top-[60px] block min-w-[100px] md:hidden"
+          className={cn(
+            "fixed left-0 right-0 block min-w-[100px] md:hidden",
+            isAdminMode ? "top-[175px]" : "top-[132px]",
+          )}
         />
       </div>
       {/* Split Layout Content */}
@@ -1280,7 +1314,7 @@ const CreateGlowave = () => {
                 widgets={widgets}
                 widgetBackgroundColor={selectedWidgetBgColor}
                 widgetTextColor={selectedIconColor}
-                id={id}
+                // id={id}
               />
             </div>
           </div>

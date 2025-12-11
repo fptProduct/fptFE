@@ -6,11 +6,11 @@ const IBAN_REGEX = /^[A-Z]{2}[0-9]{2}[A-Z0-9]{1,30}$/;
 
 export const cardCheckoutSchema = z
   .object({
-    cardType: z.string().min(1, "Champs requis"),
+    cardType: z.string().min(1, "Champ requis"),
 
     cardNumber: z
       .string()
-      .min(1, "Champs requis")
+      .min(1, "Champ requis")
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       .refine((val) => Payment.fns.validateCardNumber(val), {
@@ -19,7 +19,7 @@ export const cardCheckoutSchema = z
 
     cardExpirationDate: z
       .string()
-      .min(1, "Champs requis")
+      .min(1, "Champ requis")
       .refine(
         (val) => {
           const exp = cardExpiryVal(val);
@@ -64,11 +64,11 @@ export const cardCheckoutSchema = z
 
     cardCVV: z
       .string()
-      .min(1, "Champs requis")
+      .min(1, "Champ requis")
       .min(3, "Le code CVC est requis")
       .max(4, "Le code CVC est trop long"),
 
-    cardHolder: z.string().min(1, "Champs requis"),
+    cardHolder: z.string().min(1, "Champ requis"),
 
     coupon: z.string().optional(),
   })
@@ -90,11 +90,11 @@ export type CardCheckoutFormValues = z.infer<typeof cardCheckoutSchema>;
 export const sepaCheckoutSchema = z.object({
   sepaIban: z
     .string()
-    .min(1, "Champs requis")
+    .min(1, "Champ requis")
     .refine((val) => IBAN_REGEX.test(val.replace(/\s/g, "")), {
       message: "IBAN invalide",
     }),
-  sepaHolder: z.string().min(1, "Champs requis"),
+  sepaHolder: z.string().min(1, "Champ requis"),
   sepaPromoCode: z.string().optional(),
 });
 

@@ -69,7 +69,7 @@ const ExchangeStatistics = () => {
     <div className="relative">
       {tier === "FREE" && <CheckFree className="lg:text-base" />}
       <ChartDashboard
-        title="Échanges de coordonnées"
+        title="Prospects récupérés"
         charts={charts}
         setDataRequest={setDataRequest}
       />

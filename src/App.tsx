@@ -83,7 +83,7 @@ const router = createBrowserRouter([
       <>
         <ScrollToTop />
 
-        <Toaster position="bottom-right" toastOptions={{ duration: 4000 }}>
+        <Toaster position="bottom-right" toastOptions={{ duration: 6000 }}>
           {(t) => (
             <ToastBar
               toast={t}
@@ -362,7 +362,11 @@ const router = createBrowserRouter([
 
           {
             path: RouteNames.ManageNotifications,
-            element: <ManageNotificationsPage />,
+            element: (
+              <UserRoute>
+                <ManageNotificationsPage />
+              </UserRoute>
+            ),
           },
         ],
       },

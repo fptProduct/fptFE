@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 
-import ButtonPrimary from "@/components/common/button-primary";
+import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { IconActions } from "@/services/icon/actions";
 import { Icon } from "@/services/icon/types";
+import { useMembershipStore } from "@/services/membership/stores";
 
 import SocialMediaItem from "./social-media-item";
 
@@ -18,6 +19,8 @@ interface SocialMediaProps {
 const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
   const handleError = useHandleError();
   const [socialMedia, setSocialMedia] = useState<Icon[]>([]);
+
+  const { tier } = useMembershipStore();
 
   useEffect(() => {
     const fetchSocialMedia = async () => {
@@ -31,13 +34,30 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
     fetchSocialMedia();
   }, []);
 
+  const getMaxSelection = () => {
+    if (tier === "FREE") return 2;
+    if (tier === "BASIC") return 5;
+    if (tier === "PREMIUM") return 10;
+    return Infinity;
+  };
+
   const handleSelect = (item: Icon) => {
     const exists = selected.some((s) => s.name === item.name);
     if (exists) {
       setSelected(selected.filter((s) => s.name !== item.name));
     } else {
-      setSelected([...selected, item]);
+      const maxSelection = getMaxSelection();
+      if (selected.length < maxSelection) {
+        setSelected([...selected, item]);
+      }
     }
+  };
+
+  const isItemDisabled = (item: Icon) => {
+    const isSelected = selected.some((s) => s.name === item.name);
+    if (isSelected) return false;
+    const maxSelection = getMaxSelection();
+    return selected.length >= maxSelection;
   };
   return (
     <div className="mx-auto mt-[68px] flex max-w-[572px] flex-col items-center px-[32px] md:mt-[15px] md:px-[12px]">
@@ -49,26 +69,94 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
         Vous pourrez les modifier à tout moment.
       </p>
       <div className="mt-[30px] flex w-full flex-wrap justify-center gap-[12px]">
-        {socialMedia.map((item, index) => (
-          <div key={index} onClick={() => handleSelect(item)}>
-            <SocialMediaItem
-              icon={item.image}
-              name={item.name}
-              className={cn(
-                "cursor-pointer",
-                selected.some((s) => s.name === item.name) &&
-                  "border-2 border-blueViolet",
-              )}
-            />
-          </div>
-        ))}
+        {tier === "PREMIUM" &&
+          socialMedia.map((item, index) => {
+            const isSelected = selected.some((s) => s.name === item.name);
+            return (
+              <div key={index} onClick={() => handleSelect(item)}>
+                <SocialMediaItem
+                  icon={item.image}
+                  name={item.name}
+                  className={cn(
+                    "cursor-pointer",
+                    isSelected && "border-2 border-blueViolet",
+                  )}
+                  classNameContent={cn(
+                    isSelected && item.name === "Google Agenda" && "text-xs",
+                  )}
+                />
+              </div>
+            );
+          })}
+
+        {(tier === "FREE" || tier === "BASIC") &&
+          socialMedia
+            .filter(
+              (item) =>
+                item.name == "Instagram" ||
+                item.name == "Facebook" ||
+                item.name == "X" ||
+                item.name == "TikTok" ||
+                item.name == "LinkedIn" ||
+                item.name == "Snapchat" ||
+                item.name == "YouTube" ||
+                item.name == "Threads" ||
+                item.name == "WhatsApp" ||
+                item.name == "Discord" ||
+                item.name == "Pinterest" ||
+                item.name == "Teams" ||
+                item.name == "Slack",
+            )
+            .map((item, index) => {
+              const isSelected = selected.some((s) => s.name === item.name);
+              const disabled = isItemDisabled(item);
+              return (
+                <div
+                  key={index}
+                  onClick={() => !disabled && handleSelect(item)}
+                >
+                  <SocialMediaItem
+                    icon={item.image}
+                    name={item.name}
+                    className={cn(
+                      "cursor-pointer",
+                      isSelected && "border-2 border-blueViolet",
+                      disabled && "cursor-default opacity-50",
+                    )}
+                    classNameContent={cn(
+                      isSelected && item.name === "Google Agenda" && "text-xs",
+                    )}
+                  />
+                </div>
+              );
+            })}
       </div>
-      <ButtonPrimary
-        title="Continuer"
-        className="mb-10 mt-8 rounded-xl px-5 py-2 md:mb-0 md:mt-[60px]"
+
+      {tier === "FREE" && (
+        <p className="mt-[30px] text-sm font-medium text-lavenderGray">
+          Abonnement Free · Sélectionner deux liens dans la bio
+        </p>
+      )}
+
+      {tier === "BASIC" && (
+        <p className="mt-[30px] text-sm font-medium text-lavenderGray">
+          Abonnement Basic · Sélectionner cinq liens dans la bio
+        </p>
+      )}
+
+      {tier === "PREMIUM" && (
+        <p className="mt-[30px] text-sm font-medium text-lavenderGray">
+          Abonnement Premium · Sélectionner jusqu'à dix liens dans la bio
+        </p>
+      )}
+
+      <CommonButton
+        className="mb-10 mt-8 h-[38px] md:mb-0 md:mt-[60px]"
         onClick={onNext}
         disabled={selected.length === 0}
-      />
+      >
+        <span className="text-base">Continuer</span>
+      </CommonButton>
     </div>
   );
 };

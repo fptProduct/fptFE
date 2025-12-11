@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
+import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 
 import { cn } from "@/lib/utils";
+
+import ColorPickerPopup from "./icon-color-popup";
 
 const designSchema = z.object({
   themeColor: z.string().min(1, "Couleur requise"),
@@ -38,9 +41,15 @@ const SelectColor = ({
   const [themeColor, setThemeColor] = useState(themeColorValue);
   const [iconColor, setIconColor] = useState(iconColorValue);
 
+  const [openThemePicker, setOpenThemePicker] = useState(false);
+  const [openIconPicker, setOpenIconPicker] = useState(false);
+
+  const themePickerRef = useRef<HTMLDivElement>(null);
+  const iconPickerRef = useRef<HTMLDivElement>(null);
+
   const backgroundColors = ["BLACK", "WHITE"];
 
-  const { control } = useForm<DesignFormValues>({
+  const { control, setValue } = useForm<DesignFormValues>({
     resolver: zodResolver(designSchema),
     defaultValues: {
       themeColor: themeColorValue,
@@ -48,29 +57,41 @@ const SelectColor = ({
     },
   });
 
-  // useEffect(() => {
-  //   setThemeColor(themeColorValue);
-  //   setValue("themeColor", themeColorValue);
-  // }, [themeColorValue, setValue]);
-
-  // useEffect(() => {
-  //   setIconColor(iconColorValue);
-  //   setValue("iconColor", iconColorValue);
-  // }, [iconColorValue, setValue]);
-
-  // Function theme color and update manifest
   const setThemeColorAndUpdateManifest = (color: string) => {
     setThemeColor(color);
     onThemeColorChange?.(color);
-    // Also update widget background color with the theme color
     onWidgetBgColorChange?.(color);
   };
+
+  const setIconColorAndNotify = (color: string) => {
+    setIconColor(color);
+    onIconColorChange?.(color);
+  };
+
+  useEffect(() => {
+    function handleClickOutside(event: any) {
+      if (
+        themePickerRef.current &&
+        !themePickerRef.current.contains(event.target)
+      ) {
+        setOpenThemePicker(false);
+      }
+      if (
+        iconPickerRef.current &&
+        !iconPickerRef.current.contains(event.target)
+      ) {
+        setOpenIconPicker(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <div
       className={cn(
         "flex flex-col gap-6 md:flex-row md:justify-between",
-        disabled && "cursor-not-allowed opacity-50",
+        disabled && "cursor-not-allowed",
       )}
     >
       {/* Background */}
@@ -96,13 +117,44 @@ const SelectColor = ({
       </div>
 
       {/* Thème */}
-      <div className="flex flex-col gap-1">
+      <div className="relative flex flex-col gap-1">
         <p className="text-base font-medium">Thème</p>
         <div className="flex gap-2">
+          {/* Color Preview */}
           <div
-            className="mb-2 size-10 rounded-xl border"
+            className={cn(
+              "group relative mb-2 size-10 cursor-pointer rounded-xl border",
+              disabled && "cursor-not-allowed opacity-50",
+            )}
             style={{ backgroundColor: themeColor }}
-          ></div>
+            onClick={() => !disabled && setOpenThemePicker(!openThemePicker)}
+          >
+            <div className="h-full flex-center">
+              <AppIcon
+                src="/assets/dropper-icon.svg#id"
+                width={14}
+                height={14}
+                className="opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              />
+            </div>
+          </div>
+
+          {/* Picker Popup */}
+          {openThemePicker && (
+            <ColorPickerPopup
+              ref={themePickerRef}
+              color={themeColor}
+              onChange={(val) => {
+                setThemeColorAndUpdateManifest(val);
+                setValue("themeColor", val, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }}
+            />
+          )}
+
+          {/* Input */}
           <Controller
             name="themeColor"
             control={control}
@@ -125,13 +177,44 @@ const SelectColor = ({
       </div>
 
       {/* Pictogrames */}
-      <div className="flex flex-col gap-1">
+      <div className="relative flex flex-col gap-1">
         <p className="text-base font-medium">Pictogrames</p>
         <div className="flex gap-2">
+          {/* Color Preview */}
           <div
-            className="mb-2 size-10 rounded-xl border"
+            className={cn(
+              "group relative mb-2 size-10 cursor-pointer rounded-xl border",
+              disabled && "cursor-not-allowed opacity-50",
+            )}
             style={{ backgroundColor: iconColor }}
-          ></div>
+            onClick={() => !disabled && setOpenIconPicker(!openIconPicker)}
+          >
+            <div className="h-full flex-center">
+              <AppIcon
+                src="/assets/dropper-icon.svg#id"
+                width={14}
+                height={14}
+                className="opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              />
+            </div>
+          </div>
+
+          {/* Picker Popup */}
+          {openIconPicker && (
+            <ColorPickerPopup
+              ref={iconPickerRef}
+              color={iconColor}
+              onChange={(val) => {
+                setIconColorAndNotify(val);
+                setValue("iconColor", val, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }}
+            />
+          )}
+
+          {/* Input */}
           <Controller
             name="iconColor"
             control={control}

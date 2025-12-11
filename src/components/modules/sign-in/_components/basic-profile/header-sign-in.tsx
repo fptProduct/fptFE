@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 
-import Logo from "@/assets/Logo.svg";
+import Logo from "@/assets/Logo-1.svg";
 import { cn } from "@/lib/utils";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
@@ -28,17 +28,17 @@ const HeaderSignIn = ({
   return (
     <header
       className={cn(
-        "flex items-center justify-between border-b border-GunmetalGray bg-black p-4 md:border-none md:p-4",
+        "flex items-center justify-between border-b border-GunmetalGray bg-blackViolet p-4 md:border-none md:p-4",
         className,
       )}
     >
       <div className="flex items-center gap-2">
         <img src={Logo} className="h-6" alt="" />
-        <span className="text-sm text-lavenderGray">{email}</span>
+        <span className="text-sm font-medium text-lavenderGray">{email}</span>
       </div>
       <div className="gap-2 flex-center">
         <button
-          className="text-sm text-lavenderGray transition-colors hover:text-white"
+          className="text-sm font-medium text-lavenderGray transition-colors hover:text-white"
           onClick={() => {
             if (isInCheckoutStep) {
               handleNavigatePricing?.();

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 // import { SocialNetworks } from "@/services/glowave/types";
 import { Icon } from "@/services/icon/types";
+import { useMembershipStore } from "@/services/membership/stores";
 
 import AddLink from "./components/add-link";
 import CreateMode from "./components/create-mode";
@@ -10,12 +11,18 @@ import CreateProfile from "./components/create-profile";
 import HeaderPopup from "./components/header-popup";
 import SocialMedia from "./components/social-media";
 
-const steps = [
+const stepsOther = [
   { name: "createMode", progress: 25 },
   { name: "socialMedia", progress: 50 },
   { name: "addLink", progress: 75 },
   { name: "createProfile", progress: 100 },
   { name: "createNameMode", progress: 100 },
+];
+
+const stepsFree = [
+  { name: "socialMedia", progress: 33.3333333 },
+  { name: "addLink", progress: 66.6666667 },
+  { name: "createProfile", progress: 100 },
 ];
 
 export type SocialNetworksIcon = {
@@ -29,6 +36,8 @@ interface PopupGenMeProps {
   onClose: () => void;
 }
 const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
+  const { tier } = useMembershipStore();
+
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedSocials, setSelectedSocials] = useState<Icon[]>([]);
   const [socialNetworks, setSocialNetworks] = useState<SocialNetworksIcon[]>(
@@ -36,11 +45,29 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   );
   const [checkSkipToNameMode, setCheckSkipToNameMode] = useState(false);
 
+  const steps = tier === "FREE" ? stepsFree : stepsOther;
+
   const onNext = () => {
-    if (checkSkipToNameMode || currentStep === steps.length - 2) {
+    if (
+      checkSkipToNameMode ||
+      (tier !== "FREE" && currentStep === steps.length - 2) ||
+      (tier === "FREE" && currentStep === steps.length - 1)
+    ) {
       onClose?.();
     } else {
-      setCurrentStep((prev) => Math.min(prev + 1, steps.length - 2));
+      if (tier === "FREE") {
+        if (currentStep === 0 && selectedSocials.length === 0) {
+          setCurrentStep(2);
+          return;
+        }
+        setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
+      } else {
+        if (currentStep === 1 && selectedSocials.length === 0) {
+          setCurrentStep(3);
+          return;
+        }
+        setCurrentStep((prev) => Math.min(prev + 1, steps.length - 2));
+      }
     }
   };
 
@@ -49,6 +76,24 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
       setCurrentStep(0);
       setCheckSkipToNameMode(false);
     } else {
+      if (
+        tier === "FREE" &&
+        currentStep === 2 &&
+        selectedSocials.length === 0
+      ) {
+        setCurrentStep(0);
+        return;
+      }
+
+      if (
+        tier !== "FREE" &&
+        currentStep === 3 &&
+        selectedSocials.length === 0
+      ) {
+        setCurrentStep(1);
+        return;
+      }
+
       setCurrentStep((prev) => Math.max(prev - 1, 0));
     }
   };
@@ -94,18 +139,18 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   }, [currentStep, selectedSocials, onNext]);
 
   return (
-    <div className="fixed inset-0 z-50 max-h-[100vh] overflow-y-auto bg-black scrollbar-hide">
+    <div className="fixed inset-0 z-50 max-h-[100vh] overflow-y-auto bg-blackViolet scrollbar-hide">
       <HeaderPopup
         progressValue={steps[currentStep].progress}
         onNext={
-          currentStep === steps.length - 1 || currentStep === 0
+          currentStep === steps.length - 1 ||
+          (tier !== "FREE" && currentStep === 0)
             ? onClose
             : onNext
         }
         onBack={onBack}
         canGoBack={currentStep > 0}
         canGoNext={true}
-        currentStep={currentStep}
       />
       {StepComponent}
     </div>

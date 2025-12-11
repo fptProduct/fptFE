@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 interface PackProgressProps {
@@ -13,6 +14,7 @@ interface PackProgressProps {
 const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
   const navigate = useNavigate();
   const { user } = useUserStores();
+  const { isTrial, getRemainingDays } = useMembershipStore();
 
   const isSubscriptionDisabled = Boolean(
     user?.isInMembershipTeam && !user?.isMembership,
@@ -43,9 +45,15 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
         </span>
       </div> */}
       <div className="mb-[6px] flex items-center justify-center">
-        <p className="text-sm font-medium text-LavenderMist">
-          {packageName} · {total} GloWave
-        </p>
+        {isTrial ? (
+          <p className="text-sm font-medium text-LavenderMist">
+            Encore {getRemainingDays()} jours
+          </p>
+        ) : (
+          <p className="text-sm font-medium text-LavenderMist">
+            {packageName} · {total} GloWave
+          </p>
+        )}
       </div>
 
       <button
@@ -57,7 +65,7 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
         disabled={isButtonDisabled}
       >
         <img src="/assets/arrow-circle-up.svg" alt="" />
-        Upgrade
+        {isTrial ? <span>Période d’essai</span> : <span>Upgrade</span>}
       </button>
     </div>
   );

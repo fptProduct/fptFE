@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { PHONE_NUMBER_REGEX } from "@/services/app/regex";
 import {
-  addressValidate,
   emailValidate,
   firstNameValidate,
   lastNameValidate,
@@ -11,8 +10,8 @@ import {
 } from "@/services/app/validate";
 
 export const personalWidgetSchema = z.object({
-  title: z.string().min(1, "Champs requis."),
-  url: z.string().min(1, "Champs requis.").url("URL invalide"),
+  title: z.string().min(1, "Champ requis"),
+  url: z.string().min(1, "Champ requis").url("URL invalide"),
 });
 
 export type PersonalWidgetFormValues = z.infer<typeof personalWidgetSchema>;
@@ -26,20 +25,20 @@ export const createAddSocialSchema = (socialMediaName?: string) => {
 
   if (isPhoneType) {
     return z.object({
-      name: z.string().min(1, "Champs requis."),
+      name: z.string().min(1, "Champ requis"),
       url: phoneNumberValidate,
     });
   }
 
   if (isMailType) {
     return z.object({
-      name: z.string().min(1, "Champs requis."),
+      name: z.string().min(1, "Champ requis"),
       url: emailValidate,
     });
   }
 
   return z.object({
-    name: z.string().min(1, "Champs requis."),
+    name: z.string().min(1, "Champ requis"),
     url: urlValidate,
   });
 };
@@ -64,7 +63,10 @@ export const createExchangeSchema = z.object({
     .or(z.literal("")),
 
   email: emailValidate,
-  address: addressValidate,
+  address: z
+    .string()
+    .trim()
+    .max(200, "L'adresse doit comporter moins de 200 caractères"),
   meetingPlace: z.string().max(200, "Lieu de rencontre maximum 200 caractères"),
 });
 

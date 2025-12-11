@@ -55,6 +55,24 @@ const WalletCard = ({ fetchReferralCommissionList }: WalletCardProps) => {
     }
   };
 
+  const onExpressDashboardLink = async () => {
+    if (isWithdrawLoading) return;
+
+    try {
+      setIsWithdrawLoading(true);
+      const res = await KycActions.ExpressDashboardLink();
+      const loginLink = res.payload?.loginLink;
+
+      if (loginLink) {
+        window.open(loginLink, "_blank", "noopener,noreferrer");
+      }
+    } catch (error: any) {
+      handleError(error);
+    } finally {
+      setIsWithdrawLoading(false);
+    }
+  };
+
   const fetchWallet = async () => {
     try {
       const res = await UserActions.GetWallet();
@@ -81,18 +99,30 @@ const WalletCard = ({ fetchReferralCommissionList }: WalletCardProps) => {
       </p>
 
       {/* Amount */}
-      <div className="flex flex-col items-start justify-between md:flex-row md:items-center">
-        <p className="text-[35px] font-semibold leading-[30.2px]">
+      <div className="">
+        <p className="mb-3 text-[35px] font-semibold leading-[30.2px] md:mb-6">
           €{formatEuroIntl(wallet)}
         </p>
-        <CommonButton
-          onClick={handleRequestWithdraw}
-          variant="primary"
-          className="mt-6 w-full md:mt-0 md:w-[263px]"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "En cours..." : "Demander un retrait"}
-        </CommonButton>
+
+        <div className="flex flex-col items-start justify-between gap-[10px] md:flex-row md:items-center md:gap-0">
+          <CommonButton
+            onClick={onExpressDashboardLink}
+            variant="primary"
+            className="w-full md:w-[263px]"
+            disabled={isWithdrawLoading || isSubmitting}
+          >
+            {isWithdrawLoading ? "En cours..." : "Utiliser dans GloWave"}
+          </CommonButton>
+
+          <CommonButton
+            onClick={handleRequestWithdraw}
+            variant="secondary"
+            className="w-full md:w-[263px]"
+            disabled={isSubmitting || isWithdrawLoading}
+          >
+            {isSubmitting ? "En cours..." : "Demander un retrait"}
+          </CommonButton>
+        </div>
       </div>
 
       {/* Withdraw Popup */}

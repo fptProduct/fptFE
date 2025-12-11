@@ -72,7 +72,7 @@ const StatisticsAdmin = () => {
         <UseAndDistributionStatistics />
       </div>
 
-      <div className="py-3">
+      <div className="card-border-2 card-border-5 rounded-[18px] p-3">
         <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
           Clics par Widget (prédéfinis)
         </h2>
@@ -85,7 +85,7 @@ const StatisticsAdmin = () => {
 
       <div className="grid grid-cols-1 gap-4 py-3 lg:grid-cols-2">
         <ChartKpi
-          title="Économies d'eau"
+          title="Économies d'eau (en litre)"
           subtitle="Total d'eau économisée"
           value={waterSavingsStatistics.total.toLocaleString("fr-FR")}
           change={waterSavingsStatistics.percentageChange}

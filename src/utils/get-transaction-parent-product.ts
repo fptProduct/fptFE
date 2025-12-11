@@ -15,7 +15,7 @@ const getTransactionParentProduct = (
 
     const subscriptionGlowave = transactionParent.subscriptionGlowave;
     const subscriptionPeriod = transactionParent.subscriptionTrial
-      ? "15 jours"
+      ? "7 jours"
       : transactionParent.subscriptionPaymentType === "YEARLY"
         ? "an"
         : "mois";

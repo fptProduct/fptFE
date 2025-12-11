@@ -309,7 +309,7 @@ const DashboardAdmin = () => {
 
         {/* Water savings */}
         <ChartKpi
-          title="Économies d'eau"
+          title="Économies d'eau (en litre)"
           subtitle="Total d'eau économisée"
           value={waterSavingsStatistics.total.toLocaleString("fr-FR")}
           change={waterSavingsStatistics.percentageChange}
@@ -320,7 +320,7 @@ const DashboardAdmin = () => {
 
         {/* sale account */}
         <ChartKpi
-          title="Compte de vente"
+          title="Compte revendeur"
           subtitle="Total des comptes de ventes"
           value={saleAccountCreatedStatistics.total.toLocaleString("fr-FR")}
           change={saleAccountCreatedStatistics.percentageChange}

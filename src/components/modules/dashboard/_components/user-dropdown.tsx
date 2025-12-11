@@ -12,10 +12,11 @@ import { useUserStores } from "@/services/user/stores";
 
 interface UserDropdownProps {
   isOpen: boolean;
+  isCollapsed: boolean;
   onClose: () => void;
 }
 
-const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
+const UserDropdown = ({ isOpen, isCollapsed, onClose }: UserDropdownProps) => {
   const user = useUserStores((state) => state.user!);
   const navigate = useNavigate();
   const isAdminMode = useCheckAdmin();
@@ -67,7 +68,9 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
   const visibleItems = user.adminRole
     ? menuItems.filter(
         (item) =>
-          item.label !== "Facturation" && item.label !== "Suivie de commande",
+          item.label !== "Facturation" &&
+          item.label !== "Suivie de commande" &&
+          item.label !== "Notifications",
       )
     : menuItems;
 
@@ -77,7 +80,13 @@ const UserDropdown = ({ isOpen, onClose }: UserDropdownProps) => {
       <div
         className={cn(
           "fixed left-[10px] top-[50px] z-50",
-          isAdminMode ? "top-[93px]" : "top-[50px]",
+          isAdminMode
+            ? isCollapsed
+              ? "top-[98px]"
+              : "top-[91px]"
+            : isCollapsed
+              ? "top-[55px]"
+              : "top-[48px]",
           "min-w-[var(--sidebar-full-width)] overflow-hidden rounded-xl border border-white/10",
         )}
       >

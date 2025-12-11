@@ -50,6 +50,7 @@ const Commission = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<ItemTransaction[]>([]);
   const [totalItems, setTotalItems] = useState(0);
+  const [totalAmount, setTotalAmount] = useState<number>(0);
   const currentPage = getCurrentPage();
   const [selectedDateRange, setSelectedDateRange] = useState<{
     from: string | undefined;
@@ -123,33 +124,35 @@ const Commission = () => {
         sortBy: "createdAt",
         orderBy: orderBy,
       });
-      const data = res.payload.data.map((item) => ({
-        id: item._id,
-        accountHolder:
-          item.transactionParent.user.firstName +
-          " " +
-          item.transactionParent.user.lastName,
-        accountId: item.transactionParent.user.userId,
-        transactionId: item.transactionParent.orderId,
-        product: getTransactionParentProduct(
-          item.transactionParent,
-          "dot",
-          item.commissionType,
-        ),
-        commissionPaid:
-          item.commissionType === "PVC"
-            ? formatEuroIntl(
-                item.transactionParent.pvcProducts.reduce(
-                  (total, product) => total + product.quantity,
-                  0,
-                ) * 10,
+      const data = res.payload.data
+        .filter((item) => item.transactionParent !== null)
+        .map((item) => ({
+          id: item._id,
+          accountHolder: item.user.firstName + " " + item.user.lastName,
+          accountId: item.user.userId,
+          transactionId: item.transactionParent?.orderId || "",
+          product: item.transactionParent
+            ? getTransactionParentProduct(
+                item.transactionParent,
+                "dot",
+                item.commissionType,
               )
-            : formatEuroIntl(item.transactionParent.amount),
-        status: item.status,
-        date: toDayMonthYear(item.createdAt),
-      }));
+            : "",
+          commissionPaid:
+            item.commissionType === "PVC"
+              ? formatEuroIntl(
+                  (item.transactionParent?.pvcProducts?.reduce(
+                    (total, product) => total + product.quantity,
+                    0,
+                  ) || 0) * 10,
+                )
+              : formatEuroIntl(item.transactionParent?.amount || 0),
+          status: item.status,
+          date: toDayMonthYear(item.createdAt),
+        }));
       setData(data);
       setTotalItems(res.payload.total);
+      setTotalAmount(res.payload.totalAmount);
     } catch (error) {
       handleError(error);
     } finally {
@@ -180,7 +183,7 @@ const Commission = () => {
         className={cn(
           "fixed left-0 right-0 top-[144px] z-30 md:top-[72px]",
           isCollapsed
-            ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+            ? "lg:ml-[calc(var(--sidebar-collapsed-width)+5px)]"
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
@@ -283,6 +286,7 @@ const Commission = () => {
           isLoading={isLoading}
           orderBy={orderBy}
           setOrderBy={setOrderBy}
+          totalAmount={totalAmount}
         />
       </div>
     </div>

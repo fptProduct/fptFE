@@ -149,7 +149,7 @@ const InvoicesPage = () => {
       <SidebarIphone />
       <main
         className={cn(
-          "min-h-screen bg-black transition-all duration-200",
+          "min-h-screen bg-blackViolet transition-all duration-200",
           isAdminMode && "pt-[43px]",
           isCollapsed ? "lg:ml-[97px]" : "lg:ml-[220px]",
         )}

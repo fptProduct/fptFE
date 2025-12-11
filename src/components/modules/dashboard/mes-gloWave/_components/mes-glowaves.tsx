@@ -50,7 +50,7 @@ const MesGlowaves = ({
           onToggleSelect={onToggleSelect}
         />
         {/* Online Pagination */}
-        {totalPagesOnline > 0 && (
+        {totalPagesOnline > 1 && (
           <div className="flex items-center justify-center px-4 py-2">
             <Pagination
               currentPage={currentPageOnline}
@@ -73,7 +73,7 @@ const MesGlowaves = ({
           onToggleSelect={onToggleSelect}
         />
         {/* Offline Pagination */}
-        {totalPagesOffline > 0 && (
+        {totalPagesOffline > 1 && (
           <div className="flex items-center justify-center px-4 py-2">
             <Pagination
               currentPage={currentPageOffline}

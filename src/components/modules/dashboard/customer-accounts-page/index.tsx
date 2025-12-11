@@ -22,6 +22,7 @@ import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
 
 import ClientsExportButton from "./clients-export-button";
+import MembershipFilter from "./membership-filter";
 import TableData from "./table-data";
 
 export interface Item {
@@ -60,7 +61,7 @@ const getPlan = (
   const subscriptionType =
     tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
   const subscriptionPeriod = isTrial
-    ? "15 jours"
+    ? "7 jours"
     : paymentType === "YEARLY"
       ? "an"
       : "mois";
@@ -95,6 +96,7 @@ const CustomerAccountsPage = () => {
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
+  const [selectedMemberships, setSelectedMemberships] = useState<string[]>([]);
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -142,6 +144,10 @@ const CustomerAccountsPage = () => {
     async (currentPage: number = 1) => {
       try {
         setIsLoading(true);
+        const membershipParam =
+          selectedMemberships.length > 0
+            ? selectedMemberships.join(",")
+            : undefined;
         const res = await ClientActions.GetClients({
           page: currentPage,
           limit: PAGE_SIZE,
@@ -154,6 +160,7 @@ const CustomerAccountsPage = () => {
             : undefined,
           sortBy: "createdAt",
           orderBy: orderBy,
+          membership: membershipParam,
         });
         const data = res.payload.data.map((client: Clients) => ({
           id: client._id,
@@ -180,7 +187,13 @@ const CustomerAccountsPage = () => {
         setIsLoading(false);
       }
     },
-    [debouncedSearch, selectedDateRange.from, selectedDateRange.to, orderBy],
+    [
+      debouncedSearch,
+      selectedDateRange.from,
+      selectedDateRange.to,
+      orderBy,
+      selectedMemberships,
+    ],
   );
 
   const handleDeleteUser = async () => {
@@ -239,12 +252,12 @@ const CustomerAccountsPage = () => {
         className={cn(
           "fixed left-0 right-0 top-[72px] z-30",
           isCollapsed
-            ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+            ? "lg:ml-[calc(var(--sidebar-collapsed-width)+5px)]"
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex items-center justify-between border bg-blackViolet p-3">
-          <div className="flex h-[33px] gap-3">
+        <div className="flex flex-col gap-3 border bg-blackViolet p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex h-[33px] flex-wrap gap-3">
             <div
               className="block cursor-pointer md:hidden"
               onClick={() => setOpenSearch(true)}
@@ -291,7 +304,7 @@ const CustomerAccountsPage = () => {
                 render={({ field }) => (
                   <BaseInput
                     {...field}
-                    className="h-full w-[225px]"
+                    className="h-[33px] w-[225px]"
                     placeholder="Rechercher"
                     onChange={(e) => {
                       field.onChange(e);
@@ -318,8 +331,17 @@ const CustomerAccountsPage = () => {
               initialDateTo={toDefault}
               align="start"
             />
+
+            <MembershipFilter
+              selectedValues={selectedMemberships}
+              onSelectionChange={(values) => {
+                setSelectedMemberships(values);
+                setSearchParams({ page: "1" });
+              }}
+              className="w-full sm:w-auto"
+            />
           </div>
-          <div className="flex h-[33px] gap-2">
+          <div className="flex h-[33px] flex-shrink-0 gap-2">
             <ButtonAction
               icon={
                 <AppIcon

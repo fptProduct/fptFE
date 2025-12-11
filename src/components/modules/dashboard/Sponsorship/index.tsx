@@ -99,7 +99,7 @@ const Sponsorship = () => {
       };
       try {
         setIsLoadingReferral(true);
-        const res = await UserActions.GetReferrals(dataRequest);
+        const res = await UserActions.GetReferralsNonMembership(dataRequest);
         setReferralList((prev) => ({
           ...prev,
           data: res.payload.data,
@@ -170,16 +170,12 @@ const Sponsorship = () => {
               </p>
             )}
             {referralList.data.map((item) => (
-              <InProgress
-                key={item._id}
-                name={item.email}
-                isMembership={item.membership}
-              />
+              <InProgress key={item._id} name={item.email} />
             ))}
           </div>
 
           {/* pagination */}
-          {referralList.totalPages > 0 && (
+          {referralList.totalPages > 1 && (
             <div className="mt-3 flex justify-center">
               <Pagination
                 currentPage={referralList.page}
@@ -220,7 +216,7 @@ const Sponsorship = () => {
           </div>
 
           {/* pagination */}
-          {referralCommissionList.totalPages > 0 && (
+          {referralCommissionList.totalPages > 1 && (
             <div className="mt-3 flex justify-center">
               <Pagination
                 currentPage={referralCommissionList.page}

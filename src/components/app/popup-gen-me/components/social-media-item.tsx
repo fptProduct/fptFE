@@ -4,6 +4,7 @@ interface SocialMediaItemProps {
   icon: string;
   name?: string;
   className?: string;
+  classNameContent?: string;
   widthIcon?: number;
   heightIcon?: number;
 }
@@ -11,6 +12,7 @@ const SocialMediaItem = ({
   icon,
   name,
   className = "",
+  classNameContent = "",
   widthIcon = 44,
   heightIcon = 44,
 }: SocialMediaItemProps) => {
@@ -22,7 +24,9 @@ const SocialMediaItem = ({
       )}
     >
       <img src={icon} width={widthIcon} height={heightIcon} alt={name} />
-      {name && <p className="text-sm font-medium">{name}</p>}
+      {name && (
+        <p className={cn("text-sm font-medium", classNameContent)}>{name}</p>
+      )}
     </div>
   );
 };

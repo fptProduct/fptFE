@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { TransactionStatus } from "@/services/transaction/types";
 import checkTransactionStatus from "@/utils/check-transaction-status";
+import { formatEuroIntl } from "@/utils/format-currency";
 
 import { ItemTransaction } from "./commission";
 
@@ -58,6 +59,7 @@ interface TransactionTableDataProps {
   isLoading: boolean;
   orderBy: "asc" | "desc";
   setOrderBy: React.Dispatch<React.SetStateAction<"asc" | "desc">>;
+  totalAmount: number;
 }
 
 const TransactionTableData = ({
@@ -73,6 +75,7 @@ const TransactionTableData = ({
   isLoading,
   orderBy,
   setOrderBy,
+  totalAmount,
 }: TransactionTableDataProps) => {
   const pageCount = Math.ceil(totalItems / pageSize);
 
@@ -146,7 +149,9 @@ const TransactionTableData = ({
                     )}
                   >
                     <div>
-                      {/* <p className="font-semibold">18500€</p> */}
+                      <p className="font-semibold">
+                        {formatEuroIntl(totalAmount)}€
+                      </p>
                       <p>{col.label}</p>
                     </div>
                   </TableHead>
@@ -251,7 +256,7 @@ const TransactionTableData = ({
       {/* Pagination */}
       <div className="sticky bottom-0 flex h-[47px] w-full items-center justify-between border-t bg-blackViolet px-4 py-2">
         <div className="hidden flex-1 sm:block"></div>
-        {data.length > 0 && (
+        {pageCount > 1 && (
           <Pagination
             currentPage={currentPage}
             totalPages={pageCount}

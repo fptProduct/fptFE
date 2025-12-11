@@ -142,7 +142,9 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
   const visibleItems = user.adminRole
     ? MENU_ITEMS_ACCOUNT.filter(
         (item) =>
-          item.label !== "Facturation" && item.label !== "Suivie de commande",
+          item.label !== "Facturation" &&
+          item.label !== "Suivie de commande" &&
+          item.label !== "Notifications",
       )
     : MENU_ITEMS_ACCOUNT;
 

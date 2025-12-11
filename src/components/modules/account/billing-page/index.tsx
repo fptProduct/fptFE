@@ -26,6 +26,7 @@ const BillingPage = () => {
   const {
     totalGlowave,
     amount,
+    isTrial,
     expiredAt,
     isCancelled,
     getPackageName,
@@ -72,9 +73,13 @@ const BillingPage = () => {
               <div className="flex items-center gap-1">
                 <div className="size-[6px] rounded-full bg-emerald"></div>
                 <div className="flex items-center gap-1 text-sm font-medium">
-                  <p className="text-sm font-medium text-LavenderMist">
-                    {getPackageName()} · {totalGlowave} GloWave
-                  </p>
+                  {isTrial ? (
+                    "Période d’éssai Premium"
+                  ) : (
+                    <p className="text-sm font-medium text-LavenderMist">
+                      {getPackageName()} · {totalGlowave} GloWave
+                    </p>
+                  )}
                 </div>
               </div>
 

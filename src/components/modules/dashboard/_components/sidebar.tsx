@@ -12,7 +12,7 @@ import {
 
 import Dashboard from "@/assets/Dashboard.svg";
 import Left from "@/assets/left.svg";
-import Logo from "@/assets/Logo.svg";
+import Logo from "@/assets/Logo-1.svg";
 import Mes from "@/assets/logo-glowave-icon.svg";
 import LogoGloware from "@/assets/LogoGlowave.svg";
 import Members from "@/assets/Members.svg";
@@ -281,34 +281,44 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   return (
     <div
       className={cn(
-        "pagination-background fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-300",
+        "pagination-background fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-200 ease-in-out",
         className,
-        isCollapsed
-          ? "w-[var-(--sidebar-collapsed-width)]"
-          : "w-[var(--sidebar-full-width)]",
       )}
+      style={{
+        width: isCollapsed ? "65px" : "220px",
+      }}
     >
       {/* Header */}
       <div className="relative">
         <div
-          className="background-card-4 hover:background-card-5 mb-[15px] flex cursor-pointer items-center gap-[10px] rounded-[6px] px-2 py-[6px] transition-all duration-200"
+          className={cn(
+            "hover:background-card-3 mb-[15px] flex cursor-pointer items-center gap-[10px] transition-all duration-500 ease-in-out",
+            isCollapsed
+              ? "member-background card-border-5 rounded-[20px] p-[10px]"
+              : "background-card-4 rounded-[6px] px-2 py-[6px]",
+          )}
+          style={{
+            borderRadius: isCollapsed ? "20px" : "6px",
+            transition:
+              "border-radius 500ms ease-in-out, padding 500ms ease-in-out, background-color 500ms ease-in-out",
+          }}
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
           <img
             src={Logo}
             alt="logo"
-            className="size-[18px] transition-transform duration-200"
+            className="size-[18px] transition-transform duration-500 ease-in-out"
           />
           {!isCollapsed && (
-            <div className="flex flex-1 items-center justify-between">
-              <span className="line-clamp-1 flex-1 break-all text-sm text-white">
+            <div className="flex flex-1 items-center justify-between overflow-hidden">
+              <span className="line-clamp-1 flex-1 break-all text-sm text-white transition-opacity duration-500 ease-in-out">
                 {user.email}
               </span>
               <img
                 src={Left}
                 alt="left"
                 className={cn(
-                  "transition-transform duration-200",
+                  "transition-transform duration-500 ease-in-out",
                   isDropdownOpen && "rotate-90",
                 )}
               />
@@ -317,6 +327,7 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
         </div>
         <UserDropdown
           isOpen={isDropdownOpen}
+          isCollapsed={isCollapsed}
           onClose={() => setIsDropdownOpen(false)}
         />
       </div>
@@ -328,22 +339,32 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
             key={link.label}
             to={link.to}
             className={cn(
-              "flex items-center gap-3 rounded-[6px] px-2 py-[6px] text-white transition-all duration-200",
+              "flex items-center gap-3 text-white transition-all duration-500 ease-in-out",
               "hover:bg-lavenderGray/20 hover:shadow-md",
+              isCollapsed
+                ? "rounded-[20px] p-[11px]"
+                : "rounded-[6px] px-2 py-[6px]",
               // check route
               location.pathname.startsWith(link.to) && "background-card-2",
             )}
+            style={{
+              borderRadius: isCollapsed ? "20px" : "6px",
+              transition:
+                "border-radius 500ms ease-in-out, padding 500ms ease-in-out",
+            }}
           >
             <img
               src={link.icon}
               alt={link.alt}
               className={cn(
-                "size-[18px] transition-all duration-200 group-hover:scale-110",
+                "size-[18px] transition-all duration-500 ease-in-out group-hover:scale-110",
                 location.pathname.startsWith(link.to) && "brightness-0 invert",
               )}
             />
             {!isCollapsed && (
-              <span className="whitespace-nowrap text-sm">{link.label}</span>
+              <span className="whitespace-nowrap text-sm transition-opacity duration-500 ease-in-out">
+                {link.label}
+              </span>
             )}
           </Link>
         ))}
@@ -355,27 +376,51 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
           src={LogoGloware}
           alt="logo Gloware"
           className={cn(
-            "mx-auto mt-auto h-[25px] w-[100px]",
-            isCollapsed && "hidden",
+            "mx-auto mt-auto h-[25px] w-[100px] transition-opacity duration-500 ease-in-out",
+            isCollapsed && "hidden opacity-0",
           )}
         />
       ) : (
-        <div className={cn("mt-auto", isCollapsed && "hidden")}>
-          <div className="mb-[60px]">
-            <PackProgress
-              packageName={getPackageName()}
-              total={totalGlowave}
-              // onManage={() => setIsShowSubscription(true)}
-            />
+        <div className="mt-auto">
+          <div
+            className={cn(
+              "grid transition-all duration-500 ease-in-out",
+              isCollapsed
+                ? "grid-rows-[0fr] opacity-0"
+                : "grid-rows-[1fr] opacity-100",
+            )}
+          >
+            <div className="overflow-hidden">
+              <div className="mb-[60px]">
+                <PackProgress
+                  packageName={getPackageName()}
+                  total={totalGlowave}
+                  // onManage={() => setIsShowSubscription(true)}
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-end justify-between">
+          <div
+            className={cn(
+              "flex items-end transition-all duration-500 ease-in-out",
+              isCollapsed ? "justify-center" : "justify-between",
+            )}
+          >
             <img
               src={LogoGloware}
               alt="logo Gloware"
-              className="h-[25px] w-[100px]"
+              className={cn(
+                "h-[25px] w-[100px] transition-all duration-700 ease-in-out",
+                isCollapsed && "hidden opacity-0",
+              )}
             />
-            <div className="flex items-center gap-3">
+            <div
+              className={cn(
+                "ml-auto flex items-center gap-3 transition-all duration-500 ease-in-out",
+                isCollapsed && "ml-0 flex-col gap-2",
+              )}
+            >
               <DropdownMenu modal={false}>
                 <DropdownMenuTrigger>
                   <img src={Question} alt="question" className="size-[18px]" />

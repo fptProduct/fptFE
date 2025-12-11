@@ -23,7 +23,7 @@ const SavingsStatistics = () => {
   });
 
   const [waterSavingsChart, setWaterSavingsChart] = useState<StatItem>({
-    name: "Économies d'eau",
+    name: "Économies d'eau (en litre)",
     value: 0,
     suffix: "litres",
     type: "number",

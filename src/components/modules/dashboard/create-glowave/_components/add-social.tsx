@@ -10,6 +10,7 @@ import CommonButton from "@/components/common/button";
 import useSocialMediaUrl from "@/hooks/use-social-media-url";
 import { cn } from "@/lib/utils";
 
+import { type WidgetItem } from "./types";
 import {
   type AddSocialFormValues,
   createAddSocialSchema,
@@ -22,18 +23,14 @@ interface AddSocialProps {
     image: string;
   } | null;
   onBackToRoot?: () => void;
-  onWidgetAdded?: (widget: {
-    icon: string;
-    name: string;
-    image: string;
-    url: string;
-    _id: string | undefined;
-  }) => void;
+  onBackToCard?: () => void;
+  onWidgetAdded?: (widget: WidgetItem) => void;
 }
 
 const AddSocial = ({
   selectedSocialMedia,
   onBackToRoot,
+  onBackToCard,
   onWidgetAdded,
 }: AddSocialProps) => {
   const form = useForm<AddSocialFormValues>({
@@ -65,8 +62,9 @@ const AddSocial = ({
   const onSubmit = (data: AddSocialFormValues) => {
     if (selectedSocialMedia && onWidgetAdded) {
       onWidgetAdded({
+        nameIcon: selectedSocialMedia.name,
         icon: selectedSocialMedia.icon,
-        name: selectedSocialMedia.name,
+        name: data.name,
         image: selectedSocialMedia.image || "",
         url: data.url,
         _id: undefined,
@@ -83,6 +81,13 @@ const AddSocial = ({
       )}
     >
       <div className="flex items-center justify-between">
+        <button
+          type="button"
+          className="h-[22px] w-[22px] rounded-[5px] bg-white/10 p-[2px] text-gray-400 flex-center"
+          onClick={onBackToCard}
+        >
+          <AppIcon src="/assets/chevron-left.svg#id" width={6} height={14} />
+        </button>
         <p className="text-base font-medium leading-[100%]">
           {selectedSocialMedia?.name || "Social Media"}
         </p>
@@ -90,7 +95,7 @@ const AddSocial = ({
           className="rounded-[5px] bg-white/10 p-[2px] text-gray-400"
           onClick={handleClose}
         >
-          <AppIcon src="/assets/Close.svg" width={18} height={18} />
+          <AppIcon src="/assets/Close.svg#id" width={18} height={18} />
         </button>
       </div>
 

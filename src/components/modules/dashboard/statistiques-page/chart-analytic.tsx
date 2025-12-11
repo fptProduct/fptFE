@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 
 import ColGroup from "@/components/common/col-group";
+import CheckFree from "@/components/modules/dashboard/dashboard-page/check-free";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,7 @@ export interface MiniChartDataPoint {
 
 const tableHeaders = [
   "Types de widgets",
-  "Bounce Rate",
+  "% DE CLIC PAR WIDGET",
   "Nombre de clic par widget",
 ];
 
@@ -201,13 +202,9 @@ const ChartAnalytic = () => {
   return (
     <div className="relative z-10">
       {tier !== "PREMIUM" && !user.adminRole && (
-        <div className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center rounded-xl bg-black/80 px-[50px] text-center">
-          {`Votre forfait ${tier === "FREE" ? "Free" : "Basic"} ne permet pas d'utiliser cette statistique.
-          Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette
-          fonctionnalité.`}
-        </div>
+        <CheckFree className="lg:text-base" />
       )}
-      <div className="rounded-xl border border-border bg-[#1d2530] p-6">
+      <div className="rounded-xl bg-transparent p-6">
         {/* Header */}
         <div className="mb-8">
           <div className="mb-2 flex items-center gap-3">
@@ -248,13 +245,13 @@ const ChartAnalytic = () => {
         <div className="h-[270px] overflow-x-auto scrollbar-hide">
           <table
             className={cn(
-              "sticky top-0 w-[825px] bg-[#1d2530] text-left text-sm md:min-w-full",
+              "sticky top-0 w-[825px] text-left text-sm md:min-w-full",
               (tier === "PREMIUM" || user.adminRole) && "z-10",
             )}
           >
             <ColGroup list={[222, 382, 382, 222]} />
             <thead>
-              <tr className="border-b border-border [border-bottom:1px_dashed_#2f3846]">
+              <tr className="filter-blur border-b border-border [border-bottom:1px_dashed_#2f3846]">
                 {tableHeaders.map((header, index) => (
                   <th
                     key={index}
@@ -266,7 +263,7 @@ const ChartAnalytic = () => {
                     {header}
                   </th>
                 ))}
-                <th className="flex items-center justify-end bg-[#1d2530] pb-3 text-base font-semibold uppercase">
+                <th className="flex items-center justify-end pb-3 text-base font-semibold uppercase">
                   Chart
                 </th>
               </tr>

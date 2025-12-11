@@ -30,6 +30,7 @@ import PersonalWidget from "./personal-widget";
 import SelectPicture from "./personal-widget-pdf";
 import PopupAddUtilitiesWidget from "./popup-add-utilities-widget";
 import SortableWidgetCard from "./sortable-widget-card";
+import { type WidgetItem } from "./types";
 import UpdatePersonalWidget from "./update-personal-widget";
 
 // Replaced static SOCIAL_MEDIA with API-driven list
@@ -37,28 +38,8 @@ import UpdatePersonalWidget from "./update-personal-widget";
 interface WidgetProps {
   profileMode?: "glowave" | "model";
   widgetStatsMap: Map<string, Omit<WidgetStatistics, "data">>;
-  widgets: Array<{
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-    position?: number;
-    totalViews?: number;
-  }>;
-  setSavedWidgets: React.Dispatch<
-    React.SetStateAction<
-      Array<{
-        icon: string;
-        name: string;
-        url: string;
-        image: string;
-        _id: string | undefined;
-        position?: number;
-        totalViews?: number;
-      }>
-    >
-  >;
+  widgets: WidgetItem[];
+  setSavedWidgets: React.Dispatch<React.SetStateAction<WidgetItem[]>>;
   // Lock state props
   lockStates?: {
     widgets: boolean;
@@ -86,18 +67,14 @@ const WidgetPage = ({
     image: string;
   } | null>(null);
   const [icons, setIcons] = useState<Icon[]>([]);
+  const [customIcons, setCustomIcons] = useState<Icon[]>([]);
   // Use widgets and setWidgets from props, not local state
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showPopup, setShowPopup] = useState(false);
   const [isPdfWidget, setIsPdfWidget] = useState(false);
   const [showEditPopup, setShowEditPopup] = useState(false);
-  const [editingWidget, setEditingWidget] = useState<{
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  } | null>(null);
+  const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
+  const [editingWidget, setEditingWidget] = useState<WidgetItem | null>(null);
   const [search, setSearch] = useState("");
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
   const { tier } = useMembershipStore();
@@ -115,6 +92,19 @@ const WidgetPage = ({
       }
     };
     fetchIcons();
+  }, []);
+
+  // Fetch custom icons from API (only once)
+  useEffect(() => {
+    const fetchCustomIcons = async () => {
+      try {
+        const res = await IconActions.GetListIcon(false);
+        setCustomIcons(res.payload);
+      } catch (err) {
+        handleError(err);
+      }
+    };
+    fetchCustomIcons();
   }, []);
 
   //user click social media item
@@ -184,16 +174,12 @@ const WidgetPage = ({
     setShowPopup(false);
   };
 
-  const handleWidgetAdded = (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => {
+  const handleWidgetAdded = (widget: WidgetItem) => {
+    const localId = widget._id ?? crypto.randomUUID();
+
     setSavedWidgets((prev) => {
       const newPosition = prev.length;
-      return [...prev, { ...widget, position: newPosition }];
+      return [...prev, { ...widget, _id: localId, position: newPosition }];
     });
   };
 
@@ -201,18 +187,11 @@ const WidgetPage = ({
     setSavedWidgets((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleWidgetEdit = (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => {
-    // Determine if this widget is a PDF by looking up icon name
+  const handleWidgetEdit = (widget: WidgetItem) => {
+    setEditingWidget(widget);
     const iconInfo = icons.find((i) => i._id === widget.icon);
     const isPdf = iconInfo?.name?.toLowerCase() === "pdf";
 
-    setEditingWidget(widget);
     if (isPdf) {
       setIsPdfWidget(true);
       setShowPersonalWidget(true);
@@ -221,18 +200,11 @@ const WidgetPage = ({
     }
   };
 
-  const handleWidgetUpdated = (updatedWidget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => {
+  const handleWidgetUpdated = (updatedWidget: WidgetItem) => {
     setSavedWidgets((prev) =>
       prev.map((widget) =>
-        widget.name === editingWidget?.name &&
-        widget.icon === editingWidget?.icon
-          ? updatedWidget
+        widget._id === updatedWidget._id
+          ? { ...widget, ...updatedWidget }
           : widget,
       ),
     );
@@ -272,6 +244,7 @@ const WidgetPage = ({
     ) : (
       <PersonalWidget
         selectedSocialMedia={selectedSocialMedia}
+        customIcons={customIcons}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
@@ -285,6 +258,7 @@ const WidgetPage = ({
         selectedSocialMedia={selectedSocialMedia}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
+        onBackToCard={handleBackToCard}
       />
     );
   }
@@ -293,6 +267,7 @@ const WidgetPage = ({
     return (
       <PersonalWidget
         selectedSocialMedia={null}
+        customIcons={customIcons}
         onBackToCard={handleBackToCard}
         onBackToRoot={handleBackToRoot}
         onWidgetAdded={handleWidgetAdded}
@@ -328,17 +303,21 @@ const WidgetPage = ({
         {/* Form */}
         <div
           className={cn(
-            isModel && "rounded-xl bg-lightGray p-3",
-            isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
+            (isModel || lockStates.widgets) && "rounded-xl bg-lightGray p-3",
+            (isFieldDisabled("widgets") || (!isModel && lockStates.widgets)) &&
+              "cursor-not-allowed",
           )}
         >
-          {isModel && (
+          {(isModel || lockStates.widgets) && (
             <div className="flex w-full justify-end">
               <button
                 onClick={() => onLockToggle?.()}
-                disabled={isLockIconDisabled}
+                disabled={
+                  isLockIconDisabled || (!isModel && lockStates.widgets)
+                }
                 className={cn(
-                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                  (isLockIconDisabled || (!isModel && lockStates.widgets)) &&
+                    "cursor-not-allowed",
                 )}
               >
                 <img
@@ -356,13 +335,17 @@ const WidgetPage = ({
             className={cn(
               "mt-3 w-full transition-opacity duration-500 ease-in-out",
               showCard ? "pointer-events-none opacity-0" : "opacity-100",
-              isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
+              (isFieldDisabled("widgets") ||
+                (!isModel && lockStates.widgets)) &&
+                "cursor-not-allowed",
             )}
           >
             <CommonButton
               className="w-full"
               onClick={onAddWidget}
-              disabled={isFieldDisabled("widgets")}
+              disabled={
+                isFieldDisabled("widgets") || (!isModel && lockStates.widgets)
+              }
             >
               <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
               <span>Ajouter</span>
@@ -493,6 +476,7 @@ const WidgetPage = ({
                   <p className="text-base font-medium leading-[100%]">
                     Widget personnalisé
                   </p>
+
                   <CommonButton
                     variant="secondary"
                     className="mt-3 w-full"
@@ -544,7 +528,12 @@ const WidgetPage = ({
               items={widgets.map((_, i) => i)}
               strategy={verticalListSortingStrategy}
             >
-              <div className="mb-16 mt-6 space-y-4 sm:mb-0">
+              <div
+                className={cn(
+                  "mb-16 mt-6 space-y-4 sm:mb-0",
+                  isDeletePopupOpen && "pointer-events-none",
+                )}
+              >
                 {[...widgets]
                   .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
                   .map((widget, index) => (
@@ -553,6 +542,7 @@ const WidgetPage = ({
                       id={index}
                       widget={{
                         icon: widget.icon,
+                        nameIcon: widget.nameIcon,
                         name: widget.name,
                         url: widget.url,
                         image: widget.image,
@@ -561,6 +551,8 @@ const WidgetPage = ({
                           widgetStatsMap.get(widget._id as string)?.visit ?? 0,
                         isShowTotalViews: tier === "PREMIUM",
                       }}
+                      disableDrag={isDeletePopupOpen}
+                      onToggleDeletePopup={setIsDeletePopupOpen}
                       onDelete={() =>
                         !isFieldDisabled("widgets") &&
                         handleWidgetDeleted(index)
@@ -599,6 +591,7 @@ const WidgetPage = ({
           <div className="relative z-10 w-[600px] max-w-[600px]">
             <UpdatePersonalWidget
               widget={editingWidget}
+              customIcons={customIcons}
               onClose={() => {
                 setShowEditPopup(false);
                 setEditingWidget(null);

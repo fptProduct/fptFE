@@ -235,8 +235,10 @@ const MesGloWare = () => {
         toast.success("Suppression réussie");
         setSelectedItems([]);
         setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
-        fetchGlowaveOnline("", currentPageOnline);
-        fetchGlowaveOffline("", currentPageOffline);
+        fetchGlowaveOnline("", 1);
+        fetchGlowaveOffline("", 1);
+        setCurrentPageOnline(1);
+        setCurrentPageOffline(1);
       } catch (error) {
         handleError(error);
       }
@@ -247,7 +249,8 @@ const MesGloWare = () => {
         });
         toast.success("Suppression réussie");
         setSelectedItems([]);
-        fetchGlowaveTemplates("");
+        fetchGlowaveTemplates("", 1);
+        setCurrentPageTemplates(1);
       } catch (error) {
         handleError(error);
       }
@@ -265,8 +268,10 @@ const MesGloWare = () => {
         });
         toast.success("Duplication réussie");
         setSelectedItems([]);
-        fetchGlowaveOnline("", currentPageOnline);
-        fetchGlowaveOffline("", currentPageOffline);
+        // fetchGlowaveOnline("", 1);
+        fetchGlowaveOffline("", 1);
+        // setCurrentPageOnline(1);
+        setCurrentPageOffline(1);
       } catch (error) {
         handleError(error);
       }
@@ -278,7 +283,8 @@ const MesGloWare = () => {
         });
         toast.success("Modèle dupliqué avec succès");
         setSelectedItems([]);
-        fetchGlowaveTemplates("", currentPageTemplates);
+        fetchGlowaveTemplates("", 1);
+        setCurrentPageTemplates(1);
       } catch (error) {
         handleError(error);
       }
@@ -352,8 +358,14 @@ const MesGloWare = () => {
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <CommonButton variant="secondary" className="hidden md:block">
-                  <img src={Logo} alt="Logo" className="size-4" />
-                  <p>restanst: {remaining || 0}</p>
+                  <img
+                    src={Logo}
+                    alt="Logo"
+                    className="size-4 brightness-0 invert filter"
+                  />
+                  <p>
+                    Publiée(s) : {usedGlowave}/{totalGlowave}
+                  </p>
                 </CommonButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="rounded-xl border-none bg-glassWhite p-0 backdrop-blur-[60px] backdrop-filter">

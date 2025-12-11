@@ -207,7 +207,7 @@ const DashboardClient = () => {
         <div className="relative">
           {tier === "FREE" && <CheckFree />}
           <ChartKpi
-            title="Économies d'eau"
+            title="Économies d'eau (en litre)"
             subtitle="Total d'eau économisée"
             value={waterSavingsStatistics.total.toLocaleString("fr-FR")}
             change={waterSavingsStatistics.percentageChange}
@@ -221,7 +221,7 @@ const DashboardClient = () => {
         <div className="relative">
           {tier === "FREE" && <CheckFree />}
           <ChartKpi
-            title="Nombre de prospects"
+            title="Prospects récupérés"
             subtitle="Total de prospects"
             value={prospectsStatistics.total.toLocaleString("fr-FR")}
             change={prospectsStatistics.percentageChange}

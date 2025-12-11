@@ -20,6 +20,7 @@ const SignIn = () => {
         <FormEmail
           isVerification={isVerification}
           setIsVerification={setIsVerification}
+          onBackToEmail={handleBackToEmail}
         />
       </div>
     </div>

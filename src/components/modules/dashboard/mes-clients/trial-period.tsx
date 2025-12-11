@@ -72,7 +72,7 @@ const TrialPeriod = () => {
         ))}
       </div>
       {/* pagination */}
-      {referralList.totalPages > 0 && (
+      {referralList.totalPages > 1 && (
         <div className="mt-3 flex justify-center">
           <Pagination
             currentPage={referralList.page}

@@ -9,7 +9,7 @@ import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import ButtonPrimary from "@/components/common/button-primary";
 
-import logo from "@/assets/Logo.svg";
+import logo from "@/assets/Logo-1.svg";
 import { requestPermission } from "@/fcm";
 // import useHandleError from "@/hooks/use-handle-error";
 import useHandleFormError from "@/hooks/use-handle-form-error";
@@ -24,7 +24,7 @@ import { UserActions } from "@/services/user/actions";
 
 const emailSchema = z.object({
   email: emailValidate,
-  code: z.string().min(1, "Champs requis"),
+  code: z.string().min(1, "Champ requis"),
 });
 
 type FormValues = z.infer<typeof emailSchema>;
@@ -32,9 +32,14 @@ type FormValues = z.infer<typeof emailSchema>;
 interface FormEmailProps {
   isVerification: boolean;
   setIsVerification: (show: boolean) => void;
+  onBackToEmail?: () => void;
 }
 
-const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
+const FormEmail = ({
+  isVerification,
+  setIsVerification,
+  onBackToEmail,
+}: FormEmailProps) => {
   const handleFormError = useHandleFormError();
   const [hasSubmitted, setHasSubmitted] = useState(false);
   // const handleError = useHandleError();
@@ -122,7 +127,7 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
   }, [isVerification]);
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center px-8 md:w-[400px] md:px-0">
+    <div className="flex w-full max-w-md flex-col items-center px-8 font-semibold md:w-[400px] md:px-0">
       {/* Logo */}
       <img src={logo} alt="GloWave Logo" className="mb-1 size-10" />
 
@@ -184,12 +189,28 @@ const FormEmail = ({ isVerification, setIsVerification }: FormEmailProps) => {
           </div>
         )}
         {isVerification ? (
-          <ButtonPrimary
-            title="Continuer"
-            className="mt-8 w-full px-5 py-2 text-base"
-            type="submit"
-            isLoading={isLoading}
-          />
+          <>
+            <ButtonPrimary
+              title="Continuer"
+              className="mt-8 w-full px-5 py-2 text-base"
+              type="submit"
+              isLoading={isLoading}
+            />
+
+            <div>
+              <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
+                En vous inscrivant, vous acceptez nos <br /> conditions
+                d’utilisation et notre politique de confidentialité.
+              </p>
+
+              <p
+                className="mt-[20px] cursor-pointer text-center text-sm font-medium text-white underline"
+                onClick={onBackToEmail}
+              >
+                Changer l’adresse email
+              </p>
+            </div>
+          </>
         ) : (
           <ButtonPrimary
             title="Se connecter"

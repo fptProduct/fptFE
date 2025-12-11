@@ -1,27 +1,21 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
+
 import AppIcon from "@/components/app/app-icon";
 import CardNotification from "@/components/common/card-notification";
+import DeleteCard from "@/components/common/delete-card";
 
 import { cn } from "@/lib/utils";
+import SvgIcon from "@/services/app/svg-icons";
+
+import { type WidgetItem } from "./types";
 
 interface SavedWidgetCardProps {
-  widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-    totalViews?: number;
-    isShowTotalViews?: boolean;
-  };
+  widget: WidgetItem;
   onDelete?: () => void;
-  onEdit?: (widget: {
-    icon: string;
-    name: string;
-    url: string;
-    image: string;
-    _id: string | undefined;
-  }) => void;
+  onEdit?: (widget: WidgetItem) => void;
   disabled?: boolean;
+  onToggleDeletePopup?: (open: boolean) => void;
 }
 
 const SavedWidgetCard = ({
@@ -29,7 +23,15 @@ const SavedWidgetCard = ({
   onDelete,
   onEdit,
   disabled = false,
+  onToggleDeletePopup,
 }: SavedWidgetCardProps) => {
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+
+  const handleDelete = () => {
+    onDelete?.();
+    setShowDeletePopup(false);
+  };
+
   return (
     <>
       <CardNotification classNameContent="!p-0" shadow>
@@ -50,7 +52,14 @@ const SavedWidgetCard = ({
             />
 
             {/* icon */}
-            <img alt={widget.name} src={widget.image} width={44} height={44} />
+            <div className="w-11 text-lavenderGray">
+              <SvgIcon
+                alt={widget.name}
+                url={widget.image}
+                width="30"
+                height="30"
+              />
+            </div>
 
             {/* Text content */}
             <div className="flex flex-col gap-1">
@@ -62,6 +71,9 @@ const SavedWidgetCard = ({
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   if (!disabled) onEdit?.(widget);
+                }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
                 }}
               >
                 <span className="line-clamp-1 max-w-[100px] break-all text-sm font-medium text-white">
@@ -81,6 +93,9 @@ const SavedWidgetCard = ({
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   if (!disabled) onEdit?.(widget);
+                }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
                 }}
               >
                 <span className="line-clamp-1 max-w-[160px] break-all text-sm font-medium text-lavenderGray">
@@ -126,7 +141,7 @@ const SavedWidgetCard = ({
 
             {/* Action buttons */}
             <div className="flex flex-col gap-2">
-              <div
+              {/* <div
                 className={
                   disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                 }
@@ -134,9 +149,12 @@ const SavedWidgetCard = ({
                   e.stopPropagation();
                   if (!disabled) onEdit?.(widget);
                 }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                }}
               >
                 <AppIcon src="/assets/dot-icon.svg#id" width={24} height={24} />
-              </div>
+              </div> */}
               <button
                 type="button"
                 disabled={disabled}
@@ -150,7 +168,10 @@ const SavedWidgetCard = ({
                 onClick={(e) => {
                   e.stopPropagation();
                   e.preventDefault();
-                  if (!disabled) onDelete?.();
+                  if (!disabled) {
+                    setShowDeletePopup(true);
+                    onToggleDeletePopup?.(true);
+                  }
                 }}
                 className={cn(
                   "input-gradient input-border flex h-6 w-6 items-center justify-center rounded-md border transition-colors",
@@ -165,6 +186,35 @@ const SavedWidgetCard = ({
           </div>
         </div>
       </CardNotification>
+
+      {showDeletePopup &&
+        createPortal(
+          <div className="fixed inset-0 z-[10000]">
+            <div
+              className="absolute inset-0 bg-black/50"
+              onClick={() => {
+                setShowDeletePopup(false);
+                onToggleDeletePopup?.(false);
+              }}
+            />
+            <div className="relative z-[10001] flex h-full w-full items-center justify-center">
+              <DeleteCard
+                className="pointer-events-auto"
+                title="Supprimer le widget"
+                handleDelete={() => {
+                  handleDelete();
+                  onToggleDeletePopup?.(false);
+                }}
+                onClose={() => {
+                  setShowDeletePopup(false);
+                  onToggleDeletePopup?.(false);
+                }}
+                titleButton="Oui, supprimer"
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 };

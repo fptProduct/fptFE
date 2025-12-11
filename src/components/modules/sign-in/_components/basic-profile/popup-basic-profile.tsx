@@ -59,13 +59,15 @@ const PopupBasicProfile = ({
 
   return (
     <div className="flex w-full max-w-md flex-col items-center px-4 md:w-[400px] md:px-0">
-      <div className="mb-5 text-center">
+      <div className="mb-4 text-center">
         <TitleCommon
           title="Bienvenue sur GloWave"
-          className="mb-2 text-5xl"
-          width={300}
+          className="mb-[10px] px-0 text-5xl sm:px-[56px]"
+          width={400}
         />
-        <p className="text-sm text-lavenderGray">Parlez-nous un peu de vous.</p>
+        <p className="text-sm font-medium text-lavenderGray">
+          Parlez-nous un peu de vous.
+        </p>
       </div>
 
       {/* Form */}
@@ -114,7 +116,7 @@ const PopupBasicProfile = ({
 
         {/* Company */}
         <div className="mt-3 space-y-2">
-          <BaseLabel title="Entreprise" />
+          <BaseLabel title="Entreprise (facultatif)" />
           <div className="relative">
             <Controller
               name="companyName"

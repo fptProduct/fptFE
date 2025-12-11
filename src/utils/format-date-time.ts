@@ -18,7 +18,7 @@ export function formatDateTime(isoString: string): string {
     .toLocaleTimeString("fr-FR", optionsTime)
     .replace(":", "h");
 
-  return `${formattedDate} à ${formattedTime}`;
+  return `${formattedDate} ${formattedTime}`;
 }
 
 export function timeAgo(isoString: string) {

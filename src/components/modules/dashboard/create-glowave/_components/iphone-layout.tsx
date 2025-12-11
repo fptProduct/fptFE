@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import AppIcon from "@/components/app/app-icon";
 
 // import PwaInstallButton from "@/components/common/pwa-install-button";
@@ -10,9 +8,10 @@ import { cn } from "@/lib/utils";
 import SvgIcon from "@/services/app/svg-icons";
 import { getColorScheme } from "@/utils/colorScheme";
 
-import ExchangePopup from "./exchange-popup";
-import NotificationPreview from "./notification-preview";
-import QrPopup from "./qr-popup";
+// Popup components - commented out but kept for future use
+// import ExchangePopup from "./exchange-popup";
+// import NotificationPreview from "./notification-preview";
+// import QrPopup from "./qr-popup";
 
 interface IphoneLayoutProps {
   name?: string;
@@ -34,8 +33,32 @@ interface IphoneLayoutProps {
   }>;
   widgetBackgroundColor?: string;
   widgetTextColor?: string;
-  id: string;
 }
+
+// Helper function to split social networks into balanced rows
+const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
+  if (items.length <= maxPerRow) {
+    return [items];
+  }
+
+  const rows: T[][] = [];
+  let currentRow: T[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    currentRow.push(items[i]);
+
+    // If current row is full or it's the last item, start a new row
+    if (
+      currentRow.length === maxPerRow ||
+      (i === items.length - 1 && currentRow.length > 0)
+    ) {
+      rows.push(currentRow);
+      currentRow = [];
+    }
+  }
+
+  return rows;
+};
 
 const IphoneLayout = ({
   name = "Votre titre de l'application",
@@ -46,17 +69,21 @@ const IphoneLayout = ({
   widgets = [],
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",
-  id,
 }: IphoneLayoutProps) => {
   const { textMain, textLight, btnBg, avatarBg, btnLightBg, borderDark } =
     getColorScheme(backgroundColor);
-  const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
-  const [isQrPopup, setIsQrPopup] = useState(false);
-  const [isNotificationPreview, setIsNotificationPreview] = useState(false);
+  // Popup states - commented out but kept for future use
+  // const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  // const [isQrPopup, setIsQrPopup] = useState(false);
+  // const [isNotificationPreview, setIsNotificationPreview] = useState(false);
   // const [isPwaPopupOpen, setIsPwaPopupOpen] = useState(false);
 
+  const socialNetworksRows = selectedSocialNetworks
+    ? splitIntoRows(selectedSocialNetworks, 5)
+    : [];
+
   return (
-    <div className="flex w-[300px] justify-center py-5 xl:w-[400px]">
+    <div className="flex w-[300px] justify-center pt-5 xl:w-[400px]">
       <div className="relative">
         {/* <div
           className="text-center text-xl font-bold"
@@ -90,16 +117,14 @@ const IphoneLayout = ({
           >
             <button
               className={cn(
-                "relative h-6 w-6 rounded-full border flex-center",
-                isNotificationPreview && "pointer-events-none cursor-default",
+                "relative size-8 cursor-not-allowed rounded-full border flex-center",
                 btnBg,
                 borderDark,
               )}
-              onClick={() => {
-                setIsNotificationPreview(true);
-              }}
+              disabled
+              // onClick={() => setIsNotificationPreview(true)}
             >
-              <AppIcon src="/assets/bell-icon.svg#id" width={10} height={12} />
+              <AppIcon src="/assets/bell-icon.svg#id" width={12} height={16} />
 
               <div className="absolute -right-[7px] -top-[5px] size-4 rounded-full bg-crimsonBloom pt-[1px] text-[10px] text-white flex-center">
                 3
@@ -132,16 +157,14 @@ const IphoneLayout = ({
 
             <button
               className={cn(
-                "h-6 w-6 rounded-full border flex-center",
-                isQrPopup && "pointer-events-none cursor-default",
+                "size-8 cursor-not-allowed rounded-full border flex-center",
                 btnBg,
                 borderDark,
               )}
-              onClick={() => {
-                setIsQrPopup(true);
-              }}
+              disabled
+              // onClick={() => setIsQrPopup(true)}
             >
-              <AppIcon src="/assets/share-icon.svg#id" width={10} height={12} />
+              <AppIcon src="/assets/share-icon.svg#id" width={12} height={16} />
             </button>
           </div>
           {/* All Content - Scrollable */}
@@ -149,7 +172,7 @@ const IphoneLayout = ({
             {/* App Title */}
             <h2
               className={cn(
-                "mt-3 max-w-[200px] truncate text-center text-lg font-semibold",
+                "mt-3 max-w-[200px] break-words text-center text-lg font-semibold",
                 textMain,
               )}
             >
@@ -157,7 +180,7 @@ const IphoneLayout = ({
             </h2>
             <p
               className={cn(
-                "max-w-[100px] truncate text-sm font-medium",
+                "mt-1 max-w-[200px] break-words text-center text-sm font-medium",
                 textLight,
               )}
             >
@@ -168,30 +191,32 @@ const IphoneLayout = ({
             {selectedSocialNetworks && selectedSocialNetworks.length > 0 && (
               <div
                 className={cn(
-                  "mt-2 flex items-center gap-2 text-sm",
+                  "mt-2 flex flex-col items-center justify-center gap-2 text-sm",
                   textLight,
                 )}
               >
-                {selectedSocialNetworks.slice(0, 5).map((item) => (
-                  <SvgIcon
-                    key={item.name}
-                    url={item.image}
-                    alt={item.name}
-                    width="20"
-                    height="20"
-                    className="cursor-not-allowed"
-                  />
+                {socialNetworksRows.map((row, rowIndex) => (
+                  <div
+                    key={rowIndex}
+                    className="flex items-center justify-center gap-2"
+                  >
+                    {row.map((item) => (
+                      <SvgIcon
+                        key={item.name}
+                        url={item.image}
+                        alt={item.name}
+                        width="20"
+                        height="20"
+                        className="cursor-not-allowed"
+                      />
+                    ))}
+                  </div>
                 ))}
-                {selectedSocialNetworks.length > 5 && (
-                  <span className="flex size-4 items-center justify-center rounded-full text-xs font-bold">
-                    ...
-                  </span>
-                )}
               </div>
             )}
 
             {/* Action Buttons */}
-            <div className="mt-6 flex w-full flex-col space-y-3">
+            <div className="mt-6 flex w-full flex-col">
               <button
                 className={cn(
                   "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
@@ -217,7 +242,7 @@ const IphoneLayout = ({
 
               <button
                 className={cn(
-                  "flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
+                  "mt-3 flex h-[44px] cursor-not-allowed items-center justify-center gap-2 rounded-[14px]",
                   btnLightBg,
                   textMain,
                 )}
@@ -231,7 +256,7 @@ const IphoneLayout = ({
               </button>
 
               {/* Contact and Exchange Buttons */}
-              <div className="mt-4 flex gap-3">
+              <div className="mt-[22px] flex gap-3">
                 <button
                   className={cn(
                     "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
@@ -248,13 +273,11 @@ const IphoneLayout = ({
                 </button>
                 <button
                   className={cn(
-                    "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
+                    "flex h-[44px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
                     btnLightBg,
                     textMain,
                   )}
-                  onClick={() => {
-                    setIsExchangePopupOpen(true);
-                  }}
+                  disabled
                 >
                   <AppIcon
                     src="/assets/exchange-icon.svg#id"
@@ -267,37 +290,35 @@ const IphoneLayout = ({
             </div>
 
             {/* widgets */}
-            {widgets && widgets.length > 0 && (
-              <div className="mt-4 flex w-full flex-col gap-2">
-                {[...widgets]
-                  .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-                  .map((widget, index) => (
-                    <div
-                      key={`${widget.name}-${widget.url}-${index}`}
-                      className="relative cursor-not-allowed rounded-xl px-4 py-3 text-center text-white"
-                      style={{
-                        backgroundColor: widgetBackgroundColor,
-                        color: widgetTextColor,
-                      }}
-                    >
-                      <SvgIcon
-                        url={widget.image}
-                        alt={widget.name}
-                        width="24"
-                        height="24"
-                        className="absolute left-4 top-1/2 size-5 -translate-y-1/2 cursor-not-allowed"
-                      />
-                      <span className="line-clamp-1 flex-1 break-all px-7 text-sm">
-                        {widget.name}
-                      </span>
-                    </div>
-                  ))}
-              </div>
-            )}
+            <div className="mt-[22px] flex w-full flex-col gap-3">
+              {[...widgets]
+                .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+                .map((widget, index) => (
+                  <div
+                    key={`${widget.name}-${widget.url}-${index}`}
+                    className="relative cursor-not-allowed rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+                    style={{
+                      backgroundColor: widgetBackgroundColor,
+                      color: widgetTextColor,
+                    }}
+                  >
+                    <SvgIcon
+                      url={widget.image}
+                      alt={widget.name}
+                      width="24"
+                      height="24"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 cursor-not-allowed"
+                    />
+                    <span className="line-clamp-1 flex-1 break-all px-8 text-sm font-medium">
+                      {widget.name}
+                    </span>
+                  </div>
+                ))}
+            </div>
           </div>
         </div>
 
-        {/* Exchange Popup - Positioned over the entire iPhone frame */}
+        {/* Exchange Popup - commented out but kept for future use
         {isExchangePopupOpen && (
           <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[513px] w-[256px] items-center justify-center">
             <ExchangePopup
@@ -305,18 +326,18 @@ const IphoneLayout = ({
               disabled={true}
             />
           </div>
-        )}
+        )} */}
 
-        {/* Notification Popup - Positioned over the entire iPhone frame */}
+        {/* Notification Popup - commented out but kept for future use
         {isNotificationPreview && (
           <div className="absolute inset-0 top-[100px] z-20 mx-auto flex h-[458px] w-[256px] items-center justify-center">
             <NotificationPreview
               onClose={() => setIsNotificationPreview(false)}
             />
           </div>
-        )}
+        )} */}
 
-        {/* QR Popup - Positioned over the entire iPhone frame */}
+        {/* QR Popup - commented out but kept for future use
         {isQrPopup && (
           <div className="background-calendar filter-blur absolute inset-0 top-[100px] z-50 mx-auto flex h-max w-[256px] rounded-2xl">
             <QrPopup
@@ -326,7 +347,7 @@ const IphoneLayout = ({
               isDisabled={true}
             />
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );

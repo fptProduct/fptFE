@@ -149,7 +149,7 @@ const MyPayment = ({
         ))}
       </div>
       {/* pagination */}
-      {inProgressCommissionList.totalPages > 0 && (
+      {inProgressCommissionList.totalPages > 1 && (
         <div className="mt-3 flex justify-center">
           <Pagination
             currentPage={inProgressCommissionList.page}
@@ -211,7 +211,7 @@ const MyPayment = ({
         ))}
       </div>
       {/* pagination */}
-      {referralCommissionList.totalPages > 0 && (
+      {referralCommissionList.totalPages > 1 && (
         <div className="mt-3 flex justify-center">
           <Pagination
             currentPage={referralCommissionList.page}

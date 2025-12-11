@@ -6,7 +6,6 @@ interface HeaderPopupProps {
   onBack: () => void;
   canGoBack: boolean;
   canGoNext: boolean;
-  currentStep: number;
 }
 const HeaderPopup = ({
   progressValue,
@@ -14,12 +13,11 @@ const HeaderPopup = ({
   onBack,
   canGoBack,
   canGoNext,
-  currentStep,
 }: HeaderPopupProps) => {
   return (
     <div className="flex items-center justify-between border px-[15px] py-7 md:border-none">
       <span
-        className="cursor-pointer text-sm font-medium"
+        className="cursor-pointer text-sm font-medium text-lavenderGray"
         style={{
           visibility: canGoBack ? "visible" : "hidden",
           pointerEvents: canGoBack ? "auto" : "none",
@@ -35,14 +33,14 @@ const HeaderPopup = ({
         />
       </div>
       <span
-        className="cursor-pointer text-sm font-medium"
+        className="cursor-pointer text-sm font-medium text-lavenderGray"
         style={{
           visibility: canGoNext ? "visible" : "hidden",
           pointerEvents: canGoNext ? "auto" : "none",
         }}
         onClick={canGoNext ? onNext : undefined}
       >
-        {currentStep === 0 ? "Sauter" : "Passer"}
+        Passer
       </span>
     </div>
   );

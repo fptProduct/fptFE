@@ -55,10 +55,16 @@ const DashboardLayout = () => {
     referralParent: "",
   });
 
+  const [acceptNotification, setAcceptNotification] = useState(false);
+
+  const shouldShowSubscriptionPopup =
+    !user.isMembership &&
+    !user.isInMembershipTeam &&
+    !user.adminRole &&
+    !user.hasRegisteredTrial;
+
   const hasPopup =
-    !isComplete &&
-    (!user.isUpdatedProfile ||
-      (!user.isMembership && !user.isInMembershipTeam && !user.adminRole));
+    !isComplete && (!user.isUpdatedProfile || shouldShowSubscriptionPopup);
 
   useLockScroll(showSubscriptionPopup || hasPopup);
 
@@ -112,7 +118,7 @@ const DashboardLayout = () => {
             "dashboard-gradient min-h-screen transition-all duration-200",
             isAdminMode && "pt-[43px]",
             isCollapsed
-              ? "lg:ml-[calc(var(--sidebar-collapsed-width)-2px)]"
+              ? "lg:ml-[calc(var(--sidebar-collapsed-width)+5px)]"
               : "lg:ml-[var(--sidebar-full-width)]",
             hasPopup && "overflow-hidden",
           )}
@@ -122,7 +128,7 @@ const DashboardLayout = () => {
 
         {/* Popup flow */}
         {hasPopup && (
-          <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-black [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-blackViolet [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <HeaderSignIn
               className="fixed top-0 z-50 w-full"
               email={user?.email}
@@ -134,8 +140,12 @@ const DashboardLayout = () => {
             <div className="flex min-h-full items-center justify-center">
               {/* Popup recommended */}
               {showRecommendedPopup && !user?.isUpdatedProfile && (
-                <div className="relative z-10 max-h-[99vh] w-full overflow-y-auto rounded-2xl p-6 shadow-xl duration-300 animate-in fade-in zoom-in scrollbar-hide">
-                  <PopupRecommended onRecommended={handleRecommendedComplete} />
+                <div className="relative z-10 max-h-[99vh] w-full overflow-y-auto rounded-2xl p-6 duration-300 animate-in fade-in zoom-in scrollbar-hide">
+                  <PopupRecommended
+                    onRecommended={handleRecommendedComplete}
+                    acceptNotification={acceptNotification}
+                    setAcceptNotification={setAcceptNotification}
+                  />
                 </div>
               )}
 
@@ -154,6 +164,7 @@ const DashboardLayout = () => {
                   onClose={() => setShowProfilePopup(false)}
                   onComplete={handleProfileComplete}
                   basicProfile={basicProfile}
+                  acceptNotification={acceptNotification}
                 />
               )}
 
@@ -161,10 +172,7 @@ const DashboardLayout = () => {
               {(showSubscriptionPopup ||
                 (!showProfilePopup &&
                   user.isUpdatedProfile &&
-                  !user.isMembership &&
-                  !user.isInMembershipTeam &&
-                  !user.adminRole &&
-                  !user.hasRegisteredTrial)) && (
+                  shouldShowSubscriptionPopup)) && (
                 <div className="mx-auto w-full max-w-[1100px] px-6">
                   <PopupSubscription
                     onComplete={handleSubscriptionComplete}

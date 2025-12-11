@@ -1,6 +1,6 @@
 const { heroui } = require("@heroui/theme");
 /** @type {import('tailwindcss').Config} */
-export default {
+module.exports = {
   darkMode: ["class"],
   content: [
     "./index.html",
@@ -57,6 +57,7 @@ export default {
         whiteSmokeTransparent: "#FFFFFF4D",
         darkMode: "#1C1C1E",
         darkLavender: "#6B5A7A",
+        darkGrey: "#504C54",
         lightIndigo: "#A18AFF",
         jungleGreen: "#047857",
         faintWhite: "#FFFFFF1A",
