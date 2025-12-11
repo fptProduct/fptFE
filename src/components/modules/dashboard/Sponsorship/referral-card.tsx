@@ -88,6 +88,10 @@ const ReferralCard = () => {
           </CommonButton>
         </div>
       </div>
+
+      <p className="mt-[15px] text-xs font-medium text-lavenderGray">
+        *La réduction ne s’applique qu’à la première échéance.
+      </p>
     </div>
   );
 };
