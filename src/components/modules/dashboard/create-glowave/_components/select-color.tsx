@@ -91,7 +91,7 @@ const SelectColor = ({
     <div
       className={cn(
         "flex flex-col gap-6 md:flex-row md:justify-between",
-        disabled && "cursor-not-allowed opacity-50",
+        disabled && "cursor-not-allowed",
       )}
     >
       {/* Background */}
@@ -122,7 +122,10 @@ const SelectColor = ({
         <div className="flex gap-2">
           {/* Color Preview */}
           <div
-            className="group relative mb-2 size-10 cursor-pointer rounded-xl border"
+            className={cn(
+              "group relative mb-2 size-10 cursor-pointer rounded-xl border",
+              disabled && "cursor-not-allowed opacity-50",
+            )}
             style={{ backgroundColor: themeColor }}
             onClick={() => !disabled && setOpenThemePicker(!openThemePicker)}
           >
@@ -179,7 +182,10 @@ const SelectColor = ({
         <div className="flex gap-2">
           {/* Color Preview */}
           <div
-            className="group relative mb-2 size-10 cursor-pointer rounded-xl border"
+            className={cn(
+              "group relative mb-2 size-10 cursor-pointer rounded-xl border",
+              disabled && "cursor-not-allowed opacity-50",
+            )}
             style={{ backgroundColor: iconColor }}
             onClick={() => !disabled && setOpenIconPicker(!openIconPicker)}
           >

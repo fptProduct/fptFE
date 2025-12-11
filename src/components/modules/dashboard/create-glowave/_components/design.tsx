@@ -150,18 +150,20 @@ const DesignPage = ({
 
         <div
           className={cn(
-            isModel && "rounded-xl bg-lightGray p-3",
-            isFieldDisabled("color") && "cursor-not-allowed opacity-50",
+            (isModel || lockStates.color) && "rounded-xl bg-lightGray p-3",
+            (isFieldDisabled("color") || (!isModel && lockStates.color)) &&
+              "cursor-not-allowed",
           )}
         >
           {/* icon lock */}
-          {isModel && (
+          {(isModel || lockStates.color) && (
             <div className="flex w-full justify-end">
               <button
                 onClick={() => onLockToggle?.("color")}
-                disabled={isLockIconDisabled}
+                disabled={isLockIconDisabled || (!isModel && lockStates.color)}
                 className={cn(
-                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                  (isLockIconDisabled || (!isModel && lockStates.color)) &&
+                    "cursor-not-allowed",
                 )}
               >
                 <img
@@ -182,25 +184,29 @@ const DesignPage = ({
             onIconColorChange={onIconColorChange}
             themeColorValue={selectedWidgetBgColor}
             iconColorValue={selectedIconColor}
-            disabled={isFieldDisabled("color")}
+            disabled={
+              isFieldDisabled("color") || (!isModel && lockStates.color)
+            }
           />
         </div>
 
         {/* input */}
         <div
           className={cn(
-            isModel && "rounded-xl bg-lightGray p-3",
+            (isModel || lockStates.title) && "rounded-xl bg-lightGray p-3",
             "mt-6 flex flex-col gap-1 md:mt-[30px]",
-            isFieldDisabled("title") && "cursor-not-allowed opacity-50",
+            (isFieldDisabled("title") || (!isModel && lockStates.title)) &&
+              "cursor-not-allowed",
           )}
         >
-          {isModel && (
+          {(isModel || lockStates.title) && (
             <div className="flex w-full justify-end">
               <button
                 onClick={() => onLockToggle?.("title")}
-                disabled={isLockIconDisabled}
+                disabled={isLockIconDisabled || (!isModel && lockStates.title)}
                 className={cn(
-                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                  (isLockIconDisabled || (!isModel && lockStates.title)) &&
+                    "cursor-not-allowed",
                 )}
               >
                 <img
@@ -226,9 +232,14 @@ const DesignPage = ({
                     type="text"
                     placeholder="Titre de votre GloWave"
                     error={error?.message}
-                    isShowClear={!isFieldDisabled("title")}
+                    isShowClear={
+                      (isModel && !isFieldDisabled("title")) ||
+                      (!isModel && !lockStates.title)
+                    }
                     value={appName}
-                    disabled={isFieldDisabled("title")}
+                    disabled={
+                      isFieldDisabled("title") || (!isModel && lockStates.title)
+                    }
                     onChange={(e) => {
                       field.onChange(e);
                       // setAppTitle(e.target.value);
@@ -247,17 +258,22 @@ const DesignPage = ({
         <div
           className={cn(
             "mb-16 mt-6 flex flex-col gap-1 sm:mb-0 md:mt-[30px]",
-            isModel && "h-full rounded-xl bg-lightGray p-3",
-            isFieldDisabled("preview") && "cursor-not-allowed opacity-50",
+            (isModel || lockStates.preview) &&
+              "h-full rounded-xl bg-lightGray p-3",
+            (isFieldDisabled("preview") || (!isModel && lockStates.preview)) &&
+              "cursor-not-allowed",
           )}
         >
-          {isModel && (
+          {(isModel || lockStates.preview) && (
             <div className="flex w-full justify-end">
               <button
                 onClick={() => onLockToggle?.("preview")}
-                disabled={isLockIconDisabled}
+                disabled={
+                  isLockIconDisabled || (!isModel && lockStates.preview)
+                }
                 className={cn(
-                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                  (isLockIconDisabled || (!isModel && lockStates.preview)) &&
+                    "cursor-not-allowed",
                 )}
               >
                 <img
@@ -276,10 +292,14 @@ const DesignPage = ({
               variant="secondary"
               className={cn(
                 "md:w-auto",
-                isFieldDisabled("preview") && "cursor-not-allowed opacity-50",
+                (isFieldDisabled("preview") ||
+                  (!isModel && lockStates.preview)) &&
+                  "cursor-not-allowed opacity-50",
               )}
               onClick={onAddPicture}
-              disabled={isFieldDisabled("preview")}
+              disabled={
+                isFieldDisabled("preview") || (!isModel && lockStates.preview)
+              }
             >
               <img src={Pen} alt="Pen" className="size-4" />
               <span>Modifier l'icône</span>

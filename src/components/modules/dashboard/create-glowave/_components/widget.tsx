@@ -313,17 +313,21 @@ const WidgetPage = ({
         {/* Form */}
         <div
           className={cn(
-            isModel && "rounded-xl bg-lightGray p-3",
-            isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
+            (isModel || lockStates.widgets) && "rounded-xl bg-lightGray p-3",
+            (isFieldDisabled("widgets") || (!isModel && lockStates.widgets)) &&
+              "cursor-not-allowed",
           )}
         >
-          {isModel && (
+          {(isModel || lockStates.widgets) && (
             <div className="flex w-full justify-end">
               <button
                 onClick={() => onLockToggle?.()}
-                disabled={isLockIconDisabled}
+                disabled={
+                  isLockIconDisabled || (!isModel && lockStates.widgets)
+                }
                 className={cn(
-                  isLockIconDisabled && "cursor-not-allowed opacity-50",
+                  (isLockIconDisabled || (!isModel && lockStates.widgets)) &&
+                    "cursor-not-allowed",
                 )}
               >
                 <img
@@ -341,13 +345,17 @@ const WidgetPage = ({
             className={cn(
               "mt-3 w-full transition-opacity duration-500 ease-in-out",
               showCard ? "pointer-events-none opacity-0" : "opacity-100",
-              isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
+              (isFieldDisabled("widgets") ||
+                (!isModel && lockStates.widgets)) &&
+                "cursor-not-allowed",
             )}
           >
             <CommonButton
               className="w-full"
               onClick={onAddWidget}
-              disabled={isFieldDisabled("widgets")}
+              disabled={
+                isFieldDisabled("widgets") || (!isModel && lockStates.widgets)
+              }
             >
               <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
               <span>Ajouter</span>
