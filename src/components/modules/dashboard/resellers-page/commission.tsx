@@ -124,28 +124,32 @@ const Commission = () => {
         sortBy: "createdAt",
         orderBy: orderBy,
       });
-      const data = res.payload.data.map((item) => ({
-        id: item._id,
-        accountHolder: item.user.firstName + " " + item.user.lastName,
-        accountId: item.user.userId,
-        transactionId: item.transactionParent.orderId,
-        product: getTransactionParentProduct(
-          item.transactionParent,
-          "dot",
-          item.commissionType,
-        ),
-        commissionPaid:
-          item.commissionType === "PVC"
-            ? formatEuroIntl(
-                item.transactionParent.pvcProducts.reduce(
-                  (total, product) => total + product.quantity,
-                  0,
-                ) * 10,
+      const data = res.payload.data
+        .filter((item) => item.transactionParent !== null)
+        .map((item) => ({
+          id: item._id,
+          accountHolder: item.user.firstName + " " + item.user.lastName,
+          accountId: item.user.userId,
+          transactionId: item.transactionParent?.orderId || "",
+          product: item.transactionParent
+            ? getTransactionParentProduct(
+                item.transactionParent,
+                "dot",
+                item.commissionType,
               )
-            : formatEuroIntl(item.transactionParent.amount),
-        status: item.status,
-        date: toDayMonthYear(item.createdAt),
-      }));
+            : "",
+          commissionPaid:
+            item.commissionType === "PVC"
+              ? formatEuroIntl(
+                  (item.transactionParent?.pvcProducts?.reduce(
+                    (total, product) => total + product.quantity,
+                    0,
+                  ) || 0) * 10,
+                )
+              : formatEuroIntl(item.transactionParent?.amount || 0),
+          status: item.status,
+          date: toDayMonthYear(item.createdAt),
+        }));
       setData(data);
       setTotalItems(res.payload.total);
       setTotalAmount(res.payload.totalAmount);
