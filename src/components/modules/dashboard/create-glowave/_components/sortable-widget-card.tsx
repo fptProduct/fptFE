@@ -12,6 +12,7 @@ interface SortableWidgetCardProps {
   disabled?: boolean;
   disableDrag?: boolean;
   onToggleDeletePopup?: (open: boolean) => void;
+  onToggleLock?: (widget: WidgetItem) => void;
 }
 
 export default function SortableWidgetCard({
@@ -22,6 +23,7 @@ export default function SortableWidgetCard({
   disabled = false,
   disableDrag = false,
   onToggleDeletePopup,
+  onToggleLock,
 }: SortableWidgetCardProps) {
   const {
     attributes,
@@ -47,7 +49,7 @@ export default function SortableWidgetCard({
       style={style}
       {...(disabled || disableDrag ? {} : attributes)}
       {...(disabled || disableDrag ? {} : listeners)}
-      className={`${disabled || disableDrag ? "cursor-not-allowed opacity-50" : "cursor-grab active:cursor-grabbing"} ${isDragging ? "shadow-lg" : ""}`}
+      className={`${disabled || disableDrag ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing"} ${isDragging ? "shadow-lg" : ""}`}
     >
       <SavedWidgetCard
         widget={widget}
@@ -55,6 +57,7 @@ export default function SortableWidgetCard({
         onDelete={disabled ? undefined : onDelete}
         onEdit={disabled ? undefined : onEdit}
         disabled={disabled}
+        onToggleLock={disabled ? undefined : onToggleLock}
       />
     </div>
   );

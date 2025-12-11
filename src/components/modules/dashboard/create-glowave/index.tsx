@@ -232,6 +232,7 @@ const CreateGlowave = () => {
                 position: w.position,
                 totalViews: w.totalViews,
                 nameIcon: w.icon.name || "",
+                isLocked: w.isLocked ?? false,
               })),
             );
           }
@@ -252,6 +253,23 @@ const CreateGlowave = () => {
 
           // glowave id format
           setGlowaveIdFormat(glowaveData.glowaveId);
+
+          // lock states
+          setLockStates({
+            avatar: glowaveData.glowavesTemplate?.avatar.isLocked,
+            name: glowaveData.glowavesTemplate?.name.isLocked,
+            bio: glowaveData.glowavesTemplate?.bio?.isLocked ?? false,
+            socialNetworks:
+              glowaveData.glowavesTemplate?.socialNetworks?.isLocked ?? false,
+            widgets: glowaveData.glowavesTemplate?.widgets?.isLocked ?? false,
+            contact: glowaveData.glowavesTemplate?.contact?.isLocked ?? false,
+            designColor:
+              glowaveData.glowavesTemplate?.config.value.themeColor.isLocked,
+            designTitle:
+              glowaveData.glowavesTemplate?.config.value.name.isLocked,
+            designPreview:
+              glowaveData.glowavesTemplate?.config.value.logo.isLocked,
+          });
 
           // fetch all widget statistics
           const fetchAllWidgetStatistics = async () => {
@@ -379,6 +397,7 @@ const CreateGlowave = () => {
                 _id: w._id || "",
                 position: w.position,
                 nameIcon: w.icon.name || "",
+                isLocked: w.isLocked ?? false,
               })),
             );
           }
@@ -483,6 +502,7 @@ const CreateGlowave = () => {
                 _id: w._id || "",
                 position: w.position,
                 nameIcon: w.icon.name || "",
+                isLocked: w.isLocked ?? false,
               })),
             );
           }
@@ -665,6 +685,7 @@ const CreateGlowave = () => {
           value: w.url,
           position: idx,
           isPublished: true,
+          isLocked: w.isLocked ?? false,
         })),
         isLocked: lockStates.widgets,
       },
@@ -737,6 +758,7 @@ const CreateGlowave = () => {
           position: idx,
           isPublished: true,
           _id: w._id,
+          isLocked: w.isLocked ?? false,
         })),
         isLocked: lockStates.widgets,
       },

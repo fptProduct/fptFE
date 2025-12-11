@@ -210,6 +210,23 @@ const WidgetPage = ({
     );
   };
 
+  const handleWidgetToggleLock = (targetIndex: number) => {
+    setSavedWidgets((prev) => {
+      const sorted = [...prev].sort(
+        (a, b) => (a.position ?? 0) - (b.position ?? 0),
+      );
+      return sorted.map((widget, index) => {
+        if (index === targetIndex) {
+          return {
+            ...widget,
+            isLocked: !widget.isLocked,
+          };
+        }
+        return widget;
+      });
+    });
+  };
+
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
     if (active && over && active.id !== over.id) {
@@ -550,6 +567,7 @@ const WidgetPage = ({
                         totalViews:
                           widgetStatsMap.get(widget._id as string)?.visit ?? 0,
                         isShowTotalViews: tier === "PREMIUM",
+                        isLocked: widget.isLocked,
                       }}
                       disableDrag={isDeletePopupOpen}
                       onToggleDeletePopup={setIsDeletePopupOpen}
@@ -562,7 +580,15 @@ const WidgetPage = ({
                           ? undefined
                           : handleWidgetEdit
                       }
-                      disabled={isFieldDisabled("widgets")}
+                      onToggleLock={
+                        isFieldDisabled("widgets")
+                          ? undefined
+                          : () => handleWidgetToggleLock(index)
+                      }
+                      disabled={
+                        isFieldDisabled("widgets") ||
+                        (!isModel && widget.isLocked)
+                      }
                     />
                   ))}
               </div>
