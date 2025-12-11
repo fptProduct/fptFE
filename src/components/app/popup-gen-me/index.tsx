@@ -56,8 +56,16 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
       onClose?.();
     } else {
       if (tier === "FREE") {
+        if (currentStep === 0 && selectedSocials.length === 0) {
+          setCurrentStep(2);
+          return;
+        }
         setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
       } else {
+        if (currentStep === 1 && selectedSocials.length === 0) {
+          setCurrentStep(3);
+          return;
+        }
         setCurrentStep((prev) => Math.min(prev + 1, steps.length - 2));
       }
     }
@@ -68,6 +76,24 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
       setCurrentStep(0);
       setCheckSkipToNameMode(false);
     } else {
+      if (
+        tier === "FREE" &&
+        currentStep === 2 &&
+        selectedSocials.length === 0
+      ) {
+        setCurrentStep(0);
+        return;
+      }
+
+      if (
+        tier !== "FREE" &&
+        currentStep === 3 &&
+        selectedSocials.length === 0
+      ) {
+        setCurrentStep(1);
+        return;
+      }
+
       setCurrentStep((prev) => Math.max(prev - 1, 0));
     }
   };
