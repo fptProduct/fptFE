@@ -29,7 +29,7 @@ const OrderSummary = ({ items, className }: OrderSummaryProps) => {
             <div className="mt-[10px] space-y-2">
               {items.map((item) => (
                 <div key={item.id} className="flex justify-between text-sm">
-                  <span className="text-sm font-medium text-lavenderGray">
+                  <span className="line-clamp-1 break-all text-sm font-medium text-lavenderGray">
                     {item.quantity} x {item.productName} - {item.glowave}
                   </span>
                   <span className="text-white">

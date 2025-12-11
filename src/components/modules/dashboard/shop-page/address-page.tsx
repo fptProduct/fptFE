@@ -153,6 +153,10 @@ const AddressPage = () => {
     }
   };
 
+  const handleNavigateToCart = () => {
+    navigate(`${RouteNames.Shop}/${RouteNames.Cart}`);
+  };
+
   if (!cartChecked) {
     return (
       <div className="fixed inset-0 z-50 bg-black/40">
@@ -172,7 +176,10 @@ const AddressPage = () => {
         <div className="flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">Shop</p>
-          <div className="flex items-center gap-1 p-[6px]">
+          <div
+            className="flex cursor-pointer items-center gap-1 p-[6px]"
+            onClick={handleNavigateToCart}
+          >
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
             <p className="text-sm font-medium text-lavenderGray">Panier</p>
           </div>
