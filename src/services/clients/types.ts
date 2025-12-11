@@ -29,6 +29,7 @@ export type GetClientsRequest = {
   endAt?: string;
   sortBy: string;
   orderBy: "asc" | "desc";
+  membership?: string;
 };
 
 export type GetClientsResponse = {

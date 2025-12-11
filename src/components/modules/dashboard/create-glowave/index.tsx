@@ -1314,7 +1314,7 @@ const CreateGlowave = () => {
                 widgets={widgets}
                 widgetBackgroundColor={selectedWidgetBgColor}
                 widgetTextColor={selectedIconColor}
-                id={id}
+                // id={id}
               />
             </div>
           </div>
