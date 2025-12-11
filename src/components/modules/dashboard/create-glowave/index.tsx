@@ -1143,6 +1143,7 @@ const CreateGlowave = () => {
                   />
                 }
                 onClick={() => setShowOptionsPopup(true)}
+                className="transition-opacity hover:opacity-80"
               />
 
               {/* Options Popup positioned relative to button */}
@@ -1159,15 +1160,11 @@ const CreateGlowave = () => {
               />
             </div>
             {profileMode === "glowave" && isEditMode && (
-              <CommonButton
-                variant="secondary"
+              <ButtonAction
+                icon={<img src={Share} alt="Share" width={18} height={18} />}
                 onClick={() => setShowQrPopup(true)}
-                className="hidden md:flex"
-              >
-                <img src={Share} alt="Share" className="size-[18px]" />
-
-                <p className="text-base font-normal">Partager</p>
-              </CommonButton>
+                className="hidden transition-opacity hover:opacity-80 md:flex"
+              />
             )}
 
             {/* {profileMode === "glowave" && (
