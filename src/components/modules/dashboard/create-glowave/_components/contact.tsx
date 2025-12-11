@@ -94,17 +94,19 @@ const ContactPage = ({
   return (
     <div
       className={cn(
-        isModel && "rounded-xl bg-lightGray p-3",
-        isFieldDisabled("contact") && "cursor-not-allowed opacity-50",
+        (isModel || lockStates.contact) && "rounded-xl bg-lightGray p-3",
+        (isFieldDisabled("contact") || (!isModel && lockStates.contact)) &&
+          "cursor-not-allowed",
       )}
     >
-      {isModel && (
+      {(isModel || lockStates.contact) && (
         <div className="flex w-full justify-end">
           <button
             onClick={() => onLockToggle?.()}
-            disabled={isLockIconDisabled}
+            disabled={isLockIconDisabled || (!isModel && lockStates.contact)}
             className={cn(
-              isLockIconDisabled && "cursor-not-allowed opacity-50",
+              (isLockIconDisabled || (!isModel && lockStates.contact)) &&
+                "cursor-not-allowed",
             )}
           >
             <img
@@ -125,12 +127,15 @@ const ContactPage = ({
 
         {/* Switch */}
         <button
-          onClick={() => !isFieldDisabled("contact") && toggleSwitch()}
-          disabled={isFieldDisabled("contact")}
+          onClick={() => toggleSwitch()}
+          disabled={
+            isFieldDisabled("contact") || (!isModel && lockStates.contact)
+          }
           className={cn(
             "relative flex h-[19px] w-9 items-center rounded-full transition-colors duration-300",
             isEnabled ? "bg-blueViolet" : "bg-darkGray",
-            isFieldDisabled("contact") && "cursor-not-allowed opacity-50",
+            (isFieldDisabled("contact") || (!isModel && lockStates.contact)) &&
+              "cursor-not-allowed opacity-50",
           )}
         >
           <div

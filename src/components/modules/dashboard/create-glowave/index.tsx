@@ -499,6 +499,19 @@ const CreateGlowave = () => {
               glowaveTemplatesData.contact.value.isPublished || false,
             );
           }
+
+          setLockStates({
+            avatar: glowaveTemplatesData.avatar.isLocked,
+            name: glowaveTemplatesData.name.isLocked,
+            bio: glowaveTemplatesData.bio?.isLocked ?? false,
+            socialNetworks:
+              glowaveTemplatesData.socialNetworks?.isLocked ?? false,
+            widgets: glowaveTemplatesData.widgets?.isLocked ?? false,
+            contact: glowaveTemplatesData.contact?.isLocked ?? false,
+            designColor: glowaveTemplatesData.config.value.themeColor.isLocked,
+            designTitle: glowaveTemplatesData.config.value.name.isLocked,
+            designPreview: glowaveTemplatesData.config.value.logo.isLocked,
+          });
         } catch (err: any) {
           if (err.response?.status === 404) {
             setStatus(err.response?.status);
