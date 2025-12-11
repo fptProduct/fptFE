@@ -67,8 +67,7 @@ const PreviewLayout = ({
   widgetBackgroundColor,
   selectedSocialNetworks,
   widgetTextColor = "#ffffff",
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  id, // Used in commented QR popup code below
+  // id,
   onClose,
 }: PreviewLayoutProps) => {
   const {
