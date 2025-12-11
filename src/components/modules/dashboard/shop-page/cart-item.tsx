@@ -62,11 +62,16 @@ const CartItem = ({
               </button>
             </div>
             <div
-              className={cn("flex flex-col items-start gap-x-2", classNameInfo)}
+              className={cn(
+                "flex flex-1 flex-col items-start gap-x-2",
+                classNameInfo,
+              )}
             >
               <div className="gap-1 flex-center">
-                <AppIcon src="/assets/logo.svg" width={12} height={12} />
-                <p className="text-xs font-medium text-lavenderGray">
+                <div className="h-3 w-3">
+                  <AppIcon src="/assets/logo.svg" width={12} height={12} />
+                </div>
+                <p className="line-clamp-1 break-all text-xs font-medium text-lavenderGray">
                   {item.glowave}
                 </p>
               </div>
@@ -74,7 +79,7 @@ const CartItem = ({
                 <div className="h-3 w-3">
                   <AppIcon src="/assets/info-icon.svg" width={14} height={12} />
                 </div>
-                <p className="text-xs font-medium leading-3 text-lavenderGray">
+                <p className="line-clamp-1 break-all text-xs font-medium leading-3 text-lavenderGray">
                   {item.name}
                   {item.subtitle && `, ${item.subtitle}`}
                 </p>

@@ -117,7 +117,7 @@ const IphoneLayout = ({
           >
             <button
               className={cn(
-                "relative size-8 cursor-not-allowed rounded-full border opacity-50 flex-center",
+                "relative size-8 cursor-not-allowed rounded-full border flex-center",
                 btnBg,
                 borderDark,
               )}
@@ -157,7 +157,7 @@ const IphoneLayout = ({
 
             <button
               className={cn(
-                "size-8 cursor-not-allowed rounded-full border opacity-50 flex-center",
+                "size-8 cursor-not-allowed rounded-full border flex-center",
                 btnBg,
                 borderDark,
               )}

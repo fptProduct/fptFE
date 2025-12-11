@@ -80,7 +80,9 @@ const SelectorGloWave = ({
         className="flex cursor-pointer items-center justify-between gap-3"
       >
         <div className="card-border-5 select-gradient w-[190px] justify-between rounded-xl px-3 py-2 text-sm font-medium text-white">
-          {selectedName || "Choix de la GloWave"}
+          <p className="line-clamp-1 w-[183px] break-all">
+            {selectedName || "Choix de la GloWave"}
+          </p>
           <AppIcon src="/assets/select-icon.svg#id" width={7} height={14} />
         </div>
       </PopoverTrigger>
@@ -115,7 +117,7 @@ const SelectorGloWave = ({
                     height={14}
                   />
                 </div>
-                <span>{u.name}</span>
+                <span className="line-clamp-1 break-all">{u.name}</span>
               </button>
             ))}
 

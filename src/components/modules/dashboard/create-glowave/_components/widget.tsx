@@ -175,9 +175,11 @@ const WidgetPage = ({
   };
 
   const handleWidgetAdded = (widget: WidgetItem) => {
+    const localId = widget._id ?? crypto.randomUUID();
+
     setSavedWidgets((prev) => {
       const newPosition = prev.length;
-      return [...prev, { ...widget, position: newPosition }];
+      return [...prev, { ...widget, _id: localId, position: newPosition }];
     });
   };
 
@@ -186,11 +188,10 @@ const WidgetPage = ({
   };
 
   const handleWidgetEdit = (widget: WidgetItem) => {
-    // Determine if this widget is a PDF by looking up icon name
+    setEditingWidget(widget);
     const iconInfo = icons.find((i) => i._id === widget.icon);
     const isPdf = iconInfo?.name?.toLowerCase() === "pdf";
 
-    setEditingWidget(widget);
     if (isPdf) {
       setIsPdfWidget(true);
       setShowPersonalWidget(true);
@@ -201,22 +202,11 @@ const WidgetPage = ({
 
   const handleWidgetUpdated = (updatedWidget: WidgetItem) => {
     setSavedWidgets((prev) =>
-      prev.map((widget) => {
-        const isSameById =
-          updatedWidget._id && widget._id === updatedWidget._id;
-        const isSameByNameAndIcon =
-          widget.name === editingWidget?.name &&
-          widget.icon === editingWidget?.icon;
-
-        if (isSameById || isSameByNameAndIcon) {
-          return {
-            ...widget,
-            ...updatedWidget,
-          };
-        }
-
-        return widget;
-      }),
+      prev.map((widget) =>
+        widget._id === updatedWidget._id
+          ? { ...widget, ...updatedWidget }
+          : widget,
+      ),
     );
   };
 
