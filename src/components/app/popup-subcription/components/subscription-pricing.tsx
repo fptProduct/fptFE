@@ -368,18 +368,27 @@ const SubscriptionPricing = ({
         // Button contact us
         <>
           <div className="flex justify-center">
-            <button
-              onClick={scrollToSection}
-              className="background-iphone card-border-8 group relative mb-[30px] mt-[42px] flex w-[178px] rounded-xl px-[18px] py-2 text-sm font-medium transition-transform duration-300 hover:w-[164px] hover:scale-90 hover:bg-darkGrey"
-            >
-              <span>Comparer les plans</span>
+            <div className="group relative mb-[30px] mt-[42px] h-[40px] w-[180px]">
+              <button
+                onClick={scrollToSection}
+                className="background-iphone card-border-8 absolute inset-0 flex w-full items-center justify-between gap-1 rounded-xl px-[18px] py-2 text-sm font-medium transition-all duration-300 group-hover:opacity-0"
+              >
+                <span>Comparer les plans</span>
 
-              <img
-                src="/assets/arrow-button-icon.svg"
-                alt="Arrow icon"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 transform transition-all duration-300 group-hover:hidden group-hover:opacity-0"
-              />
-            </button>
+                <img
+                  src="/assets/arrow-button-icon.svg"
+                  alt="Arrow icon"
+                  className="transform transition-all duration-300"
+                />
+              </button>
+
+              <button
+                onClick={scrollToSection}
+                className="background-iphone card-border-8 absolute inset-0 w-full scale-90 rounded-xl px-[18px] py-2 text-sm font-medium opacity-0 transition-all duration-300 flex-center group-hover:scale-90 group-hover:bg-darkGrey group-hover:opacity-100"
+              >
+                <span>Comparer les plans</span>
+              </button>
+            </div>
           </div>
 
           <div id="benefitPackages" className="">

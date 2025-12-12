@@ -15,7 +15,10 @@ import BaseInput from "@/components/common/base-input";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  DateRangePicker,
+  getPresetDateRange,
+} from "@/components/ui/date-range-picker";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
@@ -40,9 +43,9 @@ export interface ItemResellers {
   date: string;
 }
 
-const fromDefault: string | undefined = undefined;
-
-const toDefault: string | undefined = undefined;
+const lastMonthRange = getPresetDateRange("lastMonth");
+const fromDefault: Date | undefined = lastMonthRange.from;
+const toDefault: Date | undefined = lastMonthRange.to;
 
 const PAGE_SIZE = 20;
 
@@ -71,8 +74,8 @@ const Resellers = forwardRef<ResellersRef>((_, ref) => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: fromDefault,
-    to: toDefault,
+    from: lastMonthRange.from?.toISOString(),
+    to: lastMonthRange.to?.toISOString(),
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
