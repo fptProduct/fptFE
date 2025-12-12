@@ -550,6 +550,12 @@ const CreateGlowave = () => {
 
   const onSubmit = async (isPublished: boolean) => {
     setIsSubmitting(true);
+    const isTempId = (id?: string): boolean =>
+      !!id &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        id,
+      );
+
     const submitDataGlowave: CreateGlowaveRequest = {
       glowavesTemplate: glowaveTemplateId,
       // profil
@@ -635,12 +641,7 @@ const CreateGlowave = () => {
           isPublished: true,
         };
 
-        if (
-          w._id &&
-          !w._id.match(
-            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-          )
-        ) {
+        if (w._id && !isTempId(w._id)) {
           widgetData._id = w._id;
         }
 
@@ -749,7 +750,7 @@ const CreateGlowave = () => {
           value: w.url,
           position: idx,
           isPublished: true,
-          _id: w._id,
+          ...(w._id && !isTempId(w._id) ? { _id: w._id } : {}),
         })),
         isLocked: lockStates.widgets,
       },
