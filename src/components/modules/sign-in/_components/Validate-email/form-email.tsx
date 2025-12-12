@@ -7,7 +7,7 @@ import * as z from "zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
-import ButtonPrimary from "@/components/common/button-primary";
+import CommonButton from "@/components/common/button";
 
 import logo from "@/assets/Logo-1.svg";
 import { requestPermission } from "@/fcm";
@@ -190,12 +190,13 @@ const FormEmail = ({
         )}
         {isVerification ? (
           <>
-            <ButtonPrimary
-              title="Continuer"
-              className="mt-8 w-full px-5 py-2 text-base"
+            <CommonButton
+              className="mt-8 h-[38px] w-full"
               type="submit"
               isLoading={isLoading}
-            />
+            >
+              <span className="text-base">Continuer</span>
+            </CommonButton>
 
             <div>
               <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
@@ -212,13 +213,14 @@ const FormEmail = ({
             </div>
           </>
         ) : (
-          <ButtonPrimary
-            title="Se connecter"
-            className="mt-8 w-full px-5 py-2 text-base"
+          <CommonButton
+            className="mt-8 h-[38px] w-full"
             type="button"
             isLoading={isLoading}
             onClick={handleSubmitEmail}
-          />
+          >
+            <span className="text-base">Se connecter</span>
+          </CommonButton>
         )}
 
         {/* Note */}
