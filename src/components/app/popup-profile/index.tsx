@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
-import ButtonPrimary from "@/components/common/button-primary";
+import CommonButton from "@/components/common/button";
 import CountrySelect from "@/components/common/country-select";
 import TitleCommon from "@/components/common/title";
 import { BasicProfileFormValues } from "@/components/modules/sign-in/_components/basic-profile/popup-basic-profile";
@@ -187,12 +187,13 @@ const PopupProfile = ({
           className="mt-3 space-y-2"
         />
 
-        <ButtonPrimary
-          title="Continuer"
-          className="mb-4 mt-8 w-full px-5 py-2 md:mb-0"
+        <CommonButton
+          className="mb-4 mt-8 h-[38px] w-full md:mb-0"
           type="submit"
           isLoading={isLoading}
-        />
+        >
+          <span className="text-base">Continuer</span>
+        </CommonButton>
       </form>
     </div>
   );

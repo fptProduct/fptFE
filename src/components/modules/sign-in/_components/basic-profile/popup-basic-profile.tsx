@@ -4,7 +4,7 @@ import * as z from "zod";
 
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
-import ButtonPrimary from "@/components/common/button-primary";
+import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 
 import { AppActions } from "@/services/app/actions";
@@ -156,12 +156,13 @@ const PopupBasicProfile = ({
             />
           </div>
         </div>
-        <ButtonPrimary
-          title="Continuer"
-          className="mt-8 w-full px-5 py-2"
+        <CommonButton
+          className="mt-8 h-[38px] w-full"
           type="submit"
           isLoading={isLoading}
-        />
+        >
+          <span className="text-base">Continuer</span>
+        </CommonButton>
       </form>
     </div>
   );
