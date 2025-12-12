@@ -26,6 +26,7 @@ import {
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { UploadActions } from "@/services/upload-image/actions";
+import { syncWidgetsIsLocked } from "@/utils/sync-widgets-is-locked";
 
 import NotFoundPage from "../../not-found-page";
 import ButtonAction from "../_components/button-action";
@@ -222,8 +223,16 @@ const CreateGlowave = () => {
 
           // widgets
           if (Array.isArray(glowaveData.widgets)) {
+            // Sync isLocked from template widgets to glowave widgets
+            const templateWidgets =
+              glowaveData.glowavesTemplate?.widgets?.value || [];
+            const syncedWidgets = syncWidgetsIsLocked<
+              { icon: { _id: string }; position: number; isLocked?: boolean },
+              (typeof glowaveData.widgets)[0]
+            >(templateWidgets, glowaveData.widgets);
+
             setSavedWidgets(
-              glowaveData.widgets.map((w) => ({
+              syncedWidgets.map((w) => ({
                 icon: w.icon._id || "",
                 name: w.name || "",
                 url: w.value || "",
