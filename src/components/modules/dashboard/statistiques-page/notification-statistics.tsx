@@ -25,7 +25,7 @@ const NotificationStatistics = () => {
   const [notificationSentChart, setNotificationSentChart] = useState<StatItem>({
     name: "Notifications envoyées",
     value: 0,
-    suffix: "envoyées",
+    suffix: "envoyée",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -37,7 +37,7 @@ const NotificationStatistics = () => {
     useState<StatItem>({
       name: "Notifications consultées",
       value: 0,
-      suffix: "consultées",
+      suffix: "consultée",
       type: "number",
       change: 0,
       changeType: "neutral",

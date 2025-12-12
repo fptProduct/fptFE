@@ -41,7 +41,7 @@ const ImpactAndCommitmentStatistics = () => {
     useState<StatItem>({
       name: "Total abonnés aux GloWave",
       value: 0,
-      suffix: "abonnés",
+      suffix: "abonné",
       type: "number",
       change: 0,
       changeType: "neutral",
@@ -53,7 +53,7 @@ const ImpactAndCommitmentStatistics = () => {
     useState<StatItem>({
       name: "Total notifications envoyées",
       value: 0,
-      suffix: "notifications",
+      suffix: "notification",
       type: "number",
       change: 0,
       changeType: "neutral",
@@ -64,7 +64,7 @@ const ImpactAndCommitmentStatistics = () => {
   const [totalExchangeChart, setTotalExchangeChart] = useState<StatItem>({
     name: "Total Prospects récupérés",
     value: 0,
-    suffix: "exchanges",
+    suffix: "exchange",
     type: "number",
     change: 0,
     changeType: "neutral",
