@@ -43,7 +43,7 @@ const AudienceStatistics = () => {
   const [viewChart, setViewChart] = useState<StatItem>({
     name: "Nombre de vues",
     value: 0,
-    suffix: "vues",
+    suffix: "vue",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -54,7 +54,7 @@ const AudienceStatistics = () => {
   const [shareChart, setShareChart] = useState<StatItem>({
     name: "Nombre de partages",
     value: 0,
-    suffix: "partages",
+    suffix: "partage",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -65,7 +65,7 @@ const AudienceStatistics = () => {
   const [downloadChart, setDownloadChart] = useState<StatItem>({
     name: "Applications installées",
     value: 0,
-    suffix: "installations",
+    suffix: "installation",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -76,7 +76,7 @@ const AudienceStatistics = () => {
   const [followChart, setFollowChart] = useState<StatItem>({
     name: "Abonnés",
     value: 0,
-    suffix: "abonnés",
+    suffix: "abonné",
     type: "number",
     change: 0,
     changeType: "neutral",
