@@ -22,6 +22,7 @@ import { GlowaveActions } from "@/services/glowave/actions";
 import {
   CreateGlowaveRequest,
   CreateGlowaveTemplatesRequest,
+  type Widgets,
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
@@ -624,15 +625,27 @@ const CreateGlowave = () => {
       })),
 
       // widgets
-      widgets: widgets.map((w, idx) => ({
-        icon: w.icon,
-        name: w.name,
-        totalViews: w.totalViews ?? 0,
-        value: w.url,
-        position: idx,
-        isPublished: true,
-        _id: w._id,
-      })),
+      widgets: widgets.map((w, idx) => {
+        const widgetData: Widgets & { _id?: string } = {
+          icon: w.icon,
+          name: w.name,
+          totalViews: w.totalViews ?? 0,
+          value: w.url,
+          position: idx,
+          isPublished: true,
+        };
+
+        if (
+          w._id &&
+          !w._id.match(
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+          )
+        ) {
+          widgetData._id = w._id;
+        }
+
+        return widgetData;
+      }),
       isPublished: isPublished,
     };
 

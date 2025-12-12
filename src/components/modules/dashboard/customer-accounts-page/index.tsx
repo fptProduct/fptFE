@@ -9,7 +9,15 @@ import BaseInput from "@/components/common/base-input";
 import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  DateRangePicker,
+  getPresetDateRange,
+} from "@/components/ui/date-range-picker";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
@@ -39,9 +47,10 @@ export interface Item {
   CAGenerated: string;
 }
 
-const fromDefault: string | undefined = undefined;
+const lastMonthRange = getPresetDateRange("lastMonth");
 
-const toDefault: string | undefined = undefined;
+const fromDefault: Date | undefined = lastMonthRange.from;
+const toDefault: Date | undefined = lastMonthRange.to;
 
 const PAGE_SIZE = 20;
 
@@ -78,7 +87,6 @@ const CustomerAccountsPage = () => {
     return Math.max(1, pageNum);
   };
 
-  const [openSearch, setOpenSearch] = useState(false);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState<Item[]>([]);
@@ -89,8 +97,8 @@ const CustomerAccountsPage = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: fromDefault,
-    to: toDefault,
+    from: lastMonthRange.from?.toISOString(),
+    to: lastMonthRange.to?.toISOString(),
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
@@ -256,36 +264,12 @@ const CustomerAccountsPage = () => {
             : "lg:ml-[var(--sidebar-full-width)]",
         )}
       >
-        <div className="flex flex-col gap-3 border bg-blackViolet p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center justify-between gap-3 border bg-blackViolet p-3">
           <div className="flex h-[33px] flex-wrap gap-3">
-            <div
-              className="block cursor-pointer md:hidden"
-              onClick={() => setOpenSearch(true)}
-            >
-              <Controller
-                control={control}
-                name="search"
-                render={({ field }) => (
-                  <BaseInput
-                    {...field}
-                    className={cn(
-                      openSearch
-                        ? "h-[33px] w-[200px] transition-all duration-300 ease-in-out"
-                        : "size-[33px] rounded-xl",
-                    )}
-                    classNameInput={cn(
-                      openSearch
-                        ? "cursor-text"
-                        : "flex justify-center gap-[10px] p-0 cursor-pointer",
-                    )}
-                    classNameIcon={cn(
-                      openSearch ? "" : "top-[17px] right-[7px]",
-                    )}
-                    placeholder={openSearch ? "Rechercher" : ""}
-                    onChange={(e) => {
-                      field.onChange(e);
-                      debouncedSearchHandler(e.target.value);
-                    }}
+            <Popover>
+              <PopoverTrigger asChild>
+                <div className="block h-full 2xl:hidden">
+                  <ButtonAction
                     icon={
                       <AppIcon
                         src="/assets/search-icon.svg#id"
@@ -293,11 +277,37 @@ const CustomerAccountsPage = () => {
                         height={18}
                       />
                     }
+                    className="h-full w-[33px] rounded-xl"
                   />
-                )}
-              />
-            </div>
-            <div className="hidden md:block">
+                </div>
+              </PopoverTrigger>
+              <PopoverContent className="w-max p-4" align="start">
+                <Controller
+                  control={control}
+                  name="search"
+                  render={({ field }) => (
+                    <BaseInput
+                      {...field}
+                      className="h-full w-[225px]"
+                      placeholder="Rechercher"
+                      onChange={(e) => {
+                        field.onChange(e);
+                        debouncedSearchHandler(e.target.value);
+                      }}
+                      icon={
+                        <AppIcon
+                          src="/assets/search-icon.svg#id"
+                          width={18}
+                          height={18}
+                        />
+                      }
+                    />
+                  )}
+                />
+              </PopoverContent>
+            </Popover>
+
+            <div className="hidden 2xl:block">
               <Controller
                 control={control}
                 name="search"
@@ -338,9 +348,9 @@ const CustomerAccountsPage = () => {
                 setSelectedMemberships(values);
                 setSearchParams({ page: "1" });
               }}
-              className="w-full sm:w-auto"
             />
           </div>
+
           <div className="flex h-[33px] flex-shrink-0 gap-2">
             <ButtonAction
               icon={
