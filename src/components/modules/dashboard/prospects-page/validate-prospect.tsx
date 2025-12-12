@@ -3,20 +3,18 @@ import z from "zod";
 import { createExchangeSchema } from "../create-glowave/_components/validate-input";
 
 export const complementaryInfoSchema = z.object({
-  companyName: z.string().optional().or(z.literal("")),
-  companyAddress: z.string().optional().or(z.literal("")),
+  companyName: z.string().min(1, "Champ requis"),
+  companyAddress: z.string().min(1, "Champ requis"),
   companySiret: z
     .string()
-    .optional()
-    .or(z.literal(""))
+    .min(1, "Champ requis")
     .refine((val) => !val || val === "" || /^\d+$/.test(val), {
       message: "Le SIRET ne doit contenir que des chiffres",
     }),
-  companyPosition: z.string().optional().or(z.literal("")),
+  companyPosition: z.string().min(1, "Champ requis"),
   companyWeb: z
     .string()
-    .optional()
-    .or(z.literal(""))
+    .min(1, "Champ requis")
     .refine(
       (val) => !val || val === "" || z.string().url().safeParse(val).success,
       {
