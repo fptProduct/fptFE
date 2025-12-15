@@ -13,6 +13,7 @@ interface SortableWidgetCardProps {
   disableDrag?: boolean;
   onToggleDeletePopup?: (open: boolean) => void;
   onToggleLock?: (widget: WidgetItem) => void;
+  isModel?: boolean;
 }
 
 export default function SortableWidgetCard({
@@ -24,6 +25,7 @@ export default function SortableWidgetCard({
   disableDrag = false,
   onToggleDeletePopup,
   onToggleLock,
+  isModel,
 }: SortableWidgetCardProps) {
   const {
     attributes,
@@ -58,6 +60,7 @@ export default function SortableWidgetCard({
         onEdit={disabled ? undefined : onEdit}
         disabled={disabled}
         onToggleLock={disabled ? undefined : onToggleLock}
+        isModel={isModel}
       />
     </div>
   );

@@ -25,7 +25,7 @@ const ExchangeStatistics = () => {
   const [exchangeChart, setExchangeChart] = useState<StatItem>({
     name: "Échange de coordonnées",
     value: 0,
-    suffix: "échanges",
+    suffix: "échange",
     type: "number",
     change: 0,
     changeType: "neutral",

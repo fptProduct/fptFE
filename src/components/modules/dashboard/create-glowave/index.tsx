@@ -22,6 +22,7 @@ import { GlowaveActions } from "@/services/glowave/actions";
 import {
   CreateGlowaveRequest,
   CreateGlowaveTemplatesRequest,
+  type Widgets,
 } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
@@ -578,6 +579,12 @@ const CreateGlowave = () => {
 
   const onSubmit = async (isPublished: boolean) => {
     setIsSubmitting(true);
+    const isTempId = (id?: string): boolean =>
+      !!id &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        id,
+      );
+
     const submitDataGlowave: CreateGlowaveRequest = {
       glowavesTemplate: glowaveTemplateId,
       // profil
@@ -653,15 +660,22 @@ const CreateGlowave = () => {
       })),
 
       // widgets
-      widgets: widgets.map((w, idx) => ({
-        icon: w.icon,
-        name: w.name,
-        totalViews: w.totalViews ?? 0,
-        value: w.url,
-        position: idx,
-        isPublished: true,
-        _id: w._id,
-      })),
+      widgets: widgets.map((w, idx) => {
+        const widgetData: Widgets & { _id?: string } = {
+          icon: w.icon,
+          name: w.name,
+          totalViews: w.totalViews ?? 0,
+          value: w.url,
+          position: idx,
+          isPublished: true,
+        };
+
+        if (w._id && !isTempId(w._id)) {
+          widgetData._id = w._id;
+        }
+
+        return widgetData;
+      }),
       isPublished: isPublished,
     };
 
@@ -766,8 +780,8 @@ const CreateGlowave = () => {
           value: w.url,
           position: idx,
           isPublished: true,
-          _id: w._id,
           isLocked: w.isLocked ?? false,
+          ...(w._id && !isTempId(w._id) ? { _id: w._id } : {}),
         })),
         isLocked: lockStates.widgets,
       },

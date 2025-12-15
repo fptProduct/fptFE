@@ -18,6 +18,7 @@ interface SavedWidgetCardProps {
   disabled?: boolean;
   onToggleDeletePopup?: (open: boolean) => void;
   onToggleLock?: (widget: WidgetItem) => void;
+  isModel?: boolean;
 }
 
 const SavedWidgetCard = ({
@@ -27,6 +28,7 @@ const SavedWidgetCard = ({
   disabled = false,
   onToggleDeletePopup,
   onToggleLock,
+  isModel,
 }: SavedWidgetCardProps) => {
   const [showDeletePopup, setShowDeletePopup] = useState(false);
 
@@ -139,31 +141,34 @@ const SavedWidgetCard = ({
 
           {/* Action buttons */}
           <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              disabled={disabled}
-              className={cn(
-                "size-6 rounded-sm p-[5px] transition-colors",
-                disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-                widget.isLocked ? "bg-LockRed" : "card-social",
-              )}
-              onPointerDown={(e) => {
-                e.stopPropagation();
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                if (!disabled) {
-                  onToggleLock?.(widget);
-                }
-              }}
-            >
-              <img
-                src={widget.isLocked ? LockIcon : UnlockIcon}
-                alt={widget.isLocked ? "lock" : "unlock"}
-                className="size-full"
-              />
-            </button>
+            {(isModel || (!isModel && widget.isLocked)) && (
+              <button
+                type="button"
+                disabled={disabled}
+                className={cn(
+                  "size-6 rounded-sm p-[5px] transition-colors",
+                  disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                  widget.isLocked ? "bg-LockRed" : "card-social",
+                )}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  if (!disabled) {
+                    onToggleLock?.(widget);
+                  }
+                }}
+              >
+                <img
+                  src={widget.isLocked ? LockIcon : UnlockIcon}
+                  alt={widget.isLocked ? "lock" : "unlock"}
+                  className="size-full"
+                />
+              </button>
+            )}
+
             <button
               type="button"
               disabled={disabled}

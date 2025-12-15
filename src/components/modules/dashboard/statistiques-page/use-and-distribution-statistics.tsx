@@ -41,7 +41,7 @@ const UseAndDistributionStatistics = () => {
     useState<StatItem>({
       name: "Compte clients actifs",
       value: 0,
-      suffix: "comptes",
+      suffix: "compte",
       type: "number",
       change: 0,
       changeType: "neutral",
@@ -52,7 +52,7 @@ const UseAndDistributionStatistics = () => {
   const [glowavePublishedChart, setGlowavePublishedChart] = useState<StatItem>({
     name: "GloWave publiées",
     value: 0,
-    suffix: "gloWaves",
+    suffix: "gloWave",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -66,7 +66,7 @@ const UseAndDistributionStatistics = () => {
   ] = useState<StatItem>({
     name: "Application GloWave installé",
     value: 0,
-    suffix: "applications",
+    suffix: "application",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -77,7 +77,7 @@ const UseAndDistributionStatistics = () => {
   const [viewsGlowaveChart, setViewsGlowaveChart] = useState<StatItem>({
     name: "Vues sur les GloWave",
     value: 0,
-    suffix: "vues",
+    suffix: "vue",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -88,7 +88,7 @@ const UseAndDistributionStatistics = () => {
   const [numberOfShareChart, setNumberOfShareChart] = useState<StatItem>({
     name: "Nombre de partages réalisés",
     value: 0,
-    suffix: "partages",
+    suffix: "partage",
     type: "number",
     change: 0,
     changeType: "neutral",

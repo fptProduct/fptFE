@@ -42,7 +42,7 @@ const PopupRecommended = ({
       </div>
       <CommonButton
         variant="primary"
-        className="mx-auto mt-[30px] block w-full sm:w-[400px]"
+        className="mx-auto mt-[30px] block h-[38px] w-full sm:w-[400px]"
         // disabled={!isChecked}
         onClick={onRecommended}
       >

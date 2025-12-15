@@ -307,7 +307,7 @@ const ChartAnalytic = () => {
                       {formatEuroIntl(
                         (widgetStatistics?.totalViews || 0) > 0
                           ? ((widgetStatistics?.visit || 0) /
-                              (widgetStatistics?.totalViews || 0)) *
+                              (widgetOverview.total || 0)) *
                               100
                           : 0,
                       )}

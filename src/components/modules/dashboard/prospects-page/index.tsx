@@ -13,7 +13,10 @@ import DeleteCard from "@/components/common/delete-card";
 import Overlay from "@/components/common/overlay";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  DateRangePicker,
+  getPresetDateRange,
+} from "@/components/ui/date-range-picker";
 import {
   Popover,
   PopoverContent,
@@ -57,9 +60,9 @@ const columns = [
 
 const dateColumn = { key: "date", label: "Date de rencontre" };
 
-const fromDefault: string | undefined = undefined;
-
-const toDefault: string | undefined = undefined;
+const lastMonthRange = getPresetDateRange("lastMonth");
+const fromDefault: Date | undefined = lastMonthRange.from;
+const toDefault: Date | undefined = lastMonthRange.to;
 
 const PAGE_SIZE = 20;
 
@@ -84,8 +87,8 @@ const ProspectsPage = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: fromDefault,
-    to: toDefault,
+    from: lastMonthRange.from?.toISOString(),
+    to: lastMonthRange.to?.toISOString(),
   });
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);

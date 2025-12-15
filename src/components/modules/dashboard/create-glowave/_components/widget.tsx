@@ -589,6 +589,7 @@ const WidgetPage = ({
                         isFieldDisabled("widgets") ||
                         (!isModel && widget.isLocked)
                       }
+                      isModel={isModel}
                     />
                   ))}
               </div>
