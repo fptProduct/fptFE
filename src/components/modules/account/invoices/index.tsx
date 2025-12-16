@@ -6,7 +6,10 @@ import debounce from "lodash/debounce";
 import AppIcon from "@/components/app/app-icon";
 import NavbarModeAdmin from "@/components/app/navbar-mode-admin";
 import BaseInput from "@/components/common/base-input";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  DateRangePicker,
+  getPresetDateRange,
+} from "@/components/ui/date-range-picker";
 
 import Burger from "@/assets/burger.svg";
 import useCheckAdmin from "@/hooks/use-check-admin";
@@ -31,9 +34,9 @@ export interface Item {
   amount: string;
 }
 
-const fromDefault: string | undefined = undefined;
-
-const toDefault: string | undefined = undefined;
+const lastMonthRange = getPresetDateRange("lastMonth");
+const fromDefault: Date | undefined = lastMonthRange.from;
+const toDefault: Date | undefined = lastMonthRange.to;
 
 const PAGE_SIZE = 20;
 
@@ -55,8 +58,8 @@ const InvoicesPage = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: fromDefault,
-    to: toDefault,
+    from: lastMonthRange.from?.toISOString(),
+    to: lastMonthRange.to?.toISOString(),
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");

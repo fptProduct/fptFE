@@ -68,11 +68,11 @@ const ComplementaryEdit = ({
   const onSubmit = async (data: ComplementaryInfoSchemaFormValues) => {
     try {
       const dataRequest: Partial<UpdateLeadRequest> = {
-        companyName: data.companyName || undefined,
-        companyAddress: data.companyAddress || undefined,
-        companySiret: data.companySiret || undefined,
-        companyPosition: data.companyPosition || undefined,
-        companyWeb: data.companyWeb || undefined,
+        companyName: data.companyName,
+        companyAddress: data.companyAddress,
+        companySiret: data.companySiret,
+        companyPosition: data.companyPosition,
+        companyWeb: data.companyWeb,
       };
 
       const res = await TeamActions.UpdateLead(

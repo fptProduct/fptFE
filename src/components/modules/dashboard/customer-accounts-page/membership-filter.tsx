@@ -120,7 +120,7 @@ const MembershipFilter = ({
       {isOpen && (
         <div
           className={cn(
-            "input-gradient filter-blur input-border absolute left-0 top-[38px] z-50 w-[calc(100vw-2rem)] max-w-[232px] rounded-xl border py-[10px] transition-all duration-300 ease-in-out sm:left-auto sm:right-0",
+            "input-gradient filter-blur input-border absolute left-0 right-0 top-[38px] z-50 w-[calc(100vw-2rem)] max-w-[232px] rounded-xl border py-[10px] transition-all duration-300 ease-in-out",
           )}
         >
           <div className="input-border border-b px-[18px] pb-3 text-sm font-medium text-[#787580]">

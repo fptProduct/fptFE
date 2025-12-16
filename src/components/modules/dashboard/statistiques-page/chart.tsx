@@ -390,7 +390,14 @@ export default function ChartDashboard({
                               active.type || "number",
                             )}
                           </span>
-                          {active.suffix ? <span>{active.suffix}</span> : null}
+                          {active.suffix ? (
+                            <span>
+                              {active.suffix}
+                              {(p.value as number) > 1 && active.suffix !== "€"
+                                ? "s"
+                                : ""}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
                     ))}

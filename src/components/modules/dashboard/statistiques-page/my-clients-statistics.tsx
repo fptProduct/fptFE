@@ -62,7 +62,7 @@ const MyClientsStatistics = () => {
     useState<StatItem>({
       name: "Vente de produit (Pack GloWave)",
       value: 0,
-      suffix: "pack glowave",
+      suffix: "pack",
       type: "number",
       change: 0,
       changeType: "neutral",
@@ -73,7 +73,7 @@ const MyClientsStatistics = () => {
   const [productSalesPVCChart, setProductSalesPVCChart] = useState<StatItem>({
     name: "Vente de produit (Carte PVC)",
     value: 0,
-    suffix: "cartes PVC",
+    suffix: "carte",
     type: "number",
     change: 0,
     changeType: "neutral",
@@ -85,7 +85,7 @@ const MyClientsStatistics = () => {
     useState<StatItem>({
       name: "Nombre de client",
       value: 0,
-      suffix: "clients",
+      suffix: "client",
       type: "number",
       change: 0,
       changeType: "neutral",

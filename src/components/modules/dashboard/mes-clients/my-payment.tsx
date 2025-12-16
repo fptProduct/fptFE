@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 
 import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import {
+  DateRangePicker,
+  getPresetDateRange,
+} from "@/components/ui/date-range-picker";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { UserActions } from "@/services/user/actions";
@@ -19,9 +22,9 @@ import getTransactionParentProduct from "@/utils/get-transaction-parent-product"
 
 import ClientPaymentItem from "./client-payment-item";
 
-const fromDefault: string | undefined = undefined;
-
-const toDefault: string | undefined = undefined;
+const lastMonthRange = getPresetDateRange("lastMonth");
+const fromDefault: Date | undefined = lastMonthRange.from;
+const toDefault: Date | undefined = lastMonthRange.to;
 
 const LIMIT = 6;
 
@@ -54,8 +57,8 @@ const MyPayment = ({
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: fromDefault,
-    to: toDefault,
+    from: lastMonthRange.from?.toISOString(),
+    to: lastMonthRange.to?.toISOString(),
   });
 
   const [referralCommissionList, setReferralCommissionList] = useState<{
@@ -162,7 +165,7 @@ const MyPayment = ({
       )}
 
       <h2 className="text-base font-medium text-lavenderGray">Historique</h2>
-      <div className="my-[15px] flex items-center justify-between">
+      <div className="my-[15px] flex flex-col items-start justify-between lg:flex-row lg:items-center">
         <DateRangePicker
           onUpdate={(values) => {
             handleDateRangeChange(values.range.from, values.range.to);
@@ -170,8 +173,9 @@ const MyPayment = ({
           initialDateFrom={fromDefault}
           initialDateTo={toDefault}
           align="start"
+          isDisplayDatePicker
         />
-        <p className="pr-4 text-end text-lg font-semibold text-Green">
+        <p className="self-end pr-4 text-end text-lg font-semibold text-Green lg:self-center">
           {formatEuroIntl(totalAmountReferralCommission)}€
         </p>
       </div>

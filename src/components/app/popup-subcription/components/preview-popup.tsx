@@ -15,7 +15,7 @@ import {
   PreviewChangeMembershipResponse,
   PreviewChangeProration,
 } from "@/services/membership/types";
-import { formatCurrency } from "@/utils/format-currency";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { pollMembershipChanges } from "@/utils/membership-polling";
 
 import { PlanType } from "./subscription-pricing";
@@ -127,8 +127,8 @@ const PreviewPopup = ({
   };
 
   const getAmountColor = (amount: number) => {
-    if (amount < 0) return "text-red-400";
-    if (amount > 0) return "text-green-400";
+    if (amount < 0) return "text-crimsonRed";
+    if (amount > 0) return "text-Green";
     return "text-white";
   };
 
@@ -151,7 +151,9 @@ const PreviewPopup = ({
             <>
               <div className="mb-6 flex items-center justify-between">
                 <h2 className="text-base font-medium text-white">
-                  Aperçu de l'abonnement
+                  {previewData.payload.total > 0
+                    ? "Aperçu de l'abonnement"
+                    : "Changement d’abonnement programmé"}
                 </h2>
                 <CloseButton
                   className={`card-social ${isUpdating ? "pointer-events-none opacity-50" : ""}`}
@@ -159,52 +161,62 @@ const PreviewPopup = ({
                 />
               </div>
 
-              <p className="text-center text-lg font-semibold text-white">
-                Total:{" "}
-                <span className="title-gradient">
-                  {formatCurrency({
-                    value: previewData.payload.total,
-                    currency: previewData.payload.currency,
-                    isPrefix: false,
-                    isWithoutSpace: false,
-                    options: {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    },
-                  })}
-                </span>
-              </p>
+              {previewData.payload.total > 0 ? (
+                <>
+                  <p className="text-center text-lg font-semibold text-white">
+                    Total à régler aujourd’hui:{" "}
+                    <span className="title-gradient">
+                      {formatEuroIntl(previewData.payload.total)}€
+                    </span>
+                  </p>
 
-              <div className="mt-4">
-                <p className="text-base font-medium text-white">Proportions:</p>
-                <div className="mt-2 space-y-2">
-                  {previewData.payload.prorations.map(
-                    (proration: PreviewChangeProration, index: number) => (
-                      <div key={index} className="text-lavenderGray">
-                        <p className="mt-1 text-sm font-medium">
-                          {proration.description}
-                        </p>
-                        <p
-                          className={`text-lg font-bold ${getAmountColor(
-                            proration.amount,
-                          )}`}
-                        >
-                          {formatCurrency({
-                            value: proration.amount,
-                            currency: previewData.payload.currency,
-                            isPrefix: false,
-                            isWithoutSpace: false,
-                            options: {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            },
-                          })}
-                        </p>
-                      </div>
-                    ),
-                  )}
+                  <div className="mt-4">
+                    <p className="text-base font-medium text-white">
+                      Comment est calculé ce montant ?
+                    </p>
+                    <div className="mt-2 space-y-2">
+                      {previewData.payload.prorations.map(
+                        (proration: PreviewChangeProration, index: number) => (
+                          <div key={index} className="text-lavenderGray">
+                            <p className="mt-1 text-sm font-medium">
+                              {proration.description}
+                            </p>
+                            <p
+                              className={`text-lg font-bold ${getAmountColor(
+                                proration.amount,
+                              )}`}
+                            >
+                              {formatEuroIntl(proration.amount)}€
+                            </p>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-3 text-sm text-lavenderGray">
+                  <p>
+                    Votre demande de modification a bien été prise en compte.
+                  </p>
+                  <p>
+                    Vous conservez{" "}
+                    <span className="font-semibold">
+                      votre abonnement actuel
+                    </span>{" "}
+                    jusqu’à la fin de votre période en cours.
+                  </p>
+                  <p>
+                    Le nouveau tarif et les nouvelles fonctionnalités seront{" "}
+                    <span className="font-semibold">
+                      appliqués automatiquement à partir du{" "}
+                      <span className="text-Green">
+                        [DATE DE RENOUVELLEMENT].
+                      </span>
+                    </span>
+                  </p>
                 </div>
-              </div>
+              )}
 
               <div className="mt-6 flex flex-col gap-3">
                 <CommonButton

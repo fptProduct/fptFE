@@ -4,14 +4,17 @@ import {
   endOfDay,
   endOfMonth,
   endOfWeek,
+  endOfYear,
   format,
   isEqual,
   isValid,
   startOfDay,
   startOfMonth,
   startOfWeek,
+  startOfYear,
   subDays,
   subMonths,
+  subYears,
 } from "date-fns";
 import { fr, type Locale } from "date-fns/locale";
 
@@ -36,20 +39,104 @@ export interface DateTimeRange {
   to: Date | undefined;
 }
 
+export type PresetName =
+  | "all"
+  | "today"
+  | "yesterday"
+  | "last7"
+  | "last14"
+  | "last30"
+  | "thisWeek"
+  | "lastWeek"
+  | "thisMonth"
+  | "lastMonth"
+  | "last6Months"
+  | "lastYear";
+
+export const getPresetDateRange = (presetName: PresetName): DateTimeRange => {
+  const now = new Date();
+  const today = startOfDay(now);
+  const endToday = endOfDay(now);
+
+  switch (presetName) {
+    case "all":
+      return { from: undefined, to: undefined };
+    case "today":
+      return { from: today, to: endToday };
+    case "yesterday": {
+      const yesterday = subDays(today, 1);
+      return { from: yesterday, to: endOfDay(yesterday) };
+    }
+    case "last7":
+      return { from: subDays(today, 6), to: endToday };
+    case "last14":
+      return { from: subDays(today, 13), to: endToday };
+    case "last30":
+      return { from: subDays(today, 29), to: endToday };
+    case "thisWeek":
+      return {
+        from: startOfWeek(today, { weekStartsOn: 0 }),
+        to: endToday,
+      };
+    case "lastWeek": {
+      const lastWeekStart = startOfWeek(subDays(today, 7), {
+        weekStartsOn: 1,
+      });
+      const lastWeekEnd = endOfWeek(lastWeekStart, { weekStartsOn: 1 });
+      return {
+        from: lastWeekStart,
+        to: lastWeekEnd,
+      };
+    }
+    case "thisMonth":
+      return {
+        from: startOfMonth(today),
+        to: endToday,
+      };
+    case "lastMonth": {
+      const lastMonth = subMonths(today, 1);
+      return {
+        from: startOfMonth(lastMonth),
+        to: endOfMonth(lastMonth),
+      };
+    }
+    case "last6Months": {
+      const sixMonthsAgo = subMonths(today, 5);
+      return {
+        from: startOfMonth(sixMonthsAgo),
+        to: endToday,
+      };
+    }
+    case "lastYear": {
+      const lastYear = subYears(today, 1);
+      return {
+        from: startOfYear(lastYear),
+        to: endOfYear(lastYear),
+      };
+    }
+    default:
+      throw new Error(`Unknown date range preset: ${presetName}`);
+  }
+};
+
 interface Preset {
   name: string;
   label: string;
 }
 
 const PRESETS: Preset[] = [
-  { name: "all", label: "Toutes les dates" },
   { name: "today", label: "Aujourd’hui" },
   { name: "yesterday", label: "Hier" },
-  { name: "last7", label: "Les 7 derniers jours" },
-  { name: "last14", label: "Les 14 derniers jours" },
-  { name: "last30", label: "Les 30 derniers jour" },
-  // { name: "thisWeek", label: "Cette semaine" },
   { name: "lastWeek", label: "La semaine dernière" },
+  { name: "lastMonth", label: "Le mois dernier" },
+  { name: "last6Months", label: "Les 6 derniers mois" },
+  { name: "lastYear", label: "L’année dernière" },
+  { name: "all", label: "Depuis toujours" },
+
+  // { name: "last7", label: "Les 7 derniers jours" },
+  // { name: "last14", label: "Les 14 derniers jours" },
+  // { name: "last30", label: "Les 30 derniers jour" },
+  // { name: "thisWeek", label: "Cette semaine" },
   // { name: "thisMonth", label: "Ce mois-ci" },
   // { name: "lastMonth", label: "Mois dernier" },
 ];
@@ -60,14 +147,15 @@ export interface DateTimeRangePickerProps {
   initialDateTo?: Date | string;
   align?: "start" | "center" | "end";
   locale?: Locale;
+  isDisplayDatePicker?: boolean;
   className?: string;
 }
 
 const formatDateTime = (date: Date | undefined, locale: Locale): string => {
   if (!date || !isValid(date)) return "Toutes les dates";
-  const formatted = format(date, "dd MMMM", { locale });
-  const [day, month] = formatted.split(" ");
-  return `${day} ${month.charAt(0).toUpperCase() + month.slice(1)}`;
+  const formatted = format(date, "dd MMMM yyyy", { locale });
+  const [day, month, year] = formatted.split(" ");
+  return `${day} ${month.charAt(0).toUpperCase() + month.slice(1)} ${year}`;
 };
 
 const getDateAdjustedForTimezone = (
@@ -87,6 +175,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
   onUpdate,
   align = "center",
   locale = fr,
+  isDisplayDatePicker = false,
   className,
 }) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -108,63 +197,8 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
     addMonths(new Date(), 1),
   ]);
 
-  const getPresetRange = React.useCallback(
-    (presetName: string): DateTimeRange => {
-      const now = new Date();
-      const today = startOfDay(now);
-      const endToday = endOfDay(now);
-
-      switch (presetName) {
-        case "all":
-          return { from: undefined, to: undefined };
-        case "today":
-          return { from: today, to: endToday };
-        case "yesterday": {
-          const yesterday = subDays(today, 1);
-          return { from: yesterday, to: endOfDay(yesterday) };
-        }
-        case "last7":
-          return { from: subDays(today, 6), to: endToday };
-        case "last14":
-          return { from: subDays(today, 13), to: endToday };
-        case "last30":
-          return { from: subDays(today, 29), to: endToday };
-        case "thisWeek":
-          return {
-            from: startOfWeek(today, { weekStartsOn: 0 }),
-            to: endToday,
-          };
-        case "lastWeek": {
-          const lastWeekStart = startOfWeek(subDays(today, 7), {
-            weekStartsOn: 0,
-          });
-          const lastWeekEnd = endOfWeek(lastWeekStart, { weekStartsOn: 0 });
-          return {
-            from: lastWeekStart,
-            to: lastWeekEnd,
-          };
-        }
-        case "thisMonth":
-          return {
-            from: startOfMonth(today),
-            to: endToday,
-          };
-        case "lastMonth": {
-          const lastMonth = subMonths(today, 1);
-          return {
-            from: startOfMonth(lastMonth),
-            to: endOfMonth(lastMonth),
-          };
-        }
-        default:
-          throw new Error(`Unknown date range preset: ${presetName}`);
-      }
-    },
-    [],
-  );
-
   const setPreset = (preset: string): void => {
-    const newRange = getPresetRange(preset);
+    const newRange = getPresetDateRange(preset as PresetName);
     setRange(newRange);
     setSelectedPreset(preset);
     if (newRange.from) {
@@ -190,7 +224,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
 
     // Check if current range matches any preset
     for (const preset of PRESETS) {
-      const presetRange = getPresetRange(preset.name);
+      const presetRange = getPresetDateRange(preset.name as PresetName);
       if (
         isEqual(startOfDay(range.from), startOfDay(presetRange.from!)) &&
         isEqual(endOfDay(range.to), endOfDay(presetRange.to!))
@@ -200,14 +234,14 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
       }
     }
     setSelectedPreset(undefined);
-  }, [range, getPresetRange]);
+  }, [range]);
 
   const getMatchingPresetName = React.useCallback(
     (r: DateTimeRange): string | undefined => {
       if (!r.from && !r.to) return "all";
       if (!r.from || !r.to) return undefined;
       for (const preset of PRESETS) {
-        const presetRange = getPresetRange(preset.name);
+        const presetRange = getPresetDateRange(preset.name as PresetName);
         if (
           isEqual(startOfDay(r.from), startOfDay(presetRange.from!)) &&
           isEqual(endOfDay(r.to), endOfDay(presetRange.to!))
@@ -217,7 +251,7 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
       }
       return undefined;
     },
-    [getPresetRange],
+    [],
   );
 
   React.useEffect(() => {
@@ -340,8 +374,14 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
               </div>
             </Button>
           </div>
-          <ButtonAction
-            icon={
+          {isDisplayDatePicker ? (
+            <Button
+              variant="outline"
+              className={cn(
+                "input-border input-gradient flex h-[33px] items-center gap-[6px] rounded-xl px-3 py-[7px] lg:hidden",
+                className,
+              )}
+            >
               <div className="text-lavenderGray">
                 <AppIcon
                   src="/assets/calendar-icon.svg#id"
@@ -349,10 +389,35 @@ export const DateRangePicker: React.FC<DateTimeRangePickerProps> = ({
                   height={14}
                 />
               </div>
-            }
-            onClick={() => setIsOpen(true)}
-            className="flex size-[33px] lg:hidden"
-          />
+              <div className="flex items-center text-lavenderGray">
+                {committedRange.from && committedRange.to ? (
+                  <>
+                    <span> {formatDateTime(committedRange.from, locale)}</span>
+                    <span className="mx-2">-</span>
+                    {committedRange.to && (
+                      <span>{formatDateTime(committedRange.to, locale)}</span>
+                    )}
+                  </>
+                ) : (
+                  <span>Toutes les dates</span>
+                )}
+              </div>
+            </Button>
+          ) : (
+            <ButtonAction
+              icon={
+                <div className="text-lavenderGray">
+                  <AppIcon
+                    src="/assets/calendar-icon.svg#id"
+                    width={14}
+                    height={14}
+                  />
+                </div>
+              }
+              onClick={() => setIsOpen(true)}
+              className="flex size-[33px] lg:hidden"
+            />
+          )}
         </div>
       </PopoverTrigger>
       <PopoverContent
