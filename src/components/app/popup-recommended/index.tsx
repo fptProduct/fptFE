@@ -26,14 +26,14 @@ const PopupRecommended = ({
           onCheckedChange={setAcceptNotification}
         />
         <div className="space-y-6">
-          <p className="text-sm font-bold text-lavenderGray">
+          <p className="text-sm font-medium text-lavenderGray">
             Indispensable pour bien utiliser votre GloWave. Recevez les
             informations essentielles : nouveautés, suivi parrainages, alertes
             prospects.
           </p>
-          <p className="text-sm font-bold text-lavenderGray">
+          <p className="text-sm font-medium text-lavenderGray">
             Cochez cette case pour une expérience fluide et complète
-            <span className="text-sm font-extrabold text-lavenderGray">
+            <span className="text-sm font-bold text-lavenderGray">
               (Recommandé)
             </span>
             .
