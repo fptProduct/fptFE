@@ -8,4 +8,5 @@ export interface WidgetItem {
   position?: number;
   totalViews?: number;
   isShowTotalViews?: boolean;
+  isLocked?: boolean;
 }

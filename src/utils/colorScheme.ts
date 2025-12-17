@@ -10,7 +10,7 @@ export function getColorScheme(backgroundColor: string) {
     btnBg: isDarkBg ? "bg-[#FFFFFF1A]" : "bg-[#0A001A1A]",
     avatarBg: isDarkBg ? "bg-[#FFFFFF0A]" : "bg-[#0A001A0A]",
     btnLightBg: isDarkBg ? "bg-white/10" : "bg-darkTranslucen",
-    btnDarkBg: isDarkBg ? "bg-borderImg" : "bg-black",
+    btnDarkBg: isDarkBg ? "bg-borderImg filter-blur" : "bg-black",
     borderDark: isDarkBg ? "border-white/10" : "border-gray-300",
   };
 }

@@ -213,6 +213,7 @@ export type WidgetDetail = {
   isPublished: boolean;
   _id: string;
   totalViews?: number;
+  isLocked?: boolean;
 };
 
 export type ConfigDetail = {
@@ -249,7 +250,7 @@ export type GlowaveDetailPayload = {
   isPublished: boolean;
   currentUserRole?: string;
   isFollowing?: boolean;
-  glowavesTemplate: GlowavesTemplateInfo;
+  glowavesTemplate: PayloadGlowaveTemplatesDetail;
   glowaveId: string;
 };
 

@@ -27,6 +27,7 @@ import {
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
 import { UploadActions } from "@/services/upload-image/actions";
+import { syncWidgetsIsLocked } from "@/utils/sync-widgets-is-locked";
 
 import NotFoundPage from "../../not-found-page";
 import ButtonAction from "../_components/button-action";
@@ -223,8 +224,16 @@ const CreateGlowave = () => {
 
           // widgets
           if (Array.isArray(glowaveData.widgets)) {
+            // Sync isLocked from template widgets to glowave widgets
+            const templateWidgets =
+              glowaveData.glowavesTemplate?.widgets?.value || [];
+            const syncedWidgets = syncWidgetsIsLocked<
+              { icon: { _id: string }; position: number; isLocked?: boolean },
+              (typeof glowaveData.widgets)[0]
+            >(templateWidgets, glowaveData.widgets);
+
             setSavedWidgets(
-              glowaveData.widgets.map((w) => ({
+              syncedWidgets.map((w) => ({
                 icon: w.icon._id || "",
                 name: w.name || "",
                 url: w.value || "",
@@ -233,6 +242,7 @@ const CreateGlowave = () => {
                 position: w.position,
                 totalViews: w.totalViews,
                 nameIcon: w.icon.name || "",
+                isLocked: w.isLocked ?? false,
               })),
             );
           }
@@ -253,6 +263,23 @@ const CreateGlowave = () => {
 
           // glowave id format
           setGlowaveIdFormat(glowaveData.glowaveId);
+
+          // lock states
+          setLockStates({
+            avatar: glowaveData.glowavesTemplate?.avatar.isLocked,
+            name: glowaveData.glowavesTemplate?.name.isLocked,
+            bio: glowaveData.glowavesTemplate?.bio?.isLocked ?? false,
+            socialNetworks:
+              glowaveData.glowavesTemplate?.socialNetworks?.isLocked ?? false,
+            widgets: glowaveData.glowavesTemplate?.widgets?.isLocked ?? false,
+            contact: glowaveData.glowavesTemplate?.contact?.isLocked ?? false,
+            designColor:
+              glowaveData.glowavesTemplate?.config.value.themeColor.isLocked,
+            designTitle:
+              glowaveData.glowavesTemplate?.config.value.name.isLocked,
+            designPreview:
+              glowaveData.glowavesTemplate?.config.value.logo.isLocked,
+          });
 
           // fetch all widget statistics
           const fetchAllWidgetStatistics = async () => {
@@ -380,6 +407,7 @@ const CreateGlowave = () => {
                 _id: w._id || "",
                 position: w.position,
                 nameIcon: w.icon.name || "",
+                isLocked: w.isLocked ?? false,
               })),
             );
           }
@@ -484,6 +512,7 @@ const CreateGlowave = () => {
                 _id: w._id || "",
                 position: w.position,
                 nameIcon: w.icon.name || "",
+                isLocked: w.isLocked ?? false,
               })),
             );
           }
@@ -679,6 +708,7 @@ const CreateGlowave = () => {
           value: w.url,
           position: idx,
           isPublished: true,
+          isLocked: w.isLocked ?? false,
         })),
         isLocked: lockStates.widgets,
       },
@@ -750,6 +780,7 @@ const CreateGlowave = () => {
           value: w.url,
           position: idx,
           isPublished: true,
+          isLocked: w.isLocked ?? false,
           ...(w._id && !isTempId(w._id) ? { _id: w._id } : {}),
         })),
         isLocked: lockStates.widgets,
@@ -1119,7 +1150,35 @@ const CreateGlowave = () => {
               widgets: lockStates.widgets,
             }}
             onLockToggle={() => {
+              const isModel = profileMode === "model";
+              const newLockState = !lockStates.widgets;
+              
+              // Sync widgets lock state when main lock is toggled (only for model mode)
+              if (isModel) {
+                if (newLockState) {
+                  // Lock all widgets when locking main widget
+                  setSavedWidgets((prev) =>
+                    prev.map((widget) => ({ ...widget, isLocked: true }))
+                  );
+                } else {
+                  // When unlocking main widget, if all widgets are locked, unlock them all
+                  setSavedWidgets((prev) => {
+                    const allLocked = prev.every((widget) => widget.isLocked);
+                    if (allLocked) {
+                      return prev.map((widget) => ({ ...widget, isLocked: false }));
+                    }
+                    return prev;
+                  });
+                }
+              }
+              
+              // Toggle lock state
               handleLockToggle("widgets");
+            }}
+            onUnlockWidgets={() => {
+              if (lockStates.widgets) {
+                handleLockToggle("widgets");
+              }
             }}
           />
         );

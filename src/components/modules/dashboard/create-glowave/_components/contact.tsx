@@ -172,8 +172,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre nom"
                 error={error?.message}
-                disabled={isFieldDisabled("contact")}
-                isShowClear={!isFieldDisabled("contact")}
+                disabled={isFieldDisabled("contact") || (!isModel && lockStates.contact)}
+                isShowClear={!isFieldDisabled("contact") || (!isModel && !lockStates.contact)}
                 onChange={(e) => onFieldChange(field, e)}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)
@@ -194,8 +194,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre prénom"
                 error={error?.message}
-                disabled={isFieldDisabled("contact")}
-                isShowClear={!isFieldDisabled("contact")}
+                disabled={isFieldDisabled("contact") || (!isModel && lockStates.contact)}
+                isShowClear={!isFieldDisabled("contact") || (!isModel && !lockStates.contact)}
                 onChange={(e) => onFieldChange(field, e)}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)
@@ -216,8 +216,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre téléphone"
                 error={error?.message}
-                disabled={isFieldDisabled("contact")}
-                isShowClear={!isFieldDisabled("contact")}
+                disabled={isFieldDisabled("contact") || (!isModel && lockStates.contact)}
+                isShowClear={!isFieldDisabled("contact") || (!isModel && !lockStates.contact)}
                 onChange={(e) => {
                   if (!phoneInputRegex.test(e.target.value)) return;
                   onFieldChange(field, e);
@@ -241,8 +241,8 @@ const ContactPage = ({
                 {...field}
                 placeholder="Entrez votre adresse email"
                 error={error?.message}
-                disabled={isFieldDisabled("contact")}
-                isShowClear={!isFieldDisabled("contact")}
+                disabled={isFieldDisabled("contact") || (!isModel && lockStates.contact)}
+                isShowClear={!isFieldDisabled("contact") || (!isModel && !lockStates.contact)}
                 onChange={(e) => onFieldChange(field, e)}
                 setValue={(name, value) =>
                   setValue(name as keyof ContactFormValues, value)
