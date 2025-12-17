@@ -469,7 +469,7 @@ const Profil = ({
                     maxLength={80}
                     value={bioValue}
                     disabled={
-                      isFieldDisabled("title") || (!isModel && lockStates.title)
+                      isFieldDisabled("bio") || (!isModel && lockStates.bio)
                     }
                     onChange={(e) => {
                       field.onChange(e);
@@ -529,7 +529,6 @@ const Profil = ({
                     isFieldDisabled("social") || (!isModel && lockStates.social)
                   }
                   className={cn(
-                    (isModel || lockStates.social) && "opacity-50",
                     (isFieldDisabled("social") ||
                       (!isModel && lockStates.social)) &&
                       "cursor-not-allowed opacity-50",
@@ -545,10 +544,9 @@ const Profil = ({
                   onClick={() =>
                     !isFieldDisabled("social") && setIsPopupOpen(true)
                   }
-                  disabled={isFieldDisabled("social")}
+                  disabled={isFieldDisabled("social") || (!isModel && lockStates.social)}
                   className={cn(
-                    isModel && "opacity-50",
-                    isFieldDisabled("social") &&
+                    (isFieldDisabled("social") || (!isModel && lockStates.social)) &&
                       "cursor-not-allowed opacity-50",
                   )}
                 >

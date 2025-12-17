@@ -147,7 +147,7 @@ const SavedWidgetCard = ({
                 disabled={disabled}
                 className={cn(
                   "size-6 rounded-sm p-[5px] transition-colors",
-                  disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                  disabled ? "cursor-not-allowed" : "cursor-pointer",
                   widget.isLocked ? "bg-LockRed" : "card-social",
                 )}
                 onPointerDown={(e) => {

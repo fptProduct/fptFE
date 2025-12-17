@@ -1152,6 +1152,11 @@ const CreateGlowave = () => {
             onLockToggle={() => {
               handleLockToggle("widgets");
             }}
+            onUnlockWidgets={() => {
+              if (lockStates.widgets) {
+                handleLockToggle("widgets");
+              }
+            }}
           />
         );
       case "contact":

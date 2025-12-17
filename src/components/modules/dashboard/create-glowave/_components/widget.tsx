@@ -45,6 +45,7 @@ interface WidgetProps {
     widgets: boolean;
   };
   onLockToggle?: () => void;
+  onUnlockWidgets?: () => void;
 }
 const WidgetPage = ({
   widgetStatsMap,
@@ -53,6 +54,7 @@ const WidgetPage = ({
   setSavedWidgets,
   lockStates = { widgets: false },
   onLockToggle,
+  onUnlockWidgets,
 }: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
@@ -78,8 +80,71 @@ const WidgetPage = ({
   const [search, setSearch] = useState("");
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
   const { tier } = useMembershipStore();
+  const prevWidgetsRef = useRef<WidgetItem[]>(widgets);
+  const isSyncingFromMainRef = useRef(false);
+  const prevLockStateRef = useRef(lockStates.widgets);
 
   useLockScroll(showPopup || showEditPopup);
+
+  // Sync widgets lock state when main lock is toggled (only for model mode)
+  useEffect(() => {
+    if (!isModel) return;
+
+    if (lockStates.widgets) {
+      isSyncingFromMainRef.current = true;
+      setSavedWidgets((prev) =>
+        prev.map((widget) => ({ ...widget, isLocked: true })),
+      );
+      requestAnimationFrame(() => {
+        isSyncingFromMainRef.current = false;
+      });
+    } else if (!lockStates.widgets && prevLockStateRef.current) {
+      // When unlocking main widget, if all widgets are locked, unlock them all
+      isSyncingFromMainRef.current = true;
+      setSavedWidgets((prev) => {
+        const allLocked = prev.every((widget) => widget.isLocked);
+        if (allLocked) {
+          return prev.map((widget) => ({ ...widget, isLocked: false }));
+        }
+        return prev;
+      });
+      requestAnimationFrame(() => {
+        isSyncingFromMainRef.current = false;
+      });
+    }
+    prevLockStateRef.current = lockStates.widgets;
+  }, [lockStates.widgets, setSavedWidgets, isModel]);
+
+  // Sync main widget lock state based on child widgets (only for model mode)
+  useEffect(() => {
+    if (!isModel) {
+      prevWidgetsRef.current = widgets;
+      return;
+    }
+
+    if (isSyncingFromMainRef.current) {
+      prevWidgetsRef.current = widgets;
+      return;
+    }
+
+    if (widgets.length === 0) return;
+
+    const prevHasUnlocked = prevWidgetsRef.current.some(
+      (widget) => !widget.isLocked,
+    );
+    const currentHasUnlocked = widgets.some((widget) => !widget.isLocked);
+
+    // Unlock main widget if any widget is unlocked by user action
+    if (
+      !prevHasUnlocked &&
+      currentHasUnlocked &&
+      lockStates.widgets
+    ) {
+      onUnlockWidgets?.();
+    }
+
+    prevWidgetsRef.current = widgets;
+  }, [widgets, lockStates.widgets, onUnlockWidgets, onLockToggle, isModel]);
 
   // Fetch icons from API
   useEffect(() => {
