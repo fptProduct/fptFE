@@ -13,7 +13,7 @@ interface MembershipStore {
   expiredAt: string | null;
   createdAt: string | null;
   isTrial: boolean | null;
-  isCancelled: boolean | null;
+  isCancelSubscription: boolean | null;
   tier: "FREE" | "BASIC" | "PREMIUM" | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
@@ -59,7 +59,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   expiredAt: null,
   createdAt: null,
   isTrial: null,
-  isCancelled: null,
+  isCancelSubscription: null,
   tier: null,
 
   setGlowaves: (usedGlowave, totalGlowave) =>
@@ -79,7 +79,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         expiredAt: res.payload.expiredAt,
         createdAt: res.payload.createdAt,
         isTrial: res.payload.isTrial,
-        isCancelled: res.payload.isCancelled,
+        isCancelSubscription: res.payload.isCancelSubscription,
         tier: res.payload.tier,
       });
     } catch (error) {

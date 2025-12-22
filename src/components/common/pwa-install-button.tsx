@@ -102,7 +102,7 @@ const PwaInstallButton = ({
               <div className="mb-2 flex flex-col items-center">
                 <div className="mb-1 flex w-full items-center gap-2">
                   <span className="text-sm font-semibold">
-                    1. Appuyez sur le menu de partage ci-dessous
+                    1. Appuyez sur le menu de partage
                   </span>
                   <img src={ShareIcon} alt="share" />
                 </div>
