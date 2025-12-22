@@ -163,21 +163,22 @@ const AndroidPwaInstallButton = ({
   return (
     <div className="flex flex-col items-center text-center">
       <p className="mb-4 text-sm text-lavenderGray">
-        Add this app to your Android home screen for quick access.
+        Ajoutez cette application à votre écran d'accueil Android pour un accès
+        rapide.
       </p>
       <CommonButton
         onClick={handleInstallClick}
         disabled={!isInstallReady || isInstalling}
       >
-        {isInstalling ? "Installing..." : "Add to Home Screen"}
+        {isInstalling ? "Installation…" : "Ajouter à l'écran d'accueil"}
       </CommonButton>
       {!isInstallReady && !isInstalling && (
         <p className="mt-2 text-xs text-lavenderGray">
-          Waiting for browser to allow installation…
+          En attente de l'autorisation du navigateur pour l'installation…
         </p>
       )}
       {isInstalling && (
-        <p className="mt-2 text-xs text-lavenderGray">Please wait...</p>
+        <p className="mt-2 text-xs text-lavenderGray">Veuillez patienter…</p>
       )}
     </div>
   );
