@@ -417,34 +417,33 @@ const InfoPage = () => {
       style={{ backgroundColor: selectedBgColor }}
     >
       {/* Header */}
-      <div
-        className={cn(
-          "sticky top-0 z-50 flex w-full flex-shrink-0 items-center justify-between px-[15px] py-5",
-          btnDarkBg,
-        )}
-      >
-        <p
-          className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
-          onClick={() => navigate(RouteNames.DashBoard)}
+      {user && currentUserRole && currentUserRole !== "USER" && (
+        <div
+          className={cn(
+            "sticky top-0 z-50 flex w-full flex-shrink-0 items-center justify-between px-[15px] py-5",
+            btnDarkBg,
+          )}
         >
-          <img src={Logo} alt="logo" className="size-[18px]" />
-          {user &&
-            currentUserRole &&
-            currentUserRole !== "USER" &&
-            "Voici votre GloWave."}
-        </p>
+          <p
+            className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
+            onClick={() => navigate(RouteNames.DashBoard)}
+          >
+            <img src={Logo} alt="logo" className="size-[18px]" />
+            Voici votre GloWave.
+          </p>
 
-        {currentUserRole && currentUserRole !== "USER" && (
-          <button onClick={onEdit} className="flex items-center gap-2">
-            <img
-              src={ArrowLeft}
-              alt="back"
-              className="size-[14px] rotate-180"
-            />
-            <p className="text-sm font-medium text-lavenderGray">Modifier</p>
-          </button>
-        )}
-      </div>
+          {currentUserRole && currentUserRole !== "USER" && (
+            <button onClick={onEdit} className="flex items-center gap-2">
+              <img
+                src={ArrowLeft}
+                alt="back"
+                className="size-[14px] rotate-180"
+              />
+              <p className="text-sm font-medium text-lavenderGray">Modifier</p>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Content */}
       <div className="container mx-auto max-w-[436px] flex-1 overflow-y-auto px-3 py-[28px] scrollbar-hide sm:px-0">
