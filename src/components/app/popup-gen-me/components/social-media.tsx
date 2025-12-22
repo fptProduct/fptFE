@@ -107,6 +107,24 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
                 item.name == "Teams" ||
                 item.name == "Slack",
             )
+            .sort((a, b) => {
+              const order = [
+                "Instagram",
+                "Facebook",
+                "X",
+                "TikTok",
+                "LinkedIn",
+                "Snapchat",
+                "YouTube",
+                "Threads",
+                "WhatsApp",
+                "Discord",
+                "Pinterest",
+                "Teams",
+                "Slack",
+              ];
+              return order.indexOf(a.name) - order.indexOf(b.name);
+            })
             .map((item, index) => {
               const isSelected = selected.some((s) => s.name === item.name);
               const disabled = isItemDisabled(item);
