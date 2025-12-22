@@ -28,7 +28,7 @@ const BillingPage = () => {
     amount,
     isTrial,
     expiredAt,
-    isCancelled,
+    isCancelSubscription,
     getPackageName,
     getPaymentPeriod,
     totalPrice,
@@ -96,7 +96,7 @@ const BillingPage = () => {
                   Prochaine facture : {toDayMonthYear(expiredAt)}
                 </p>
                 <p>
-                  {isCancelled
+                  {isCancelSubscription
                     ? "Free · 1 GloWave : 0,00€"
                     : `${getPackageName()} · ${totalGlowave} GloWave : ${totalPrice ? `${formatEuroIntl(totalPrice())}€` : " Gratuit"}`}
                 </p>

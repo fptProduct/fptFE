@@ -1152,26 +1152,29 @@ const CreateGlowave = () => {
             onLockToggle={() => {
               const isModel = profileMode === "model";
               const newLockState = !lockStates.widgets;
-              
+
               // Sync widgets lock state when main lock is toggled (only for model mode)
               if (isModel) {
                 if (newLockState) {
                   // Lock all widgets when locking main widget
                   setSavedWidgets((prev) =>
-                    prev.map((widget) => ({ ...widget, isLocked: true }))
+                    prev.map((widget) => ({ ...widget, isLocked: true })),
                   );
                 } else {
                   // When unlocking main widget, if all widgets are locked, unlock them all
                   setSavedWidgets((prev) => {
                     const allLocked = prev.every((widget) => widget.isLocked);
                     if (allLocked) {
-                      return prev.map((widget) => ({ ...widget, isLocked: false }));
+                      return prev.map((widget) => ({
+                        ...widget,
+                        isLocked: false,
+                      }));
                     }
                     return prev;
                   });
                 }
               }
-              
+
               // Toggle lock state
               handleLockToggle("widgets");
             }}
@@ -1351,7 +1354,7 @@ const CreateGlowave = () => {
               )}
             </div>
             <div className="mb-[30px] flex items-center justify-center">
-              <div className="flex items-center gap-1 rounded-full border-2 border-lightGray p-1">
+              <div className="-mx-[12px] flex items-center gap-1 rounded-full border-2 border-lightGray p-1 sm:mx-0">
                 {tabs.map((tab) => (
                   <ButtonNavigate
                     key={tab.id}
