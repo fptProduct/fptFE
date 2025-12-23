@@ -45,6 +45,7 @@ interface WidgetProps {
     widgets: boolean;
   };
   onLockToggle?: () => void;
+  onUnlockWidgets?: () => void;
 }
 const WidgetPage = ({
   widgetStatsMap,
@@ -53,6 +54,7 @@ const WidgetPage = ({
   setSavedWidgets,
   lockStates = { widgets: false },
   onLockToggle,
+  onUnlockWidgets,
 }: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
@@ -78,7 +80,6 @@ const WidgetPage = ({
   const [search, setSearch] = useState("");
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
   const { tier } = useMembershipStore();
-
   useLockScroll(showPopup || showEditPopup);
 
   // Fetch icons from API
@@ -208,6 +209,36 @@ const WidgetPage = ({
           : widget,
       ),
     );
+  };
+
+  const handleWidgetToggleLock = (targetIndex: number) => {
+    const sorted = [...widgets].sort(
+      (a, b) => (a.position ?? 0) - (b.position ?? 0),
+    );
+    const targetWidget = sorted[targetIndex];
+    const wasLocked = targetWidget.isLocked;
+    const newLockState = !wasLocked;
+
+    setSavedWidgets((prev) => {
+      const sortedPrev = [...prev].sort(
+        (a, b) => (a.position ?? 0) - (b.position ?? 0),
+      );
+      return sortedPrev.map((widget, index) => {
+        if (index === targetIndex) {
+          return {
+            ...widget,
+            isLocked: newLockState,
+          };
+        }
+        return widget;
+      });
+    });
+
+    // Unlock main widget if a widget is unlocked and main widget is locked (only for model mode)
+    if (isModel && !newLockState && lockStates.widgets) {
+      // Widget is being unlocked (newLockState = false) and main widget is locked
+      onUnlockWidgets?.();
+    }
   };
 
   const handleDragEnd = (event: any) => {
@@ -550,6 +581,7 @@ const WidgetPage = ({
                         totalViews:
                           widgetStatsMap.get(widget._id as string)?.visit ?? 0,
                         isShowTotalViews: tier === "PREMIUM",
+                        isLocked: widget.isLocked,
                       }}
                       disableDrag={isDeletePopupOpen}
                       onToggleDeletePopup={setIsDeletePopupOpen}
@@ -562,7 +594,16 @@ const WidgetPage = ({
                           ? undefined
                           : handleWidgetEdit
                       }
-                      disabled={isFieldDisabled("widgets")}
+                      onToggleLock={
+                        isFieldDisabled("widgets")
+                          ? undefined
+                          : () => handleWidgetToggleLock(index)
+                      }
+                      disabled={
+                        isFieldDisabled("widgets") ||
+                        (!isModel && widget.isLocked)
+                      }
+                      isModel={isModel}
                     />
                   ))}
               </div>

@@ -70,8 +70,15 @@ const IphoneLayout = ({
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",
 }: IphoneLayoutProps) => {
-  const { textMain, textLight, btnBg, avatarBg, btnLightBg, borderDark } =
-    getColorScheme(backgroundColor);
+  const {
+    textMain,
+    textLight,
+    btnBg,
+    avatarBg,
+    btnLightBg,
+    borderDark,
+    isDarkBg,
+  } = getColorScheme(backgroundColor);
   // Popup states - commented out but kept for future use
   // const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   // const [isQrPopup, setIsQrPopup] = useState(false);
@@ -296,7 +303,10 @@ const IphoneLayout = ({
                 .map((widget, index) => (
                   <div
                     key={`${widget.name}-${widget.url}-${index}`}
-                    className="relative cursor-not-allowed rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+                    className={cn(
+                      "relative cursor-not-allowed rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
+                      isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
+                    )}
                     style={{
                       backgroundColor: widgetBackgroundColor,
                       color: widgetTextColor,
@@ -307,9 +317,14 @@ const IphoneLayout = ({
                       alt={widget.name}
                       width="24"
                       height="24"
-                      className="absolute left-4 top-1/2 -translate-y-1/2 cursor-not-allowed"
+                      className="absolute left-[10px] top-1/2 -translate-y-1/2 cursor-not-allowed"
                     />
-                    <span className="line-clamp-1 flex-1 break-all px-8 text-sm font-medium">
+                    <span
+                      className={cn(
+                        "block flex-1 break-words text-center text-sm font-medium",
+                        widget.name.length > 10 ? "pr-0" : "pr-[20px]",
+                      )}
+                    >
                       {widget.name}
                     </span>
                   </div>

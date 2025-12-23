@@ -15,7 +15,7 @@ import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
-import { CURRENT_PATH } from "@/services/app/constants";
+// import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import SvgIcon from "@/services/app/svg-icons";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -26,7 +26,7 @@ import {
 } from "@/services/glowave/types";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
-import { UserActions } from "@/services/user/actions";
+// import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
@@ -50,7 +50,7 @@ export type BasicInfo = {
   bio: string;
 };
 
-const currentPath = `${location.pathname}${location.search}${location.hash}`;
+// const currentPath = `${location.pathname}${location.search}${location.hash}`;
 
 // Helper function to split social networks into balanced rows
 const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
@@ -117,7 +117,7 @@ const InfoPage = () => {
     undefined,
   );
 
-  const [totalNotification, setTotalNotification] = useState(0);
+  // const [totalNotification, setTotalNotification] = useState(0);
   const [popupData, setPopupData] = useState<{
     isOpen: boolean;
     title: string;
@@ -139,9 +139,9 @@ const InfoPage = () => {
     return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
   };
 
-  const handleNotification = (newCount: number) => {
-    setTotalNotification(newCount);
-  };
+  // const handleNotification = (newCount: number) => {
+  //   setTotalNotification(newCount);
+  // };
 
   // const handleInstallClick = async () => {
   //   const deferredPrompt = (window as any).deferredPrompt;
@@ -218,20 +218,20 @@ const InfoPage = () => {
   }, [id]);
 
   useEffect(() => {
-    const fetchUnreadNotification = async () => {
-      try {
-        const res = await UserActions.GetMe();
-        setTotalNotification(res.payload.notificationUnreadCount);
-      } catch (error) {
-        handleError(error);
-      }
-    };
+    // const fetchUnreadNotification = async () => {
+    //   try {
+    //     const res = await UserActions.GetMe();
+    //     setTotalNotification(res.payload.notificationUnreadCount);
+    //   } catch (error) {
+    //     handleError(error);
+    //   }
+    // };
 
-    if (user) {
-      fetchUnreadNotification();
-    } else {
-      setTotalNotification(0);
-    }
+    // if (user) {
+    //   fetchUnreadNotification();
+    // } else {
+    //   setTotalNotification(0);
+    // }
 
     const token = AppActions.getAccessToken();
 
@@ -245,11 +245,11 @@ const InfoPage = () => {
       token: token,
     });
 
-    socket.on("unread_notification", handleNotification);
+    // socket.on("unread_notification", handleNotification);
 
-    return () => {
-      socket.off("unread_notification", handleNotification);
-    };
+    // return () => {
+    //   socket.off("unread_notification", handleNotification);
+    // };
   }, []);
 
   const {
@@ -260,15 +260,11 @@ const InfoPage = () => {
     btnLightBg,
     btnDarkBg,
     borderDark,
+    isDarkBg,
   } = getColorScheme(selectedBgColor);
 
   const openNotificationPopup = () => {
-    if (user) {
-      setIsNotificationPopup(true);
-    } else {
-      localStorage.setItem(CURRENT_PATH, currentPath);
-      navigate(RouteNames.SignIn);
-    }
+    setIsNotificationPopup(true);
   };
 
   const openExchangePopup = () => {
@@ -417,34 +413,33 @@ const InfoPage = () => {
       style={{ backgroundColor: selectedBgColor }}
     >
       {/* Header */}
-      <div
-        className={cn(
-          "sticky top-0 z-50 flex w-full flex-shrink-0 items-center justify-between px-[15px] py-5",
-          btnDarkBg,
-        )}
-      >
-        <p
-          className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
-          onClick={() => navigate(RouteNames.DashBoard)}
+      {user && currentUserRole && currentUserRole !== "USER" && (
+        <div
+          className={cn(
+            "sticky top-0 z-50 flex w-full flex-shrink-0 items-center justify-between px-[15px] py-5",
+            btnDarkBg,
+          )}
         >
-          <img src={Logo} alt="logo" className="size-[18px]" />
-          {user &&
-            currentUserRole &&
-            currentUserRole !== "USER" &&
-            "Voici votre GloWave."}
-        </p>
+          <p
+            className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
+            onClick={() => navigate(RouteNames.DashBoard)}
+          >
+            <img src={Logo} alt="logo" className="size-[18px]" />
+            Voici votre GloWave.
+          </p>
 
-        {currentUserRole && currentUserRole !== "USER" && (
-          <button onClick={onEdit} className="flex items-center gap-2">
-            <img
-              src={ArrowLeft}
-              alt="back"
-              className="size-[14px] rotate-180"
-            />
-            <p className="text-sm font-medium text-lavenderGray">Modifier</p>
-          </button>
-        )}
-      </div>
+          {currentUserRole && currentUserRole !== "USER" && (
+            <button onClick={onEdit} className="flex items-center gap-2">
+              <img
+                src={ArrowLeft}
+                alt="back"
+                className="size-[14px] rotate-180"
+              />
+              <p className="text-sm font-medium text-lavenderGray">Modifier</p>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Content */}
       <div className="container mx-auto max-w-[436px] flex-1 overflow-y-auto px-3 py-[28px] scrollbar-hide sm:px-0">
@@ -464,7 +459,7 @@ const InfoPage = () => {
               <AppIcon src="/assets/bell-icon.svg#id" width={12} height={16} />
             </button>
 
-            {totalNotification > 0 && (
+            {/* {totalNotification > 0 && (
               <div
                 className={cn(
                   "absolute -right-[4px] -top-[4px] flex size-3 items-center justify-center rounded-full bg-crimsonBloom text-[10px] text-white",
@@ -473,7 +468,7 @@ const InfoPage = () => {
               >
                 {totalNotification > 9 ? "9+" : totalNotification}
               </div>
-            )}
+            )} */}
 
             {isNotificationPopup && (
               <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
@@ -574,10 +569,10 @@ const InfoPage = () => {
             </button>
 
             {isPopupOpen && (
-              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-max w-[276px] rounded-2xl">
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-[551px] w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsPopupOpen(false)}
-                  className="h-max w-full !bg-transparent"
+                  className="h-full w-full !bg-transparent"
                   id={basicInfo._id}
                 />
               </div>
@@ -733,7 +728,10 @@ const InfoPage = () => {
                 href={widget.value}
                 target="_blank"
                 key={idx}
-                className="relative rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+                className={cn(
+                  "relative rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
+                  isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
+                )}
                 style={{
                   backgroundColor: selectedWidgetBgColor,
                   color: selectedIconColor,
@@ -746,7 +744,12 @@ const InfoPage = () => {
                   height="24"
                   className="absolute left-4 top-1/2 -translate-y-1/2"
                 />
-                <span className="flex-1 text-sm font-medium">
+                <span
+                  className={cn(
+                    "block flex-1 break-words text-center text-sm font-medium",
+                    widget.name.length > 10 ? "pr-0" : "pr-[20px]",
+                  )}
+                >
                   {widget.name}
                 </span>
               </a>
@@ -754,7 +757,7 @@ const InfoPage = () => {
         </div>
       </div>
 
-      <div className="flex-center lg:hidden">
+      <div className="mb-3 flex-center lg:hidden">
         {textMain === "text-black" ? (
           <img
             src="/assets/logo-glowave-black.svg"

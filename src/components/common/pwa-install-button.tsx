@@ -94,20 +94,21 @@ const PwaInstallButton = ({
               </h2>
               {/* Description */}
               <p className="mb-4 text-sm text-lavenderGray">
-                Add this app on your home screen for quick and easy access when
-                you're on the go. Here's How:
+                Ajoutez cette application à votre écran d'accueil pour un accès
+                rapide et facile lorsque vous êtes en déplacement. Voici comment
+                :
               </p>
               {/* Étapes */}
               <div className="mb-2 flex flex-col items-center">
                 <div className="mb-1 flex w-full items-center gap-2">
                   <span className="text-sm font-semibold">
-                    1. Tap the share menu below
+                    1. Appuyez sur le menu de partage
                   </span>
                   <img src={ShareIcon} alt="share" />
                 </div>
                 <div className="flex w-full items-center">
                   <span className="text-sm font-semibold">
-                    2. Select 'Add to Home Screen'
+                    2. Sélectionnez 'Ajouter à l'écran d'accueil'
                   </span>
                 </div>
               </div>
