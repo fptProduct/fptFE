@@ -27,7 +27,7 @@ const columns: Column[] = [
     label: "Titulaire du compte",
   },
   { key: "accountId", label: "ID du compte" },
-  { key: "subcription", label: "Abonnement" },
+  { key: "subscription", label: "Abonnement" },
   { key: "plan", label: "Plan" },
   {
     key: "gloWavePublished",
@@ -197,7 +197,7 @@ const TableData = ({
                     >
                       {row[col.key]}
                       {col.key === "CAGenerated" && "€"}{" "}
-                      {col.key === "subcription" && "membres"}
+                      {col.key === "subscription" && "membres"}
                     </p>
                   </TableCell>
                 ))}

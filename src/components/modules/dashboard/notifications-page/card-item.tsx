@@ -143,7 +143,7 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
           <>
             <Statistic
               icon="/assets/arrow-icon.svg#id"
-              quantity={card?.totalProgress || 0}
+              quantity={card?.totalFollowers || 0}
               unit="envois"
             />
             <Statistic
