@@ -78,6 +78,7 @@ const PreviewLayout = ({
     btnLightBg,
     borderDark,
     btnDarkBg,
+    isDarkBg,
   } = getColorScheme(backgroundColor);
 
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
@@ -316,7 +317,10 @@ const PreviewLayout = ({
           {widgets.map((widget, idx) => (
             <div
               key={idx}
-              className="relative rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+              className={cn(
+                "relative rounded-[18px] border px-[10px] py-[17px] text-center text-white",
+                isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
+              )}
               style={{
                 backgroundColor: widgetBackgroundColor,
                 color: widgetTextColor,
@@ -335,7 +339,7 @@ const PreviewLayout = ({
         </div>
       </div>
 
-      <div className="flex-center lg:hidden">
+      <div className="mb-3 flex-center lg:hidden">
         {textMain === "text-black" ? (
           <img
             src="/assets/logo-glowave-black.svg"

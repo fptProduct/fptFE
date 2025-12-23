@@ -154,6 +154,12 @@ export type GetNotificationRequest = {
   page: number;
   glowave?: string;
 };
+
+export type GetNotificationGlowaveRequest = {
+  limit: number;
+  page: number;
+};
+
 export type GetNotificationResponse = {
   status: number;
   message: string;
