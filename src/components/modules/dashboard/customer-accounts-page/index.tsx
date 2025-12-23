@@ -38,7 +38,7 @@ export interface Item {
   accountHolder: string;
   date: string;
   accountId: string;
-  subcription: number;
+  subscription: string;
   plan: string;
   gloWavePublished: number;
   cardPVC: number;
@@ -54,7 +54,7 @@ const toDefault: Date | undefined = lastMonthRange.to;
 
 const PAGE_SIZE = 20;
 
-const getPlan = (
+export const getPlan = (
   tier: "FREE" | "BASIC" | "PREMIUM" | undefined,
   paymentType: "MONTHLY" | "YEARLY" | undefined,
   isTrial: boolean | undefined,
@@ -175,7 +175,7 @@ const CustomerAccountsPage = () => {
           accountHolder: `${client.firstName || ""} ${client.lastName || ""}`,
           date: toDayMonthYear(client.createdAt),
           accountId: client.userId,
-          subcription: client.countTeamMembers,
+          subscription: client.countTeamMembers.toString(),
           plan: getPlan(
             client.membership?.tier,
             client.membership?.paymentType,
