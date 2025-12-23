@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+// import { useNavigate } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 
 import CloseButton from "@/components/common/close-button";
@@ -8,7 +8,7 @@ import { Spinner } from "@/components/common/loading";
 import useClickOutside from "@/hooks/use-click-outside";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
-import { RouteNames } from "@/services/app/route-names";
+// import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
 // import { useUserStores } from "@/services/user/stores";
 import {
@@ -33,7 +33,7 @@ const NotificationPopup = ({
   // onOpenPopup,
 }: NotificationPopupProps) => {
   const handleError = useHandleError();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   // const user = useUserStores((state) => state.user!);
 
   const notificationRef = useRef<HTMLDivElement>(null);
@@ -53,9 +53,9 @@ const NotificationPopup = ({
 
   useClickOutside(notificationRef, onClose);
 
-  const handleDisableNotifications = () => {
-    navigate(RouteNames.ManageNotifications);
-  };
+  // const handleDisableNotifications = () => {
+  //   navigate(RouteNames.ManageNotifications);
+  // };
 
   const handleToggle = (notificationId: string) => {
     setVisibleStates((prev) => ({
@@ -250,7 +250,7 @@ const NotificationPopup = ({
       </div>
 
       {/* Fixed Footer */}
-      <div className="border-t border-white/10 p-3">
+      {/* <div className="border-t border-white/10 p-3">
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -261,7 +261,7 @@ const NotificationPopup = ({
         >
           Désactiver les notifications
         </button>
-      </div>
+      </div> */}
     </div>
   );
 };
