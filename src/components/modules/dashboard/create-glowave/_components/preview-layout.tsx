@@ -318,7 +318,7 @@ const PreviewLayout = ({
             <div
               key={idx}
               className={cn(
-                "relative rounded-[18px] border px-[10px] py-[17px] text-center text-white",
+                "relative rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
                 isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
               )}
               style={{
@@ -333,7 +333,14 @@ const PreviewLayout = ({
                 height="24"
                 className="absolute left-4 top-1/2 -translate-y-1/2"
               />
-              <span className="flex-1 text-sm font-medium">{widget.name}</span>
+              <span
+                className={cn(
+                  "block flex-1 break-words text-center text-sm font-medium",
+                  widget.name.length > 10 ? "pr-0" : "pr-[20px]",
+                )}
+              >
+                {widget.name}
+              </span>
             </div>
           ))}
         </div>

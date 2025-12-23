@@ -16,6 +16,7 @@ import {
   GetDeliveryAddressDetailResponse,
   GetDeliveryAddressResponse,
   GetNotificationGlowaveRequest,
+  GetNotificationGlowaveResponse,
   GetNotificationRequest,
   GetNotificationResponse,
   GetReferralCommissionRequest,
@@ -107,8 +108,8 @@ export const UserActions = {
     glowaveID: string,
     data: GetNotificationGlowaveRequest,
   ) => {
-    const res = await axios.get<GetNotificationResponse>(
-      UserEndPoints.GetNotificationGlowave.replace(":glowaveID", glowaveID),
+    const res = await axios.get<GetNotificationGlowaveResponse>(
+      UserEndPoints.GetNotificationGlowave.replace(":glowaveid", glowaveID),
       {
         params: data,
       },
