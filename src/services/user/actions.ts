@@ -15,6 +15,7 @@ import {
   DeleteUserResponse,
   GetDeliveryAddressDetailResponse,
   GetDeliveryAddressResponse,
+  GetNotificationGlowaveRequest,
   GetNotificationRequest,
   GetNotificationResponse,
   GetReferralCommissionRequest,
@@ -102,6 +103,18 @@ export const UserActions = {
     return res.data;
   },
 
+  GetNotificationGlowave: async (
+    glowaveID: string,
+    data: GetNotificationGlowaveRequest,
+  ) => {
+    const res = await axios.get<GetNotificationResponse>(
+      UserEndPoints.GetNotificationGlowave.replace(":glowaveID", glowaveID),
+      {
+        params: data,
+      },
+    );
+    return res.data;
+  },
   ReadNotifications: async (id: string) => {
     const res = await axios.put<ReadNotificationResponse>(
       UserEndPoints.ReadNotifications.replace(":id", id),

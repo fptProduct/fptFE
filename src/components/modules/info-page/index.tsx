@@ -15,7 +15,7 @@ import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
-import { CURRENT_PATH } from "@/services/app/constants";
+// import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import SvgIcon from "@/services/app/svg-icons";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -50,7 +50,7 @@ export type BasicInfo = {
   bio: string;
 };
 
-const currentPath = `${location.pathname}${location.search}${location.hash}`;
+// const currentPath = `${location.pathname}${location.search}${location.hash}`;
 
 // Helper function to split social networks into balanced rows
 const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
@@ -260,15 +260,11 @@ const InfoPage = () => {
     btnLightBg,
     btnDarkBg,
     borderDark,
+    isDarkBg,
   } = getColorScheme(selectedBgColor);
 
   const openNotificationPopup = () => {
-    if (user) {
-      setIsNotificationPopup(true);
-    } else {
-      localStorage.setItem(CURRENT_PATH, currentPath);
-      navigate(RouteNames.SignIn);
-    }
+    setIsNotificationPopup(true);
   };
 
   const openExchangePopup = () => {
@@ -573,10 +569,10 @@ const InfoPage = () => {
             </button>
 
             {isPopupOpen && (
-              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-max w-[276px] rounded-2xl">
+              <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-[551px] w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsPopupOpen(false)}
-                  className="h-max w-full !bg-transparent"
+                  className="h-full w-full !bg-transparent"
                   id={basicInfo._id}
                 />
               </div>
@@ -732,7 +728,10 @@ const InfoPage = () => {
                 href={widget.value}
                 target="_blank"
                 key={idx}
-                className="relative rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+                className={cn(
+                  "relative rounded-[18px] border px-[10px] py-[17px] text-center text-white",
+                  isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
+                )}
                 style={{
                   backgroundColor: selectedWidgetBgColor,
                   color: selectedIconColor,
@@ -753,7 +752,7 @@ const InfoPage = () => {
         </div>
       </div>
 
-      <div className="flex-center lg:hidden">
+      <div className="mb-3 flex-center lg:hidden">
         {textMain === "text-black" ? (
           <img
             src="/assets/logo-glowave-black.svg"

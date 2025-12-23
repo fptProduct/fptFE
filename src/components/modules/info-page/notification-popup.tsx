@@ -7,10 +7,12 @@ import { Spinner } from "@/components/common/loading";
 
 import useClickOutside from "@/hooks/use-click-outside";
 import useHandleError from "@/hooks/use-handle-error";
+import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
+import { useUserStores } from "@/services/user/stores";
 import {
-  GetNotificationRequest,
+  GetNotificationGlowaveRequest,
   NotificationItem,
   SendType,
 } from "@/services/user/types";
@@ -32,6 +34,8 @@ const NotificationPopup = ({
 }: NotificationPopupProps) => {
   const handleError = useHandleError();
   const navigate = useNavigate();
+  const user = useUserStores((state) => state.user!);
+
   const notificationRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement | null>(null);
   const isPagingRef = useRef(false);
@@ -88,15 +92,14 @@ const NotificationPopup = ({
 
   useEffect(() => {
     const fetchGetNotification = async () => {
-      const dataRequest: GetNotificationRequest = {
+      const dataRequest: GetNotificationGlowaveRequest = {
         page: page,
         limit: PAGE_SIZE,
-        glowave: id,
       };
 
       try {
         setIsLoading(true);
-        const res = await UserActions.GetNotifications(dataRequest);
+        const res = await UserActions.GetNotificationGlowave(id, dataRequest);
 
         if (res.payload.data.length < PAGE_SIZE) {
           setHasMore(false);
@@ -171,7 +174,10 @@ const NotificationPopup = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="flex cursor-pointer flex-col px-3 transition-all duration-200 hover:bg-[#FFFFFF26]"
+              className={cn(
+                "flex flex-col px-3 transition-all duration-200 hover:bg-[#FFFFFF26]",
+                user ? "cursor-pointer" : "pointer-events-none",
+              )}
               onClick={() =>
                 onReadNotification(
                   item.isRead,

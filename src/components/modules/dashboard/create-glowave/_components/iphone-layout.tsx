@@ -70,8 +70,15 @@ const IphoneLayout = ({
   widgetBackgroundColor,
   widgetTextColor = "#ffffff",
 }: IphoneLayoutProps) => {
-  const { textMain, textLight, btnBg, avatarBg, btnLightBg, borderDark } =
-    getColorScheme(backgroundColor);
+  const {
+    textMain,
+    textLight,
+    btnBg,
+    avatarBg,
+    btnLightBg,
+    borderDark,
+    isDarkBg,
+  } = getColorScheme(backgroundColor);
   // Popup states - commented out but kept for future use
   // const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   // const [isQrPopup, setIsQrPopup] = useState(false);
@@ -296,7 +303,10 @@ const IphoneLayout = ({
                 .map((widget, index) => (
                   <div
                     key={`${widget.name}-${widget.url}-${index}`}
-                    className="relative cursor-not-allowed rounded-[18px] border border-darkTranslucen px-[10px] py-[17px] text-center text-white"
+                    className={cn(
+                      "relative cursor-not-allowed rounded-[18px] border px-[10px] py-[17px] text-center text-white",
+                      isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
+                    )}
                     style={{
                       backgroundColor: widgetBackgroundColor,
                       color: widgetTextColor,
