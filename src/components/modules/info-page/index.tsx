@@ -26,7 +26,7 @@ import {
 } from "@/services/glowave/types";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
-import { UserActions } from "@/services/user/actions";
+// import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
@@ -117,7 +117,7 @@ const InfoPage = () => {
     undefined,
   );
 
-  const [totalNotification, setTotalNotification] = useState(0);
+  // const [totalNotification, setTotalNotification] = useState(0);
   const [popupData, setPopupData] = useState<{
     isOpen: boolean;
     title: string;
@@ -139,9 +139,9 @@ const InfoPage = () => {
     return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
   };
 
-  const handleNotification = (newCount: number) => {
-    setTotalNotification(newCount);
-  };
+  // const handleNotification = (newCount: number) => {
+  //   setTotalNotification(newCount);
+  // };
 
   // const handleInstallClick = async () => {
   //   const deferredPrompt = (window as any).deferredPrompt;
@@ -218,20 +218,20 @@ const InfoPage = () => {
   }, [id]);
 
   useEffect(() => {
-    const fetchUnreadNotification = async () => {
-      try {
-        const res = await UserActions.GetMe();
-        setTotalNotification(res.payload.notificationUnreadCount);
-      } catch (error) {
-        handleError(error);
-      }
-    };
+    // const fetchUnreadNotification = async () => {
+    //   try {
+    //     const res = await UserActions.GetMe();
+    //     setTotalNotification(res.payload.notificationUnreadCount);
+    //   } catch (error) {
+    //     handleError(error);
+    //   }
+    // };
 
-    if (user) {
-      fetchUnreadNotification();
-    } else {
-      setTotalNotification(0);
-    }
+    // if (user) {
+    //   fetchUnreadNotification();
+    // } else {
+    //   setTotalNotification(0);
+    // }
 
     const token = AppActions.getAccessToken();
 
@@ -245,11 +245,11 @@ const InfoPage = () => {
       token: token,
     });
 
-    socket.on("unread_notification", handleNotification);
+    // socket.on("unread_notification", handleNotification);
 
-    return () => {
-      socket.off("unread_notification", handleNotification);
-    };
+    // return () => {
+    //   socket.off("unread_notification", handleNotification);
+    // };
   }, []);
 
   const {
@@ -459,7 +459,7 @@ const InfoPage = () => {
               <AppIcon src="/assets/bell-icon.svg#id" width={12} height={16} />
             </button>
 
-            {totalNotification > 0 && (
+            {/* {totalNotification > 0 && (
               <div
                 className={cn(
                   "absolute -right-[4px] -top-[4px] flex size-3 items-center justify-center rounded-full bg-crimsonBloom text-[10px] text-white",
@@ -468,7 +468,7 @@ const InfoPage = () => {
               >
                 {totalNotification > 9 ? "9+" : totalNotification}
               </div>
-            )}
+            )} */}
 
             {isNotificationPopup && (
               <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
@@ -729,7 +729,7 @@ const InfoPage = () => {
                 target="_blank"
                 key={idx}
                 className={cn(
-                  "relative rounded-[18px] border px-[10px] py-[17px] text-center text-white",
+                  "relative rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
                   isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
                 )}
                 style={{
@@ -744,7 +744,12 @@ const InfoPage = () => {
                   height="24"
                   className="absolute left-4 top-1/2 -translate-y-1/2"
                 />
-                <span className="flex-1 text-sm font-medium">
+                <span
+                  className={cn(
+                    "block flex-1 break-words text-center text-sm font-medium",
+                    widget.name.length > 10 ? "pr-0" : "pr-[20px]",
+                  )}
+                >
                   {widget.name}
                 </span>
               </a>

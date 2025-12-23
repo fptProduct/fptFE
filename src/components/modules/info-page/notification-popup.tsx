@@ -10,14 +10,14 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { UserActions } from "@/services/user/actions";
-import { useUserStores } from "@/services/user/stores";
+// import { useUserStores } from "@/services/user/stores";
 import {
   GetNotificationGlowaveRequest,
-  NotificationItem,
-  SendType,
+  NotificationGlowaveItem,
+  // SendType,
 } from "@/services/user/types";
 import { timeAgo } from "@/utils/format-date-time";
-import { readNotification } from "@/utils/read-notifcation";
+// import { readNotification } from "@/utils/read-notifcation";
 
 interface NotificationPopupProps {
   id: string;
@@ -30,11 +30,11 @@ const PAGE_SIZE = 20;
 const NotificationPopup = ({
   id,
   onClose,
-  onOpenPopup,
+  // onOpenPopup,
 }: NotificationPopupProps) => {
   const handleError = useHandleError();
   const navigate = useNavigate();
-  const user = useUserStores((state) => state.user!);
+  // const user = useUserStores((state) => state.user!);
 
   const notificationRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement | null>(null);
@@ -43,7 +43,9 @@ const NotificationPopup = ({
   const [visibleStates, setVisibleStates] = useState<{
     [key: string]: boolean;
   }>({});
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notifications, setNotifications] = useState<NotificationGlowaveItem[]>(
+    [],
+  );
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isReady, setIsReady] = useState(false);
@@ -62,33 +64,33 @@ const NotificationPopup = ({
     }));
   };
 
-  const onReadNotification = async (
-    isRead: boolean,
-    notificationId: string,
-    type: SendType,
-    title: string,
-    description: string,
-    glowaveId?: string,
-    content?: string,
-  ) => {
-    if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
-      onOpenPopup?.(title, description, content);
-    } else {
-      readNotification(type, glowaveId, navigate);
-    }
+  // const onReadNotification = async (
+  //   isRead: boolean,
+  //   notificationId: string,
+  //   type: SendType,
+  //   title: string,
+  //   description: string,
+  //   glowaveId?: string,
+  //   content?: string,
+  // ) => {
+  //   if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
+  //     onOpenPopup?.(title, description, content);
+  //   } else {
+  //     readNotification(type, glowaveId, navigate);
+  //   }
 
-    if (!isRead) {
-      try {
-        await UserActions.ReadNotifications(notificationId);
-      } catch (error: any) {
-        handleError(error);
-      }
-    }
+  //   if (!isRead) {
+  //     try {
+  //       await UserActions.ReadNotifications(notificationId);
+  //     } catch (error: any) {
+  //       handleError(error);
+  //     }
+  //   }
 
-    if (type !== "SYSTEM_NEWS") {
-      onClose();
-    }
-  };
+  //   if (type !== "SYSTEM_NEWS") {
+  //     onClose();
+  //   }
+  // };
 
   useEffect(() => {
     const fetchGetNotification = async () => {
@@ -176,23 +178,23 @@ const NotificationPopup = ({
               transition={{ duration: 0.3 }}
               className={cn(
                 "flex flex-col px-3 transition-all duration-200 hover:bg-[#FFFFFF26]",
-                user ? "cursor-pointer" : "pointer-events-none",
+                // user ? "cursor-pointer" : "cursor-default",
               )}
-              onClick={() =>
-                onReadNotification(
-                  item.isRead,
-                  item._id,
-                  item.notification.sendType,
-                  item.notification.title,
-                  item.notification.description,
-                  item.sendData?.glowave,
-                  item.notification.content,
-                )
-              }
+              // onClick={() =>
+              //   onReadNotification(
+              //     item.isRead,
+              //     item._id,
+              //     item.notification.sendType,
+              //     item.notification.title,
+              //     item.notification.description,
+              //     item.sendData?.glowave,
+              //     item.notification.content,
+              //   )
+              // }
             >
               <div className="flex items-center justify-between">
                 <h3 className="flex-1 text-sm font-medium text-white">
-                  {item.notification.title}
+                  {item.title}
                 </h3>
                 <button
                   onClick={(e) => {
@@ -222,17 +224,17 @@ const NotificationPopup = ({
                   >
                     <div className="flex items-center">
                       <p className="mt-1 flex-1 text-sm text-white/30">
-                        {item.notification.description}
+                        {item.description}
                       </p>
 
-                      {!item.isRead && (
+                      {/* {!item.isRead && (
                         <div className="flex w-[18px] justify-center">
                           <div className="size-[10px] rounded-full bg-blueViolet"></div>
                         </div>
-                      )}
+                      )} */}
                     </div>
                     <p className="mt-[6px] text-[10px] font-medium text-white/30">
-                      {timeAgo(item.createdAt)}
+                      {timeAgo(item.sendAt)}
                     </p>
                   </motion.div>
                 )}

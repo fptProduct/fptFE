@@ -155,16 +155,34 @@ export type GetNotificationRequest = {
   glowave?: string;
 };
 
-export type GetNotificationGlowaveRequest = {
-  limit: number;
-  page: number;
-};
-
 export type GetNotificationResponse = {
   status: number;
   message: string;
   payload: {
     data: NotificationItem[];
+    total: number;
+  };
+};
+
+// get notification glowave
+export type NotificationGlowaveItem = {
+  _id: string;
+  title: string;
+  description: string;
+  content: string;
+  sendAt: string;
+};
+
+export type GetNotificationGlowaveRequest = {
+  limit: number;
+  page: number;
+};
+
+export type GetNotificationGlowaveResponse = {
+  status: number;
+  message: string;
+  payload: {
+    data: NotificationGlowaveItem[];
     total: number;
   };
 };
