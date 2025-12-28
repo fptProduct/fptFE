@@ -8,20 +8,12 @@ import Overlay from "@/components/common/overlay";
 import useHandleError from "@/hooks/use-handle-error";
 import { ClientActions } from "@/services/clients/actions";
 import { ExcelColumn, exportToExcel } from "@/utils/export-excel";
+import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear } from "@/utils/format-date-time";
 
 import ButtonAction from "../_components/button-action";
 
-type Customer = {
-  createdAt: string;
-  firstName: string;
-  lastName: string;
-  userId: string;
-  countTeamMembers: number;
-  countGlowaves: number;
-  countTemplates: number;
-  notificationsSent: number;
-};
+import { getPlan } from ".";
 
 interface AdminExportButtonProps {
   fileName?: string;
@@ -33,7 +25,7 @@ const ClientsExportButton = ({
   const [loading, setLoading] = useState(false);
   const handleError = useHandleError();
 
-  const fetchAllClients = async (): Promise<Customer[]> => {
+  const fetchAllClients = async () => {
     const res = await ClientActions.GetClients();
     return res.payload.data;
   };
@@ -50,20 +42,25 @@ const ClientsExportButton = ({
 
       const excelData = rows.map((item) => ({
         date: toDayMonthYear(item.createdAt),
-        prenom: item.firstName,
-        nom: item.lastName,
+        accountHolder: `${item.firstName || ""} ${item.lastName || ""}`,
         userId: item.userId,
-        countTeamMembers: item.countTeamMembers,
+        countTeamMembers: `${item.countTeamMembers} membres`,
+        plan: getPlan(
+          item.membership?.tier,
+          item.membership?.paymentType,
+          item.membership?.isTrial,
+        ),
         countGlowaves: item.countGlowaves,
-        countTemplates: item.countTemplates,
+        cardPVC: item.countPVC,
         notificationsSent: item.notificationsSent,
+        countTemplates: item.countTemplates,
+        CAGenerated: `${formatEuroIntl(item.moneyUsed)}€`,
       }));
 
       const columns: ExcelColumn[] = [
-        { header: "Date de création", key: "date", width: 25 },
-        { header: "Prénom", key: "prenom", width: 20 },
-        { header: "Nom", key: "nom", width: 20 },
-        { header: "ID Utilisateur", key: "userId", width: 25 },
+        { header: "Date création", key: "date", width: 25 },
+        { header: "Titulaire du compte", key: "accountHolder", width: 25 },
+        { header: "ID du compte", key: "userId", width: 25 },
         { header: "Abonnement", key: "countTeamMembers", width: 25 },
         { header: "Plan", key: "plan", width: 25 },
         { header: "GloWave publiées", key: "countGlowaves", width: 25 },

@@ -73,7 +73,7 @@ import "./App.css";
 
 // Stripe public key
 const stripePromise = loadStripe(
-  "pk_test_51SA1pOBqUyG9ERI1ABMYtDRvctGsG8X3SUgn5oggMJzZgcu2b7dyaWBtf2PPJYnjeFJ5qnnYWVuuFzTkPSYEWTwa00pBQ9UxEj",
+  "pk_test_51SO9IOCjgY9eYUEtSS6si9nZ1mqvjLU1mNmDSZLFFxY24N9oo2cueOa3SScUShdfhvaYzAuFdoIkjX37JNAWa0ZW00HAfOu57I",
 );
 
 const router = createBrowserRouter([
