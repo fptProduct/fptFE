@@ -72,9 +72,7 @@ import { LocaleDefault } from "./services/app/i18n";
 import "./App.css";
 
 // Stripe public key
-const stripePromise = loadStripe(
-  "pk_test_51SO9IOCjgY9eYUEtSS6si9nZ1mqvjLU1mNmDSZLFFxY24N9oo2cueOa3SScUShdfhvaYzAuFdoIkjX37JNAWa0ZW00HAfOu57I",
-);
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 const router = createBrowserRouter([
   {
