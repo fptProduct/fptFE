@@ -537,17 +537,23 @@ const InfoPage = () => {
                   textLight,
                 )}
               >
-                {splitIntoRows(socialNetworks, 5).map((row, rowIndex) => (
+                {splitIntoRows(
+                  socialNetworks.filter((item) => item.icon),
+                  5,
+                ).map((row, rowIndex) => (
                   <div
                     key={rowIndex}
                     className="flex items-center justify-center gap-[10px]"
                   >
                     {row.map((item) => (
-                      <a href={item.value} target="_blank" key={item.icon.name}>
+                      <a
+                        href={item.value}
+                        target="_blank"
+                        key={item.icon?._id || item.icon?.name || item.value}
+                      >
                         <SvgIcon
-                          key={item.icon.name}
-                          url={item.icon.image}
-                          alt={item.icon.name}
+                          url={item.icon?.image || ""}
+                          alt={item.icon?.name || ""}
                           className="size-5"
                         />
                       </a>
@@ -767,6 +773,7 @@ const InfoPage = () => {
 
         <div className="mt-[22px] flex w-full flex-col gap-3">
           {[...widgets]
+            .filter((widget) => widget.icon)
             .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
             .map((widget, idx) => (
               <a
@@ -784,7 +791,7 @@ const InfoPage = () => {
                 onClick={() => onClickWidget(widget._id)}
               >
                 <SvgIcon
-                  url={widget.icon.image}
+                  url={widget.icon?.image || ""}
                   width="24"
                   height="24"
                   className="absolute left-4 top-1/2 -translate-y-1/2"
