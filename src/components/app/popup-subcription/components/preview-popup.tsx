@@ -16,6 +16,7 @@ import {
   PreviewChangeProration,
 } from "@/services/membership/types";
 import { formatEuroIntl } from "@/utils/format-currency";
+import { convertDateFormat } from "@/utils/format-date-time";
 import { pollMembershipChanges } from "@/utils/membership-polling";
 
 import { PlanType } from "./subscription-pricing";
@@ -45,7 +46,7 @@ const PreviewPopup = ({
   const [isUpdating, setIsUpdating] = useState(false);
   const handleError = useHandleError();
   const navigate = useNavigate();
-  const { fetchMembership } = useMembershipStore();
+  const { fetchMembership, expiredAt } = useMembershipStore();
 
   useEffect(() => {
     if (!isOpen) {
@@ -211,7 +212,9 @@ const PreviewPopup = ({
                     <span className="font-semibold">
                       appliqués automatiquement à partir du{" "}
                       <span className="text-Green">
-                        [DATE DE RENOUVELLEMENT].
+                        {expiredAt
+                          ? convertDateFormat(expiredAt)
+                          : "maintenant"}
                       </span>
                     </span>
                   </p>
