@@ -3,6 +3,8 @@ import CommonButton from "@/components/common/button";
 import { cn } from "@/lib/utils";
 import { formatEuroIntl } from "@/utils/format-currency";
 
+import AppIcon from "../../app-icon";
+
 type Packages = "Free" | "Basic" | "Premium";
 
 interface PackagesProps {
@@ -14,6 +16,7 @@ interface PackagesProps {
   features: string[];
   className?: string;
   badge?: string;
+  badgeDiscount?: string;
   type?: Packages;
   onSelect?: (type: Packages) => void;
   stripeDiscount?: {
@@ -32,6 +35,7 @@ const Packages = ({
   features,
   className = "",
   badge,
+  badgeDiscount,
   type = "Free",
   onSelect,
   stripeDiscount,
@@ -75,16 +79,32 @@ const Packages = ({
       )}
     >
       <div className="p-6 xl:p-4 2xl:p-6">
-        <div className="flex flex-wrap items-center justify-between">
+        <div className="flex flex-wrap items-start justify-between">
           <h3 className="text-[29px] font-bold text-white 2xl:text-3xl">
             {title}
           </h3>
-          {badge && (
-            <div className="background-purple flex items-center gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal">
-              <img src="/assets/check-percent-icon.svg" alt="percent-icon" />
-              <span className="gradient-text text-sm font-medium">{badge}</span>
-            </div>
-          )}
+          <div>
+            {badge && (
+              <div className="background-purple gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal flex-center">
+                <div className="text-lightPurple">
+                  <AppIcon src="/assets/check-percent-icon.svg#id" />
+                </div>
+                <span className="gradient-text text-sm font-medium">
+                  {badge}
+                </span>
+              </div>
+            )}
+            {badgeDiscount && (
+              <div className="background-green mt-1 flex items-center gap-[2px] rounded-full border-1 border-Green px-2 py-[6px] text-sm font-normal">
+                <div className="text-Green">
+                  <AppIcon src="/assets/check-percent-icon.svg#id" />
+                </div>
+                <span className="text-sm font-medium text-Green">
+                  {badgeDiscount}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
         {(() => {
           // For Free package, don't show discounted price even if discount exists
@@ -102,7 +122,7 @@ const Packages = ({
           }
 
           return hasDiscount ? (
-            <div className="flex flex-col gap-1 pt-3 sm:flex-row sm:gap-4 md:flex-col md:gap-1 lg:gap-2 xl:flex-col xl:gap-1">
+            <div className="flex flex-col pt-3 sm:flex-row sm:gap-4 md:flex-col lg:gap-2 xl:flex-col">
               {/* Original price with strikethrough */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-2xl font-medium text-lavenderGray line-through">
@@ -146,8 +166,13 @@ const Packages = ({
             className={cn(
               "min-h-10",
               type === "Free" &&
+                billingType === "Monthly" &&
                 hasDiscount &&
-                "min-h-10 md:min-h-[76px] xl:min-h-[76px]",
+                "min-h-[88px] lg:min-h-[79px] 2xl:min-h-[81px]",
+              type === "Free" &&
+                hasDiscount &&
+                billingType !== "Monthly" &&
+                "min-h-10 md:min-h-[116px] lg:min-h-[109px] 2xl:min-h-[116px]",
             )}
           ></div>
         )}

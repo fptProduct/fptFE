@@ -274,32 +274,42 @@ const DashboardClient = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-4">
         <Button
           key="create-glowave"
-          title="Créer une GloWave ou modèle"
+          title="Créer votre application"
+          img="assets/iphone-create-glowave-icon.svg"
+          buttonClick="Créer votre application"
           onClick={onCreateGlowave}
         />
         <Button
           key="create-notification"
-          title="Créer une notification"
+          title="Envoyer une notification"
+          img="assets/iphone-create-notification-icon.svg"
+          buttonClick="Créer une notification"
           onClick={onCreateNotification}
         />
         <Button
           key="order-card"
-          title="Commander une carte PVC"
+          title="Ajouter une carte PVC à votre GloWave"
+          img="/assets/cart-cteate-pvc-icon.svg"
+          buttonClick="Commander une carte"
           onClick={onOrderCard}
         />
         {user.userType === "C" ? (
           <Button
             key="sponsorship"
-            title="Parrainage"
+            title="Récolter de l’argent avec le parrainage"
+            img="assets/parrainage-icon.svg"
+            buttonClick="Je veux parrainer"
             onClick={onSponsorship}
           />
         ) : (
           <Button
             key="myClients"
             title="Lien d'affiliation"
+            img="assets/parrainage-icon.svg"
+            buttonClick="Lien d'affiliation"
             onClick={onMyClients}
           />
         )}

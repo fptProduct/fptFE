@@ -183,6 +183,42 @@ const SubscriptionPricing = ({
     onSelectPlan(plan);
   };
 
+  // Get badge discount text if there's a monthly discount
+  const getMonthlyDiscountBadge = (): string | undefined => {
+    if (!user?.stripeDiscount) {
+      return undefined;
+    }
+
+    const monthlyDiscount = user.stripeDiscount.find(
+      (d) => d.paymentType === "MONTHLY",
+    );
+
+    // Show badge if there's any discount for monthly
+    if (monthlyDiscount?.discount && monthlyDiscount.discount > 0) {
+      return `-${monthlyDiscount.discount}% parrainage`;
+    }
+
+    return undefined;
+  };
+
+  // Get badge discount text if there's a yearly discount
+  const getYearlyDiscountBadge = (): string | undefined => {
+    if (!user?.stripeDiscount) {
+      return undefined;
+    }
+
+    const yearlyDiscount = user.stripeDiscount.find(
+      (d) => d.paymentType === "YEARLY",
+    );
+
+    // Show badge if there's any discount for yearly
+    if (yearlyDiscount?.discount && yearlyDiscount.discount > 0) {
+      return `-${yearlyDiscount.discount}% parrainage`;
+    }
+
+    return undefined;
+  };
+
   return (
     <>
       {/* Loading overlay and popup */}
@@ -242,7 +278,7 @@ const SubscriptionPricing = ({
             description="pour toujours"
             buttonText={getButtonText("Free", "monthly")}
             features={FEATURES_FREE}
-            className="h-[650px] flex-1"
+            className="h-[670px] flex-1"
             type="Free"
             onSelect={() => handleSelectPlan("Free")}
             stripeDiscount={user?.stripeDiscount}
@@ -256,11 +292,12 @@ const SubscriptionPricing = ({
               description="/mois/GloWave"
               buttonText={getButtonText("Basic", "monthly")}
               features={FEATURES_BASIC}
-              className="h-[650px] flex-1"
+              className="h-[670px] flex-1"
               type="Basic"
               onSelect={() => handleSelectPlan("Basic")}
               stripeDiscount={user?.stripeDiscount}
               billingType={activeTab}
+              badgeDiscount={getMonthlyDiscountBadge()}
             />
           ) : (
             <Packages
@@ -271,19 +308,20 @@ const SubscriptionPricing = ({
               subDescription="Prélèvement annuel de 49,50€"
               buttonText={getButtonText("Basic", "yearly")}
               features={FEATURES_BASIC}
-              className="h-[650px] flex-1"
+              className="h-[670px] flex-1"
               type="Basic"
               onSelect={() => handleSelectPlan("Basic")}
               stripeDiscount={user?.stripeDiscount}
               billingType={activeTab}
+              badgeDiscount={getYearlyDiscountBadge()}
             />
           )}
           {/* Packages Premium */}
           <div
             className={cn(
-              "banner-gradient flex h-[650px] flex-1 flex-col rounded-[26px] bg-red-500 p-[2px]",
+              "banner-gradient flex h-[670px] flex-1 flex-col rounded-[26px] bg-red-500 p-[2px]",
               {
-                "mt-12 h-[700px] -translate-y-12 xl:mt-0": !user?.isMembership,
+                "mt-12 h-[720px] -translate-y-12 xl:mt-0": !user?.isMembership,
               },
             )}
           >
@@ -304,6 +342,7 @@ const SubscriptionPricing = ({
                 onSelect={() => handleSelectPlan("Premium")}
                 stripeDiscount={user?.stripeDiscount}
                 billingType={activeTab}
+                badgeDiscount={getMonthlyDiscountBadge()}
               />
             ) : (
               <Packages
@@ -319,6 +358,7 @@ const SubscriptionPricing = ({
                 onSelect={() => handleSelectPlan("Premium")}
                 stripeDiscount={user?.stripeDiscount}
                 billingType={activeTab}
+                badgeDiscount={getYearlyDiscountBadge()}
               />
             )}
           </div>

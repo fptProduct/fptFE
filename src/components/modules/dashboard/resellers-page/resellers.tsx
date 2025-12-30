@@ -47,7 +47,7 @@ const lastMonthRange = getPresetDateRange("lastMonth");
 const fromDefault: Date | undefined = lastMonthRange.from;
 const toDefault: Date | undefined = lastMonthRange.to;
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 100;
 
 export interface ResellersRef {
   refreshData: () => void;

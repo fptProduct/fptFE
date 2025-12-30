@@ -206,6 +206,18 @@ button:focus-visible {
   -webkit-text-fill-color: transparent;
 }
 
+.gradient-text-3 {
+  line-height: 1.5;
+  background-image: linear-gradient(
+    to bottom,
+    #34d399,
+    rgba(52, 211, 153, 0.2)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+
 .glow-purple {
   box-shadow: 0 0 60px 0 #7700ff80;
 }
@@ -394,6 +406,11 @@ button:focus-visible {
 
 .background-purple {
   background-color: rgba(166, 115, 255, 0.2);
+}
+
+
+.background-green {
+  background-color: rgba(52, 211, 153, 0.2);
 }
 
 .text-quaternary {
