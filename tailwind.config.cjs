@@ -91,6 +91,7 @@ module.exports = {
         greenItems: "#479d9d",
         almostTransparentWhite: "#FFFFFF05",
         darkRoseRed: "#9F1239",
+        darkCharcoal: "#352E40",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
