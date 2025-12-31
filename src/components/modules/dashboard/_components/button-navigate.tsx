@@ -52,7 +52,7 @@ const ButtonNavigate = React.forwardRef<HTMLButtonElement, ButtonNavigateProps>(
               <AppIcon
                 src={icon}
                 className={cn(
-                  "transition-all duration-200",
+                  "xs:block hidden transition-all duration-200",
                   isActive && "brightness-125 contrast-125",
                 )}
                 width={widthIcon}
@@ -65,7 +65,7 @@ const ButtonNavigate = React.forwardRef<HTMLButtonElement, ButtonNavigateProps>(
                 width={widthIcon}
                 height={heightIcon}
                 className={cn(
-                  "transition-all duration-200",
+                  "xs:block hidden h-[18px] w-[18px] transition-all duration-200",
                   isActive && "brightness-125 contrast-125",
                 )}
               />

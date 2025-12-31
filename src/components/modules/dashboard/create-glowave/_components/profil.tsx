@@ -26,6 +26,7 @@ import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import InformationSocialPopup from "./information-social-popup";
 import PersonalWidgetPdf from "./personal-widget-pdf";
+import PopupUpdatePackage from "./popup-update-package";
 import SocialNetworkPopup from "./socialnetwork-popup";
 
 export type ProfileFormValues = z.infer<typeof profileGlowaveSchema>;
@@ -92,6 +93,8 @@ const Profil = ({
 }: ProfilProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isUpdatePackagePopupOpen, setIsUpdatePackagePopupOpen] =
+    useState(false);
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
   const { tier } = useMembershipStore();
 
@@ -243,6 +246,7 @@ const Profil = ({
       toast.error(
         "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
+      setIsUpdatePackagePopupOpen(true);
       return false;
     }
 
@@ -250,6 +254,7 @@ const Profil = ({
       toast.error(
         "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
+      setIsUpdatePackagePopupOpen(true);
       return false;
     }
 
@@ -257,6 +262,7 @@ const Profil = ({
       toast.error(
         "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
+      setIsUpdatePackagePopupOpen(true);
       return false;
     }
 
@@ -544,9 +550,12 @@ const Profil = ({
                   onClick={() =>
                     !isFieldDisabled("social") && setIsPopupOpen(true)
                   }
-                  disabled={isFieldDisabled("social") || (!isModel && lockStates.social)}
+                  disabled={
+                    isFieldDisabled("social") || (!isModel && lockStates.social)
+                  }
                   className={cn(
-                    (isFieldDisabled("social") || (!isModel && lockStates.social)) &&
+                    (isFieldDisabled("social") ||
+                      (!isModel && lockStates.social)) &&
                       "cursor-not-allowed opacity-50",
                   )}
                 >
@@ -683,6 +692,21 @@ const Profil = ({
               onDeleteSocialNetwork={handleSocialNetworkDelete}
             />
           )}
+
+        {/* Update Package Popup */}
+        {isUpdatePackagePopupOpen && (
+          <>
+            <Overlay
+              isOpen={isUpdatePackagePopupOpen}
+              onClose={() => setIsUpdatePackagePopupOpen(false)}
+            />
+            <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 px-4">
+              <PopupUpdatePackage
+                onClose={() => setIsUpdatePackagePopupOpen(false)}
+              />
+            </div>
+          </>
+        )}
       </div>
 
       {/* Left right chevron */}

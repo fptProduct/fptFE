@@ -184,6 +184,12 @@ const SubscriptionPricing = ({
     onSelectPlan(plan);
   };
 
+  // Check if a plan is the current plan
+  const isCurrentPlan = (plan: PlanType, billingType: TabType): boolean => {
+    const type = billingType === "Monthly" ? "monthly" : "yearly";
+    return getButtonText(plan, type) === "Votre abonnement";
+  };
+
   // Get badge discount text if there's a monthly discount
   const getMonthlyDiscountBadge = (): string | undefined => {
     if (!user?.stripeDiscount) {
@@ -284,96 +290,188 @@ const SubscriptionPricing = ({
         <div className="color-darkviolet pointer-events-none absolute -top-8 left-1/2 z-0 mx-auto h-[305px] w-full -translate-x-1/2 rounded-full blur-[150px]"></div>
         <div className="mx-auto grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {/* Packages Free */}
-          <Packages
-            title="Free"
-            price={0}
-            description="pour toujours"
-            buttonText={getButtonText("Free", "monthly")}
-            features={FEATURES_FREE}
-            className="h-[670px] flex-1"
-            type="Free"
-            onSelect={() => handleSelectPlan("Free")}
-            stripeDiscount={user?.stripeDiscount}
-            billingType={activeTab}
-          />
+          {(() => {
+            const isCurrent = isCurrentPlan("Free", activeTab);
+            const packageContent = (
+              <Packages
+                title="Free"
+                price={0}
+                description="pour toujours"
+                buttonText={getButtonText("Free", "monthly")}
+                features={FEATURES_FREE}
+                className={cn(
+                  "h-[670px] flex-1",
+                  isCurrent && "!bg-DarkBurgundy",
+                )}
+                type="Free"
+                onSelect={() => handleSelectPlan("Free")}
+                stripeDiscount={user?.stripeDiscount}
+                billingType={activeTab}
+              />
+            );
+
+            if (isCurrent) {
+              return (
+                <div className="banner-gradient flex h-[670px] flex-1 flex-col rounded-[26px] p-[2px]">
+                  {packageContent}
+                </div>
+              );
+            }
+            return packageContent;
+          })()}
           {/* Packages Basic */}
-          {activeTab === "Monthly" ? (
-            <Packages
-              title="Basic"
-              price={basicMonthlyPrice}
-              description="/mois/GloWave"
-              buttonText={getButtonText("Basic", "monthly")}
-              features={FEATURES_BASIC}
-              className="h-[670px] flex-1"
-              type="Basic"
-              onSelect={() => handleSelectPlan("Basic")}
-              stripeDiscount={user?.stripeDiscount}
-              billingType={activeTab}
-              badgeDiscount={getMonthlyDiscountBadge()}
-            />
-          ) : (
-            <Packages
-              title="Basic"
-              badge="2 mois offerts"
-              price={basicYearlyPrice}
-              description="/mois/GloWave"
-              subDescription="Prélèvement annuel de 80€"
-              buttonText={getButtonText("Basic", "yearly")}
-              features={FEATURES_BASIC}
-              className="h-[670px] flex-1"
-              type="Basic"
-              onSelect={() => handleSelectPlan("Basic")}
-              stripeDiscount={user?.stripeDiscount}
-              billingType={activeTab}
-              badgeDiscount={getYearlyDiscountBadge()}
-            />
-          )}
+          {activeTab === "Monthly"
+            ? (() => {
+                const isCurrent = isCurrentPlan("Basic", "Monthly");
+                const packageContent = (
+                  <Packages
+                    title="Basic"
+                    price={basicMonthlyPrice}
+                    description="/mois/GloWave"
+                    buttonText={getButtonText("Basic", "monthly")}
+                    features={FEATURES_BASIC}
+                    className={cn(
+                      "h-[670px] flex-1",
+                      isCurrent && "!bg-DarkBurgundy",
+                    )}
+                    type="Basic"
+                    onSelect={() => handleSelectPlan("Basic")}
+                    stripeDiscount={user?.stripeDiscount}
+                    billingType={activeTab}
+                    badgeDiscount={getMonthlyDiscountBadge()}
+                  />
+                );
+
+                if (isCurrent) {
+                  return (
+                    <div className="banner-gradient flex h-[670px] flex-1 flex-col rounded-[26px] p-[2px]">
+                      {packageContent}
+                    </div>
+                  );
+                }
+                return packageContent;
+              })()
+            : (() => {
+                const isCurrent = isCurrentPlan("Basic", "Annually");
+                const packageContent = (
+                  <Packages
+                    title="Basic"
+                    badge="2 mois offerts"
+                    price={basicYearlyPrice}
+                    description="/mois/GloWave"
+                    subDescription="Prélèvement annuel de 80€"
+                    buttonText={getButtonText("Basic", "yearly")}
+                    features={FEATURES_BASIC}
+                    className={cn(
+                      "h-[670px] flex-1",
+                      isCurrent && "!bg-DarkBurgundy",
+                    )}
+                    type="Basic"
+                    onSelect={() => handleSelectPlan("Basic")}
+                    stripeDiscount={user?.stripeDiscount}
+                    billingType={activeTab}
+                    badgeDiscount={getYearlyDiscountBadge()}
+                  />
+                );
+
+                if (isCurrent) {
+                  return (
+                    <div className="banner-gradient flex h-[670px] flex-1 flex-col rounded-[26px] p-[2px]">
+                      {packageContent}
+                    </div>
+                  );
+                }
+                return packageContent;
+              })()}
           {/* Packages Premium */}
-          <div
-            className={cn(
-              "banner-gradient flex h-[670px] flex-1 flex-col rounded-[26px] bg-red-500 p-[2px]",
-              {
-                "mt-12 h-[720px] -translate-y-12 xl:mt-0": !user?.isMembership,
-              },
-            )}
-          >
-            {!user?.isMembership && (
-              <span className="mx-auto block pb-[10px] pt-3 text-base font-medium text-white">
-                Essayez-le sans carte de crédit !
-              </span>
-            )}
-            {activeTab === "Monthly" ? (
-              <Packages
-                title="Premium"
-                price={premiumMonthlyPrice}
-                description="/mois/GloWave"
-                buttonText={getButtonText("Premium", "monthly")}
-                features={FEATURES_PREMIUM}
-                className="flex-1 !bg-DarkBurgundy"
-                type="Premium"
-                onSelect={() => handleSelectPlan("Premium")}
-                stripeDiscount={user?.stripeDiscount}
-                billingType={activeTab}
-                badgeDiscount={getMonthlyDiscountBadge()}
-              />
-            ) : (
-              <Packages
-                title="Premium"
-                badge="2 mois offerts"
-                price={premiumYearlyPrice}
-                description="/mois/GloWave"
-                subDescription="Prélèvement annuel de 120€"
-                buttonText={getButtonText("Premium", "yearly")}
-                features={FEATURES_PREMIUM}
-                className="flex-1 !bg-DarkBurgundy"
-                type="Premium"
-                onSelect={() => handleSelectPlan("Premium")}
-                stripeDiscount={user?.stripeDiscount}
-                billingType={activeTab}
-                badgeDiscount={getYearlyDiscountBadge()}
-              />
-            )}
-          </div>
+          {(() => {
+            const isCurrentMonthly =
+              activeTab === "Monthly" && isCurrentPlan("Premium", "Monthly");
+            const isCurrentYearly =
+              activeTab === "Annually" && isCurrentPlan("Premium", "Annually");
+            const isCurrent = isCurrentMonthly || isCurrentYearly;
+
+            // No membership: always apply banner-gradient and !bg-DarkBurgundy
+            // Has membership: apply banner-gradient and !bg-DarkBurgundy only for the current plan
+            const shouldShowBanner =
+              !user?.isMembership || (user?.isMembership && isCurrent);
+            const shouldShowDarkBg =
+              !user?.isMembership || (user?.isMembership && isCurrent);
+
+            const packageContent = (
+              <>
+                {!user?.isMembership && (
+                  <span className="mx-auto block pb-[10px] pt-3 text-base font-medium text-white">
+                    Essayez-le sans carte de crédit !
+                  </span>
+                )}
+                {activeTab === "Monthly" ? (
+                  <Packages
+                    title="Premium"
+                    price={premiumMonthlyPrice}
+                    description="/mois/GloWave"
+                    buttonText={getButtonText("Premium", "monthly")}
+                    features={FEATURES_PREMIUM}
+                    className={cn(
+                      "flex-1",
+                      shouldShowDarkBg && "!bg-DarkBurgundy",
+                    )}
+                    type="Premium"
+                    onSelect={() => handleSelectPlan("Premium")}
+                    stripeDiscount={user?.stripeDiscount}
+                    billingType={activeTab}
+                    badgeDiscount={getMonthlyDiscountBadge()}
+                  />
+                ) : (
+                  <Packages
+                    title="Premium"
+                    badge="2 mois offerts"
+                    price={premiumYearlyPrice}
+                    description="/mois/GloWave"
+                    subDescription="Prélèvement annuel de 120€"
+                    buttonText={getButtonText("Premium", "yearly")}
+                    features={FEATURES_PREMIUM}
+                    className={cn(
+                      "flex-1",
+                      shouldShowDarkBg && "!bg-DarkBurgundy",
+                    )}
+                    type="Premium"
+                    onSelect={() => handleSelectPlan("Premium")}
+                    stripeDiscount={user?.stripeDiscount}
+                    billingType={activeTab}
+                    badgeDiscount={getYearlyDiscountBadge()}
+                  />
+                )}
+              </>
+            );
+
+            if (shouldShowBanner) {
+              return (
+                <div
+                  className={cn(
+                    "banner-gradient flex h-[670px] flex-1 flex-col rounded-[26px] p-[2px]",
+                    {
+                      "mt-12 h-[720px] -translate-y-12 xl:mt-0":
+                        !user?.isMembership,
+                    },
+                  )}
+                >
+                  {packageContent}
+                </div>
+              );
+            }
+
+            return (
+              <div
+                className={cn("flex h-[670px] flex-1 flex-col", {
+                  "mt-12 h-[720px] -translate-y-12 xl:mt-0":
+                    !user?.isMembership,
+                })}
+              >
+                {packageContent}
+              </div>
+            );
+          })()}
         </div>
       </div>
       {/* Contact us */}

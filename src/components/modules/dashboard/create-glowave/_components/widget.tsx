@@ -12,6 +12,7 @@ import AppIcon from "@/components/app/app-icon";
 import SocialMediaItem from "@/components/app/popup-gen-me/components/social-media-item";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
+import Overlay from "@/components/common/overlay";
 
 import LockIcon from "@/assets/lock-red.svg";
 import UnlockIcon from "@/assets/un-lock.svg";
@@ -29,6 +30,7 @@ import AddSocial from "./add-social";
 import PersonalWidget from "./personal-widget";
 import SelectPicture from "./personal-widget-pdf";
 import PopupAddUtilitiesWidget from "./popup-add-utilities-widget";
+import PopupUpdatePackage from "./popup-update-package";
 import SortableWidgetCard from "./sortable-widget-card";
 import { type WidgetItem } from "./types";
 import UpdatePersonalWidget from "./update-personal-widget";
@@ -78,6 +80,9 @@ const WidgetPage = ({
   const [isDeletePopupOpen, setIsDeletePopupOpen] = useState(false);
   const [editingWidget, setEditingWidget] = useState<WidgetItem | null>(null);
   const [search, setSearch] = useState("");
+  const [isUpdatePackagePopupOpen, setIsUpdatePackagePopupOpen] =
+    useState(false);
+
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
   const { tier } = useMembershipStore();
   useLockScroll(showPopup || showEditPopup);
@@ -316,6 +321,7 @@ const WidgetPage = ({
       toast.error(
         "Votre forfait Free permet uniquement 3 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
+      setIsUpdatePackagePopupOpen(true);
       return false;
     }
 
@@ -323,6 +329,7 @@ const WidgetPage = ({
       toast.error(
         "Votre forfait Basic permet uniquement 5 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
+      setIsUpdatePackagePopupOpen(true);
       return false;
     }
     return !isFieldDisabled("widgets") && setShowCard(true);
@@ -641,6 +648,20 @@ const WidgetPage = ({
             />
           </div>
         </div>
+      )}
+
+      {isUpdatePackagePopupOpen && (
+        <>
+          <Overlay
+            isOpen={isUpdatePackagePopupOpen}
+            onClose={() => setIsUpdatePackagePopupOpen(false)}
+          />
+          <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 px-4">
+            <PopupUpdatePackage
+              onClose={() => setIsUpdatePackagePopupOpen(false)}
+            />
+          </div>
+        </>
       )}
     </>
   );
