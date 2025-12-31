@@ -1380,7 +1380,7 @@ const CreateGlowave = () => {
               ref={scrollContainerRef}
               className="tab-scrollbar mb-[30px] flex items-center justify-center overflow-x-auto px-4 sm:overflow-visible sm:px-0"
             >
-              <div className="-mx-[12px] flex min-w-max flex-nowrap items-center gap-1 rounded-full border-2 border-lightGray p-1 max-[385px]:ml-[50px] sm:mx-0">
+              <div className="-mx-[12px] flex min-w-max flex-nowrap items-center gap-1 rounded-full border-2 border-lightGray p-1 sm:mx-0">
                 {tabs.map((tab) => (
                   <ButtonNavigate
                     key={tab.id}

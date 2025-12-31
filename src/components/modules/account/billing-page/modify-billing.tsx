@@ -89,7 +89,7 @@ const ModifyBilling = () => {
               : ""
           }
           icon="/assets/sheet-icon.svg#id"
-          type="see"
+          type="modify"
           onClick={() => setIsOpenBillingInfoPopup(true)}
           disabled={!billingData}
         />
