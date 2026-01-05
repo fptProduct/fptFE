@@ -72,14 +72,16 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
         {tier === "PREMIUM" &&
           socialMedia.map((item, index) => {
             const isSelected = selected.some((s) => s.name === item.name);
+            const disabled = isItemDisabled(item);
             return (
-              <div key={index} onClick={() => handleSelect(item)}>
+              <div key={index} onClick={() => !disabled && handleSelect(item)}>
                 <SocialMediaItem
                   icon={item.image}
                   name={item.name}
                   className={cn(
                     "cursor-pointer",
                     isSelected && "border-2 border-blueViolet",
+                    disabled && "cursor-default opacity-50",
                   )}
                   classNameContent={cn(
                     isSelected && item.name === "Google Agenda" && "text-xs",

@@ -18,6 +18,7 @@ interface SocialNetworkPopupProps {
   onClose?: () => void;
   onSelect?: (network: { icon: string; name: string; image: string }) => void;
   selectedNetworks?: string[];
+  tier?: string | null;
 }
 
 const SocialNetworkPopup = ({
@@ -25,6 +26,7 @@ const SocialNetworkPopup = ({
   onClose,
   onSelect,
   selectedNetworks = [],
+  tier,
 }: SocialNetworkPopupProps) => {
   const { control } = useForm();
   const [search, setSearch] = useState("");
@@ -51,7 +53,33 @@ const SocialNetworkPopup = ({
 
   if (!isOpen) return null;
 
-  const filteredItems = searchItems(icons, search);
+  let displayIcons = icons;
+
+  if (tier === "FREE" || tier === "BASIC") {
+    const allowedNames = [
+      "Instagram",
+      "Facebook",
+      "X",
+      "TikTok",
+      "LinkedIn",
+      "Snapchat",
+      "YouTube",
+      "Threads",
+      "WhatsApp",
+      "Discord",
+      "Pinterest",
+      "Teams",
+      "Slack",
+    ];
+
+    displayIcons = icons.filter((item) => allowedNames.includes(item.name));
+
+    displayIcons.sort((a, b) => {
+      return allowedNames.indexOf(a.name) - allowedNames.indexOf(b.name);
+    });
+  }
+
+  const filteredItems = searchItems(displayIcons, search);
 
   return (
     <>
