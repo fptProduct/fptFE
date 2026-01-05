@@ -597,6 +597,7 @@ const Profil = ({
           selectedNetworks={selectedSocialNetworks.map(
             (network) => network.image,
           )}
+          tier={tier}
         />
 
         {/* PDF Widget Popup - Add Mode */}
