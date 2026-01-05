@@ -25,11 +25,11 @@ export async function requestPermission() {
   }
 
   if (permission === "granted") {
-    const registration = await navigator.serviceWorker.register(
-      "/firebase-messaging-sw.js",
-    );
+    // const registration = await navigator.serviceWorker.register(
+    //   "/firebase-messaging-sw.js",
+    // );
 
-    await navigator.serviceWorker.ready;
+    const registration = await navigator.serviceWorker.ready;
 
     const token = await getToken(messaging, {
       vapidKey: import.meta.env.VITE_PUBLIC_VAPID_KEY,

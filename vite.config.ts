@@ -19,7 +19,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       includeAssets: [
         "favicon.svg",
         "favicon.ico",
@@ -32,11 +32,12 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,json,vue,txt,woff2}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
-        clientsClaim: true,
+        skipWaiting: false,
+        clientsClaim: false,
+        importScripts: ["/firebase-messaging-sw.js"],
       },
       devOptions: {
-        enabled: true,
+        enabled: false,
         type: "module",
         // navigateFallback: "index.html",
       },
