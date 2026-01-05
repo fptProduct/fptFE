@@ -19,4 +19,5 @@ export const GlowaveEndPoints = {
   ShareGlowave: "/client/glowaves/:id/share",
   ClickWidget: "/client/glowaves/:id/widget-click",
   OnInstallation: "/client/glowaves/:id/installation",
+  GetGlowaveWithTemplate: "/client/teams/:teamId/glowave-w-templates",
 };

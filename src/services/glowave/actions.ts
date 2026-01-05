@@ -1,5 +1,7 @@
 import axios from "@/lib/axios";
 
+import { useUserStores } from "../user/stores";
+
 import { GlowaveEndPoints } from "./constants";
 import {
   ClickWidgetResponse,
@@ -22,6 +24,7 @@ import {
   GetGlowaveResponse,
   GetGlowaveTemplatesDetail,
   GetGlowaveTemplatesResponse,
+  GetGlowaveWithTemplateResponse,
   InviteMemberGlowaveRequest,
   InviteMemberGlowaveResponse,
   PublicGlowaveResponse,
@@ -210,6 +213,14 @@ export const GlowaveActions = {
   OnInstallation: async (glowaveId: string) => {
     const res = await axios.post(
       GlowaveEndPoints.OnInstallation.replace(":id", glowaveId),
+    );
+    return res.data;
+  },
+
+  GetGlowaveWithTemplate: async () => {
+    const { user } = useUserStores.getState();
+    const res = await axios.get<GetGlowaveWithTemplateResponse>(
+      GlowaveEndPoints.GetGlowaveWithTemplate.replace(":teamId", user!.team),
     );
     return res.data;
   },

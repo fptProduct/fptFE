@@ -18,7 +18,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
-import { GetGlowaveRequest, Glowave } from "@/services/glowave/types";
+import { GlowaveWithTemplate } from "@/services/glowave/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { NotificationActions } from "@/services/notification/actions";
 import { CreateNotificationTemplateRequest } from "@/services/notification/types";
@@ -26,11 +26,8 @@ import { CreateNotificationTemplateRequest } from "@/services/notification/types
 import NotFoundPage from "../../not-found-page";
 import ButtonReturn from "../_components/button-return";
 import NavBar from "../_components/navbar";
-import SelectAttached, {
-  SelectAttachedType,
-} from "../_components/select-attached";
-// import SelectAttached from "../_components/select-attached";
 import SelectButton from "../_components/select-button";
+import SelectGlowave from "../notification-push-page/select-glowave";
 
 import {
   NotificationModelFormValues,
@@ -45,7 +42,7 @@ const NotificationModelPage = () => {
 
   const [openSelect, setOpenSelect] = useState(false);
   const [searchParams] = useSearchParams();
-  const [attached, setAttached] = useState<SelectAttachedType[]>([]);
+  const [attached, setAttached] = useState<GlowaveWithTemplate[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [isOpenDeleteCard, setIsOpenDeleteCard] = useState(false);
   const [status, setStatus] = useState<number | null>(null);
@@ -120,19 +117,9 @@ const NotificationModelPage = () => {
 
   useEffect(() => {
     const fetchAttached = async () => {
-      const dataRequest: GetGlowaveRequest = {
-        limit: 40,
-        page: 1,
-        isPublished: true,
-        q: "",
-      };
       try {
-        const res = await GlowaveActions.GetGlowave(dataRequest);
-        const dataAttached = res.payload.data.map((item: Glowave) => ({
-          name: item.name,
-          value: item._id,
-        }));
-        setAttached(dataAttached);
+        const res = await GlowaveActions.GetGlowaveWithTemplate();
+        setAttached(res.payload);
       } catch (error) {
         handleError(error);
       }
@@ -259,7 +246,7 @@ const NotificationModelPage = () => {
               }}
               className={cn(openSelect && "pointer-events-none")}
             />
-            <SelectAttached
+            <SelectGlowave
               attached={attached}
               initialSelectedIds={selectedAttached}
               isOpen={openSelect}
