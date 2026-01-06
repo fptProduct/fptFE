@@ -44,7 +44,9 @@ const ClientsExportButton = ({
         date: toDayMonthYear(item.createdAt),
         accountHolder: `${item.firstName || ""} ${item.lastName || ""}`,
         userId: item.userId,
-        countTeamMembers: `${item.countTeamMembers} membres`,
+        subscription: item.membership?.totalGlowave
+          ? `${item.membership?.totalGlowave} GloWave`
+          : "",
         plan: getPlan(
           item.membership?.tier,
           item.membership?.paymentType,
@@ -61,7 +63,7 @@ const ClientsExportButton = ({
         { header: "Date création", key: "date", width: 25 },
         { header: "Titulaire du compte", key: "accountHolder", width: 25 },
         { header: "ID du compte", key: "userId", width: 25 },
-        { header: "Abonnement", key: "countTeamMembers", width: 25 },
+        { header: "Abonnement", key: "subscription", width: 25 },
         { header: "Plan", key: "plan", width: 25 },
         { header: "GloWave publiées", key: "countGlowaves", width: 25 },
         { header: "Carte PVC", key: "cardPVC", width: 25 },

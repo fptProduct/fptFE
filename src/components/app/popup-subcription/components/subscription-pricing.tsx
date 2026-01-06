@@ -253,7 +253,7 @@ const SubscriptionPricing = ({
           <TitleCommon
             title="Choisir un abonnement"
             width={200}
-            className="mx-auto w-[200px] text-center text-[48px] font-bold leading-[52px] md:w-[400px]"
+            className="w:[200px] mx-auto text-center text-[48px] font-bold leading-[52px] sm:w-[400px]"
           />
           <p className="mt-[10px] text-center text-sm font-medium text-lavenderGray">
             Commencez l’aventure GloWave
