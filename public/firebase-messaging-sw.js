@@ -27,6 +27,7 @@ messaging.onBackgroundMessage((payload) => {
 
   return self.registration.showNotification(title, {
     body,
+    icon: "/icons/LOGO-192.png",
     tag: notificationId,
     data: { notificationId, type, sendData, content, body, title },
   });
