@@ -158,6 +158,15 @@ export default function ChartDashboard({
     setSelectedTab(key);
 
     switch (key) {
+      case "all-time": {
+        setDataRequest({
+          startAt: undefined,
+          endAt: undefined,
+          timeType: "month",
+          timeValue: "24",
+        });
+        break;
+      }
       case "6-months": {
         setDataRequest({
           startAt: undefined,
@@ -249,6 +258,7 @@ export default function ChartDashboard({
               selectedKey={selectedTab}
               onSelectionChange={(key) => handleTabChange(key as string)}
             >
+              <Tab key="all-time" title="Tout" />
               <Tab key="6-months" title="6 Mois" />
               <Tab key="3-months" title="3 Mois" />
               <Tab key="30-days" title="30 Jours" />

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -141,6 +141,8 @@ const CreateGlowave = () => {
   const { isCollapsed, setIsCollapsed } = useDashboard();
 
   const [activeTab, setActiveTab] = useState<TabType>("profil");
+  const tabRefs = useRef<{ [key in TabType]?: HTMLButtonElement | null }>({});
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [previewPwa, setPreviewPwa] = useState(LOGO_DEFAULT);
   const [preview, setPreview] = useState<string | undefined>(undefined);
   const [formValues, setFormValues] = useState<{ name: string; bio?: string }>({
@@ -890,6 +892,27 @@ const CreateGlowave = () => {
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
+
+    // Scroll to active tab on mobile
+    const tabButton = tabRefs.current[tab];
+    if (tabButton && scrollContainerRef.current) {
+      const container = scrollContainerRef.current;
+      const containerRect = container.getBoundingClientRect();
+      const tabRect = tabButton.getBoundingClientRect();
+
+      const scrollLeft = container.scrollLeft;
+      const tabLeft = tabRect.left - containerRect.left + scrollLeft;
+      const tabWidth = tabRect.width;
+      const containerWidth = containerRect.width;
+
+      // Calculate center position
+      const targetScroll = tabLeft - containerWidth / 2 + tabWidth / 2;
+
+      container.scrollTo({
+        left: targetScroll,
+        behavior: "smooth",
+      });
+    }
   };
 
   const handleRedirect = () => {
@@ -1353,11 +1376,17 @@ const CreateGlowave = () => {
                 </div>
               )}
             </div>
-            <div className="mb-[30px] flex items-center justify-center">
-              <div className="-mx-[12px] flex items-center gap-1 rounded-full border-2 border-lightGray p-1 sm:mx-0">
+            <div
+              ref={scrollContainerRef}
+              className="tab-scrollbar mb-[30px] flex items-center justify-center overflow-x-auto px-4 sm:overflow-visible sm:px-0"
+            >
+              <div className="-mx-[12px] flex min-w-max flex-nowrap items-center gap-1 rounded-full border-2 border-lightGray p-1 sm:mx-0">
                 {tabs.map((tab) => (
                   <ButtonNavigate
                     key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[tab.id] = el;
+                    }}
                     onClick={() => handleTabChange(tab.id)}
                     isActive={activeTab === tab.id}
                     icon={tab.icon}

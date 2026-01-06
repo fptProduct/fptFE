@@ -13,6 +13,7 @@ import Logo from "@/assets/Logo-1.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 // import { CURRENT_PATH } from "@/services/app/constants";
@@ -80,9 +81,11 @@ const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
 const InfoPage = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
+  const isMobile = useIsMobile();
   // const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isPopupAnimating, setIsPopupAnimating] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
   const [
     isNotificationPermissionPopupOpen,
@@ -534,17 +537,23 @@ const InfoPage = () => {
                   textLight,
                 )}
               >
-                {splitIntoRows(socialNetworks, 5).map((row, rowIndex) => (
+                {splitIntoRows(
+                  socialNetworks.filter((item) => item.icon),
+                  5,
+                ).map((row, rowIndex) => (
                   <div
                     key={rowIndex}
                     className="flex items-center justify-center gap-[10px]"
                   >
                     {row.map((item) => (
-                      <a href={item.value} target="_blank" key={item.icon.name}>
+                      <a
+                        href={item.value}
+                        target="_blank"
+                        key={item.icon?._id || item.icon?.name || item.value}
+                      >
                         <SvgIcon
-                          key={item.icon.name}
-                          url={item.icon.image}
-                          alt={item.icon.name}
+                          url={item.icon?.image || ""}
+                          alt={item.icon?.name || ""}
                           className="size-5"
                         />
                       </a>
@@ -563,12 +572,17 @@ const InfoPage = () => {
                 borderDark,
                 isPopupOpen && "pointer-events-none",
               )}
-              onClick={() => setIsPopupOpen(true)}
+              onClick={() => {
+                setIsPopupOpen(true);
+                if (isMobile) {
+                  setTimeout(() => setIsPopupAnimating(true), 10);
+                }
+              }}
             >
               <AppIcon src="/assets/share-icon.svg#id" width={12} height={16} />
             </button>
 
-            {isPopupOpen && (
+            {isPopupOpen && !isMobile && (
               <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-[551px] w-[276px] rounded-2xl">
                 <QrPopup
                   onClose={() => setIsPopupOpen(false)}
@@ -718,10 +732,48 @@ const InfoPage = () => {
           }}
         />
 
+        {/* Mobile Share Bottom Sheet */}
+        {isPopupOpen && isMobile && (
+          <>
+            <div
+              className={cn(
+                "fixed inset-0 z-40 bg-black/50 transition-opacity duration-300",
+                isPopupAnimating ? "opacity-100" : "opacity-0",
+              )}
+              onClick={() => {
+                setIsPopupAnimating(false);
+                setTimeout(() => {
+                  setIsPopupOpen(false);
+                  setIsPopupAnimating(false);
+                }, 300);
+              }}
+            />
+            <div
+              className={cn(
+                "background-calendar filter-blur fixed bottom-0 left-0 right-0 z-50 mx-auto flex h-[551px] flex-col rounded-t-2xl transition-transform duration-300 ease-out",
+                isPopupAnimating ? "translate-y-0" : "translate-y-full",
+              )}
+            >
+              <QrPopup
+                onClose={() => {
+                  setIsPopupAnimating(false);
+                  setTimeout(() => {
+                    setIsPopupOpen(false);
+                    setIsPopupAnimating(false);
+                  }, 300);
+                }}
+                className="h-full w-full !bg-transparent"
+                id={basicInfo._id}
+              />
+            </div>
+          </>
+        )}
+
         {/* widgets */}
 
         <div className="mt-[22px] flex w-full flex-col gap-3">
           {[...widgets]
+            .filter((widget) => widget.icon)
             .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
             .map((widget, idx) => (
               <a
@@ -739,7 +791,7 @@ const InfoPage = () => {
                 onClick={() => onClickWidget(widget._id)}
               >
                 <SvgIcon
-                  url={widget.icon.image}
+                  url={widget.icon?.image || ""}
                   width="24"
                   height="24"
                   className="absolute left-4 top-1/2 -translate-y-1/2"

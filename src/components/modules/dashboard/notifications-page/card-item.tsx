@@ -141,11 +141,11 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
         </div>
         {type == NOTIFICATION_STATUS.SENT && (
           <>
-            <Statistic
+            {/* <Statistic
               icon="/assets/arrow-icon.svg#id"
               quantity={card?.totalFollowers || 0}
               unit="envois"
-            />
+            /> */}
             <Statistic
               icon="/assets/eye-icon.svg#id"
               quantity={card?.totalViewed || 0}

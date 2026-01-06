@@ -12,7 +12,6 @@ import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import {
   GetReferralCommissionRequest,
-  InProgressCommissionForSaleItem,
   ReferralCommissionItem,
 } from "@/services/user/types";
 import { formatEuroIntl } from "@/utils/format-currency";
@@ -28,27 +27,7 @@ const toDefault: Date | undefined = lastMonthRange.to;
 
 const LIMIT = 6;
 
-interface MyPaymentProps {
-  inProgressCommissionList: {
-    data: InProgressCommissionForSaleItem[];
-    page: number;
-    totalPages: number;
-  };
-  setInProgressCommissionList: React.Dispatch<
-    React.SetStateAction<{
-      data: InProgressCommissionForSaleItem[];
-      page: number;
-      totalPages: number;
-    }>
-  >;
-  isLoadingInProgressCommission: boolean;
-}
-
-const MyPayment = ({
-  inProgressCommissionList,
-  setInProgressCommissionList,
-  isLoadingInProgressCommission,
-}: MyPaymentProps) => {
+const MyPayment = () => {
   const handleError = useHandleError();
 
   const user = useUserStores((state) => state.user!);
@@ -124,46 +103,6 @@ const MyPayment = ({
 
   return (
     <>
-      <h2 className="mb-[15px] text-base font-medium text-lavenderGray">
-        En cours
-      </h2>
-      {isLoadingInProgressCommission && <Loading />}
-      {!isLoadingInProgressCommission &&
-        inProgressCommissionList.data.length === 0 && (
-          <p className="mb-[30px] text-center text-sm font-medium text-lavenderGray">
-            Aucun paiement en cours.
-          </p>
-        )}
-      <div className="mb-[30px] space-y-3">
-        {inProgressCommissionList.data.map((item, index) => (
-          <ClientPaymentItem
-            key={index}
-            name={item.user.firstName + " " + item.user.lastName}
-            date={toDayMonthYear(item.createdAt)}
-            userId={item.user.userId}
-            packagePayment={getTransactionParentProduct(item, "slash")}
-            price={
-              formatEuroIntl(
-                getTransactionCommission(user.userType, item) || 0,
-              ) || "0"
-            }
-            type="inprogress"
-          />
-        ))}
-      </div>
-      {/* pagination */}
-      {inProgressCommissionList.totalPages > 1 && (
-        <div className="mt-3 flex justify-center">
-          <Pagination
-            currentPage={inProgressCommissionList.page}
-            totalPages={inProgressCommissionList.totalPages}
-            onPageChange={(p) =>
-              setInProgressCommissionList((prev) => ({ ...prev, page: p }))
-            }
-          />
-        </div>
-      )}
-
       <h2 className="text-base font-medium text-lavenderGray">Historique</h2>
       <div className="my-[15px] flex flex-col items-start justify-between lg:flex-row lg:items-center">
         <DateRangePicker

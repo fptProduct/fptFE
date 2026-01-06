@@ -52,7 +52,7 @@ const lastMonthRange = getPresetDateRange("lastMonth");
 const fromDefault: Date | undefined = lastMonthRange.from;
 const toDefault: Date | undefined = lastMonthRange.to;
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 100;
 
 export const getPlan = (
   tier: "FREE" | "BASIC" | "PREMIUM" | undefined,
@@ -175,7 +175,7 @@ const CustomerAccountsPage = () => {
           accountHolder: `${client.firstName || ""} ${client.lastName || ""}`,
           date: toDayMonthYear(client.createdAt),
           accountId: client.userId,
-          subscription: client.countTeamMembers.toString(),
+          subscription: client.membership?.totalGlowave.toString() || "",
           plan: getPlan(
             client.membership?.tier,
             client.membership?.paymentType,

@@ -25,8 +25,10 @@ messaging.onBackgroundMessage((payload) => {
   const { notificationId, type, title, body, sendData, content } = payload.data;
 
 
-  self.registration.showNotification(title, {
+  return self.registration.showNotification(title, {
     body,
+    icon: "/icons/LOGO-192.png",
+    tag: notificationId,
     data: { notificationId, type, sendData, content, body, title },
   });
 });
@@ -53,12 +55,12 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-// Handle service worker installation
-self.addEventListener("install", (event) => {
-  self.skipWaiting();
-});
+// // Handle service worker installation
+// self.addEventListener("install", (event) => {
+//   self.skipWaiting();
+// });
 
-// Handle service worker activation
-self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
-});
+// // Handle service worker activation
+// self.addEventListener("activate", (event) => {
+//   event.waitUntil(self.clients.claim());
+// });

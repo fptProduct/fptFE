@@ -46,7 +46,13 @@ export type PreviewChangeMembershipRequest = {
 
 export type PreviewChangeProration = {
   description: string;
+  priceId: PriceId;
+  quantity: number;
   amount: number;
+  period: {
+    start: string;
+    end: string;
+  };
 };
 
 export type PreviewChangeMembershipResponse = {
@@ -189,5 +195,13 @@ export type GetBillingInfoResponse = {
     livemode: boolean;
     // metadata: {};
     type: string;
+  };
+};
+
+export type GetBillingInfoByUrlResponse = {
+  status: number;
+  message: string;
+  payload: {
+    url: string;
   };
 };

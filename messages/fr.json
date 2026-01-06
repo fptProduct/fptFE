@@ -178,5 +178,7 @@
   "TIER_WIDGETS_LIMIT_EXCEEDED": "Votre forfait Basic permet uniquement 5 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
   "EMAIL_ALREADY_EXISTS": "Cette adresse email est deja utilisée",
   "USER_IS_BLOCKED": "L'utilisateur est bloqué",
-  "KYC_NOT_APPROVED": "La demande de KYC n'a pas encore été approuvée"
+  "KYC_NOT_APPROVED": "La demande de KYC n'a pas encore été approuvée",
+  "NOT_YET_JOINED_TEAM": "Vous n'avez pas encore rejoindre une equipe",
+  "KYC_NOT_STARTED": "Vous ne pouvez créer de nouveaux comptes que si vous vous êtes inscrit à Connect. Vous pouvez apprendre comment procéder ici: https://stripe.com/docs/connect"
 }

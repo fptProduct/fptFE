@@ -441,3 +441,20 @@ export type ClickWidgetResponse = {
     widgetId: string;
   };
 };
+
+// get glowave with template
+export type GlowaveWithTemplate = {
+  id: string;
+  type: "glowave" | "template";
+  name: string;
+  glowaves?: {
+    id: string;
+    name: string;
+    type: "glowave" | "template";
+  }[];
+};
+export type GetGlowaveWithTemplateResponse = {
+  status: number;
+  message: string;
+  payload: GlowaveWithTemplate[];
+};

@@ -10,12 +10,14 @@ import useHandleError from "@/hooks/use-handle-error";
 import { RouteNames } from "@/services/app/route-names";
 import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
+import { getPlanTypeFromPriceId } from "@/services/membership/stores";
 import { useMembershipStore } from "@/services/membership/stores";
 import {
   PreviewChangeMembershipResponse,
   PreviewChangeProration,
 } from "@/services/membership/types";
 import { formatEuroIntl } from "@/utils/format-currency";
+import { convertDateFormat } from "@/utils/format-date-time";
 import { pollMembershipChanges } from "@/utils/membership-polling";
 
 import { PlanType } from "./subscription-pricing";
@@ -45,7 +47,7 @@ const PreviewPopup = ({
   const [isUpdating, setIsUpdating] = useState(false);
   const handleError = useHandleError();
   const navigate = useNavigate();
-  const { fetchMembership } = useMembershipStore();
+  const { fetchMembership, expiredAt } = useMembershipStore();
 
   useEffect(() => {
     if (!isOpen) {
@@ -176,20 +178,35 @@ const PreviewPopup = ({
                     </p>
                     <div className="mt-2 space-y-2">
                       {previewData.payload.prorations.map(
-                        (proration: PreviewChangeProration, index: number) => (
-                          <div key={index} className="text-lavenderGray">
-                            <p className="mt-1 text-sm font-medium">
-                              {proration.description}
-                            </p>
-                            <p
-                              className={`text-lg font-bold ${getAmountColor(
-                                proration.amount,
-                              )}`}
-                            >
-                              {formatEuroIntl(proration.amount)}€
-                            </p>
-                          </div>
-                        ),
+                        (proration: PreviewChangeProration, index: number) => {
+                          const planType = getPlanTypeFromPriceId(
+                            proration.priceId,
+                          );
+                          const planName = planType !== "Free" ? planType : "";
+                          const displayText =
+                            proration.amount > 0
+                              ? "Coût du nouvel abonnement"
+                              : "Montant déjà payé sur votre abonnement actuel";
+                          return (
+                            <div key={index} className="text-lavenderGray">
+                              <p className="mt-1 text-sm font-medium">
+                                {displayText} ({proration.quantity} GloWave{" "}
+                                {planName || ""})
+                              </p>
+                              <p className="text-sm text-white">
+                                Ajusté au prorata jusqu'à votre date de
+                                renouvellement :
+                              </p>
+                              <p
+                                className={`text-lg font-bold ${getAmountColor(
+                                  proration.amount,
+                                )}`}
+                              >
+                                {formatEuroIntl(proration.amount)} €
+                              </p>
+                            </div>
+                          );
+                        },
                       )}
                     </div>
                   </div>
@@ -211,7 +228,9 @@ const PreviewPopup = ({
                     <span className="font-semibold">
                       appliqués automatiquement à partir du{" "}
                       <span className="text-Green">
-                        [DATE DE RENOUVELLEMENT].
+                        {expiredAt
+                          ? convertDateFormat(expiredAt)
+                          : "maintenant"}
                       </span>
                     </span>
                   </p>

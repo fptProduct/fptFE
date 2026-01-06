@@ -1,19 +1,34 @@
+import CommonButton from "@/components/common/button";
+
 interface ButtonProps {
   title: string;
+  img: string;
+  buttonClick?: string;
   onClick?: () => void;
 }
 
-const Button = ({ title, onClick }: ButtonProps) => {
+const Button = ({ title, img, buttonClick, onClick }: ButtonProps) => {
   return (
     <button
-      className="relative flex h-[382px] cursor-pointer items-start justify-start overflow-hidden rounded-md border text-left transition-all duration-200 hover:bg-white hover:bg-opacity-10"
+      className="member-background card-border-5 flex cursor-pointer flex-col items-start gap-3 rounded-md border p-3 transition-all duration-200 hover:bg-white hover:bg-opacity-10"
       onClick={onClick}
     >
-      <div className="pointer-events-none absolute inset-0 bg-white opacity-5" />
+      {/* <div className="bg-darkCharcoal h-[160px] w-full rounded-[18px] p-[5px] flex-center"></div> */}
+      <div className="aspect-[266/160] w-full overflow-hidden">
+        <img src={img} alt="" className="block w-full object-cover" />
+      </div>
 
-      <p className="relative z-10 px-[10px] py-[10px] text-lg font-semibold leading-[100%] tracking-[0%] text-lavenderGray">
-        {title}
-      </p>
+      <div className="flex h-[133px] flex-col justify-between">
+        <p className="text-left text-2xl font-semibold text-white">{title}</p>
+
+        <CommonButton
+          title="Voir le pack"
+          className="w-[210px] text-base font-normal"
+          onClick={onClick}
+        >
+          {buttonClick}
+        </CommonButton>
+      </div>
     </button>
   );
 };
