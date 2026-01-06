@@ -13,7 +13,7 @@ const Check = ({ title, icon, checked, onCheckedChange }: CheckProps) => {
         {icon && (
           <img src={icon} alt={`${title} - icon`} className="size-[14px]" />
         )}
-        <span className="text-sm font-medium">{title}</span>
+        <span className="break-words text-sm font-medium">{title}</span>
       </div>
       <Checkbox
         className="mt-1 size-[18px] rounded-[5px] bg-black"

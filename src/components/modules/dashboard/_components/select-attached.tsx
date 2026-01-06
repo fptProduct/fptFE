@@ -96,7 +96,7 @@ const SelectAttached = ({
       <div className="pl-[18px] pr-[26px]">
         <CommonButton
           type="button"
-          className="mt-[15px] w-full px-[10px]"
+          className="mt-[15px] w-full"
           onClick={onValidator}
         >
           <span className="text-base">Valider</span>
