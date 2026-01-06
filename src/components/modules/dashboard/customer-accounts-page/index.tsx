@@ -175,7 +175,7 @@ const CustomerAccountsPage = () => {
           accountHolder: `${client.firstName || ""} ${client.lastName || ""}`,
           date: toDayMonthYear(client.createdAt),
           accountId: client.userId,
-          subscription: client.countTeamMembers.toString(),
+          subscription: client.membership?.totalGlowave.toString() || "",
           plan: getPlan(
             client.membership?.tier,
             client.membership?.paymentType,
