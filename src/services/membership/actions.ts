@@ -3,6 +3,7 @@ import axios from "@/lib/axios";
 import { MembershipEndPoints } from "./constants";
 import {
   CancelMembershipResponse,
+  GetBillingInfoByUrlResponse,
   GetBillingInfoResponse,
   GetPaymentMethodResponse,
   MembershipOverviewResponse,
@@ -90,6 +91,14 @@ export const MembershipActions = {
   GetBillingInfo: async () => {
     const res = await axios.get<GetBillingInfoResponse>(
       MembershipEndPoints.GetBillingInfo,
+    );
+    return res.data;
+  },
+
+  //// Get Billing infomation by url Stripe
+  GetBillingInfoByUrl: async () => {
+    const res = await axios.get<GetBillingInfoByUrlResponse>(
+      MembershipEndPoints.GetBillingInfoByUrl,
     );
     return res.data;
   },

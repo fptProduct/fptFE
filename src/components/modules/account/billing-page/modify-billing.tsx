@@ -16,7 +16,7 @@ import { DeliveryAddress } from "@/services/user/types";
 
 import AddAddressPopup from "./add-address-popup";
 import AddressItem from "./address-item";
-import BillingInformationPopup from "./billing-information-popup";
+// import BillingInformationPopup from "./billing-information-popup";
 import CardBilling from "./card-billing";
 
 const ModifyBilling = () => {
@@ -27,7 +27,7 @@ const ModifyBilling = () => {
   const [idAddess, setIdAddess] = useState("");
   const [isOpenPaymentPopup, setIsOpenPaymentPopup] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const [isOpenBillingInfoPopup, setIsOpenBillingInfoPopup] = useState(false);
+  // const [isOpenBillingInfoPopup, setIsOpenBillingInfoPopup] = useState(false);
 
   const [listDeliveryAddress, setListDeliveryAddress] = useState<
     DeliveryAddress[]
@@ -55,6 +55,20 @@ const ModifyBilling = () => {
       setIsLoadingBillingInfo(true);
       const res = await MembershipActions.GetBillingInfo();
       setBillingData(res.payload);
+    } catch (error: any) {
+      handleError(error);
+    } finally {
+      setIsLoadingBillingInfo(false);
+    }
+  };
+
+  const handleModifyBillingInfo = async () => {
+    try {
+      setIsLoadingBillingInfo(true);
+      const res = await MembershipActions.GetBillingInfoByUrl();
+      if (res.payload?.url) {
+        window.open(res.payload.url, "_blank");
+      }
     } catch (error: any) {
       handleError(error);
     } finally {
@@ -90,8 +104,8 @@ const ModifyBilling = () => {
           }
           icon="/assets/sheet-icon.svg#id"
           type="modify"
-          onClick={() => setIsOpenBillingInfoPopup(true)}
-          disabled={!billingData}
+          onClick={handleModifyBillingInfo}
+          disabled={!billingData || isLoadingBillingInfo}
         />
         <CardBilling
           title="Factures"
@@ -169,8 +183,8 @@ const ModifyBilling = () => {
         )}
       </>
 
-      {/* Billing Information popup */}
-      <>
+      {/* Billing Information popup - Commented out, now using Stripe URL redirect */}
+      {/* <>
         <Overlay
           isOpen={isOpenBillingInfoPopup}
           onClose={() => setIsOpenBillingInfoPopup(false)}
@@ -185,7 +199,7 @@ const ModifyBilling = () => {
             />
           </div>
         )}
-      </>
+      </> */}
     </div>
   );
 };
