@@ -18,6 +18,7 @@ export type Clients = {
     paymentType: "MONTHLY" | "YEARLY";
     isTrial: boolean;
     amount: number;
+    totalGlowave: number;
   };
 };
 

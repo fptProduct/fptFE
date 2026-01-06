@@ -197,7 +197,7 @@ const TableData = ({
                     >
                       {row[col.key]}
                       {col.key === "CAGenerated" && "€"}{" "}
-                      {col.key === "subscription" && "membres"}
+                      {col.key === "subscription" && row[col.key] && "GloWave"}
                     </p>
                   </TableCell>
                 ))}
