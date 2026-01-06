@@ -191,3 +191,11 @@ export type GetBillingInfoResponse = {
     type: string;
   };
 };
+
+export type GetBillingInfoByUrlResponse = {
+  status: number;
+  message: string;
+  payload: {
+    url: string;
+  };
+};

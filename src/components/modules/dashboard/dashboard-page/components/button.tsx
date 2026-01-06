@@ -23,7 +23,7 @@ const Button = ({ title, img, buttonClick, onClick }: ButtonProps) => {
 
         <CommonButton
           title="Voir le pack"
-          className="text-base font-normal"
+          className="w-[210px] text-base font-normal"
           onClick={onClick}
         >
           {buttonClick}
