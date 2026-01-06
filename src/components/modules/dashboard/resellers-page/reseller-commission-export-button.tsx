@@ -53,18 +53,19 @@ const ResellerCommissionExportButton = ({
         return {
           date: toDayMonthYear(item.createdAt),
           accountHolder:
-            item.transactionParent.user.firstName +
+            item.user.firstName +
             " " +
-            item.transactionParent.user.lastName,
-          accountId: item.transactionParent.user.userId,
-          transactionId: item.transactionParent.orderId,
+            item.user.lastName,
+          accountId: item.user.userId,
+          clientId: item.transactionParent?.user?.userId || "",
+          transactionId: item.transactionParent?.orderId || "",
           product: getTransactionParentProduct(
             item.transactionParent,
             "dot",
             item.commissionType,
           ),
           commissionPaid:
-            item.transactionParent.amount.toLocaleString("fr-FR") + " €",
+            (item.transactionParent?.amount || 0).toLocaleString("fr-FR") + " €",
           status: text,
         };
       });
@@ -76,7 +77,8 @@ const ResellerCommissionExportButton = ({
           key: "accountHolder",
           width: 30,
         },
-        { header: "ID du compte", key: "accountId", width: 30 },
+        { header: "ID revendeur", key: "accountId", width: 30 },
+        { header: "ID client", key: "clientId", width: 30 },
         { header: "ID transaction", key: "transactionId", width: 30 },
         { header: "Produit", key: "product", width: 30 },
         { header: "Commissions payées", key: "commissionPaid", width: 25 },

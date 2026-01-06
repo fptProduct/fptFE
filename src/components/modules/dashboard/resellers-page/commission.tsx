@@ -24,7 +24,9 @@ import TransactionTableData from "./transaction-table-data";
 export interface ItemTransaction {
   id: string;
   accountHolder: string;
+  clientId: string;
   accountId: string;
+  userId: string;
   transactionId: string;
   product: string | number;
   commissionPaid: string;
@@ -132,7 +134,9 @@ const Commission = () => {
         .map((item) => ({
           id: item._id,
           accountHolder: item.user.firstName + " " + item.user.lastName,
+          clientId: item.transactionParent?.user?.userId || "",
           accountId: item.user.userId,
+          userId: item.user._id,
           transactionId: item.transactionParent?.orderId || "",
           product: item.transactionParent
             ? getTransactionParentProduct(
