@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 
+import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import useHandleError from "@/hooks/use-handle-error";
 import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
-import {
-  InProgressCommissionForSaleItem,
-  InProgressCommissionForSaleRequest,
-} from "@/services/user/types";
+import { InProgressCommissionForSaleRequest } from "@/services/user/types";
+import { handleCopyReferralLink } from "@/utils/copy-referral-link";
 
 import UnauthorizedPage from "../../unauthorized-page";
 import ButtonNavigate from "../_components/button-navigate";
@@ -36,20 +34,9 @@ const MesClients = () => {
   const handleError = useHandleError();
 
   const [activeTab, setActiveTab] = useState<TabType>("trial");
-  const [inProgressCommissionList, setInProgressCommissionList] = useState<{
-    data: InProgressCommissionForSaleItem[];
-    page: number;
-    totalPages: number;
-  }>({
-    data: [],
-    page: 1,
-    totalPages: 0,
-  });
 
   const [totalAmountInProgressCommission, setTotalAmountInProgressCommission] =
     useState(0);
-  const [isLoadingInProgressCommission, setIsLoadingInProgressCommission] =
-    useState(false);
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
@@ -59,29 +46,21 @@ const MesClients = () => {
     const fetchInProgressCommissionList = async () => {
       const dataRequest: InProgressCommissionForSaleRequest = {
         limit: LIMIT,
-        page: inProgressCommissionList.page,
+        page: 1,
       };
       try {
-        setIsLoadingInProgressCommission(true);
         const res =
           await UserActions.GetInProgressCommissionForSale(dataRequest);
-        setInProgressCommissionList((prev) => ({
-          ...prev,
-          data: res.payload.data,
-          totalPages: Math.ceil(res.payload.total / LIMIT),
-        }));
         setTotalAmountInProgressCommission(res.payload.totalAmount);
       } catch (error: any) {
         handleError(error);
-      } finally {
-        setIsLoadingInProgressCommission(false);
       }
     };
 
     if (user.userType === "R") {
       fetchInProgressCommissionList();
     }
-  }, [inProgressCommissionList.page, user.userType]);
+  }, [user.userType]);
 
   if (user.userType === "C") {
     return <UnauthorizedPage />;
@@ -93,25 +72,10 @@ const MesClients = () => {
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
           <p className="text-lg font-semibold">Mes clients</p>
-          <CommonButton
-            variant="primary"
-            onClick={() => {
-              navigator.clipboard.writeText(
-                `${URL_REFERRAL}/dashboard?referralCode=${user.referralCode}`,
-              );
-              toast.success("Lien copié");
-            }}
-          >
-            <div className="text-white">
-              <img src="/assets/link-icon.svg" alt="link" />
-            </div>
-            Lien d'affiliation
-          </CommonButton>
         </div>
       </NavBar>
       {/* Main Content */}
       <div className="mx-auto mb-[45px] max-w-[393px] px-4 py-8 md:max-w-[560px] md:px-0 lg:mb-0">
-        {/* Button Navigate */}
         <div className="mx-auto flex h-[42px] w-[295px] items-center rounded-full border-2 border-lightGray p-1">
           {tabs.map((tab) => (
             <ButtonNavigate
@@ -127,15 +91,29 @@ const MesClients = () => {
         <WalletCardMesClient
           totalAmountInProgressCommission={totalAmountInProgressCommission}
         />
-        {activeTab === "trial" ? (
-          <TrialPeriod />
-        ) : (
-          <MyPayment
-            inProgressCommissionList={inProgressCommissionList}
-            setInProgressCommissionList={setInProgressCommissionList}
-            isLoadingInProgressCommission={isLoadingInProgressCommission}
-          />
-        )}
+
+        <div className="card-border-5 mb-[30px] rounded-[22px] bg-glassWhite p-3">
+          <p className="text-base font-medium">Mon lien à partager</p>
+          <div className="mt-3 flex items-center gap-[10px]">
+            <div className="input-border input-gradient flex h-[35px] flex-1 items-center justify-between rounded-xl border px-3 py-2">
+              <p className="line-clamp-1 flex-1 break-all text-sm font-medium">
+                {`${URL_REFERRAL}/dashboard?referralCode=${user!.referralCode}`}
+              </p>
+              <div className="cursor-pointer" onClick={handleCopyReferralLink}>
+                <AppIcon
+                  src="/assets/copy-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
+              </div>
+            </div>
+            <CommonButton onClick={handleCopyReferralLink} variant="secondary">
+              <img src="/assets/link-icon.svg" alt="link" />
+              <p className="text-base font-normal">Inviter</p>
+            </CommonButton>
+          </div>
+        </div>
+        {activeTab === "trial" ? <TrialPeriod /> : <MyPayment />}
       </div>
     </>
   );

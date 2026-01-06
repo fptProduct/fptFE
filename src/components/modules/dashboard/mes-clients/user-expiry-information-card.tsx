@@ -68,7 +68,7 @@ const UserExpiryInformationCard = ({
   const expiryStatus = getExpiryStatus(expiredAt);
 
   return (
-    <div className="card-border-2 flex items-center justify-start rounded-[18px] px-4 py-3 text-white sm:justify-between">
+    <div className="card-border-2 flex items-center justify-start rounded-[22px] border border-[#FFFFFF1A] px-4 py-3 text-white sm:justify-between">
       {/* Left: Avatar + Info */}
       <div className="flex items-center gap-3">
         <Avatar className="size-9">
