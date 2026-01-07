@@ -140,7 +140,7 @@ const DashboardLayout = () => {
             <div className="flex min-h-full items-center justify-center">
               {/* Popup recommended */}
               {showRecommendedPopup && !user?.isUpdatedProfile && (
-                <div className="relative z-10 max-h-[99vh] w-full overflow-y-auto rounded-2xl p-6 duration-300 animate-in fade-in zoom-in scrollbar-hide">
+                <div className="relative z-10 max-h-[99vh] w-full overflow-y-auto rounded-2xl bg-blackViolet p-6 duration-300 animate-in fade-in zoom-in scrollbar-hide">
                   <PopupRecommended
                     onRecommended={handleRecommendedComplete}
                     acceptNotification={acceptNotification}
