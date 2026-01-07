@@ -47,10 +47,10 @@ export interface Item {
   CAGenerated: string;
 }
 
-const lastMonthRange = getPresetDateRange("lastMonth");
+const allRange = getPresetDateRange("all");
 
-const fromDefault: Date | undefined = lastMonthRange.from;
-const toDefault: Date | undefined = lastMonthRange.to;
+const fromDefault: Date | undefined = allRange.from;
+const toDefault: Date | undefined = allRange.to;
 
 const PAGE_SIZE = 100;
 
@@ -97,8 +97,8 @@ const CustomerAccountsPage = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: lastMonthRange.from?.toISOString(),
-    to: lastMonthRange.to?.toISOString(),
+    from: allRange.from?.toISOString(),
+    to: allRange.to?.toISOString(),
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");

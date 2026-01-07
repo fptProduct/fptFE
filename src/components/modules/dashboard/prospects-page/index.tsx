@@ -60,9 +60,9 @@ const columns = [
 
 const dateColumn = { key: "date", label: "Date de rencontre" };
 
-const lastMonthRange = getPresetDateRange("lastMonth");
-const fromDefault: Date | undefined = lastMonthRange.from;
-const toDefault: Date | undefined = lastMonthRange.to;
+const allRange = getPresetDateRange("all");
+const fromDefault: Date | undefined = allRange.from;
+const toDefault: Date | undefined = allRange.to;
 
 const PAGE_SIZE = 100;
 
@@ -87,8 +87,8 @@ const ProspectsPage = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: lastMonthRange.from?.toISOString(),
-    to: lastMonthRange.to?.toISOString(),
+    from: allRange.from?.toISOString(),
+    to: allRange.to?.toISOString(),
   });
   const [attached, setAttached] = useState<SelectAttachedType[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
