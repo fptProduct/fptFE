@@ -28,9 +28,9 @@ const TableBenefitPackages = ({
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const stickyHeaderRef = useRef<HTMLDivElement>(null);
-  const freeSentinelRef = useRef<HTMLDivElement>(null);
-  const basicSentinelRef = useRef<HTMLDivElement>(null);
-  const premiumSentinelRef = useRef<HTMLDivElement>(null);
+  const freeHeaderRef = useRef<HTMLDivElement>(null);
+  const basicHeaderRef = useRef<HTMLDivElement>(null);
+  const premiumHeaderRef = useRef<HTMLDivElement>(null);
 
   const [showStickyHeader, setShowStickyHeader] = useState(false);
 
@@ -46,26 +46,27 @@ const TableBenefitPackages = ({
   /**
    * ✅ Detect VERTICAL scroll
    * Sticky header is shown only when the table headers
-   * have been scrolled out of the viewport at the top
-   * (boundingClientRect.top < 0) — meaning the headers
-   * have passed above the screen
+   * have been completely scrolled out of the viewport at the top
+   * (boundingClientRect.bottom < 0) — meaning the entire headers
+   * including padding and border have passed above the screen
    */
   useEffect(() => {
-    const freeSentinel = freeSentinelRef.current;
-    const basicSentinel = basicSentinelRef.current;
-    const premiumSentinel = premiumSentinelRef.current;
+    const freeHeader = freeHeaderRef.current;
+    const basicHeader = basicHeaderRef.current;
+    const premiumHeader = premiumHeaderRef.current;
 
-    if (!freeSentinel || !basicSentinel || !premiumSentinel) return;
+    if (!freeHeader || !basicHeader || !premiumHeader) return;
 
     const checkHeadersOutOfView = () => {
-      // Check if all headers have scrolled out of the viewport (above the screen)
-      // Only show sticky header when ALL headers have top < 0
-      const freeRect = freeSentinel.getBoundingClientRect();
-      const basicRect = basicSentinel.getBoundingClientRect();
-      const premiumRect = premiumSentinel.getBoundingClientRect();
+      // Check if all headers have completely scrolled out of the viewport
+      // Use bottom instead of top to ensure the entire header (including padding/border) is out of view
+      // Only show sticky header when ALL headers have bottom < 0
+      const freeRect = freeHeader.getBoundingClientRect();
+      const basicRect = basicHeader.getBoundingClientRect();
+      const premiumRect = premiumHeader.getBoundingClientRect();
 
       const allHeadersScrolledUp =
-        freeRect.top < 0 && basicRect.top < 0 && premiumRect.top < 0;
+        freeRect.bottom < 0 && basicRect.bottom < 0 && premiumRect.bottom < 0;
 
       setShowStickyHeader(allHeadersScrolledUp);
     };
@@ -80,7 +81,7 @@ const TableBenefitPackages = ({
 
     window.addEventListener("scroll", handleScroll, { passive: true });
 
-    // Also use IntersectionObserver to detect when sentinels/enter or leave the viewport
+    // Also use IntersectionObserver to detect when headers enter or leave the viewport
     const observerOptions = {
       threshold: 0,
       rootMargin: "0px 0px 0px 0px",
@@ -90,9 +91,9 @@ const TableBenefitPackages = ({
       checkHeadersOutOfView();
     }, observerOptions);
 
-    observer.observe(freeSentinel);
-    observer.observe(basicSentinel);
-    observer.observe(premiumSentinel);
+    observer.observe(freeHeader);
+    observer.observe(basicHeader);
+    observer.observe(premiumHeader);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -154,21 +155,21 @@ const TableBenefitPackages = ({
           className="sticky top-[57px] z-[999] overflow-x-auto bg-blackViolet [-ms-overflow-style:none] [scrollbar-width:none] md:top-[56px] [&::-webkit-scrollbar]:hidden"
         >
           <div className="mx-auto flex w-[1052px] min-w-[1052px]">
-            <p className="flex flex-1 flex-col">
-              <div className="p-6 text-2xl font-bold">Free</div>
-              <div className="border" />
-            </p>
+            <div className="flex flex-1 flex-col">
+              <p className="p-6 text-2xl font-bold">Free</p>
+              <div className="mt-[2px] border" />
+            </div>
 
-            <p className="flex flex-1 flex-col">
-              <div className="p-6 text-2xl font-bold">Basic</div>
-              <div className="border" />
-            </p>
+            <div className="flex flex-1 flex-col">
+              <p className="p-6 text-2xl font-bold">Basic</p>
+              <div className="mt-[2px] border" />
+            </div>
 
             <div className="banner-gradient flex flex-1 rounded-t-[26px] p-[2px]">
-              <p className="-mb-[2px] flex flex-1 flex-col rounded-t-[26px] bg-black">
-                <div className="p-6 text-2xl font-bold">Premium</div>
+              <div className="-mb-[2px] flex flex-1 flex-col rounded-t-[26px] bg-black">
+                <p className="p-6 text-2xl font-bold">Premium</p>
                 <div className="border" />
-              </p>
+              </div>
             </div>
           </div>
         </div>
@@ -179,11 +180,9 @@ const TableBenefitPackages = ({
         <div className="mx-auto flex w-[1052px] min-w-[1052px]">
           {/* ===== FREE ===== */}
           <div className="flex-1">
-            <div className="top-0 z-10">
+            <div ref={freeHeaderRef} className="top-0 z-10">
               <h3 className="p-6 text-2xl font-bold">Free</h3>
               <div className="border" />
-              {/* FREE SENTINEL – Detect when Free header enters/leaves the viewport */}
-              <div ref={freeSentinelRef} className="-mt-[1px] h-[1px]" />
             </div>
 
             {freeData?.items.map((item) => (
@@ -224,11 +223,9 @@ const TableBenefitPackages = ({
 
           {/* ===== BASIC ===== */}
           <div className="flex-1">
-            <div className="top-0 z-10">
+            <div ref={basicHeaderRef} className="top-0 z-10">
               <h3 className="p-6 text-2xl font-bold">Basic</h3>
               <div className="border" />
-              {/* 🔴 BASIC SENTINEL – Detect when Basic header enters/leaves the viewport */}
-              <div ref={basicSentinelRef} className="-mt-[1px] h-[1px]" />
             </div>
 
             {basicData?.items.map((item) => (
@@ -270,11 +267,9 @@ const TableBenefitPackages = ({
           {/* ===== PREMIUM ===== */}
           <div className="banner-gradient flex flex-1 -translate-y-[2px] rounded-[26px] p-[2px]">
             <div className="flex-1 rounded-[26px] bg-black">
-              <div className="top-0 z-10 rounded-[26px]">
+              <div ref={premiumHeaderRef} className="top-0 z-10 rounded-[26px]">
                 <h3 className="p-6 text-2xl font-bold">Premium</h3>
                 <div className="border" />
-                {/* PREMIUM SENTINEL – Detect when Premium header enters/leaves the viewport */}
-                <div ref={premiumSentinelRef} className="-mt-[1px] h-[1px]" />
               </div>
 
               {premiumData?.items.map((item) => (
