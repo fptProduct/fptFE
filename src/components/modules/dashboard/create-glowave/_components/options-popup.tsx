@@ -247,8 +247,9 @@ const OptionsPopup = ({
     <div
       ref={popupRef}
       className={cn(
-        "absolute -right-32 z-40 mt-2",
+        "absolute z-40 mt-2",
         "min-w-[280px] overflow-hidden rounded-xl border border-white/10",
+        isEditMode ? "-right-32" : "-right-[103px]",
         className,
       )}
       onMouseDown={(e) => e.stopPropagation()}
