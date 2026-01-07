@@ -32,9 +32,8 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,json,vue,txt,woff2}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
-        skipWaiting: false,
-        clientsClaim: false,
-        importScripts: ["/firebase-messaging-sw.js"],
+        skipWaiting: true,
+        clientsClaim: true,
       },
       devOptions: {
         enabled: false,
