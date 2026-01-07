@@ -34,9 +34,9 @@ export interface Item {
   amount: string;
 }
 
-const lastMonthRange = getPresetDateRange("lastMonth");
-const fromDefault: Date | undefined = lastMonthRange.from;
-const toDefault: Date | undefined = lastMonthRange.to;
+const allRange = getPresetDateRange("all");
+const fromDefault: Date | undefined = allRange.from;
+const toDefault: Date | undefined = allRange.to;
 
 const PAGE_SIZE = 20;
 
@@ -58,8 +58,8 @@ const InvoicesPage = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: lastMonthRange.from?.toISOString(),
-    to: lastMonthRange.to?.toISOString(),
+    from: allRange.from?.toISOString(),
+    to: allRange.to?.toISOString(),
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
