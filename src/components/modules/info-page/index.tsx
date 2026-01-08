@@ -463,15 +463,15 @@ const InfoPage = () => {
             </button>
 
             {/* {totalNotification > 0 && (
-              <div
-                className={cn(
-                  "absolute -right-[4px] -top-[4px] flex size-3 items-center justify-center rounded-full bg-crimsonBloom text-[10px] text-white",
-                  totalNotification > 9 && "-right-1 -top-[7px] size-4",
-                )}
-              >
-                {totalNotification > 9 ? "9+" : totalNotification}
-              </div>
-            )} */}
+                <div
+                  className={cn(
+                    "absolute -right-[4px] -top-[4px] flex size-3 items-center justify-center rounded-full bg-crimsonBloom text-[10px] text-white",
+                    totalNotification > 9 && "-right-1 -top-[7px] size-4",
+                  )}
+                >
+                  {totalNotification > 9 ? "9+" : totalNotification}
+                </div>
+              )} */}
 
             {isNotificationPopup && (
               <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
@@ -479,7 +479,12 @@ const InfoPage = () => {
                   id={id || ""}
                   onClose={() => setIsNotificationPopup(false)}
                   onOpenPopup={(title, description, content) => {
-                    setPopupData({ isOpen: true, title, description, content });
+                    setPopupData({
+                      isOpen: true,
+                      title,
+                      description,
+                      content,
+                    });
                     setIsNotificationPopup(false);
                   }}
                 />
@@ -689,18 +694,18 @@ const InfoPage = () => {
           </button>
 
           {/* {isContactPopupOpen && (
-            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-max w-[276px] items-center justify-center sm:top-[100px]">
-              <ContactPopup
-                onClose={() => setIsContactPopupOpen(false)}
-                contactData={{
-                  firstName: contact?.firstName ?? "",
-                  lastName: contact?.lastName ?? "",
-                  phoneNumber: contact?.phoneNumber ?? "",
-                  email: contact?.email ?? "",
-                }}
-              />
-            </div>
-          )} */}
+              <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-max w-[276px] items-center justify-center sm:top-[100px]">
+                <ContactPopup
+                  onClose={() => setIsContactPopupOpen(false)}
+                  contactData={{
+                    firstName: contact?.firstName ?? "",
+                    lastName: contact?.lastName ?? "",
+                    phoneNumber: contact?.phoneNumber ?? "",
+                    email: contact?.email ?? "",
+                  }}
+                />
+              </div>
+            )} */}
 
           {isExchangePopupOpen && (
             <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[513px] w-[276px] items-center justify-center sm:top-[100px]">

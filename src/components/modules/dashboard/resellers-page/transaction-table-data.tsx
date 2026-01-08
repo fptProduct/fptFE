@@ -11,7 +11,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
+import { SalesActions } from "@/services/sales/actions";
 import { TransactionStatus } from "@/services/transaction/types";
 import checkTransactionStatus from "@/utils/check-transaction-status";
 import { formatEuroIntl } from "@/utils/format-currency";
@@ -29,7 +32,8 @@ const columns: Column[] = [
     key: "accountHolder",
     label: "Titulaire du compte",
   },
-  { key: "accountId", label: "ID du compte" },
+  { key: "accountId", label: "ID revendeur" },
+  { key: "clientId", label: "ID client" },
   { key: "transactionId", label: "ID transaction" },
   { key: "product", label: "Produit" },
 
@@ -77,11 +81,25 @@ const TransactionTableData = ({
   setOrderBy,
   totalAmount,
 }: TransactionTableDataProps) => {
+  const handleError = useHandleError();
   const pageCount = Math.ceil(totalItems / pageSize);
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
     setSearchParams({ page: validPage.toString() });
+  };
+
+  const onControl = async (id: string) => {
+    try {
+      const res = await SalesActions.GetSaleDetail(id);
+
+      AppActions.setAdminToken(AppActions.getAccessToken() || "");
+      AppActions.setAccessToken(res.payload.impersonationToken);
+
+      window.location.href = "/dashboard";
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   const onSort = () => {
@@ -102,6 +120,7 @@ const TransactionTableData = ({
           {/* <col className="w-[40px]" /> */}
           <col className="w-[150px]" />
           <col className="w-[220px]" />
+          <col className="w-[160px]" />
           <col className="w-[160px]" />
           <col className="w-[152px]" />
           <col className="w-[250px]" />
@@ -174,7 +193,7 @@ const TransactionTableData = ({
           {isLoading ? (
             <TableRow>
               <TableCell
-                colSpan={7}
+                colSpan={8}
                 className="input-border border-y p-6 text-center"
               >
                 <Loading
@@ -238,8 +257,14 @@ const TransactionTableData = ({
                       <p
                         className={cn(
                           "min-w-[150px] text-sm font-medium break-word-table",
-                          col.key === "accountId" && "text-lightPurple",
+                          col.key === "accountId" &&
+                            "cursor-pointer text-lightPurple",
                         )}
+                        onClick={
+                          col.key === "accountId"
+                            ? () => onControl(row.userId)
+                            : undefined
+                        }
                       >
                         {row[col.key]}
                         {col.key === "commissionPaid" && "€"}

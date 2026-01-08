@@ -24,7 +24,9 @@ import TransactionTableData from "./transaction-table-data";
 export interface ItemTransaction {
   id: string;
   accountHolder: string;
+  clientId: string;
   accountId: string;
+  userId: string;
   transactionId: string;
   product: string | number;
   commissionPaid: string;
@@ -32,9 +34,9 @@ export interface ItemTransaction {
   date: string;
 }
 
-const lastMonthRange = getPresetDateRange("lastMonth");
-const fromDefault: Date | undefined = lastMonthRange.from;
-const toDefault: Date | undefined = lastMonthRange.to;
+const allRange = getPresetDateRange("all");
+const fromDefault: Date | undefined = allRange.from;
+const toDefault: Date | undefined = allRange.to;
 
 const PAGE_SIZE = 100;
 
@@ -59,8 +61,8 @@ const Commission = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: lastMonthRange.from?.toISOString(),
-    to: lastMonthRange.to?.toISOString(),
+    from: allRange.from?.toISOString(),
+    to: allRange.to?.toISOString(),
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
@@ -132,7 +134,9 @@ const Commission = () => {
         .map((item) => ({
           id: item._id,
           accountHolder: item.user.firstName + " " + item.user.lastName,
+          clientId: item.transactionParent?.user?.userId || "",
           accountId: item.user.userId,
+          userId: item.user._id,
           transactionId: item.transactionParent?.orderId || "",
           product: item.transactionParent
             ? getTransactionParentProduct(

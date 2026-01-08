@@ -60,7 +60,7 @@ const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>((props, ref) => {
           ref={ref}
           type={type === "password" && showPassword ? "text" : type}
           className={cn(
-            "input-border h-full w-full border py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-outerSpace focus:border-blueViolet focus:outline-none",
+            "input-border h-full w-full border py-[10px] pl-4 pr-10 text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-[#FFFFFF73] focus:border-blueViolet focus:outline-none",
             error && "border-crimsonRed focus:border-crimsonRed",
             leftIcon && "pl-[39px]",
             classNameInput,
