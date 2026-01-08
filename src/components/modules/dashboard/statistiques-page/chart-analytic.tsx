@@ -6,6 +6,7 @@ import CheckFree from "@/components/modules/dashboard/dashboard-page/check-free"
 
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import SvgIcon from "@/services/app/svg-icons";
 import { Trend } from "@/services/dashboard/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { StatisticsActions } from "@/services/statistics/actions";
@@ -284,11 +285,11 @@ const ChartAnalytic = () => {
                   >
                     {/* Icon + Title */}
                     <td className="py-4">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={widgetStatistics?.icon.image || ""}
-                          width={24}
-                          height={24}
+                      <div className="flex items-center gap-3 text-lavenderGray">
+                        <SvgIcon
+                          url={widgetStatistics?.icon.image || ""}
+                          width="24"
+                          height="24"
                         />
                         <div>
                           <div className="text-base font-semibold">
