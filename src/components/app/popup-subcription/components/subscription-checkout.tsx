@@ -338,7 +338,7 @@ const SubscriptionCheckout = ({
             </div>
           ) : (
             <span className="title-gradient text-5xl font-bold text-white">
-              {formatEuroIntl(finalPrice * quantity) + " "}
+              {formatEuroIntl(finalPrice * quantity)}€
             </span>
           )}
           <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
@@ -378,7 +378,7 @@ const SubscriptionCheckout = ({
                 {/* Discounted price */}
                 <div className="flex items-end gap-[6px]">
                   <p className="text-3xl font-medium text-white">
-                    {formatEuroIntl(glowaveFinalPrice) + " "}
+                    {formatEuroIntl(glowaveFinalPrice)}€
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
                     /mois/Glowave
@@ -388,7 +388,7 @@ const SubscriptionCheckout = ({
             ) : (
               <>
                 <p className="text-3xl font-medium text-white">
-                  {formatEuroIntl(glowaveFinalPrice) + " "}
+                  {formatEuroIntl(glowaveFinalPrice)}€
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
                   /mois/Glowave

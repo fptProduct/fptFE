@@ -21,9 +21,9 @@ import getTransactionParentProduct from "@/utils/get-transaction-parent-product"
 
 import ClientPaymentItem from "./client-payment-item";
 
-const lastMonthRange = getPresetDateRange("lastMonth");
-const fromDefault: Date | undefined = lastMonthRange.from;
-const toDefault: Date | undefined = lastMonthRange.to;
+const allRange = getPresetDateRange("all");
+const fromDefault: Date | undefined = allRange.from;
+const toDefault: Date | undefined = allRange.to;
 
 const LIMIT = 6;
 
@@ -36,8 +36,8 @@ const MyPayment = () => {
     from: string | undefined;
     to: string | undefined;
   }>({
-    from: lastMonthRange.from?.toISOString(),
-    to: lastMonthRange.to?.toISOString(),
+    from: allRange.from?.toISOString(),
+    to: allRange.to?.toISOString(),
   });
 
   const [referralCommissionList, setReferralCommissionList] = useState<{

@@ -399,6 +399,7 @@ const InfoPage = () => {
         }
       } catch (error) {
         console.warn("detectIncognito check failed:", error);
+        return;
       }
     }
 

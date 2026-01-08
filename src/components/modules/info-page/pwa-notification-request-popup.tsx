@@ -25,14 +25,11 @@ const PwaNotificationRequestPopup = ({
       const permission = await Notification.requestPermission();
       if (permission === "granted") {
         await onPermissionGranted();
-        onClose();
-      } else {
-        onClose();
       }
     } catch (error) {
       console.error("Error requesting notification permission:", error);
-      onClose();
     } finally {
+      onClose();
       setIsRequesting(false);
     }
   };
