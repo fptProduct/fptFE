@@ -20,7 +20,7 @@ const NavBar = ({
   return (
     <div
       className={cn(
-        "pagination-background custom-border sticky z-30 flex h-[72px] items-center gap-[10px] border-b px-3 transition-all duration-200",
+        "custom-border sticky z-30 flex h-[72px] items-center gap-[10px] border-b bg-shadowGrape px-3 transition-all duration-200",
         isAdminMode ? "top-[43px]" : "top-0",
         className,
       )}
