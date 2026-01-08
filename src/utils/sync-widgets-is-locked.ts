@@ -7,7 +7,11 @@
  * @returns New array of widgets with isLocked field added/synced
  */
 export function syncWidgetsIsLocked<
-  TTemplate extends { icon: { _id: string }; position: number; isLocked?: boolean },
+  TTemplate extends {
+    icon: { _id: string };
+    position: number;
+    isLocked?: boolean;
+  },
   TWidget extends { icon: { _id: string }; position: number },
 >(
   templateWidgets: Array<TTemplate>,

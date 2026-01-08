@@ -42,6 +42,7 @@ import NotFoundPage from "../not-found-page";
 
 import NotificationPermissionPopup from "./notification-permission-popup";
 import NotificationPopup from "./notification-popup";
+import PwaNotificationRequestPopup from "./pwa-notification-request-popup";
 
 export type BasicInfo = {
   _id: string;
@@ -91,6 +92,9 @@ const InfoPage = () => {
     isNotificationPermissionPopupOpen,
     setIsNotificationPermissionPopupOpen,
   ] = useState(false);
+  const [isFirstNotificationRequest, setIsFirstNotificationRequest] =
+    useState(false);
+
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -174,6 +178,30 @@ const InfoPage = () => {
       updateIOSAppName(appName);
     }
   }, [logo, appName]);
+
+  // Check notification permission on first PWA launch
+  useEffect(() => {
+    const checkNotificationPermission = async () => {
+      if (!isStandalone) {
+        return;
+      }
+
+      const hasAsked = localStorage.getItem("hasAskedNotificationPermission");
+
+      // If this is the first time opening the PWA
+      if (!hasAsked) {
+        // Check current permission status
+        if (Notification.permission === "default") {
+          setIsFirstNotificationRequest(true);
+          setIsNotificationPermissionPopupOpen(true);
+        }
+        // Mark that we've asked
+        localStorage.setItem("hasAskedNotificationPermission", "true");
+      }
+    };
+
+    checkNotificationPermission();
+  }, [isStandalone]);
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -286,6 +314,77 @@ const InfoPage = () => {
     );
   };
 
+  const handleSubscriptionLogic = async () => {
+    try {
+      const isSafari = isMobileOrTabletSafari();
+
+      if (!AppActions.getFcmToken()) {
+        if (isSafari && isStandalone) {
+          const fcmToken = await requestPermission();
+          if (fcmToken) {
+            AppActions.setFcmToken(fcmToken);
+          } else {
+            toast.error(
+              "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+            );
+            return;
+          }
+        }
+      }
+
+      if (user) {
+        const res = await GlowaveActions.FollowGlowave(id as string);
+        setIsFollowing(res.payload.isFollowing);
+      } else {
+        const fcmToken = AppActions.getFcmToken();
+        if (!fcmToken) {
+          toast.error(
+            "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+          );
+          return;
+        }
+
+        const dataRequest: SubscribeGlowaveRequest = {
+          fcmToken: fcmToken,
+          glowaveId: id as string,
+        };
+
+        if (isFollowing) {
+          await MessageTopicActions.UnSubscribeGlowave(dataRequest);
+          setIsFollowing(false);
+        } else {
+          await MessageTopicActions.SubscribeGlowave(dataRequest);
+          setIsFollowing(true);
+        }
+      }
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
+  const handleDisableNotifications = async () => {
+    try {
+      if (user) {
+        if (isFollowing) {
+          const res = await GlowaveActions.FollowGlowave(id as string);
+          setIsFollowing(res.payload.isFollowing);
+        }
+      } else {
+        const fcmToken = AppActions.getFcmToken();
+        if (fcmToken && isFollowing) {
+          const dataRequest: SubscribeGlowaveRequest = {
+            fcmToken: fcmToken,
+            glowaveId: id as string,
+          };
+          await MessageTopicActions.UnSubscribeGlowave(dataRequest);
+          setIsFollowing(false);
+        }
+      }
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
   const onFollowing = async () => {
     const isSafari = isMobileOrTabletSafari();
 
@@ -310,60 +409,17 @@ const InfoPage = () => {
       return;
     }
 
+    // If permission is denied, show instructions popup
     if (Notification.permission === "denied") {
+      setIsFirstNotificationRequest(false);
       setIsNotificationPermissionPopupOpen(true);
       return;
     }
 
     setIsLoadingFollow(true);
 
-    try {
-      if (!AppActions.getFcmToken()) {
-        if (isSafari && isStandalone) {
-          const fcmToken = await requestPermission();
-          if (fcmToken) {
-            AppActions.setFcmToken(fcmToken);
-          } else {
-            toast.error(
-              "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
-            );
-            setIsLoadingFollow(false);
-            return;
-          }
-        }
-      }
-
-      if (user) {
-        const res = await GlowaveActions.FollowGlowave(id as string);
-        setIsFollowing(res.payload.isFollowing);
-      } else {
-        const fcmToken = AppActions.getFcmToken();
-        if (!fcmToken) {
-          toast.error(
-            "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
-          );
-          setIsLoadingFollow(false);
-          return;
-        }
-
-        const dataRequest: SubscribeGlowaveRequest = {
-          fcmToken: fcmToken,
-          glowaveId: id as string,
-        };
-
-        if (isFollowing) {
-          await MessageTopicActions.UnSubscribeGlowave(dataRequest);
-          setIsFollowing(false);
-        } else {
-          await MessageTopicActions.SubscribeGlowave(dataRequest);
-          setIsFollowing(true);
-        }
-      }
-    } catch (error: any) {
-      handleError(error);
-    } finally {
-      setIsLoadingFollow(false);
-    }
+    await handleSubscriptionLogic();
+    setIsLoadingFollow(false);
   };
 
   const onClickWidget = async (widgetId: string) => {
@@ -487,6 +543,8 @@ const InfoPage = () => {
                     });
                     setIsNotificationPopup(false);
                   }}
+                  onDisableNotifications={handleDisableNotifications}
+                  isFollowing={isFollowing}
                 />
               </div>
             )}
@@ -629,23 +687,29 @@ const InfoPage = () => {
             avatarPwa={logo}
             appName={appName}
           />
-          <button
-            className={cn(
-              "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
-              btnBg,
-              textMain,
-              isLoadingFollow && "pointer-events-none opacity-50",
-            )}
-            onClick={onFollowing}
-          >
-            {isLoadingFollow && <Spinner className={cn(textMain)} />}
-            <div className={cn(isFollowing && "text-blueViolet")}>
-              <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
-            </div>
-            <p className={cn("text-sm font-medium", textMain)}>
-              Activer les notifications
-            </p>
-          </button>
+          {!isFollowing && (
+            <button
+              className={cn(
+                "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+                btnBg,
+                textMain,
+                isLoadingFollow && "pointer-events-none opacity-50",
+              )}
+              onClick={onFollowing}
+            >
+              {isLoadingFollow && <Spinner className={cn(textMain)} />}
+              <div>
+                <AppIcon
+                  src="/assets/bell-icon.svg#id"
+                  width={18}
+                  height={18}
+                />
+              </div>
+              <p className={cn("text-sm font-medium", textMain)}>
+                Activer les notifications
+              </p>
+            </button>
+          )}
         </div>
 
         {/* Contact and Exchange Buttons */}
@@ -715,10 +779,25 @@ const InfoPage = () => {
         </div>
 
         {isNotificationPermissionPopupOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <NotificationPermissionPopup
-              onClose={() => setIsNotificationPermissionPopupOpen(false)}
-            />
+          <div
+            className={cn(
+              "fixed inset-0 z-50 flex bg-black/50 pb-10",
+              isFirstNotificationRequest ? "items-end" : "items-center",
+            )}
+          >
+            {isFirstNotificationRequest ? (
+              <PwaNotificationRequestPopup
+                onClose={() => {
+                  setIsNotificationPermissionPopupOpen(false);
+                  setIsFirstNotificationRequest(false);
+                }}
+                onPermissionGranted={handleSubscriptionLogic}
+              />
+            ) : (
+              <NotificationPermissionPopup
+                onClose={() => setIsNotificationPermissionPopupOpen(false)}
+              />
+            )}
           </div>
         )}
 

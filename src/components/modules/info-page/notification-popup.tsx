@@ -23,6 +23,8 @@ interface NotificationPopupProps {
   id: string;
   onClose: () => void;
   onOpenPopup?: (title: string, description: string, content?: string) => void;
+  onDisableNotifications?: () => void;
+  isFollowing?: boolean;
 }
 
 const PAGE_SIZE = 20;
@@ -31,6 +33,8 @@ const NotificationPopup = ({
   id,
   onClose,
   // onOpenPopup,
+  onDisableNotifications,
+  isFollowing,
 }: NotificationPopupProps) => {
   const handleError = useHandleError();
   // const navigate = useNavigate();
@@ -250,18 +254,21 @@ const NotificationPopup = ({
       </div>
 
       {/* Fixed Footer */}
-      {/* <div className="border-t border-white/10 p-3">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDisableNotifications();
-          }}
-          onMouseDown={(e) => e.stopPropagation()}
-          className="text-sm font-medium text-white/30 underline"
-        >
-          Désactiver les notifications
-        </button>
-      </div> */}
+      {isFollowing && (
+        <div className="border-t border-white/10 p-3">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDisableNotifications?.();
+              onClose();
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="text-sm font-medium text-white/30 underline"
+          >
+            Désactiver les notifications
+          </button>
+        </div>
+      )}
     </div>
   );
 };
