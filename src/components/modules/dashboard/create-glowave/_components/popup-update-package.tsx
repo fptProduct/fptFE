@@ -17,7 +17,7 @@ const PopupUpdatePackage = ({ onClose }: PopupUpdatePackageProps) => {
   return (
     <div className="background-calendar card-border-7 filter-blur rounded-xl p-3">
       <h3 className="relative text-center text-xl font-semibold">
-        Mise à niveau requise.
+        Mise à niveau requise
         <CloseButton
           className="card-social absolute right-1 top-1"
           onClose={onClose}
