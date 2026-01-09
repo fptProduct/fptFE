@@ -97,3 +97,18 @@ export const convertDateFormat = (isoString: string) => {
     year: "numeric",
   });
 };
+
+export const formatExpiredDate = (
+  dateString: string | null | undefined,
+): string => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return "";
+  const formatted = date.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  // Capitalize first letter
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+};

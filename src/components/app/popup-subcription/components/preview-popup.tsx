@@ -129,8 +129,8 @@ const PreviewPopup = ({
   };
 
   const getAmountColor = (amount: number) => {
-    if (amount < 0) return "text-crimsonRed";
-    if (amount > 0) return "text-Green";
+    if (amount < 0) return "text-Green";
+    if (amount > 0) return "text-crimsonRed";
     return "text-white";
   };
 

@@ -335,8 +335,7 @@ const PreviewLayout = ({
               />
               <span
                 className={cn(
-                  "block flex-1 break-words text-center text-sm font-medium",
-                  widget.name.length > 10 ? "pr-0" : "pr-[20px]",
+                  "block flex-1 break-words pl-3 pr-[26px] text-center text-sm font-medium",
                 )}
               >
                 {widget.name}

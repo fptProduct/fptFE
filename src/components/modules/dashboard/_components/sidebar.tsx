@@ -281,7 +281,7 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   return (
     <div
       className={cn(
-        "pagination-background fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray px-3 py-3 transition-all duration-200 ease-in-out",
+        "fixed left-0 top-0 z-30 flex h-screen flex-col border-r border-GunmetalGray bg-shadowGrape px-3 py-3 transition-all duration-200 ease-in-out",
         className,
       )}
       style={{
