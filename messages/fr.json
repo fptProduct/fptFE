@@ -180,5 +180,6 @@
   "USER_IS_BLOCKED": "L'utilisateur est bloqué",
   "KYC_NOT_APPROVED": "La demande de KYC n'a pas encore été approuvée",
   "NOT_YET_JOINED_TEAM": "Vous n'avez pas encore rejoindre une equipe",
-  "KYC_NOT_STARTED": "Vous ne pouvez créer de nouveaux comptes que si vous vous êtes inscrit à Connect. Vous pouvez apprendre comment procéder ici: https://stripe.com/docs/connect"
+  "KYC_NOT_STARTED": "Vous ne pouvez créer de nouveaux comptes que si vous vous êtes inscrit à Connect. Vous pouvez apprendre comment procéder ici: https://stripe.com/docs/connect",
+  "MEMBERSHIP_NOT_FOUND": "Abonnement non trouvé"
 }
