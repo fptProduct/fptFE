@@ -8,9 +8,10 @@ import SubscriptionPricing, {
   TabType,
 } from "@/components/app/popup-subcription/components/subscription-pricing";
 import { Loading } from "@/components/common/loading";
+import PopupActionConfirm from "@/components/common/popup-action-confirm";
 
 import useHandleError from "@/hooks/use-handle-error";
-// import useLockScroll from "@/hooks/use-lock-scroll";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
 import { MembershipActions } from "@/services/membership/actions";
 import { useMembershipStore } from "@/services/membership/stores";
@@ -40,11 +41,14 @@ const PopupSubscription = ({
   const setCheckState = setCheckout ?? setInternalCheck;
   const [selectedPlan, setSelectedPlan] = useState<PlanType>("Premium");
   const [isLoadingTrial, setIsLoadingTrial] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const navigate = useNavigate();
   const { user } = useUserStores();
-  const { fetchMembership } = useMembershipStore();
+  const { fetchMembership, stripePriceId, expiredAt } = useMembershipStore();
   const handleError = useHandleError();
   // useLockScroll(check);
+  useLockScroll(isCancelling);
 
   const getMonthlyDisplayed = (plan: PlanType, tab: TabType) => {
     if (plan === "Free") return 0;
@@ -60,6 +64,7 @@ const PopupSubscription = ({
 
   const currentPrice = getMonthlyDisplayed(selectedPlan, activeTab);
 
+  // Handle trial subscription
   const onTrialPlan = async () => {
     setIsLoadingTrial(true);
 
@@ -76,6 +81,7 @@ const PopupSubscription = ({
     }
   };
 
+  // Handle free plan subscription
   const onFreePlan = async () => {
     try {
       await MembershipActions.RegisterFree();
@@ -85,6 +91,23 @@ const PopupSubscription = ({
       onComplete?.();
     } catch (err: any) {
       handleError(err);
+    }
+  };
+
+  // Handle membership cancellation
+  const onCancelMembership = async () => {
+    setIsCancelling(true);
+
+    try {
+      await MembershipActions.CancelMembership();
+      toast.success("Abonnement résilié avec succès!");
+      await fetchMembership();
+      navigate(RouteNames.DashBoard);
+      onComplete?.();
+    } catch (err: any) {
+      handleError(err);
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -100,13 +123,44 @@ const PopupSubscription = ({
         </div>
       )}
 
+      {/* Loading overlay for cancelling membership */}
+      {isCancelling && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
+          <div className="rounded-lg p-8 text-center">
+            <Loading className="mb-4" />
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation popup for canceling membership */}
+      <PopupActionConfirm
+        isOpen={showCancelConfirm}
+        title="Résilier votre abonnement"
+        description="Êtes-vous sûr de vouloir résilier votre abonnement ? Vous passerez au plan gratuit."
+        expiredAt={expiredAt}
+        cancelText="Annuler"
+        confirmText="Résilier"
+        onCancel={() => setShowCancelConfirm(false)}
+        onConfirm={() => {
+          setShowCancelConfirm(false);
+          onCancelMembership();
+        }}
+      />
+
       {!check ? (
         <SubscriptionPricing
           activeTab={activeTab}
           onChangeTab={setActiveTab}
           onSelectPlan={(plan) => {
             if (plan === "Free") {
-              onFreePlan();
+              // - If there is no active Stripe subscription → activate Free plan ("Get started" button)
+              // - If there is an active Stripe subscription → show confirmation popup ("Switch to Free" button)
+              // - If already on FREE tier → do nothing ("Your subscription" button)
+              if (!stripePriceId) {
+                onFreePlan();
+              } else {
+                setShowCancelConfirm(true);
+              }
               return;
             }
 
