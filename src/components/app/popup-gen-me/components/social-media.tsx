@@ -69,8 +69,42 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
         Vous pourrez les modifier à tout moment.
       </p>
       <div className="mt-[30px] flex w-full flex-wrap justify-center gap-[12px]">
-        {tier === "PREMIUM" &&
-          socialMedia.map((item, index) => {
+        {socialMedia
+          .filter(
+            (item) =>
+              item.name == "Instagram" ||
+              item.name == "Facebook" ||
+              item.name == "X" ||
+              item.name == "TikTok" ||
+              item.name == "LinkedIn" ||
+              item.name == "Snapchat" ||
+              item.name == "YouTube" ||
+              item.name == "Threads" ||
+              item.name == "WhatsApp" ||
+              item.name == "Discord" ||
+              item.name == "Pinterest" ||
+              item.name == "Teams" ||
+              item.name == "Slack",
+          )
+          .sort((a, b) => {
+            const order = [
+              "Instagram",
+              "Facebook",
+              "X",
+              "TikTok",
+              "LinkedIn",
+              "Snapchat",
+              "YouTube",
+              "Threads",
+              "WhatsApp",
+              "Discord",
+              "Pinterest",
+              "Teams",
+              "Slack",
+            ];
+            return order.indexOf(a.name) - order.indexOf(b.name);
+          })
+          .map((item, index) => {
             const isSelected = selected.some((s) => s.name === item.name);
             const disabled = isItemDisabled(item);
             return (
@@ -90,66 +124,6 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
               </div>
             );
           })}
-
-        {(tier === "FREE" || tier === "BASIC") &&
-          socialMedia
-            .filter(
-              (item) =>
-                item.name == "Instagram" ||
-                item.name == "Facebook" ||
-                item.name == "X" ||
-                item.name == "TikTok" ||
-                item.name == "LinkedIn" ||
-                item.name == "Snapchat" ||
-                item.name == "YouTube" ||
-                item.name == "Threads" ||
-                item.name == "WhatsApp" ||
-                item.name == "Discord" ||
-                item.name == "Pinterest" ||
-                item.name == "Teams" ||
-                item.name == "Slack",
-            )
-            .sort((a, b) => {
-              const order = [
-                "Instagram",
-                "Facebook",
-                "X",
-                "TikTok",
-                "LinkedIn",
-                "Snapchat",
-                "YouTube",
-                "Threads",
-                "WhatsApp",
-                "Discord",
-                "Pinterest",
-                "Teams",
-                "Slack",
-              ];
-              return order.indexOf(a.name) - order.indexOf(b.name);
-            })
-            .map((item, index) => {
-              const isSelected = selected.some((s) => s.name === item.name);
-              const disabled = isItemDisabled(item);
-              return (
-                <div
-                  key={index}
-                  onClick={() => !disabled && handleSelect(item)}
-                >
-                  <SocialMediaItem
-                    icon={item.image}
-                    name={item.name}
-                    className={cn(
-                      "cursor-pointer",
-                      isSelected && "border-2 border-blueViolet",
-                      disabled && "cursor-default opacity-50",
-                    )}
-                    classNameContent={cn(
-                      isSelected && item.name === "Google Agenda" && "text-xs",
-                    )}
-                  />
-                </div>
-              );
-            })}
       </div>
 
       {tier === "FREE" && (

@@ -244,7 +244,7 @@ const Profil = ({
   const onAddLinkBio = () => {
     if (tier === "FREE" && selectedSocialNetworks.length === 2) {
       toast.error(
-        "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+        "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser des liens supplémentaires",
       );
       setIsUpdatePackagePopupOpen(true);
       return false;
@@ -252,17 +252,14 @@ const Profil = ({
 
     if (tier === "BASIC" && selectedSocialNetworks.length === 5) {
       toast.error(
-        "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+        "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser des liens supplémentaires",
       );
       setIsUpdatePackagePopupOpen(true);
       return false;
     }
 
     if (tier === "PREMIUM" && selectedSocialNetworks.length === 10) {
-      toast.error(
-        "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
-      setIsUpdatePackagePopupOpen(true);
+      toast.error("Votre forfait Premium permet uniquement 10 liens sociaux");
       return false;
     }
 
@@ -597,7 +594,6 @@ const Profil = ({
           selectedNetworks={selectedSocialNetworks.map(
             (network) => network.image,
           )}
-          tier={tier}
         />
 
         {/* PDF Widget Popup - Add Mode */}
