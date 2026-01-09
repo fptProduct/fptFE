@@ -590,7 +590,7 @@ const SubscriptionCheckout = ({
             type="button"
             onClick={() => setShowPreviewPopup(true)}
           >
-            Afficher l’aperçu
+            Modifier votre abonnement
           </CommonButton>
         </div>
       )}
