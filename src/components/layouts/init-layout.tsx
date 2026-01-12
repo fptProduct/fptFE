@@ -13,6 +13,7 @@ import { TeamActions } from "@/services/team/actions";
 import { UserActions } from "@/services/user/actions";
 import { disconnectSocket, initSocket } from "@/socket";
 import { delay } from "@/utils";
+import { isPWAInstalled } from "@/utils/pwaDetection";
 import { readNotification } from "@/utils/read-notifcation";
 
 function InitLayout({ children }: { children: React.ReactNode }) {
@@ -54,10 +55,19 @@ function InitLayout({ children }: { children: React.ReactNode }) {
           setTimeout(() => reject(new Error("FCM timeout")), 10000),
         );
 
-        const fcmToken = await Promise.race([
-          requestPermission(),
-          timeoutPromise,
-        ]);
+        let fcmToken = null;
+        const isStandalone = isPWAInstalled();
+
+        if (isStandalone) {
+          if (Notification.permission === "granted") {
+            fcmToken = await Promise.race([
+              requestPermission(),
+              timeoutPromise,
+            ]);
+          }
+        } else {
+          fcmToken = await Promise.race([requestPermission(), timeoutPromise]);
+        }
 
         if (fcmToken) {
           AppActions.setFcmToken(fcmToken);
