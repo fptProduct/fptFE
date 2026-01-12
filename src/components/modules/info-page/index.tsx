@@ -189,12 +189,13 @@ const InfoPage = () => {
       const hasAsked = localStorage.getItem("hasAskedNotificationPermission");
 
       // If this is the first time opening the PWA
-      if (!hasAsked) {
+      if (hasAsked !== "true") {
         // Check current permission status
         if (Notification.permission === "default") {
           setIsFirstNotificationRequest(true);
           setIsNotificationPermissionPopupOpen(true);
         }
+
         // Mark that we've asked
         localStorage.setItem("hasAskedNotificationPermission", "true");
       }
@@ -316,19 +317,15 @@ const InfoPage = () => {
 
   const handleSubscriptionLogic = async () => {
     try {
-      const isSafari = isMobileOrTabletSafari();
-
       if (!AppActions.getFcmToken()) {
-        if (isSafari && isStandalone) {
-          const fcmToken = await requestPermission();
-          if (fcmToken) {
-            AppActions.setFcmToken(fcmToken);
-          } else {
-            toast.error(
-              "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
-            );
-            return;
-          }
+        const fcmToken = await requestPermission();
+        if (fcmToken) {
+          AppActions.setFcmToken(fcmToken);
+        } else {
+          toast.error(
+            "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
+          );
+          return;
         }
       }
 
@@ -353,8 +350,16 @@ const InfoPage = () => {
           await MessageTopicActions.UnSubscribeGlowave(dataRequest);
           setIsFollowing(false);
         } else {
-          await MessageTopicActions.SubscribeGlowave(dataRequest);
-          setIsFollowing(true);
+          if (Notification.permission === "default") {
+            const permission = await Notification.requestPermission();
+            if (permission === "granted") {
+              await MessageTopicActions.SubscribeGlowave(dataRequest);
+              setIsFollowing(true);
+            }
+          } else if (Notification.permission === "granted") {
+            await MessageTopicActions.SubscribeGlowave(dataRequest);
+            setIsFollowing(true);
+          }
         }
       }
     } catch (error) {
