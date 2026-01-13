@@ -1,6 +1,7 @@
 // import { requestPermission } from "@/fcm";
 import { setAxiosToken, setAxiosTokenWithoutInterceptor } from "@/lib/axios";
 
+import { useMembershipStore } from "../membership/stores";
 import { MessageTopicActions } from "../message-topic/actions";
 import { UserActions } from "../user/actions";
 
@@ -21,4 +22,5 @@ export const Logout = async () => {
   }
   setAxiosToken("");
   setAxiosTokenWithoutInterceptor("");
+  useMembershipStore.setState({ stripePriceId: null });
 };
