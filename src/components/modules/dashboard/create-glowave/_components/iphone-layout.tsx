@@ -304,7 +304,7 @@ const IphoneLayout = ({
                   <div
                     key={`${widget.name}-${widget.url}-${index}`}
                     className={cn(
-                      "relative cursor-not-allowed rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
+                      "relative flex h-[58px] cursor-not-allowed items-center rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
                       isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
                     )}
                     style={{
@@ -321,7 +321,7 @@ const IphoneLayout = ({
                     />
                     <span
                       className={cn(
-                        "block flex-1 break-words text-center text-sm font-medium",
+                        "line-clamp-2 flex-1 break-words text-center text-sm font-medium",
                         widget.name.length > 10 ? "pr-0" : "pr-[20px]",
                       )}
                     >
