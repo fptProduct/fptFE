@@ -250,7 +250,12 @@ const SubscriptionPricing = ({
 
       <div className="relative">
         <div className="color-darkviolet pointer-events-none absolute -top-8 left-1/2 z-0 mx-auto h-[305px] w-full -translate-x-1/2 rounded-full blur-[150px]"></div>
-        <div className="mx-auto grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div
+          className={cn(
+            "mx-auto grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3",
+            stripePriceId && "mb-[100px]",
+          )}
+        >
           {/* Packages Free */}
           {(() => {
             const isCurrent = isCurrentPlan("Free", activeTab);
