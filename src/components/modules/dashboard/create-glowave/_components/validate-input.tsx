@@ -66,8 +66,12 @@ export const createExchangeSchema = z.object({
   address: z
     .string()
     .trim()
-    .max(200, "L'adresse doit comporter moins de 200 caractères"),
-  meetingPlace: z.string().max(200, "Lieu de rencontre maximum 200 caractères"),
+    .max(200, "L'adresse doit comporter moins de 200 caractères")
+    .or(z.literal("")),
+  meetingPlace: z
+    .string()
+    .max(200, "Lieu de rencontre maximum 200 caractères")
+    .or(z.literal("")),
 });
 
 export type ExchangeFormValues = z.infer<typeof createExchangeSchema>;

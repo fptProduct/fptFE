@@ -89,6 +89,8 @@ const InfoPage = () => {
   const isMobile = useIsMobile();
   // const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  const [isExchangePopupAnimating, setIsExchangePopupAnimating] =
+    useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isPopupAnimating, setIsPopupAnimating] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
@@ -306,6 +308,9 @@ const InfoPage = () => {
 
   const openExchangePopup = () => {
     setIsExchangePopupOpen(true);
+    if (isMobile) {
+      setTimeout(() => setIsExchangePopupAnimating(true), 10);
+    }
   };
 
   const onEdit = () => {
@@ -782,10 +787,56 @@ const InfoPage = () => {
               </div>
             )} */}
 
-          {isExchangePopupOpen && (
-            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[513px] w-[276px] items-center justify-center sm:top-[100px]">
+          {/* Exchange Popup - Desktop centered, Mobile bottom sheet */}
+          {isExchangePopupOpen && !isMobile && (
+            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[585px] w-[276px] items-center justify-center sm:top-[100px]">
               <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
+          )}
+
+          {/* Exchange Popup - Mobile Bottom Sheet */}
+          {isExchangePopupOpen && isMobile && (
+            <>
+              <div
+                className={cn(
+                  "fixed inset-0 z-40 bg-black/50 transition-opacity duration-300",
+                  isExchangePopupAnimating ? "opacity-100" : "opacity-0",
+                )}
+                onClick={() => {
+                  setIsExchangePopupAnimating(false);
+                  setTimeout(() => {
+                    setIsExchangePopupOpen(false);
+                    setIsExchangePopupAnimating(false);
+                  }, 300);
+                }}
+              />
+              <div
+                className={cn(
+                  "background-calendar filter-blur fixed bottom-0 left-0 right-0 z-50 flex max-h-[90vh] flex-col rounded-t-2xl transition-transform duration-300 ease-out",
+                  isExchangePopupAnimating
+                    ? "translate-y-0"
+                    : "translate-y-full",
+                )}
+              >
+                <ExchangePopup
+                  onClose={() => {
+                    setIsExchangePopupAnimating(false);
+                    setTimeout(() => {
+                      setIsExchangePopupOpen(false);
+                      setIsExchangePopupAnimating(false);
+                    }, 300);
+                  }}
+                  className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
+                  contactData={{
+                    enabled: false,
+                    firstName: contact?.firstName ?? "",
+                    lastName: contact?.lastName ?? "",
+                    phone: contact?.phoneNumber ?? "",
+                    email: contact?.email ?? "",
+                  }}
+                />
+              </div>
+            </>
           )}
         </div>
 

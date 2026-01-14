@@ -25,6 +25,7 @@ import {
 interface ExchangePopupProps {
   onClose: () => void;
   disabled?: boolean;
+  className?: string;
   contactData?: {
     enabled: boolean;
     lastName: string;
@@ -50,6 +51,7 @@ const ExchangePopup = ({
   onClose,
   contactData,
   disabled = false,
+  className = "",
 }: ExchangePopupProps) => {
   const exchangeRef = useRef<HTMLDivElement>(null);
   const [isEnabled, setIsEnabled] = useState(contactData?.enabled || false);
@@ -102,6 +104,8 @@ const ExchangePopup = ({
         firstName: contactData.firstName || "",
         phoneNumber: contactData.phone || "",
         email: contactData.email || "",
+        address: "",
+        meetingPlace: "",
       });
     }
   }, [contactData, reset]);
@@ -109,7 +113,10 @@ const ExchangePopup = ({
   return (
     <div
       ref={exchangeRef}
-      className="background-calendar filter-blur mx-auto flex h-full w-full max-w-sm flex-col rounded-2xl p-3 sm:max-w-md"
+      className={cn(
+        "background-calendar filter-blur flex h-full w-full max-w-sm flex-col gap-[102px] rounded-t-2xl p-3 sm:max-w-md sm:rounded-2xl",
+        className,
+      )}
     >
       <div className={cn("flex items-center justify-between")}>
         <p className="text-base font-medium text-white">
@@ -121,8 +128,8 @@ const ExchangePopup = ({
           classNameContent="text-white"
         />
       </div>
-      <div className="mt-2 flex-1 overflow-y-auto scrollbar-hide">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <div className="flex-1 overflow-y-auto scrollbar-hide">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
           {/* Prénom */}
           <div>
             <BaseLabel title="Prénom" className="text-white/40" />
