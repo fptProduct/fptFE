@@ -21,9 +21,16 @@ firebase.initializeApp({
 // Initialize Firebase Messaging
 const messaging = firebase.messaging();
 
+let glowaveNotificationId = "";
+
 messaging.onBackgroundMessage((payload) => {
   const { notificationId, type, title, body, sendData, content } = payload.data;
 
+  if (glowaveNotificationId === notificationId) {
+    return;
+  }
+
+  glowaveNotificationId = notificationId;
 
   return self.registration.showNotification(title, {
     body,
