@@ -12,8 +12,8 @@ import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo-1.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { requestPermission } from "@/fcm";
+import { useCheckMobile } from "@/hooks/use-check-mobile";
 import useHandleError from "@/hooks/use-handle-error";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 // import { CURRENT_PATH } from "@/services/app/constants";
@@ -86,7 +86,7 @@ const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
 const InfoPage = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
-  const isMobile = useIsMobile();
+  const isMobile = useCheckMobile();
   // const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isExchangePopupAnimating, setIsExchangePopupAnimating] =

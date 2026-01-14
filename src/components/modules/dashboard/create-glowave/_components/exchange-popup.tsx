@@ -114,7 +114,7 @@ const ExchangePopup = ({
     <div
       ref={exchangeRef}
       className={cn(
-        "background-calendar filter-blur flex h-full w-full max-w-sm flex-col gap-[102px] rounded-t-2xl p-3 sm:max-w-md sm:rounded-2xl",
+        "background-calendar filter-blur flex h-full w-full max-w-sm flex-col gap-[102px] rounded-2xl p-3 sm:max-w-md",
         className,
       )}
     >
