@@ -4,13 +4,12 @@ import Overlay from "@/components/common/overlay";
 
 import ShareIcon from "@/assets/share.svg";
 
-// import AndroidPwaInstallButton from "./android-pwa-install-button";
+import AndroidPwaInstallButton from "./android-pwa-install-button";
 import CloseButton from "./close-button";
 
 interface PwaInstallButtonProps {
   isOpen: boolean;
   onClose: () => void;
-  avatar?: string | null;
   name?: string;
   avatarPwa: string;
   appName: string;
@@ -30,10 +29,9 @@ const isAndroid = () => {
 const PwaInstallButton = ({
   isOpen,
   onClose,
-  // avatar,
   name,
   avatarPwa,
-  // appName,
+  appName,
 }: PwaInstallButtonProps) => {
   if (!isOpen) return null;
 
@@ -50,56 +48,11 @@ const PwaInstallButton = ({
                 <CloseButton onClose={onClose} />
               </button>
             </div>
-            {/* <AndroidPwaInstallButton
+            <AndroidPwaInstallButton
               avatarPwa={avatarPwa}
               appName={appName}
               onClose={onClose}
-            /> */}
-
-            <div className="flex flex-col items-center text-center">
-              <img
-                src={avatarPwa || IMAGE_DEFAULT}
-                alt="Avatar"
-                className="mb-3 flex size-12 justify-center rounded-md object-cover"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = IMAGE_DEFAULT;
-                }}
-              />
-
-              <h2 className="mb-2 text-base font-semibold">
-                Ajouter <span className="capitalize">{name || "GloWave"}</span>{" "}
-                à votre écran d'accueil ?
-              </h2>
-
-              <p className="mb-4 text-sm text-lavenderGray">
-                Ajoutez cette application à votre écran d'accueil pour un accès
-                rapide et facile lorsque vous êtes en déplacement. Voici comment
-                :
-              </p>
-
-              <div className="mb-2 flex flex-col items-center">
-                <div className="mb-1 flex w-full items-center gap-2">
-                  <div className="flex flex-wrap items-center justify-center text-sm font-semibold">
-                    <span className="shrink-0">
-                      1. Appuyez sur l'icône du menu
-                    </span>
-                    <img
-                      src="/assets/ellipsis-vertical-icon.svg"
-                      alt="ellipsis-vertical"
-                      className="size-5"
-                    />
-                    <span className="shrink-0">(Plus d'options)</span>
-                  </div>
-                  {/* <img src={ShareIcon} alt="share" /> */}
-                </div>
-                <div className="flex w-full items-center">
-                  <span className="text-sm font-semibold">
-                    2. Sélectionnez 'Ajouter à l'écran d'accueil' ou 'Installer'
-                  </span>
-                </div>
-              </div>
-            </div>
+            />
           </div>
         </div>
       </Overlay>,
