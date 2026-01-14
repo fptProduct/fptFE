@@ -212,6 +212,15 @@ const InfoPage = () => {
   }, [isStandalone]);
 
   useEffect(() => {
+    if (!isStandalone && isMobile) {
+      const timer = setTimeout(() => {
+        setShowPwaPopup(true);
+      }, 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [isStandalone, isMobile]);
+
+  useEffect(() => {
     const fetchGlowaveDetail = async () => {
       let dataRequest: string | undefined | null;
 
@@ -698,7 +707,6 @@ const InfoPage = () => {
           <PwaInstallButton
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
-            avatar={basicInfo.avatar}
             name={basicInfo.name}
             avatarPwa={logo}
             appName={appName}
