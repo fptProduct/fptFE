@@ -935,7 +935,7 @@ const InfoPage = () => {
                 target="_blank"
                 key={idx}
                 className={cn(
-                  "relative rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
+                  "relative flex h-[58px] items-center rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
                   isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
                 )}
                 style={{
@@ -952,7 +952,7 @@ const InfoPage = () => {
                 />
                 <span
                   className={cn(
-                    "block flex-1 break-words pl-3 pr-[26px] text-center text-sm font-medium",
+                    "line-clamp-2 flex-1 break-words pl-3 pr-[26px] text-center text-sm font-medium",
                   )}
                 >
                   {widget.name}
