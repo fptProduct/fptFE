@@ -94,6 +94,8 @@ const InfoPage = () => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isPopupAnimating, setIsPopupAnimating] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [isNotificationPopupAnimating, setIsNotificationPopupAnimating] =
+    useState(false);
   const [
     isNotificationPermissionPopupOpen,
     setIsNotificationPermissionPopupOpen,
@@ -313,6 +315,9 @@ const InfoPage = () => {
 
   const openNotificationPopup = () => {
     setIsNotificationPopup(true);
+    if (isMobile) {
+      setTimeout(() => setIsNotificationPopupAnimating(true), 10);
+    }
   };
 
   const openExchangePopup = () => {
@@ -554,7 +559,8 @@ const InfoPage = () => {
                 </div>
               )} */}
 
-            {isNotificationPopup && (
+            {/* Notification Popup - Desktop centered, Mobile bottom sheet */}
+            {isNotificationPopup && !isMobile && (
               <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
                 <NotificationPopup
                   id={id || ""}
@@ -572,6 +578,60 @@ const InfoPage = () => {
                   isFollowing={isFollowing}
                 />
               </div>
+            )}
+
+            {/* Notification Popup - Mobile Bottom Sheet */}
+            {isNotificationPopup && isMobile && (
+              <>
+                <div
+                  className={cn(
+                    "fixed inset-0 z-40 bg-black/50 transition-opacity duration-300",
+                    isNotificationPopupAnimating ? "opacity-100" : "opacity-0",
+                  )}
+                  onClick={() => {
+                    setIsNotificationPopupAnimating(false);
+                    setTimeout(() => {
+                      setIsNotificationPopup(false);
+                      setIsNotificationPopupAnimating(false);
+                    }, 300);
+                  }}
+                />
+                <div
+                  className={cn(
+                    "background-calendar filter-blur fixed bottom-0 left-0 right-0 z-50 flex max-h-[90vh] flex-col rounded-t-2xl transition-transform duration-300 ease-out",
+                    isNotificationPopupAnimating
+                      ? "translate-y-0"
+                      : "translate-y-full",
+                  )}
+                >
+                  <NotificationPopup
+                    id={id || ""}
+                    onClose={() => {
+                      setIsNotificationPopupAnimating(false);
+                      setTimeout(() => {
+                        setIsNotificationPopup(false);
+                        setIsNotificationPopupAnimating(false);
+                      }, 300);
+                    }}
+                    onOpenPopup={(title, description, content) => {
+                      setPopupData({
+                        isOpen: true,
+                        title,
+                        description,
+                        content,
+                      });
+                      setIsNotificationPopupAnimating(false);
+                      setTimeout(() => {
+                        setIsNotificationPopup(false);
+                        setIsNotificationPopupAnimating(false);
+                      }, 300);
+                    }}
+                    onDisableNotifications={handleDisableNotifications}
+                    isFollowing={isFollowing}
+                    className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
+                  />
+                </div>
+              </>
             )}
           </div>
           {/* App Icon */}
