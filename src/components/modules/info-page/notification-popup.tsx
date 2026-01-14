@@ -25,6 +25,7 @@ interface NotificationPopupProps {
   onOpenPopup?: (title: string, description: string, content?: string) => void;
   onDisableNotifications?: () => void;
   isFollowing?: boolean;
+  className?: string;
 }
 
 const PAGE_SIZE = 20;
@@ -35,6 +36,7 @@ const NotificationPopup = ({
   // onOpenPopup,
   onDisableNotifications,
   isFollowing,
+  className = "",
 }: NotificationPopupProps) => {
   const handleError = useHandleError();
   // const navigate = useNavigate();
@@ -144,7 +146,12 @@ const NotificationPopup = ({
   }, [isReady, isLoading, hasMore]);
 
   return (
-    <div className="background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md">
+    <div
+      className={cn(
+        "background-calendar filter-blur flex h-full w-full max-w-sm flex-col rounded-2xl sm:max-w-md",
+        className,
+      )}
+    >
       {/* Header */}
       <div
         className="flex items-center justify-between p-3"
