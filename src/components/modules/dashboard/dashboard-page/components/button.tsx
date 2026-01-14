@@ -10,7 +10,7 @@ interface ButtonProps {
 const Button = ({ title, img, buttonClick, onClick }: ButtonProps) => {
   return (
     <div
-      className="member-background card-border-5 flex cursor-pointer flex-col items-start gap-3 rounded-md border p-3 transition-all duration-200 hover:bg-white hover:bg-opacity-10"
+      className="member-background card-border-5 flex cursor-pointer flex-col items-start gap-3 rounded-[22px] border p-3 transition-all duration-200 hover:bg-white hover:bg-opacity-10"
       onClick={onClick}
     >
       {/* <div className="bg-darkCharcoal h-[160px] w-full rounded-[18px] p-[5px] flex-center"></div> */}
