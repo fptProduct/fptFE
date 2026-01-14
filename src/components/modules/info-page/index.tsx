@@ -33,7 +33,11 @@ import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
 import { getColorScheme } from "@/utils/colorScheme";
 import { isPWAInstalled } from "@/utils/pwaDetection";
-import { updateIOSAppName, updateIOSIconOnly } from "@/utils/updateManifest";
+import {
+  updateIOSAppName,
+  updateIOSIconOnly,
+  updateManifestWithIcon,
+} from "@/utils/updateManifest";
 
 // import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
@@ -140,7 +144,6 @@ const InfoPage = () => {
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
 
   const isStandalone = isPWAInstalled();
-
   const isIOS = () => {
     if (typeof window === "undefined") return false;
     return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
@@ -171,13 +174,15 @@ const InfoPage = () => {
   // };
 
   useEffect(() => {
-    if (isIOS() && logo && appName) {
-      updateIOSIconOnly(logo, appName);
+    if (logo && appName) {
+      if (!isIOS()) {
+        updateManifestWithIcon(logo, appName, id);
+      } else {
+        updateIOSIconOnly(logo, appName);
+        updateIOSAppName(appName);
+      }
     }
-    if (isIOS() && appName) {
-      updateIOSAppName(appName);
-    }
-  }, [logo, appName]);
+  }, [logo, appName, id]);
 
   // Check notification permission on first PWA launch
   useEffect(() => {
