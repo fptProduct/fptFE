@@ -14,6 +14,7 @@ import Overlay from "@/components/common/overlay";
 import { Switch } from "@/components/ui/switch";
 
 import useHandleError from "@/hooks/use-handle-error";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -64,6 +65,7 @@ const NotificationPushUser = () => {
     openOptionCalendar || (!!scheduledDate && !isSwitchManuallyOff);
 
   const navigate = useNavigate();
+  useLockScroll(openSelect);
 
   const {
     handleSubmit,
@@ -273,7 +275,7 @@ const NotificationPushUser = () => {
   }, []);
 
   useEffect(() => {
-    if (tier === "FREE" || tier === null) {
+    if (tier === "FREE") {
       toast.error(
         "Votre forfait Free ne permet pas de créer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
       );
@@ -291,7 +293,7 @@ const NotificationPushUser = () => {
 
   return (
     <div className="px-4 py-8 md:px-0">
-      <form className="input-border input-gradient mx-auto max-w-[560px] rounded-[18px] border p-8 filter">
+      <form className="input-border input-gradient mx-auto mb-16 max-w-[560px] rounded-[18px] border p-8 filter lg:mb-0">
         <div className="relative flex flex-col">
           <BaseLabel title="Titre de la notification" />
           <Controller
@@ -345,19 +347,17 @@ const NotificationPushUser = () => {
             }}
             className={cn(openSelect && "pointer-events-none")}
           />
-          <SelectGlowave
-            attached={attached}
-            initialSelectedIds={selectedAttached}
-            isOpen={openSelect}
-            setSelectedAttached={setSelectedAttached}
-            className={cn(
-              "absolute top-6 z-50 transition-all duration-300 ease-in-out",
-              openSelect
-                ? "pointer-events-auto opacity-100"
-                : "pointer-events-none opacity-0",
-            )}
-            onClose={() => setOpenSelect(false)}
-          />
+          {openSelect && (
+            <div className="absolute top-6 z-50">
+              <SelectGlowave
+                attached={attached}
+                initialSelectedIds={selectedAttached}
+                isOpen={openSelect}
+                setSelectedAttached={setSelectedAttached}
+                onClose={() => setOpenSelect(false)}
+              />
+            </div>
+          )}
         </div>
 
         <div
