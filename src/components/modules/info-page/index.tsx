@@ -12,8 +12,8 @@ import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo-1.svg";
 import Picture from "@/assets/picture-icon.svg";
 import { requestPermission } from "@/fcm";
+import { useCheckMobile } from "@/hooks/use-check-mobile";
 import useHandleError from "@/hooks/use-handle-error";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 // import { CURRENT_PATH } from "@/services/app/constants";
@@ -33,7 +33,11 @@ import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
 import { getColorScheme } from "@/utils/colorScheme";
 import { isPWAInstalled } from "@/utils/pwaDetection";
-import { updateIOSAppName, updateIOSIconOnly } from "@/utils/updateManifest";
+import {
+  updateIOSAppName,
+  updateIOSIconOnly,
+  updateManifestWithIcon,
+} from "@/utils/updateManifest";
 
 // import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
 import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
@@ -82,12 +86,16 @@ const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
 const InfoPage = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
-  const isMobile = useIsMobile();
+  const isMobile = useCheckMobile();
   // const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
+  const [isExchangePopupAnimating, setIsExchangePopupAnimating] =
+    useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isPopupAnimating, setIsPopupAnimating] = useState(false);
   const [isNotificationPopup, setIsNotificationPopup] = useState(false);
+  const [isNotificationPopupAnimating, setIsNotificationPopupAnimating] =
+    useState(false);
   const [
     isNotificationPermissionPopupOpen,
     setIsNotificationPermissionPopupOpen,
@@ -140,7 +148,6 @@ const InfoPage = () => {
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
 
   const isStandalone = isPWAInstalled();
-
   const isIOS = () => {
     if (typeof window === "undefined") return false;
     return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
@@ -171,13 +178,15 @@ const InfoPage = () => {
   // };
 
   useEffect(() => {
-    if (isIOS() && logo && appName) {
-      updateIOSIconOnly(logo, appName);
+    if (logo && appName) {
+      if (!isIOS()) {
+        updateManifestWithIcon(logo, appName, id);
+      } else {
+        updateIOSIconOnly(logo, appName);
+        updateIOSAppName(appName);
+      }
     }
-    if (isIOS() && appName) {
-      updateIOSAppName(appName);
-    }
-  }, [logo, appName]);
+  }, [logo, appName, id]);
 
   // Check notification permission on first PWA launch
   useEffect(() => {
@@ -203,6 +212,15 @@ const InfoPage = () => {
 
     checkNotificationPermission();
   }, [isStandalone]);
+
+  useEffect(() => {
+    if (!isStandalone && isMobile) {
+      const timer = setTimeout(() => {
+        setShowPwaPopup(true);
+      }, 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [isStandalone, isMobile]);
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -297,10 +315,16 @@ const InfoPage = () => {
 
   const openNotificationPopup = () => {
     setIsNotificationPopup(true);
+    if (isMobile) {
+      setTimeout(() => setIsNotificationPopupAnimating(true), 10);
+    }
   };
 
   const openExchangePopup = () => {
     setIsExchangePopupOpen(true);
+    if (isMobile) {
+      setTimeout(() => setIsExchangePopupAnimating(true), 10);
+    }
   };
 
   const onEdit = () => {
@@ -535,7 +559,8 @@ const InfoPage = () => {
                 </div>
               )} */}
 
-            {isNotificationPopup && (
+            {/* Notification Popup - Desktop centered, Mobile bottom sheet */}
+            {isNotificationPopup && !isMobile && (
               <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
                 <NotificationPopup
                   id={id || ""}
@@ -553,6 +578,60 @@ const InfoPage = () => {
                   isFollowing={isFollowing}
                 />
               </div>
+            )}
+
+            {/* Notification Popup - Mobile Bottom Sheet */}
+            {isNotificationPopup && isMobile && (
+              <>
+                <div
+                  className={cn(
+                    "fixed inset-0 z-40 bg-black/50 transition-opacity duration-300",
+                    isNotificationPopupAnimating ? "opacity-100" : "opacity-0",
+                  )}
+                  onClick={() => {
+                    setIsNotificationPopupAnimating(false);
+                    setTimeout(() => {
+                      setIsNotificationPopup(false);
+                      setIsNotificationPopupAnimating(false);
+                    }, 300);
+                  }}
+                />
+                <div
+                  className={cn(
+                    "background-calendar filter-blur fixed bottom-0 left-0 right-0 z-50 flex max-h-[90vh] flex-col rounded-t-2xl transition-transform duration-300 ease-out",
+                    isNotificationPopupAnimating
+                      ? "translate-y-0"
+                      : "translate-y-full",
+                  )}
+                >
+                  <NotificationPopup
+                    id={id || ""}
+                    onClose={() => {
+                      setIsNotificationPopupAnimating(false);
+                      setTimeout(() => {
+                        setIsNotificationPopup(false);
+                        setIsNotificationPopupAnimating(false);
+                      }, 300);
+                    }}
+                    onOpenPopup={(title, description, content) => {
+                      setPopupData({
+                        isOpen: true,
+                        title,
+                        description,
+                        content,
+                      });
+                      setIsNotificationPopupAnimating(false);
+                      setTimeout(() => {
+                        setIsNotificationPopup(false);
+                        setIsNotificationPopupAnimating(false);
+                      }, 300);
+                    }}
+                    onDisableNotifications={handleDisableNotifications}
+                    isFollowing={isFollowing}
+                    className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
+                  />
+                </div>
+              </>
             )}
           </div>
           {/* App Icon */}
@@ -688,7 +767,6 @@ const InfoPage = () => {
           <PwaInstallButton
             isOpen={showPwaPopup}
             onClose={() => setShowPwaPopup(false)}
-            avatar={basicInfo.avatar}
             name={basicInfo.name}
             avatarPwa={logo}
             appName={appName}
@@ -777,10 +855,56 @@ const InfoPage = () => {
               </div>
             )} */}
 
-          {isExchangePopupOpen && (
-            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[513px] w-[276px] items-center justify-center sm:top-[100px]">
+          {/* Exchange Popup - Desktop centered, Mobile bottom sheet */}
+          {isExchangePopupOpen && !isMobile && (
+            <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[585px] w-[276px] items-center justify-center sm:top-[100px]">
               <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
             </div>
+          )}
+
+          {/* Exchange Popup - Mobile Bottom Sheet */}
+          {isExchangePopupOpen && isMobile && (
+            <>
+              <div
+                className={cn(
+                  "fixed inset-0 z-40 bg-black/50 transition-opacity duration-300",
+                  isExchangePopupAnimating ? "opacity-100" : "opacity-0",
+                )}
+                onClick={() => {
+                  setIsExchangePopupAnimating(false);
+                  setTimeout(() => {
+                    setIsExchangePopupOpen(false);
+                    setIsExchangePopupAnimating(false);
+                  }, 300);
+                }}
+              />
+              <div
+                className={cn(
+                  "background-calendar filter-blur fixed bottom-0 left-0 right-0 z-50 flex max-h-[90vh] flex-col rounded-t-2xl transition-transform duration-300 ease-out",
+                  isExchangePopupAnimating
+                    ? "translate-y-0"
+                    : "translate-y-full",
+                )}
+              >
+                <ExchangePopup
+                  onClose={() => {
+                    setIsExchangePopupAnimating(false);
+                    setTimeout(() => {
+                      setIsExchangePopupOpen(false);
+                      setIsExchangePopupAnimating(false);
+                    }, 300);
+                  }}
+                  className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
+                  contactData={{
+                    enabled: false,
+                    firstName: contact?.firstName ?? "",
+                    lastName: contact?.lastName ?? "",
+                    phone: contact?.phoneNumber ?? "",
+                    email: contact?.email ?? "",
+                  }}
+                />
+              </div>
+            </>
           )}
         </div>
 
@@ -871,7 +995,7 @@ const InfoPage = () => {
                 target="_blank"
                 key={idx}
                 className={cn(
-                  "relative rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
+                  "relative flex h-[58px] items-center rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
                   isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
                 )}
                 style={{
@@ -888,7 +1012,7 @@ const InfoPage = () => {
                 />
                 <span
                   className={cn(
-                    "block flex-1 break-words pl-3 pr-[26px] text-center text-sm font-medium",
+                    "line-clamp-2 flex-1 break-words pl-3 pr-[26px] text-center text-sm font-medium",
                   )}
                 >
                   {widget.name}

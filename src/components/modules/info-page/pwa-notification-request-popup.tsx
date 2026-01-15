@@ -4,6 +4,7 @@ import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 
 import useClickOutside from "@/hooks/use-click-outside";
+import { cn } from "@/lib/utils";
 
 interface PwaNotificationRequestPopupProps {
   onClose: () => void;
@@ -17,7 +18,13 @@ const PwaNotificationRequestPopup = ({
   const popupRef = useRef<HTMLDivElement>(null);
   const [isRequesting, setIsRequesting] = useState(false);
 
-  useClickOutside(popupRef, onClose);
+  const handleUserClose = () => {
+    if (!isRequesting) {
+      onClose();
+    }
+  };
+
+  useClickOutside(popupRef, handleUserClose);
 
   const handleRequestPermission = async () => {
     setIsRequesting(true);
@@ -44,8 +51,11 @@ const PwaNotificationRequestPopup = ({
           Activer les notifications
         </p>
         <CloseButton
-          onClose={onClose}
-          className="rounded-full bg-[#FFFFFF1F]"
+          onClose={handleUserClose}
+          className={cn(
+            "rounded-full bg-[#FFFFFF1F]",
+            isRequesting && "cursor-not-allowed opacity-50",
+          )}
           classNameContent="text-white"
         />
       </div>
@@ -55,7 +65,7 @@ const PwaNotificationRequestPopup = ({
         </p>
         <div className="flex gap-3">
           <CommonButton
-            onClick={onClose}
+            onClick={handleUserClose}
             variant="secondary"
             className="flex-1 bg-white/20"
             disabled={isRequesting}

@@ -10,7 +10,6 @@ import CloseButton from "./close-button";
 interface PwaInstallButtonProps {
   isOpen: boolean;
   onClose: () => void;
-  avatar?: string | null;
   name?: string;
   avatarPwa: string;
   appName: string;
@@ -30,7 +29,6 @@ const isAndroid = () => {
 const PwaInstallButton = ({
   isOpen,
   onClose,
-  avatar,
   name,
   avatarPwa,
   appName,
@@ -40,9 +38,9 @@ const PwaInstallButton = ({
   if (isAndroid()) {
     return createPortal(
       <Overlay isOpen={isOpen} onClose={onClose}>
-        <div className="fixed left-1/2 top-1/2 z-[100] w-[350px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl dark:bg-GunmetalGray">
+        <div className="fixed left-1/2 top-1/2 z-[100] w-full max-w-[350px] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl dark:bg-GunmetalGray">
           <div
-            className="relative w-[350px] max-w-full rounded-xl dark:bg-GunmetalGray"
+            className="relative w-full max-w-[350px] rounded-xl dark:bg-GunmetalGray"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-5 flex w-full items-center justify-end">
@@ -77,9 +75,8 @@ const PwaInstallButton = ({
 
           {!isAndroid() && isIOS() ? (
             <div className="flex flex-col items-center text-center">
-              {/* Illustration principale */}
               <img
-                src={avatar || IMAGE_DEFAULT}
+                src={avatarPwa || IMAGE_DEFAULT}
                 alt="Avatar"
                 className="mb-3 flex size-12 justify-center rounded-md object-cover"
                 onError={(e) => {
@@ -87,18 +84,18 @@ const PwaInstallButton = ({
                   e.currentTarget.src = IMAGE_DEFAULT;
                 }}
               />
-              {/* Titre */}
+
               <h2 className="mb-2 text-base font-semibold">
-                Ajouter <span className="capitalize">{name || "GloWave"}</span>à
-                votre écran d'accueil&nbsp;?
+                Ajouter <span className="capitalize">{name || "GloWave"}</span>{" "}
+                à votre écran d'accueil ?
               </h2>
-              {/* Description */}
+
               <p className="mb-4 text-sm text-lavenderGray">
                 Ajoutez cette application à votre écran d'accueil pour un accès
                 rapide et facile lorsque vous êtes en déplacement. Voici comment
                 :
               </p>
-              {/* Étapes */}
+
               <div className="mb-2 flex flex-col items-center">
                 <div className="mb-1 flex w-full items-center gap-2">
                   <span className="text-sm font-semibold">
