@@ -13,7 +13,8 @@ export function updateManifestWithIcon(
   // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
   const origin = window.location.origin;
   const absoluteStartUrl = `${origin}${scopeSuffix}`;
-  const absoluteScope = absoluteStartUrl;
+
+  const absoluteScope = `${origin}/`;
   const manifestId = absoluteStartUrl;
 
   const customManifest = {
@@ -30,6 +31,9 @@ export function updateManifestWithIcon(
     categories: ["productivity", "utilities"],
     lang: "fr",
     dir: "ltr",
+    launch_handler: {
+      client_mode: ["navigate-existing", "auto"],
+    },
     icons: [
       {
         src: iconUrl,
