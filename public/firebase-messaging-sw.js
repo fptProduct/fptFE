@@ -53,11 +53,43 @@ self.addEventListener("notificationclick", (event) => {
     clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
+        // 1. Try to find an existing client to focus
         if (clientList.length > 0) {
           const client = clientList[0];
-          client.focus();
-          client.postMessage({ glowaveId, type, content, title, body });
+          // Focus the client
+          return client.focus().then(() => {
+            setTimeout(() => {
+              client.postMessage({
+                glowaveId,
+                type,
+                content,
+                title,
+                body,
+              });
+            }, 500);
+          });
         }
+
+        // 2. If no client exists, open a new window
+        // Get the current origin and construct the URL
+        const urlToOpen = new URL(`/info/${glowaveId}`, self.location.origin)
+          .href;
+
+        // Try to open the URL
+        return clients.openWindow(urlToOpen).then((windowClient) => {
+          if (windowClient) {
+            setTimeout(() => {
+              windowClient.postMessage({
+                glowaveId,
+                type,
+                content,
+                title,
+                body,
+              });
+            }, 1000);
+          }
+          return windowClient;
+        });
       }),
   );
 });
