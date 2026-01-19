@@ -188,7 +188,7 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
         <div className="text-lavenderGray">
           <Statistic
             icon="/assets/user-icon.svg#id"
-            quantity={card?.totalFollowers || cardTemplate?.totalFollowers || 0}
+            quantity={card?.totalSent || 0}
             unit="abonnés"
           />
         </div>
