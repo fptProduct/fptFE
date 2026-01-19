@@ -52,7 +52,7 @@ export type NotificationItem = {
   _id: string;
   notificationId: string;
   glowaves: Glowave[];
-  totalFollowers: number;
+  totalSent: number;
   totalProgress: number;
   totalViewed: number;
   title: string;
