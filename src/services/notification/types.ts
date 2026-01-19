@@ -38,6 +38,7 @@ export type CreateNotificationResponse = {
 export type Glowave = {
   _id: string;
   glowaveId: string;
+  name: string;
 };
 
 export type GetNotificationRequest = {
