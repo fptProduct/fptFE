@@ -9,7 +9,6 @@ import { DashboardActions } from "@/services/dashboard/actions";
 import { GetStatisticsRequest, Statistics } from "@/services/dashboard/types";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
-import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
 
@@ -91,12 +90,13 @@ const DashboardClient = () => {
   };
 
   useEffect(() => {
-    const { startAt, endAt } = getLastThirtyDaysRange();
     const fetchViewStatistics = async () => {
       const dataRequest: GetStatisticsRequest = {
         type: "VIEW",
-        startAt,
-        endAt,
+        startAt: undefined,
+        endAt: undefined,
+        timeType: "month",
+        timeValue: "24",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -109,8 +109,10 @@ const DashboardClient = () => {
     const fetchWaterSavingStatistics = async () => {
       const dataRequest: GetStatisticsRequest = {
         type: "VIEW",
-        startAt,
-        endAt,
+        startAt: undefined,
+        endAt: undefined,
+        timeType: "month",
+        timeValue: "24",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -123,8 +125,10 @@ const DashboardClient = () => {
     const fetchProspectsStatistics = async () => {
       const dataRequest: GetStatisticsRequest = {
         type: "EXCHANGE",
-        startAt,
-        endAt,
+        startAt: undefined,
+        endAt: undefined,
+        timeType: "month",
+        timeValue: "24",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -137,8 +141,10 @@ const DashboardClient = () => {
     const fetchDownloadStatistics = async () => {
       const dataRequest: GetStatisticsRequest = {
         type: "DOWNLOAD",
-        startAt,
-        endAt,
+        startAt: undefined,
+        endAt: undefined,
+        timeType: "month",
+        timeValue: "24",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -151,8 +157,10 @@ const DashboardClient = () => {
     const fetchFollowerStatistics = async () => {
       const dataRequest: GetStatisticsRequest = {
         type: "FOLLOW",
-        startAt,
-        endAt,
+        startAt: undefined,
+        endAt: undefined,
+        timeType: "month",
+        timeValue: "24",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -165,8 +173,10 @@ const DashboardClient = () => {
     const fetchNotificationStatistics = async () => {
       const dataRequest: GetStatisticsRequest = {
         type: "NOTIFICATION",
-        startAt,
-        endAt,
+        startAt: undefined,
+        endAt: undefined,
+        timeType: "month",
+        timeValue: "24",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
