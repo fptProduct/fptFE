@@ -55,6 +55,7 @@ export type NotificationItem = {
   totalSent: number;
   totalProgress: number;
   totalViewed: number;
+  totalClicked: number;
   title: string;
   description: string;
   status: NotificationStatus;

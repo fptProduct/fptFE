@@ -201,7 +201,7 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
             /> */}
             <Statistic
               icon="/assets/eye-icon.svg#id"
-              quantity={card?.totalViewed || 0}
+              quantity={card?.totalClicked || 0}
               unit="clics"
             />
           </>
