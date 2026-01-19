@@ -1,9 +1,16 @@
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
+import CloseButton from "@/components/common/close-button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 // import CardNotification from "@/components/common/card-notification";
 import { RouteNames } from "@/services/app/route-names";
@@ -57,6 +64,7 @@ const cardTypeConfig = {
 const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
   const config = cardTypeConfig[type];
   const navigate = useNavigate();
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 
   const handleModifier = (typeModifier: string) => () => {
     if (typeModifier === "push") {
@@ -81,6 +89,10 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
     });
     navigate(`${RouteNames.NotificationPush}?${queryParams.toString()}`);
   };
+
+  const glowaves = card?.glowaves ?? cardTemplate?.glowaves ?? [];
+
+  const glowaveNames = glowaves.map((g) => g.name);
 
   return (
     <CardGradient className="p-3" isDark={type === NOTIFICATION_STATUS.SENT}>
@@ -129,9 +141,50 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <Tag
-          quantity={card?.glowaves.length || cardTemplate?.glowaves.length || 0}
-        />
+        <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+          <PopoverTrigger asChild>
+            <div className="cursor-pointer">
+              <Tag
+                quantity={
+                  card?.glowaves.length || cardTemplate?.glowaves.length || 0
+                }
+              />
+            </div>
+          </PopoverTrigger>
+          <PopoverContent
+            className="background-calendar card-border-3 filter-blur w-[232px] rounded-xl p-3 text-white"
+            align="start"
+            side="bottom"
+            sideOffset={4}
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-base font-medium">GloWave rattaché</p>
+              <CloseButton
+                onClose={() => setIsPopoverOpen(false)}
+                className="bg-[#FFFFFF1F]"
+              />
+            </div>
+
+            <div className="mt-3 max-h-[400px] overflow-y-auto scrollbar-hide">
+              {glowaveNames.length > 0 ? (
+                <ul className="flex flex-col gap-2">
+                  {glowaveNames.map((name, index) => (
+                    <li
+                      key={index}
+                      className="rounded-md p-[6px] text-sm font-medium text-lavenderGray hover:bg-lavenderGray/10"
+                    >
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm font-medium text-lavenderGray">
+                  Aucune GloWave
+                </p>
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
         <div className="text-lavenderGray">
           <Statistic
             icon="/assets/user-icon.svg#id"
