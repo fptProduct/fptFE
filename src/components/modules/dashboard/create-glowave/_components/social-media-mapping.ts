@@ -93,7 +93,7 @@ export const SOCIAL_MEDIA_MAPPING: SocialMediaMapping[] = [
   },
   {
     name: "LinkedIn",
-    baseUrl: "https://www.linkedin.com/in/",
+    baseUrl: "https://www.linkedin.com/",
     placeholder: "https://www.linkedin.com/in/username",
   },
   {
@@ -180,8 +180,8 @@ export const SOCIAL_MEDIA_MAPPING: SocialMediaMapping[] = [
   },
   {
     name: "X",
-    baseUrl: "https://twitter.com/",
-    placeholder: "https://twitter.com/username",
+    baseUrl: "https://www.x.com/",
+    placeholder: "https://www.x.com/username",
   },
   {
     name: "YouTube",
