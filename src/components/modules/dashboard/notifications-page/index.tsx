@@ -22,17 +22,6 @@ import MesNotification from "./mes-notification";
 import ModelNotification from "./model-notification";
 import NewsNotification from "./news-notification";
 
-export type Card = {
-  title: string;
-  desc: string;
-  code: string;
-  quantity: number;
-  subscribers: number;
-  shipments?: number;
-  clicks?: number;
-  date?: string;
-};
-
 export type TabType = "notification" | "model" | "news" | "marketing";
 
 const tabs = [

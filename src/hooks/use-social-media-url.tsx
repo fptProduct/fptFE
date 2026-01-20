@@ -4,7 +4,6 @@ import { UseFormReturn } from "react-hook-form";
 import {
   getBaseUrl,
   getPlaceholder,
-  getSocialMediaMapping,
 } from "@/components/modules/dashboard/create-glowave/_components/social-media-mapping";
 
 interface UseSocialMediaUrlProps {
@@ -27,16 +26,13 @@ const useSocialMediaUrl = ({
     const baseUrl = getBaseUrl(selectedSocialMedia.name);
     if (!baseUrl) return;
 
-    const shouldSetBase =
-      (!initialUrl && baseUrl) ||
-      (initialUrl && !initialUrl.startsWith(baseUrl));
-
-    if (shouldSetBase) {
+    // Only prefill when empty; user can freely edit/delete afterwards
+    if (!initialUrl) {
       setValue("url", baseUrl, { shouldValidate: true });
     }
   }, [selectedSocialMedia?.name, initialUrl, setValue, isMultiple]);
 
-  // Shared handler for input changes (prevents deletion of base URL)
+  // Shared handler for input changes (baseUrl is only a suggestion; allow free edit/delete)
   const handleUrlChange = (
     socialMediaName?: string,
     fieldName: string = "url",
@@ -45,24 +41,8 @@ const useSocialMediaUrl = ({
       const name = isMultiple ? socialMediaName : selectedSocialMedia?.name;
       if (!name) return;
 
-      const { baseUrl = "", allowDeleteBaseUrl = false } =
-        getSocialMediaMapping(name) || {};
       const currentValue = e.target.value;
-
-      // Free input if base URL is not required (Mail, WhatsApp, Phone, etc.)
-      if (!baseUrl || allowDeleteBaseUrl) {
-        setValue(fieldName, currentValue, { shouldValidate: true });
-        return;
-      }
-
-      // Prevent deleting or overriding the base URL
-      const nextValue =
-        currentValue.length < baseUrl.length ||
-        !currentValue.startsWith(baseUrl)
-          ? baseUrl
-          : currentValue;
-
-      setValue(fieldName, nextValue, { shouldValidate: false });
+      setValue(fieldName, currentValue, { shouldValidate: true });
     };
   };
 
@@ -83,11 +63,8 @@ const useSocialMediaUrl = ({
     const baseUrl = getBaseUrl(socialMediaName);
     if (!baseUrl) return;
 
-    const shouldSetBase =
-      (!currentValue && baseUrl) ||
-      (currentValue && !currentValue.startsWith(baseUrl));
-
-    if (shouldSetBase) {
+    // Only prefill when empty; user can freely edit/delete afterwards
+    if (!currentValue) {
       setValue(fieldName, baseUrl, { shouldValidate: false });
     }
   };

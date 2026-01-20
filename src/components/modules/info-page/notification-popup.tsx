@@ -70,33 +70,31 @@ const NotificationPopup = ({
     }));
   };
 
-  // const onReadNotification = async (
-  //   isRead: boolean,
-  //   notificationId: string,
-  //   type: SendType,
-  //   title: string,
-  //   description: string,
-  //   glowaveId?: string,
-  //   content?: string,
-  // ) => {
-  //   if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
-  //     onOpenPopup?.(title, description, content);
-  //   } else {
-  //     readNotification(type, glowaveId, navigate);
-  //   }
+  const onReadNotification = async (
+    // isRead: boolean,
+    notificationId: string,
+    // type: SendType,
+    // title: string,
+    // description: string,
+    // glowaveId?: string,
+    // content?: string,
+  ) => {
+    // if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
+    //   onOpenPopup?.(title, description, content);
+    // } else {
+    //   readNotification(type, glowaveId, navigate);
+    // }
 
-  //   if (!isRead) {
-  //     try {
-  //       await UserActions.ReadNotifications(notificationId);
-  //     } catch (error: any) {
-  //       handleError(error);
-  //     }
-  //   }
+    try {
+      await UserActions.ReadNotifications(notificationId, id);
+    } catch (error: any) {
+      handleError(error);
+    }
 
-  //   if (type !== "SYSTEM_NEWS") {
-  //     onClose();
-  //   }
-  // };
+    // if (type !== "SYSTEM_NEWS") {
+    //   onClose();
+    // }
+  };
 
   useEffect(() => {
     const fetchGetNotification = async () => {
@@ -191,17 +189,17 @@ const NotificationPopup = ({
                 "flex flex-col px-3 transition-all duration-200 hover:bg-[#FFFFFF26]",
                 // user ? "cursor-pointer" : "cursor-default",
               )}
-              // onClick={() =>
-              //   onReadNotification(
-              //     item.isRead,
-              //     item._id,
-              //     item.notification.sendType,
-              //     item.notification.title,
-              //     item.notification.description,
-              //     item.sendData?.glowave,
-              //     item.notification.content,
-              //   )
-              // }
+              onClick={() =>
+                onReadNotification(
+                  // item.isRead,
+                  item._id,
+                  // item.notification.sendType,
+                  // item.notification.title,
+                  // item.notification.description,
+                  // item.sendData?.glowave,
+                  // item.notification.content,
+                )
+              }
             >
               <div className="flex items-center justify-between">
                 <h3 className="flex-1 text-sm font-medium text-white">
