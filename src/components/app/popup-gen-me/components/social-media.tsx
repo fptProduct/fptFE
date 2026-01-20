@@ -138,11 +138,11 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
         </p>
       )}
 
-      {tier === "PREMIUM" && (
+      {/* {tier === "PREMIUM" && (
         <p className="mt-[30px] text-sm font-medium text-lavenderGray">
           Abonnement Premium · Sélectionner jusqu'à dix liens dans la bio
         </p>
-      )}
+      )} */}
 
       <CommonButton
         className="mb-10 mt-8 h-[38px] md:mb-0 md:mt-[60px]"
