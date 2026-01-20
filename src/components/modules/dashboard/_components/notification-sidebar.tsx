@@ -48,7 +48,6 @@ const NotificationSidebar = ({
   const [isLoading, setIsLoading] = useState(true);
 
   const onReadNotification = async (
-    isRead: boolean,
     notificationId: string,
     type: SendType,
     title: string,
@@ -63,12 +62,10 @@ const NotificationSidebar = ({
       onClose?.();
     }
 
-    if (!isRead) {
-      try {
-        await UserActions.ReadNotifications(notificationId);
-      } catch (error: any) {
-        handleError(error);
-      }
+    try {
+      await UserActions.ReadNotifications(notificationId);
+    } catch (error: any) {
+      handleError(error);
     }
   };
 
@@ -180,7 +177,6 @@ const NotificationSidebar = ({
                 }
 
                 onReadNotification(
-                  item.isRead,
                   item._id,
                   item.notification.sendType,
                   item.notification.title,
