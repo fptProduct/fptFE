@@ -186,11 +186,13 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
           </PopoverContent>
         </Popover>
         <div className="text-lavenderGray">
-          <Statistic
-            icon="/assets/user-icon.svg#id"
-            quantity={card?.totalSent || 0}
-            unit="abonnés"
-          />
+          {type !== NOTIFICATION_STATUS.MODEL && (
+            <Statistic
+              icon="/assets/user-icon.svg#id"
+              quantity={card?.totalSent || 0}
+              unit="abonnés"
+            />
+          )}
         </div>
         {type == NOTIFICATION_STATUS.SENT && (
           <>
