@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+// import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { HeroUIProvider } from "@heroui/react";
 
@@ -10,9 +10,9 @@ import "./index.css";
 initializePWA();
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <HeroUIProvider>
-      <App />
-    </HeroUIProvider>
-  </StrictMode>,
+  // <StrictMode>
+  <HeroUIProvider>
+    <App />
+  </HeroUIProvider>,
+  // </StrictMode>,
 );

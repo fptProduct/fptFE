@@ -1270,6 +1270,7 @@ const CreateGlowave = () => {
                 glowaveTemplateId={glowaveTemplateId || ""}
                 glowaveIdFormat={glowaveIdFormat}
                 glowaveTitle={formValues.name}
+                profileMode={profileMode}
                 className="hidden md:block"
               />
             </div>
@@ -1280,18 +1281,6 @@ const CreateGlowave = () => {
                 className="hidden transition-opacity hover:opacity-80 md:flex"
               />
             )}
-
-            {/* {profileMode === "glowave" && (
-              <CommonButton
-                variant="quaternary"
-                onClick={() => {
-                  onSubmit(false);
-                }}
-                disabled={isSubmitting}
-              >
-                <p className="text-base font-normal">Brouillon</p>
-              </CommonButton>
-            )} */}
 
             <CommonButton
               variant="primary"
@@ -1324,6 +1313,7 @@ const CreateGlowave = () => {
           glowaveTemplateId={glowaveTemplateId || ""}
           glowaveIdFormat={glowaveIdFormat}
           glowaveTitle={formValues.name}
+          profileMode={profileMode}
           className={cn(
             "fixed left-0 right-0 block min-w-[100px] md:hidden",
             isAdminMode ? "top-[175px]" : "top-[132px]",
