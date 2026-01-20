@@ -186,11 +186,11 @@ const NotificationSidebar = ({
                 );
               }}
             >
-              <div className="flex flex-1 flex-col">
-                <h4 className="break-words text-sm font-medium text-white">
+              <div className="flex w-[80%] flex-1 flex-col">
+                <h4 className="line-clamp-2 break-words text-sm font-medium text-white">
                   {item.notification.title}
                 </h4>
-                <p className="w-full break-words text-sm text-lavenderGray">
+                <p className="line-clamp-2 break-words text-sm text-lavenderGray">
                   {item.notification.description}
                 </p>
                 <span className="text-[10px] text-white/30">

@@ -202,7 +202,7 @@ const NotificationPopup = ({
               }
             >
               <div className="flex items-center justify-between">
-                <h3 className="flex-1 text-sm font-medium text-white">
+                <h3 className="line-clamp-2 flex-1 break-words text-sm font-medium text-white">
                   {item.title}
                 </h3>
                 <button
@@ -232,7 +232,7 @@ const NotificationPopup = ({
                     }}
                   >
                     <div className="flex items-center">
-                      <p className="mt-1 flex-1 text-sm text-white/30">
+                      <p className="mt-1 line-clamp-2 flex-1 break-words text-sm text-white/30">
                         {item.description}
                       </p>
 
