@@ -32,8 +32,8 @@ const columns: Column[] = [
     key: "accountHolder",
     label: "Titulaire du compte",
   },
-  { key: "accountId", label: "ID revendeur" },
   { key: "clientId", label: "ID client" },
+  { key: "accountId", label: "ID revendeur" },
   { key: "transactionId", label: "ID transaction" },
   { key: "product", label: "Produit" },
 
