@@ -895,13 +895,13 @@ const InfoPage = () => {
                     }, 300);
                   }}
                   className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
-                  contactData={{
-                    enabled: false,
-                    firstName: contact?.firstName ?? "",
-                    lastName: contact?.lastName ?? "",
-                    phone: contact?.phoneNumber ?? "",
-                    email: contact?.email ?? "",
-                  }}
+                  // contactData={{
+                  //   enabled: false,
+                  //   firstName: contact?.firstName ?? "",
+                  //   lastName: contact?.lastName ?? "",
+                  //   phone: contact?.phoneNumber ?? "",
+                  //   email: contact?.email ?? "",
+                  // }}
                 />
               </div>
             </>

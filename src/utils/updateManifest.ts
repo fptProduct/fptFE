@@ -14,7 +14,7 @@ export function updateManifestWithIcon(
   const origin = window.location.origin;
   const absoluteStartUrl = `${origin}${scopeSuffix}`;
 
-  const absoluteScope = `${origin}/`;
+  const absoluteScope = absoluteStartUrl;
   const manifestId = absoluteStartUrl;
 
   const customManifest = {
