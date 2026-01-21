@@ -119,6 +119,7 @@ export const UserActions = {
   ReadNotifications: async (id: string, glowaveId?: string) => {
     const res = await axios.put<ReadNotificationResponse>(
       UserEndPoints.ReadNotifications.replace(":id", id),
+      undefined,
       {
         params: { glowaveId },
       },
