@@ -99,15 +99,15 @@ const MENU_ITEMS_SUPPORT = [
     alt: "Contact Support",
   },
   {
-    to: "https://discord.com/",
+    to: "https://www.glowave.app/politique-de-confidentialite",
     icon: "/assets/discord-icon-1.svg#id",
-    label: "Rejondre la communauté",
+    label: "Lien Politique de confidentialité",
     alt: "Rejondre la communauté",
   },
   {
-    to: RouteNames.Conditions,
+    to: "https://www.glowave.app/conditions-generales-utilisation",
     icon: "/assets/sheet-icon.svg#id",
-    label: "Conditions",
+    label: "Lien Conditions générales de GloWave (utilisation)",
     alt: "Conditions",
   },
 ];
