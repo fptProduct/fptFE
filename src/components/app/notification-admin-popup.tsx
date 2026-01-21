@@ -45,7 +45,7 @@ const NotificationAdminPopup = ({
         <div className="border-color h-[1px] border-t"></div>
 
         <div className="min-h-0 flex-1 overflow-y-auto pb-1 pl-6 pr-6 text-sm text-white">
-          <p className="my-4 text-sm font-medium text-lavenderGray">
+          <p className="my-4 break-words text-sm font-medium text-lavenderGray">
             {description}
           </p>
           <div
