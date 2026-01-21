@@ -63,7 +63,7 @@ const NotificationSidebar = ({
     }
 
     try {
-      await UserActions.ReadNotifications(notificationId);
+      await UserActions.ReadNotifications(notificationId, glowaveId);
     } catch (error: any) {
       handleError(error);
     }

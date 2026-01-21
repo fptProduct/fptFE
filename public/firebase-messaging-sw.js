@@ -49,15 +49,33 @@ self.addEventListener("notificationclick", (event) => {
 
   const glowaveId = JSON.parse(sendData).glowave;
 
+  const targetPath =
+    glowaveId && type === "GLOWAVE_NEWS"
+      ? `/info/${glowaveId}/`
+      : "/dashboard/";
+  const urlToOpen = new URL(targetPath, self.location.origin);
+
+  if (notificationId) urlToOpen.searchParams.set("notif_id", notificationId);
+  if (type) urlToOpen.searchParams.set("notif_type", type);
+  if (glowaveId) urlToOpen.searchParams.set("notif_glowave_id", glowaveId);
+  if (title) urlToOpen.searchParams.set("notif_title", title);
+  if (body) urlToOpen.searchParams.set("notif_body", body);
+
   event.waitUntil(
     clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
-        // 1. Try to find an existing client to focus
-        if (clientList.length > 0) {
-          const client = clientList[0];
-          return client.focus().then((windowClient) => {
-            // Use a Promise to ensure the SW stays alive during the timeout
+        // 1. Try to find an existing client that matches the current glowaveId
+        let matchingClient = null;
+        for (const client of clientList) {
+          if (glowaveId && client.url.includes(`/info/${glowaveId}`)) {
+            matchingClient = client;
+            break;
+          }
+        }
+
+        if (matchingClient) {
+          return matchingClient.focus().then((windowClient) => {
             return new Promise((resolve) => {
               setTimeout(() => {
                 windowClient.postMessage({
@@ -74,20 +92,7 @@ self.addEventListener("notificationclick", (event) => {
           });
         }
 
-        // 2. Open new window with data in URL
-        const urlToOpen = new URL(`/info/${glowaveId}`, self.location.origin);
-
-        if (notificationId)
-          urlToOpen.searchParams.set("notif_id", notificationId);
-
-        if (type) urlToOpen.searchParams.set("notif_type", type);
-
-        if (glowaveId)
-          urlToOpen.searchParams.set("notif_glowave_id", glowaveId);
-
-        if (title) urlToOpen.searchParams.set("notif_title", title);
-
-        if (body) urlToOpen.searchParams.set("notif_body", body);
+        // 2. If no matching window, open new one.
 
         return clients.openWindow(urlToOpen.href);
       }),
