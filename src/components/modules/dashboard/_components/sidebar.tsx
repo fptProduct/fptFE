@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import NotificationAdminPopup from "@/components/app/notification-admin-popup";
 import CloseButton from "@/components/common/close-button";
@@ -176,11 +176,15 @@ const FOOTER_MENU_ITEMS = [
   // { label: "FAQ" },
   // { label: "Contact support" },
   {
-    label: "Rejoindre la communauté",
-    to: RouteNames.Policy,
+    label: "Lien Politique de confidentialité",
+    to: "https://www.glowave.app/politique-de-confidentialite",
     contentType: "community",
   },
-  { label: "Conditions", to: RouteNames.Policy, contentType: "conditions" },
+  {
+    label: "Lien Conditions générales de GloWave (utilisation)",
+    to: "https://www.glowave.app/conditions-generales-utilisation",
+    contentType: "conditions",
+  },
 ];
 
 interface SideBarProps {
@@ -193,7 +197,6 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   const user = useUserStores((state) => state.user!);
   const { totalGlowave, fetchMembership, getPackageName } =
     useMembershipStore();
-  const navigate = useNavigate();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -430,19 +433,20 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
                   align="end"
                   sideOffset={10}
                   alignOffset={-210}
-                  className="background-calendar mb-2 w-56 rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
+                  className="background-calendar mb-2 rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
                 >
                   {FOOTER_MENU_ITEMS.map((item) => (
                     <DropdownMenuItem
                       key={item.label}
-                      onClick={() =>
-                        navigate(item.to, {
-                          state: { contentType: item.contentType },
-                        })
-                      }
                       className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-faintWhite"
                     >
-                      {item.label}
+                      <Link
+                        to={item.to}
+                        state={{ contentType: item.contentType }}
+                        className="block w-full"
+                      >
+                        {item.label}
+                      </Link>
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
