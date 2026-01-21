@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { AxiosError } from "axios";
 
 import { SocialNetworksIcon } from "@/components/app/popup-gen-me";
 import CommonButton from "@/components/common/button";
@@ -840,6 +841,44 @@ const CreateGlowave = () => {
           navigate(`${RouteNames.MesGloWave}?tab=glowave`);
         }
       } catch (error: any) {
+        // If publish fails due to membership limit, fallback to creating a draft (offline) glowave
+        if (isPublished && AxiosError && error?.isAxiosError) {
+          const key = (error.response?.data as any)?.key as string | undefined;
+          const limitKeys = [
+            "MEMBERSHIP_NOT_ENOUGH",
+            "TIER_GLOWAVE_PUBLISHED_LIMIT_EXCEEDED",
+          ];
+
+          if (key && limitKeys.includes(key)) {
+            // Show the original BE error (expected behavior)
+            handleError(error);
+            try {
+              const resDraft = await GlowaveActions.CreateGlowave({
+                ...submitDataGlowave,
+                isPublished: false,
+              });
+              setCreatedGlowaveId(resDraft.payload._id);
+
+              toast.success(
+                "Limite atteinte. Votre GloWave a été sauvegardée en brouillon (offline).",
+              );
+
+              const queryParams = new URLSearchParams({
+                mode: "glowave",
+                edit: "true",
+                glowave_id: resDraft.payload._id,
+              });
+              navigate(
+                `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+              );
+              return;
+            } catch (draftError: any) {
+              handleError(draftError);
+              return;
+            }
+          }
+        }
+
         handleError(error);
       } finally {
         setIsSubmitting(false);
