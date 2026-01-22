@@ -8,7 +8,6 @@ import {
   ReferralStatisticsRequest,
 } from "@/services/user/types";
 import { formatEuroIntl } from "@/utils/format-currency";
-import { getLastThirtyDaysRange } from "@/utils/format-date-time";
 
 import { getTrendColor } from "../dashboard-page";
 
@@ -38,12 +37,12 @@ const StatisticsClient = () => {
     });
 
   useEffect(() => {
-    const { startAt, endAt } = getLastThirtyDaysRange();
     const fetchReferralStatistics = async () => {
       const dataRequest: ReferralStatisticsRequest = {
-        timeType: "day",
-        startAt,
-        endAt,
+        timeType: "month",
+        timeValue: "24",
+        startAt: undefined,
+        endAt: undefined,
       };
       try {
         const res = await UserActions.ReferralStatistics(dataRequest);
@@ -55,9 +54,10 @@ const StatisticsClient = () => {
 
     const fetchCommissionsStatistics = async () => {
       const dataRequest: CommissionsStatisticsRequest = {
-        timeType: "day",
-        startAt,
-        endAt,
+        timeType: "month",
+        timeValue: "24",
+        startAt: undefined,
+        endAt: undefined,
       };
       try {
         const res = await UserActions.CommissionsStatistics(dataRequest);

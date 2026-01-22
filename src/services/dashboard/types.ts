@@ -13,8 +13,10 @@ export type StatisticsType =
 export type Trend = "UP" | "DOWN" | "NONE";
 export type GetStatisticsRequest = {
   type: StatisticsType;
-  startAt: string;
-  endAt: string;
+  startAt?: string;
+  endAt?: string;
+  timeType?: TimeType;
+  timeValue?: string;
 };
 
 export type Statistics = {
