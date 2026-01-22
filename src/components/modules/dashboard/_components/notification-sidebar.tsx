@@ -48,7 +48,6 @@ const NotificationSidebar = ({
   const [isLoading, setIsLoading] = useState(true);
 
   const onReadNotification = async (
-    isRead: boolean,
     notificationId: string,
     type: SendType,
     title: string,
@@ -63,12 +62,10 @@ const NotificationSidebar = ({
       onClose?.();
     }
 
-    if (!isRead) {
-      try {
-        await UserActions.ReadNotifications(notificationId);
-      } catch (error: any) {
-        handleError(error);
-      }
+    try {
+      await UserActions.ReadNotifications(notificationId, glowaveId);
+    } catch (error: any) {
+      handleError(error);
     }
   };
 
@@ -180,7 +177,6 @@ const NotificationSidebar = ({
                 }
 
                 onReadNotification(
-                  item.isRead,
                   item._id,
                   item.notification.sendType,
                   item.notification.title,
@@ -190,11 +186,11 @@ const NotificationSidebar = ({
                 );
               }}
             >
-              <div className="flex flex-1 flex-col">
-                <h4 className="break-words text-sm font-medium text-white">
+              <div className="flex w-[80%] flex-1 flex-col">
+                <h4 className="line-clamp-2 break-words text-sm font-medium text-white">
                   {item.notification.title}
                 </h4>
-                <p className="w-full break-words text-sm text-lavenderGray">
+                <p className="line-clamp-2 break-words text-sm text-lavenderGray">
                   {item.notification.description}
                 </p>
                 <span className="text-[10px] text-white/30">

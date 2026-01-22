@@ -18,7 +18,10 @@ import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
 import getTransactionParentProduct from "@/utils/get-transaction-parent-product";
 
+import SelectButton from "../_components/select-button";
+
 import ResellerCommissionExportButton from "./reseller-commission-export-button";
+import SelectReseller from "./select-reseller";
 import TransactionTableData from "./transaction-table-data";
 
 export interface ItemTransaction {
@@ -68,6 +71,12 @@ const Commission = () => {
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
+  const [openResellerSelect, setOpenResellerSelect] = useState(false);
+  const [selectedResellerIds, setSelectedResellerIds] = useState<string[]>([]);
+  const [resellers, setResellers] = useState<
+    Array<{ id: string; name: string; userId: string }>
+  >([]);
+  const [resellerSearchQuery, setResellerSearchQuery] = useState<string>("");
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -83,6 +92,34 @@ const Commission = () => {
       debouncedSearchHandler.cancel();
     };
   }, [debouncedSearchHandler]);
+
+  const fetchResellers = async () => {
+    try {
+      const res = await SalesActions.GetSaleAccount({
+        page: 1,
+        limit: 1000,
+        q: "",
+        sortBy: "createdAt",
+        orderBy: "asc",
+      });
+      const resellerList = res.payload.data
+        .map((item) => ({
+          id: item._id,
+          name: `${item.firstName} ${item.lastName}`,
+          userId: item.userId,
+        }))
+        .sort((a, b) =>
+          a.name.localeCompare(b.name, "fr", { sensitivity: "base" }),
+        );
+      setResellers(resellerList);
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchResellers();
+  }, []);
 
   // const isAllSelected = () => {
   //   return data.every((item) => selectedItems.includes(item.id));
@@ -114,9 +151,13 @@ const Commission = () => {
   const fetchSaleCommission = async (currentPage: number = 1) => {
     try {
       setIsLoading(true);
+      // When filtering by resellers, fetch all data to filter properly
+      const limit = selectedResellerIds.length > 0 ? 1000 : PAGE_SIZE;
+      const page = selectedResellerIds.length > 0 ? 1 : currentPage;
+
       const res = await SalesActions.GetSaleCommission({
-        page: currentPage,
-        limit: PAGE_SIZE,
+        page: page,
+        limit: limit,
         q: debouncedSearch,
         from: selectedDateRange.from
           ? toYearMonthDay(selectedDateRange.from)
@@ -129,37 +170,68 @@ const Commission = () => {
         sortBy: "createdAt",
         orderBy: orderBy,
       });
-      const data = res.payload.data
-        .filter((item) => item.transactionParent !== null)
-        .map((item) => ({
-          id: item._id,
-          accountHolder: item.user.firstName + " " + item.user.lastName,
-          clientId: item.transactionParent?.user?.userId || "",
-          accountId: item.user.userId,
-          userId: item.user._id,
-          transactionId: item.transactionParent?.orderId || "",
-          product: item.transactionParent
-            ? getTransactionParentProduct(
-                item.transactionParent,
-                "dot",
-                item.commissionType,
+      let filteredData = res.payload.data.filter(
+        (item) => item.transactionParent !== null,
+      );
+
+      // Filter by selected reseller IDs if any are selected
+      if (selectedResellerIds.length > 0) {
+        filteredData = filteredData.filter((item) =>
+          selectedResellerIds.includes(item.user._id),
+        );
+      }
+
+      // Calculate total items and total amount before pagination
+      const totalFilteredItems = filteredData.length;
+      const filteredTotalAmount = filteredData.reduce((sum, item) => {
+        if (item.commissionType === "PVC") {
+          return (
+            sum +
+            (item.transactionParent?.pvcProducts?.reduce(
+              (total, product) => total + product.quantity,
+              0,
+            ) || 0) *
+              10
+          );
+        }
+        return sum + (item.transactionParent?.amount || 0);
+      }, 0);
+
+      // Apply pagination
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const endIndex = startIndex + PAGE_SIZE;
+      const paginatedData = filteredData.slice(startIndex, endIndex);
+
+      const data = paginatedData.map((item) => ({
+        id: item._id,
+        accountHolder: item.user.firstName + " " + item.user.lastName,
+        clientId: item.transactionParent?.user?.userId || "",
+        accountId: item.user.userId,
+        userId: item.user._id,
+        transactionId: item.transactionParent?.orderId || "",
+        product: item.transactionParent
+          ? getTransactionParentProduct(
+              item.transactionParent,
+              "dot",
+              item.commissionType,
+            )
+          : "",
+        commissionPaid:
+          item.commissionType === "PVC"
+            ? formatEuroIntl(
+                (item.transactionParent?.pvcProducts?.reduce(
+                  (total, product) => total + product.quantity,
+                  0,
+                ) || 0) * 10,
               )
-            : "",
-          commissionPaid:
-            item.commissionType === "PVC"
-              ? formatEuroIntl(
-                  (item.transactionParent?.pvcProducts?.reduce(
-                    (total, product) => total + product.quantity,
-                    0,
-                  ) || 0) * 10,
-                )
-              : formatEuroIntl(item.transactionParent?.amount || 0),
-          status: item.status,
-          date: toDayMonthYear(item.createdAt),
-        }));
+            : formatEuroIntl(item.transactionParent?.amount || 0),
+        status: item.status,
+        date: toDayMonthYear(item.createdAt),
+      }));
+
       setData(data);
-      setTotalItems(res.payload.total);
-      setTotalAmount(res.payload.totalAmount);
+      setTotalItems(totalFilteredItems);
+      setTotalAmount(filteredTotalAmount);
     } catch (error) {
       handleError(error);
     } finally {
@@ -182,7 +254,14 @@ const Commission = () => {
 
   useEffect(() => {
     fetchSaleCommission(currentPage);
-  }, [currentPage, PAGE_SIZE, debouncedSearch, selectedDateRange, orderBy]);
+  }, [
+    currentPage,
+    PAGE_SIZE,
+    debouncedSearch,
+    selectedDateRange,
+    orderBy,
+    selectedResellerIds,
+  ]);
 
   return (
     <div className="bg-black pb-[0.5px] md:pb-0">
@@ -196,6 +275,43 @@ const Commission = () => {
       >
         <div className="flex items-center justify-between border bg-blackViolet p-3">
           <div className="flex h-[33px] gap-3">
+            <div className="relative">
+              <SelectButton
+                title={
+                  selectedResellerIds.length > 0
+                    ? `${selectedResellerIds.length} Revendeur${
+                        selectedResellerIds.length > 1 ? "s" : ""
+                      } sélectionné${selectedResellerIds.length > 1 ? "s" : ""}`
+                    : "Tout"
+                }
+                onClick={() => {
+                  setOpenResellerSelect(true);
+                }}
+                className={cn(openResellerSelect && "pointer-events-none")}
+              />
+              <SelectReseller
+                resellers={resellers}
+                initialSelectedIds={selectedResellerIds}
+                isOpen={openResellerSelect}
+                setSelectedResellers={(ids) => {
+                  setSelectedResellerIds(ids);
+                  setSearchParams({ page: "1" });
+                }}
+                searchQuery={resellerSearchQuery}
+                setSearchQuery={setResellerSearchQuery}
+                className={cn(
+                  "absolute top-6 z-50 transition-all duration-300 ease-in-out",
+                  openResellerSelect
+                    ? "pointer-events-auto opacity-100"
+                    : "pointer-events-none opacity-0",
+                )}
+                onClose={() => {
+                  setOpenResellerSelect(false);
+                  setResellerSearchQuery("");
+                }}
+              />
+            </div>
+
             <div
               className="block cursor-pointer md:hidden"
               onClick={() => setOpenSearch(true)}

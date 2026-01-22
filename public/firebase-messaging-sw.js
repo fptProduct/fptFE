@@ -44,52 +44,57 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const { sendData, type, content, title, body } =
+  const { sendData, type, content, title, body, notificationId } =
     event.notification.data || {};
 
   const glowaveId = JSON.parse(sendData).glowave;
+
+  const targetPath =
+    glowaveId && type === "GLOWAVE_NEWS"
+      ? `/info/${glowaveId}/`
+      : "/dashboard/";
+  const urlToOpen = new URL(targetPath, self.location.origin);
+
+  if (notificationId) urlToOpen.searchParams.set("notif_id", notificationId);
+  if (type) urlToOpen.searchParams.set("notif_type", type);
+  if (glowaveId) urlToOpen.searchParams.set("notif_glowave_id", glowaveId);
+  if (title) urlToOpen.searchParams.set("notif_title", title);
+  if (body) urlToOpen.searchParams.set("notif_body", body);
 
   event.waitUntil(
     clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
-        // 1. Try to find an existing client to focus
-        if (clientList.length > 0) {
-          const client = clientList[0];
-          // Focus the client
-          return client.focus().then(() => {
-            setTimeout(() => {
-              client.postMessage({
-                glowaveId,
-                type,
-                content,
-                title,
-                body,
-              });
-            }, 500);
+        // 1. Try to find an existing client that matches the current glowaveId
+        let matchingClient = null;
+        for (const client of clientList) {
+          if (glowaveId && client.url.includes(`/info/${glowaveId}`)) {
+            matchingClient = client;
+            break;
+          }
+        }
+
+        if (matchingClient) {
+          return matchingClient.focus().then((windowClient) => {
+            return new Promise((resolve) => {
+              setTimeout(() => {
+                windowClient.postMessage({
+                  glowaveId,
+                  type,
+                  content,
+                  title,
+                  body,
+                  notificationId,
+                });
+                resolve();
+              }, 500);
+            });
           });
         }
 
-        // 2. If no client exists, open a new window
-        // Get the current origin and construct the URL
-        const urlToOpen = new URL(`/info/${glowaveId}`, self.location.origin)
-          .href;
+        // 2. If no matching window, open new one.
 
-        // Try to open the URL
-        return clients.openWindow(urlToOpen).then((windowClient) => {
-          if (windowClient) {
-            setTimeout(() => {
-              windowClient.postMessage({
-                glowaveId,
-                type,
-                content,
-                title,
-                body,
-              });
-            }, 1000);
-          }
-          return windowClient;
-        });
+        return clients.openWindow(urlToOpen.href);
       }),
   );
 });

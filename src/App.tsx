@@ -58,7 +58,7 @@ import InfoPage from "./components/modules/info-page/index.tsx";
 import RefreshKyc from "./components/modules/kyc/refresh-kyc.tsx";
 import KycSuccessPage from "./components/modules/kyc/success-page.tsx";
 import NotFoundPage from "./components/modules/not-found-page/index.tsx";
-import PolicyPage from "./components/modules/policy-page/index.tsx";
+// import PolicyPage from "./components/modules/policy-page/index.tsx";
 // import ForgotPass from "./components/modules/sign-in/_components/forgot-pass.tsx";
 // import HeaderSignin from "./components/modules/sign-in/_components/header-signin.tsx";
 // import SignInForm from "./components/modules/sign-in/index.tsx";
@@ -323,10 +323,10 @@ const router = createBrowserRouter([
         element: <InfoPage />,
       },
 
-      {
-        path: RouteNames.Policy,
-        element: <PolicyPage />,
-      },
+      // {
+      //   path: RouteNames.Policy,
+      //   element: <PolicyPage />,
+      // },
 
       // ACCOUNT
       {

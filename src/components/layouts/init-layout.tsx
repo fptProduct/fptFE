@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { requestPermission } from "@/fcm";
-// import useHandleError from "@/hooks/use-handle-error";
+import useHandleError from "@/hooks/use-handle-error";
 import { setAxiosToken, setAxiosTokenWithoutInterceptor } from "@/lib/axios";
 import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
@@ -18,12 +18,44 @@ import { readNotification } from "@/utils/read-notifcation";
 
 function InitLayout({ children }: { children: React.ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  // const handleError = useHandleError();
   const navigate = useNavigate();
+  const handleError = useHandleError();
 
   const { status } = useAppStore();
 
   const isInitialized = status === AppStatus.INITIALIZED;
+
+  const processNotification = useCallback(
+    async (data: any) => {
+      const { glowaveId, type, content, title, body, notificationId } =
+        data || {};
+
+      if (!notificationId && !type) return;
+
+      try {
+        await UserActions.ReadNotifications(notificationId, glowaveId);
+      } catch (error: any) {
+        handleError(error);
+      }
+
+      if (type) {
+        if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
+          navigate(RouteNames.DashBoard, {
+            state: {
+              isOpen: true,
+              title,
+              body,
+              content,
+            },
+          });
+          return;
+        }
+
+        readNotification(type, glowaveId, navigate);
+      }
+    },
+    [navigate, handleError],
+  );
 
   useEffect(() => {
     const init = async () => {
@@ -82,41 +114,56 @@ function InitLayout({ children }: { children: React.ReactNode }) {
         }
       } catch (error) {
         console.warn("FCM request failed:", error);
-        // toast.error(
-        //   "Les notifications ne peuvent pas être activées pour le moment. Veuillez actualiser la page et réessayer",
-        // );
       }
     };
 
     init();
     initSocket();
 
-    const handleMessage = (event: MessageEvent) => {
-      const { glowaveId, type, content, title, body } = event.data || {};
+    return () => {
+      disconnectSocket();
+    };
+  }, []);
 
-      if (type) {
-        if (type === "SYSTEM_NEWS" || type === "SYSTEM_MARKETING") {
-          navigate(RouteNames.DashBoard, {
-            state: {
-              isOpen: true,
-              title,
-              body,
-              content,
-            },
-          });
-          return;
-        }
-        readNotification(type, glowaveId, navigate);
-      }
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      processNotification(event.data);
     };
 
     navigator.serviceWorker.addEventListener("message", handleMessage);
 
     return () => {
       navigator.serviceWorker.removeEventListener("message", handleMessage);
-      disconnectSocket();
     };
-  }, []);
+  }, [processNotification]);
+
+  useEffect(() => {
+    if (!isInitialized) return;
+
+    const notifId = searchParams.get("notif_id");
+    const notifType = searchParams.get("notif_type");
+    const notifGlowaveId = searchParams.get("notif_glowave_id");
+    const notifTitle = searchParams.get("notif_title");
+    const notifBody = searchParams.get("notif_body");
+
+    if (notifId || notifType) {
+      processNotification({
+        notificationId: notifId,
+        type: notifType as any,
+        glowaveId: notifGlowaveId || undefined,
+        title: notifTitle || undefined,
+        body: notifBody || undefined,
+      });
+
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete("notif_id");
+      newParams.delete("notif_type");
+      newParams.delete("notif_glowave_id");
+      newParams.delete("notif_title");
+      newParams.delete("notif_body");
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams, processNotification, isInitialized]);
 
   useEffect(() => {
     const type = searchParams.get("type");

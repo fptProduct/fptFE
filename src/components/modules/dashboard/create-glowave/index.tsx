@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { AxiosError } from "axios";
 
 import { SocialNetworksIcon } from "@/components/app/popup-gen-me";
 import CommonButton from "@/components/common/button";
@@ -99,6 +100,7 @@ const CreateGlowave = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [glowaveIdFormat, setGlowaveIdFormat] = useState("");
   const [status, setStatus] = useState<number | null>(null);
+  const [createdGlowaveId, setCreatedGlowaveId] = useState<string>("");
 
   // glowave id
   const id = searchParams.get("glowave_id") || "";
@@ -831,6 +833,7 @@ const CreateGlowave = () => {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
         setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        setCreatedGlowaveId(res.payload._id);
 
         if (res.payload.isPublished) {
           setShowConfirmPopup(true);
@@ -838,6 +841,44 @@ const CreateGlowave = () => {
           navigate(`${RouteNames.MesGloWave}?tab=glowave`);
         }
       } catch (error: any) {
+        // If publish fails due to membership limit, fallback to creating a draft (offline) glowave
+        if (isPublished && AxiosError && error?.isAxiosError) {
+          const key = (error.response?.data as any)?.key as string | undefined;
+          const limitKeys = [
+            "MEMBERSHIP_NOT_ENOUGH",
+            "TIER_GLOWAVE_PUBLISHED_LIMIT_EXCEEDED",
+          ];
+
+          if (key && limitKeys.includes(key)) {
+            // Show the original BE error (expected behavior)
+            handleError(error);
+            try {
+              const resDraft = await GlowaveActions.CreateGlowave({
+                ...submitDataGlowave,
+                isPublished: false,
+              });
+              setCreatedGlowaveId(resDraft.payload._id);
+
+              toast.success(
+                "Limite atteinte. Votre GloWave a été sauvegardée en brouillon (offline).",
+              );
+
+              const queryParams = new URLSearchParams({
+                mode: "glowave",
+                edit: "true",
+                glowave_id: resDraft.payload._id,
+              });
+              navigate(
+                `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+              );
+              return;
+            } catch (draftError: any) {
+              handleError(draftError);
+              return;
+            }
+          }
+        }
+
         handleError(error);
       } finally {
         setIsSubmitting(false);
@@ -1268,6 +1309,7 @@ const CreateGlowave = () => {
                 glowaveTemplateId={glowaveTemplateId || ""}
                 glowaveIdFormat={glowaveIdFormat}
                 glowaveTitle={formValues.name}
+                profileMode={profileMode}
                 className="hidden md:block"
               />
             </div>
@@ -1278,18 +1320,6 @@ const CreateGlowave = () => {
                 className="hidden transition-opacity hover:opacity-80 md:flex"
               />
             )}
-
-            {/* {profileMode === "glowave" && (
-              <CommonButton
-                variant="quaternary"
-                onClick={() => {
-                  onSubmit(false);
-                }}
-                disabled={isSubmitting}
-              >
-                <p className="text-base font-normal">Brouillon</p>
-              </CommonButton>
-            )} */}
 
             <CommonButton
               variant="primary"
@@ -1322,6 +1352,7 @@ const CreateGlowave = () => {
           glowaveTemplateId={glowaveTemplateId || ""}
           glowaveIdFormat={glowaveIdFormat}
           glowaveTitle={formValues.name}
+          profileMode={profileMode}
           className={cn(
             "fixed left-0 right-0 block min-w-[100px] md:hidden",
             isAdminMode ? "top-[175px]" : "top-[132px]",
@@ -1447,8 +1478,15 @@ const CreateGlowave = () => {
         confirmText="Commander ma carte"
         onCancel={() => {
           setShowConfirmPopup(false);
-          navigate(`${RouteNames.MesGloWave}?tab=glowave`);
-          // navigate(RouteNames.MesGloWave);
+          const targetId = createdGlowaveId || id;
+          const queryParams = new URLSearchParams({
+            mode: "glowave",
+            edit: "true",
+            glowave_id: targetId,
+          });
+          navigate(
+            `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+          );
         }}
         onConfirm={() => {
           setShowConfirmPopup(false);

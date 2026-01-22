@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { detectIncognito } from "detect-incognito";
 
 import AppIcon from "@/components/app/app-icon";
@@ -87,6 +87,8 @@ const InfoPage = () => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
   const isMobile = useCheckMobile();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   // const [isContactPopupOpen, setIsContactPopupOpen] = useState(false);
   const [isExchangePopupOpen, setIsExchangePopupOpen] = useState(false);
   const [isExchangePopupAnimating, setIsExchangePopupAnimating] =
@@ -187,6 +189,14 @@ const InfoPage = () => {
       }
     }
   }, [logo, appName, id]);
+
+  useEffect(() => {
+    const share = searchParams.get("share") === "true";
+
+    if (share) {
+      onShareGlowave();
+    }
+  }, []);
 
   // Check notification permission on first PWA launch
   useEffect(() => {
@@ -312,6 +322,17 @@ const InfoPage = () => {
     borderDark,
     isDarkBg,
   } = getColorScheme(selectedBgColor);
+
+  const onShareGlowave = async () => {
+    try {
+      await GlowaveActions.ShareGlowave(id || "");
+      const newSearchParams = new URLSearchParams(searchParams);
+      newSearchParams.delete("share");
+      setSearchParams(newSearchParams, { replace: true });
+    } catch (error) {
+      handleError(error);
+    }
+  };
 
   const openNotificationPopup = () => {
     setIsNotificationPopup(true);
@@ -895,13 +916,13 @@ const InfoPage = () => {
                     }, 300);
                   }}
                   className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
-                  contactData={{
-                    enabled: false,
-                    firstName: contact?.firstName ?? "",
-                    lastName: contact?.lastName ?? "",
-                    phone: contact?.phoneNumber ?? "",
-                    email: contact?.email ?? "",
-                  }}
+                  // contactData={{
+                  //   enabled: false,
+                  //   firstName: contact?.firstName ?? "",
+                  //   lastName: contact?.lastName ?? "",
+                  //   phone: contact?.phoneNumber ?? "",
+                  //   email: contact?.email ?? "",
+                  // }}
                 />
               </div>
             </>

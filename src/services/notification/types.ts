@@ -38,6 +38,7 @@ export type CreateNotificationResponse = {
 export type Glowave = {
   _id: string;
   glowaveId: string;
+  name: string;
 };
 
 export type GetNotificationRequest = {
@@ -51,9 +52,10 @@ export type NotificationItem = {
   _id: string;
   notificationId: string;
   glowaves: Glowave[];
-  totalFollowers: number;
+  totalSent: number;
   totalProgress: number;
   totalViewed: number;
+  totalClicked: number;
   title: string;
   description: string;
   status: NotificationStatus;
