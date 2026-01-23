@@ -6,6 +6,7 @@ import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear } from "@/utils/format-date-time";
+import { formatPackageName } from "@/utils/format-package-name";
 
 import ButtonActive from "./button-active";
 import ModifyBilling from "./modify-billing";
@@ -27,11 +28,10 @@ const BillingPage = () => {
     totalGlowave,
     amount,
     isTrial,
-    expiredAt,
+    nextBilling,
     isCancelSubscription,
     getPackageName,
     getPaymentPeriod,
-    totalPrice,
     fetchMembership,
   } = useMembershipStore();
 
@@ -90,15 +90,15 @@ const BillingPage = () => {
               ) : null}
             </div>
 
-            {expiredAt && (
+            {nextBilling?.date && (
               <div className="text-right text-xs font-medium">
                 <p className="text-lavenderGray">
-                  Prochaine facture : {toDayMonthYear(expiredAt)}
+                  Prochaine facture : {toDayMonthYear(nextBilling?.date)}
                 </p>
                 <p>
                   {isCancelSubscription
                     ? "Free · 1 GloWave : 0,00€"
-                    : `${getPackageName()} · ${totalGlowave} GloWave : ${totalPrice ? `${formatEuroIntl(totalPrice())}€` : " Gratuit"}`}
+                    : `${formatPackageName(nextBilling?.tier)} · ${nextBilling?.totalGlowaves} GloWave : ${nextBilling?.amount ? `${formatEuroIntl(nextBilling?.amount)}€` : " Gratuit"}`}
                 </p>
               </div>
             )}
