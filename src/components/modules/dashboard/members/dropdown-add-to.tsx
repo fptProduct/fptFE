@@ -1,6 +1,7 @@
 import { useRef } from "react";
 
-import useClickOutside from "@/hooks/use-click-outside";
+import CommonButton from "@/components/common/button";
+
 import { cn } from "@/lib/utils";
 
 interface DropdownAddToProps {
@@ -24,8 +25,6 @@ const DropdownAddTo = ({
   className = "",
 }: DropdownAddToProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useClickOutside(dropdownRef, onClose);
 
   return (
     <div
@@ -55,6 +54,19 @@ const DropdownAddTo = ({
             </span>
           );
         })}
+      </div>
+      <div className="input-border mt-1 border-t px-[10px] pt-3">
+        <CommonButton
+          type="button"
+          variant="primary"
+          className="w-full"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+        >
+          <span className="text-sm">Confirmer</span>
+        </CommonButton>
       </div>
     </div>
   );

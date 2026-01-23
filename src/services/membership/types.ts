@@ -66,6 +66,16 @@ export type PreviewChangeMembershipResponse = {
   };
 };
 
+//nextBilling
+export type NextBilling = {
+  priceId: string;
+  totalGlowaves: number;
+  pricing: number;
+  amount: number;
+  tier: "FREE" | "BASIC" | "PREMIUM";
+  date: string;
+};
+
 // get membership
 export type MembershipOverviewResponse = {
   status: number;
@@ -90,6 +100,7 @@ export type MembershipOverviewResponse = {
     subscriptionPriceId: PriceId;
     createdAt: string;
     tier: "FREE" | "BASIC" | "PREMIUM";
+    nextBilling: NextBilling | null;
   };
 };
 
