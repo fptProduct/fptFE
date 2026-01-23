@@ -112,11 +112,7 @@ const SelectReseller = ({
         />
       </div>
       <div className="h-max max-h-[200px] overflow-y-auto px-[10px]">
-        <Check
-          title="Tout"
-          checked={allSelected}
-          onCheckedChange={toggleAll}
-        />
+        <Check title="Tout" checked={allSelected} onCheckedChange={toggleAll} />
         {filteredResellers.map((reseller) => (
           <Check
             key={reseller.id}
