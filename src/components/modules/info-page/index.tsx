@@ -148,6 +148,7 @@ const InfoPage = () => {
   });
 
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
+  const [isDoneLoadPage, setIsDoneLoadPage] = useState(false);
 
   const isStandalone = isPWAInstalled();
   const isIOS = () => {
@@ -205,23 +206,43 @@ const InfoPage = () => {
         return;
       }
 
-      const hasAsked = localStorage.getItem("hasAskedNotificationPermission");
+      if (isDoneLoadPage && id) {
+        const storageKey = `notification_popup_shown_${id}`;
+        const hasShownPopup = localStorage.getItem(storageKey) === "true";
 
-      // If this is the first time opening the PWA
-      if (hasAsked !== "true") {
-        // Check current permission status
-        if (Notification.permission === "default") {
+        if (!hasShownPopup && !isFollowing) {
           setIsFirstNotificationRequest(true);
           setIsNotificationPermissionPopupOpen(true);
         }
-
-        // Mark that we've asked
-        localStorage.setItem("hasAskedNotificationPermission", "true");
       }
     };
 
     checkNotificationPermission();
-  }, [isStandalone]);
+  }, [isStandalone, isFollowing, isDoneLoadPage, id]);
+
+  // Cleanup localStorage when app is uninstalled or reinstalled
+  useEffect(() => {
+    if (id) {
+      const storageKey = `notification_popup_shown_${id}`;
+      const standaloneKey = `pwa_standalone_${id}`;
+
+      if (isStandalone) {
+        const wasStandalone = localStorage.getItem(standaloneKey) === "true";
+        // If app was not standalone before (just installed/reinstalled), cleanup
+        if (!wasStandalone) {
+          localStorage.removeItem(storageKey);
+        }
+        localStorage.setItem(standaloneKey, "true");
+      } else {
+        const wasStandalone = localStorage.getItem(standaloneKey) === "true";
+        // If app was standalone but now is not (uninstalled), cleanup
+        if (wasStandalone) {
+          localStorage.removeItem(storageKey);
+          localStorage.removeItem(standaloneKey);
+        }
+      }
+    }
+  }, [isStandalone, id]);
 
   useEffect(() => {
     if (!isStandalone && isMobile) {
@@ -271,6 +292,8 @@ const InfoPage = () => {
         } else {
           handleError(error);
         }
+      } finally {
+        setIsDoneLoadPage(true);
       }
     };
 
@@ -418,6 +441,7 @@ const InfoPage = () => {
         if (isFollowing) {
           const res = await GlowaveActions.FollowGlowave(id as string);
           setIsFollowing(res.payload.isFollowing);
+          localStorage.setItem(`notification_popup_shown_${id}`, "true");
         }
       } else {
         const fcmToken = AppActions.getFcmToken();
@@ -428,6 +452,7 @@ const InfoPage = () => {
           };
           await MessageTopicActions.UnSubscribeGlowave(dataRequest);
           setIsFollowing(false);
+          localStorage.setItem(`notification_popup_shown_${id}`, "true");
         }
       }
     } catch (error) {
@@ -792,7 +817,7 @@ const InfoPage = () => {
             avatarPwa={logo}
             appName={appName}
           />
-          {!isFollowing && (
+          {!isFollowing && isDoneLoadPage && (
             <button
               className={cn(
                 "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
@@ -941,8 +966,22 @@ const InfoPage = () => {
                 onClose={() => {
                   setIsNotificationPermissionPopupOpen(false);
                   setIsFirstNotificationRequest(false);
+                  if (id) {
+                    localStorage.setItem(
+                      `notification_popup_shown_${id}`,
+                      "true",
+                    );
+                  }
                 }}
-                onPermissionGranted={handleSubscriptionLogic}
+                onPermissionGranted={async () => {
+                  if (id) {
+                    localStorage.setItem(
+                      `notification_popup_shown_${id}`,
+                      "true",
+                    );
+                  }
+                  await handleSubscriptionLogic();
+                }}
               />
             ) : (
               <NotificationPermissionPopup

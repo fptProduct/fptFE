@@ -1,5 +1,7 @@
 import { deleteToken, getToken } from "firebase/messaging";
 
+import { AppActions } from "./services/app/actions";
+import { MessageTopicActions } from "./services/message-topic/actions";
 import { isMobileOrTabletSafari } from "./utils/check-ios";
 import { isPWAInstalled } from "./utils/pwaDetection";
 // import { onMessage } from "firebase/messaging";
@@ -8,6 +10,7 @@ import { messaging } from "./firebase";
 export async function requestPermission() {
   const isIOSSafari = isMobileOrTabletSafari();
   const isStandalone = isPWAInstalled();
+  const accessToken = AppActions.getAccessToken();
 
   if (isIOSSafari && !isStandalone) {
     return null;
@@ -34,11 +37,23 @@ export async function requestPermission() {
       serviceWorkerRegistration: registration,
     });
 
-    return token;
+    if (token) {
+      AppActions.setFcmToken(token);
+      if (accessToken) {
+        try {
+          await MessageTopicActions.SubscribeMessageTopic(token);
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        } catch (error) {
+          // console.warn("FCM subscription failed:", error);
+        }
+      }
+    }
+
+    // return token;
   } else {
     console.warn("Notification permission not granted.");
 
-    return null;
+    // return null;
   }
 }
 
