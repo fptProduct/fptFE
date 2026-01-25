@@ -32,7 +32,7 @@ import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
 import { getColorScheme } from "@/utils/colorScheme";
-import { isPWAInstalled } from "@/utils/pwaDetection";
+import { deferredPrompt, isPWAInstalled } from "@/utils/pwaDetection";
 import {
   updateIOSAppName,
   updateIOSIconOnly,
@@ -149,6 +149,7 @@ const InfoPage = () => {
 
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
   const [isDoneLoadPage, setIsDoneLoadPage] = useState(false);
+  const [isBrowserPwaInstalled, setIsBrowserPwaInstalled] = useState(false);
 
   const isStandalone = isPWAInstalled();
   const isIOS = () => {
@@ -225,6 +226,8 @@ const InfoPage = () => {
     if (id) {
       const storageKey = `notification_popup_shown_${id}`;
       const standaloneKey = `pwa_standalone_${id}`;
+      const manifestKey = id ?? "default";
+      const installedKey = `pwa_installed_${manifestKey}`;
 
       if (isStandalone) {
         const wasStandalone = localStorage.getItem(standaloneKey) === "true";
@@ -233,25 +236,107 @@ const InfoPage = () => {
           localStorage.removeItem(storageKey);
         }
         localStorage.setItem(standaloneKey, "true");
+        localStorage.setItem(installedKey, "true");
       } else {
         const wasStandalone = localStorage.getItem(standaloneKey) === "true";
-        // If app was standalone but now is not (uninstalled), cleanup
+        // If app was standalone but now is not, cleanup notification state
+        // But DON'T remove installedKey - app is still installed, user just accessing via browser
         if (wasStandalone) {
           localStorage.removeItem(storageKey);
           localStorage.removeItem(standaloneKey);
+          // Keep installedKey - app is still installed, just not in standalone mode
         }
       }
     }
   }, [isStandalone, id]);
 
   useEffect(() => {
-    if (!isStandalone && isMobile) {
+    if (!isStandalone && isMobile && !isBrowserPwaInstalled) {
       const timer = setTimeout(() => {
         setShowPwaPopup(true);
       }, 2500);
       return () => clearTimeout(timer);
     }
-  }, [isStandalone, isMobile]);
+  }, [isStandalone, isMobile, isBrowserPwaInstalled]);
+
+  useEffect(() => {
+    // When running inside the standalone app we don't care about browser install state
+    if (isStandalone) {
+      setIsBrowserPwaInstalled(false);
+      return;
+    }
+
+    if (!id) {
+      setIsBrowserPwaInstalled(false);
+      return;
+    }
+
+    const manifestKey = id ?? "default";
+    const installedKey = `pwa_installed_${manifestKey}`;
+
+    const checkInstallStatus = () => {
+      const isInstalled = localStorage.getItem(installedKey) === "true";
+      setIsBrowserPwaInstalled(isInstalled);
+    };
+
+    // Check immediately
+    checkInstallStatus();
+
+    // Listen for appinstalled event to update state immediately
+    const handleAppInstalled = () => {
+      localStorage.setItem(installedKey, "true");
+      setIsBrowserPwaInstalled(true);
+    };
+
+    // Also listen to custom event from android-pwa-install-button
+    const handlePwaInstalled = () => {
+      localStorage.setItem(installedKey, "true");
+      setIsBrowserPwaInstalled(true);
+    };
+
+    // Listen for beforeinstallprompt to detect when app is uninstalled
+    // If beforeinstallprompt fires and we have installedKey, app might be uninstalled
+    const handleBeforeInstallPrompt = () => {
+      const isInstalled = localStorage.getItem(installedKey) === "true";
+      // If app was marked as installed but beforeinstallprompt fires,
+      // it means app was uninstalled (browser allows reinstall)
+      if (isInstalled) {
+        localStorage.removeItem(installedKey);
+        setIsBrowserPwaInstalled(false);
+      }
+    };
+
+    window.addEventListener("appinstalled", handleAppInstalled);
+    window.addEventListener("pwa-installed", handlePwaInstalled);
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("pwa-installable", handleBeforeInstallPrompt);
+
+    // Re-check after a short delay to catch any late localStorage updates
+    const timer = setTimeout(() => {
+      checkInstallStatus();
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+      window.removeEventListener("pwa-installed", handlePwaInstalled);
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt,
+      );
+      window.removeEventListener("pwa-installable", handleBeforeInstallPrompt);
+    };
+  }, [id, isStandalone]);
+
+  // Re-check install status when page is done loading
+  useEffect(() => {
+    if (isDoneLoadPage && !isStandalone && id) {
+      const manifestKey = id ?? "default";
+      const installedKey = `pwa_installed_${manifestKey}`;
+      const isInstalled = localStorage.getItem(installedKey) === "true";
+      setIsBrowserPwaInstalled(isInstalled);
+    }
+  }, [isDoneLoadPage, id, isStandalone]);
 
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
@@ -507,6 +592,31 @@ const InfoPage = () => {
   };
 
   const onInstall = async () => {
+    // Only handle install button on browser, not in app (button is hidden in app)
+    // If beforeinstallprompt exists, app is not installed or was uninstalled
+    if (deferredPrompt) {
+      // App is not installed, proceed with installation
+      setShowPwaPopup(true);
+      if (isMobileOrTabletSafari()) {
+        try {
+          await GlowaveActions.OnInstallation(id as string);
+        } catch (error) {
+          handleError(error);
+        }
+      }
+      return;
+    }
+
+    // No prompt available - check localStorage
+    const manifestKey = id ?? "default";
+    const installedKey = `pwa_installed_${manifestKey}`;
+    const isInstalled = localStorage.getItem(installedKey) === "true";
+
+    if (isInstalled) {
+      // App is already installed, button is hidden, no need to show popup
+      return;
+    }
+
     setShowPwaPopup(true);
 
     if (isMobileOrTabletSafari()) {
@@ -790,7 +900,7 @@ const InfoPage = () => {
 
         {/* Action Buttons */}
         <div className="mt-6 flex w-full flex-col space-y-3">
-          {!isStandalone && (
+          {!isStandalone && !isBrowserPwaInstalled && (
             <button
               className={cn(
                 "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
@@ -816,6 +926,9 @@ const InfoPage = () => {
             name={basicInfo.name}
             avatarPwa={logo}
             appName={appName}
+            onAlreadyInstalled={() => {
+              setShowPwaPopup(false);
+            }}
           />
           {!isFollowing && isDoneLoadPage && (
             <button
