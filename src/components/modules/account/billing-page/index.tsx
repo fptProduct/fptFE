@@ -29,6 +29,7 @@ const BillingPage = () => {
     amount,
     isTrial,
     nextBilling,
+    expiredAt,
     isCancelSubscription,
     getPackageName,
     getPaymentPeriod,
@@ -90,15 +91,26 @@ const BillingPage = () => {
               ) : null}
             </div>
 
-            {nextBilling?.date && (
+            {expiredAt && (
               <div className="text-right text-xs font-medium">
                 <p className="text-lavenderGray">
-                  Prochaine facture : {toDayMonthYear(nextBilling?.date)}
+                  Prochaine facture :{" "}
+                  {nextBilling?.date
+                    ? toDayMonthYear(nextBilling.date)
+                    : expiredAt
+                      ? toDayMonthYear(expiredAt)
+                      : "-"}
                 </p>
                 <p>
                   {isCancelSubscription
-                    ? "Free · 1 GloWave : 0,00€"
-                    : `${formatPackageName(nextBilling?.tier)} · ${nextBilling?.totalGlowaves} GloWave : ${nextBilling?.amount ? `${formatEuroIntl(nextBilling?.amount)}€` : " Gratuit"}`}
+                    ? "Free · 1 GloWave : 0€"
+                    : `${formatPackageName(nextBilling?.tier)} · ${
+                        nextBilling?.totalGlowaves ?? 1
+                      } GloWave : ${
+                        nextBilling?.amount
+                          ? `${formatEuroIntl(nextBilling.amount)}€`
+                          : "0€"
+                      }`}
                 </p>
               </div>
             )}
