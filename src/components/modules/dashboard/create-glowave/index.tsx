@@ -859,9 +859,9 @@ const CreateGlowave = () => {
               });
               setCreatedGlowaveId(resDraft.payload._id);
 
-              toast.success(
-                "Limite atteinte. Votre GloWave a été sauvegardée en brouillon (offline).",
-              );
+              // toast.success(
+              //   "Limite atteinte. Votre GloWave a été sauvegardée en brouillon (offline).",
+              // );
 
               const queryParams = new URLSearchParams({
                 mode: "glowave",
