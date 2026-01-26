@@ -47,7 +47,6 @@ interface WidgetProps {
     widgets: boolean;
   };
   onLockToggle?: () => void;
-  onUnlockWidgets?: () => void;
 }
 const WidgetPage = ({
   widgetStatsMap,
@@ -56,7 +55,6 @@ const WidgetPage = ({
   setSavedWidgets,
   lockStates = { widgets: false },
   onLockToggle,
-  onUnlockWidgets,
 }: WidgetProps) => {
   const { control } = useForm();
   const [selected, setSelected] = useState<string | null>(null);
@@ -238,12 +236,6 @@ const WidgetPage = ({
         return widget;
       });
     });
-
-    // Unlock main widget if a widget is unlocked and main widget is locked (only for model mode)
-    if (isModel && !newLockState && lockStates.widgets) {
-      // Widget is being unlocked (newLockState = false) and main widget is locked
-      onUnlockWidgets?.();
-    }
   };
 
   const handleDragEnd = (event: any) => {
@@ -551,16 +543,12 @@ const WidgetPage = ({
         </div>
       )}
 
-      {/* Saved Widgets */}
+      {/* Saved Widgets  */}
       {widgets.length > 0 && (
-        <div
-          className={cn(
-            isFieldDisabled("widgets") && "cursor-not-allowed opacity-50",
-          )}
-        >
+        <div>
           <DndContext
             collisionDetection={closestCenter}
-            onDragEnd={isFieldDisabled("widgets") ? () => {} : handleDragEnd}
+            onDragEnd={handleDragEnd}
           >
             <SortableContext
               items={widgets.map((_, i) => i)}
@@ -592,24 +580,10 @@ const WidgetPage = ({
                       }}
                       disableDrag={isDeletePopupOpen}
                       onToggleDeletePopup={setIsDeletePopupOpen}
-                      onDelete={() =>
-                        !isFieldDisabled("widgets") &&
-                        handleWidgetDeleted(index)
-                      }
-                      onEdit={
-                        isFieldDisabled("widgets")
-                          ? undefined
-                          : handleWidgetEdit
-                      }
-                      onToggleLock={
-                        isFieldDisabled("widgets")
-                          ? undefined
-                          : () => handleWidgetToggleLock(index)
-                      }
-                      disabled={
-                        isFieldDisabled("widgets") ||
-                        (!isModel && widget.isLocked)
-                      }
+                      onDelete={() => handleWidgetDeleted(index)}
+                      onEdit={handleWidgetEdit}
+                      onToggleLock={() => handleWidgetToggleLock(index)}
+                      disabled={!isModel && !!widget.isLocked}
                       isModel={isModel}
                     />
                   ))}
