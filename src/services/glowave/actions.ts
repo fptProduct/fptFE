@@ -66,12 +66,17 @@ export const GlowaveActions = {
     return res.data;
   },
 
-  GetDetailGlowave: async (id: string, fcmToken?: string | null) => {
+  GetDetailGlowave: async (
+    id: string,
+    fcmToken?: string | null,
+    options?: { incrementView?: boolean },
+  ) => {
     const res = await axios.get<GetDetailGlowaveResponse>(
       GlowaveEndPoints.GetDetailGlowave.replace(":id", id),
       {
         params: {
-          fcmToken: fcmToken,
+          fcmToken: fcmToken ?? undefined,
+          incrementView: options?.incrementView === true ? "true" : undefined,
         },
       },
     );

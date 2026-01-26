@@ -275,65 +275,77 @@ const ChartAnalytic = () => {
             <ColGroup list={[222, 382, 382, 222]} />
 
             <tbody>
-              {widgetOverview.icons.map((id, index) => {
-                const widgetStatistics = widgetStatsMap[id];
-
-                return (
-                  <tr
-                    key={index}
-                    className="border-b border-border [border-bottom:1px_dashed_#2f3846] last:border-0"
-                  >
-                    {/* Icon + Title */}
-                    <td className="py-4">
-                      <div className="flex items-center gap-3 text-lavenderGray">
-                        <SvgIcon
-                          url={widgetStatistics?.icon.image || ""}
-                          width="24"
-                          height="24"
-                        />
-                        <div>
-                          <div className="text-base font-semibold">
-                            {widgetStatistics?.icon.name || ""}
+              {widgetOverview.icons
+                .map((id) => {
+                  const widgetStatistics = widgetStatsMap[id];
+                  const percentage =
+                    (widgetOverview?.total || 0) > 0
+                      ? ((widgetStatistics?.visit || 0) /
+                          (widgetOverview.total || 0)) *
+                        100
+                      : 0;
+                  return { id, widgetStatistics, percentage };
+                })
+                .sort((a, b) => b.percentage - a.percentage)
+                .map(({ widgetStatistics }, index) => {
+                  return (
+                    <tr
+                      key={index}
+                      className="border-b border-border [border-bottom:1px_dashed_#2f3846] last:border-0"
+                    >
+                      {/* Icon + Title */}
+                      <td className="py-4">
+                        <div className="flex items-center gap-3 text-lavenderGray">
+                          <SvgIcon
+                            url={widgetStatistics?.icon.image || ""}
+                            width="24"
+                            height="24"
+                          />
+                          <div>
+                            <div className="text-base font-semibold">
+                              {widgetStatistics?.icon.name || ""}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    {/* Bounce Rate */}
-                    <td
-                      className={cn(
-                        "py-4 text-center text-sm font-medium text-lavenderGray",
-                      )}
-                    >
-                      {formatEuroIntl(
-                        (widgetOverview?.total || 0) > 0
-                          ? ((widgetStatistics?.visit || 0) /
-                              (widgetOverview.total || 0)) *
-                              100
-                          : 0,
-                      )}
-                      %
-                    </td>
+                      {/* Bounce Rate */}
+                      <td
+                        className={cn(
+                          "py-4 text-center text-sm font-medium text-lavenderGray",
+                        )}
+                      >
+                        {formatEuroIntl(
+                          (widgetOverview?.total || 0) > 0
+                            ? ((widgetStatistics?.visit || 0) /
+                                (widgetOverview.total || 0)) *
+                                100
+                            : 0,
+                        )}
+                        %
+                      </td>
 
-                    {/* Visits */}
-                    <td
-                      className={cn(
-                        "py-4 text-center text-sm font-medium text-lavenderGray",
-                      )}
-                    >
-                      {widgetStatistics?.visit || 0}
-                    </td>
+                      {/* Visits */}
+                      <td
+                        className={cn(
+                          "py-4 text-center text-sm font-medium text-lavenderGray",
+                        )}
+                      >
+                        {widgetStatistics?.visit || 0}
+                      </td>
 
-                    {/* Chart */}
-                    <td className="flex justify-end py-4">
-                      <MiniLineChart
-                        data={widgetStatistics?.data || []}
-                        changeType={getTrend(widgetStatistics?.trend || "NONE")}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
+                      {/* Chart */}
+                      <td className="flex justify-end py-4">
+                        <MiniLineChart
+                          data={widgetStatistics?.data || []}
+                          changeType={getTrend(
+                            widgetStatistics?.trend || "NONE",
+                          )}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
