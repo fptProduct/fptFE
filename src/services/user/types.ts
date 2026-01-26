@@ -268,10 +268,11 @@ export type GetReferralCommissionResponse = {
 
 // referral statistics
 export type ReferralStatisticsRequest = {
-  timeType: TimeType;
+  timeType?: TimeType;
   startAt?: string;
   endAt?: string;
   timeValue?: string;
+  all?: "true" | "false";
 };
 
 export type ReferralStatisticsResponse = {

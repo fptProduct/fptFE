@@ -96,6 +96,7 @@ const DashboardClient = () => {
         type: "VIEW",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -110,6 +111,7 @@ const DashboardClient = () => {
         type: "VIEW",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -124,6 +126,7 @@ const DashboardClient = () => {
         type: "EXCHANGE",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -138,6 +141,7 @@ const DashboardClient = () => {
         type: "DOWNLOAD",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -152,6 +156,7 @@ const DashboardClient = () => {
         type: "FOLLOW",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
@@ -166,6 +171,7 @@ const DashboardClient = () => {
         type: "NOTIFICATION",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.GetStatistics(dataRequest);
