@@ -1,13 +1,13 @@
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import TitleCommon from "@/components/common/title";
 
-import { RouteNames } from "@/services/app/route-names";
+// import { RouteNames } from "@/services/app/route-names";
 
 const KycSuccessPage = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
@@ -27,7 +27,7 @@ const KycSuccessPage = () => {
 
       <CommonButton
         className="mt-8 w-full max-w-xs"
-        onClick={() => navigate(RouteNames.Sponsorship)}
+        // onClick={() => navigate(RouteNames.Sponsorship)}
       >
         Revenir au parrainage
       </CommonButton>

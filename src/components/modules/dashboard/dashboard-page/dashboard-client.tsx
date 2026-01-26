@@ -82,9 +82,9 @@ const DashboardClient = () => {
     navigate(RouteNames.Shop);
   };
 
-  const onSponsorship = () => {
-    navigate(RouteNames.Sponsorship);
-  };
+  // const onSponsorship = () => {
+  //   navigate(RouteNames.Sponsorship);
+  // };
 
   const onMyClients = () => {
     navigate(RouteNames.MesClients);
@@ -279,7 +279,7 @@ const DashboardClient = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
         <Button
           key="create-glowave"
           title="Créer votre application"
@@ -302,13 +302,14 @@ const DashboardClient = () => {
           onClick={onOrderCard}
         />
         {user.userType === "C" ? (
-          <Button
-            key="sponsorship"
-            title="Récolter de l’argent avec le parrainage"
-            img="assets/parrainage-icon.svg"
-            buttonClick="Je veux parrainer"
-            onClick={onSponsorship}
-          />
+          // <Button
+          //   key="sponsorship"
+          //   title="Récolter de l’argent avec le parrainage"
+          //   img="assets/parrainage-icon.svg"
+          //   buttonClick="Je veux parrainer"
+          //   onClick={onSponsorship}
+          // />
+          <></>
         ) : (
           <Button
             key="myClients"

@@ -1,76 +1,75 @@
-import { useEffect, useState } from "react";
+// import { useEffect, useState } from "react";
 
-import useHandleError from "@/hooks/use-handle-error";
-import type { Statistics } from "@/services/dashboard/types";
-import { UserActions } from "@/services/user/actions";
-import {
-  CommissionsStatisticsRequest,
-  ReferralStatisticsRequest,
-} from "@/services/user/types";
-import { formatEuroIntl } from "@/utils/format-currency";
-import { getCurrentDate } from "@/utils/format-date-time";
+// import useHandleError from "@/hooks/use-handle-error";
+// import type { Statistics } from "@/services/dashboard/types";
+// import { UserActions } from "@/services/user/actions";
+// import {
+//   CommissionsStatisticsRequest,
+//   ReferralStatisticsRequest,
+// } from "@/services/user/types";
+// import { formatEuroIntl } from "@/utils/format-currency";
+// import { getCurrentDate } from "@/utils/format-date-time";
 
-import { getTrendColor } from "../dashboard-page";
-
+// import { getTrendColor } from "../dashboard-page";
 import AudienceStatistics from "./audience-statistics";
 import ChartAnalytic from "./chart-analytic";
-import ChartKpi from "./chart-kpi";
+// import ChartKpi from "./chart-kpi";
 import ExchangeStatistics from "./exchange-statistics";
 import NotificationStatistics from "./notification-statistics";
 import SavingsStatistics from "./savings-statistics";
 
 const StatisticsClient = () => {
-  const handleError = useHandleError();
+  // const handleError = useHandleError();
 
-  const [referralStatistics, setReferralStatistics] = useState<Statistics>({
-    total: 0,
-    percentageChange: 0,
-    trend: "NONE",
-    data: [],
-  });
+  // const [referralStatistics, setReferralStatistics] = useState<Statistics>({
+  //   total: 0,
+  //   percentageChange: 0,
+  //   trend: "NONE",
+  //   data: [],
+  // });
 
-  const [commissionsStatistics, setCommissionsStatistics] =
-    useState<Statistics>({
-      total: 0,
-      percentageChange: 0,
-      trend: "NONE",
-      data: [],
-    });
+  // const [commissionsStatistics, setCommissionsStatistics] =
+  //   useState<Statistics>({
+  //     total: 0,
+  //     percentageChange: 0,
+  //     trend: "NONE",
+  //     data: [],
+  //   });
 
-  useEffect(() => {
-    const fetchReferralStatistics = async () => {
-      const dataRequest: ReferralStatisticsRequest = {
-        startAt: "2026-01-01",
-        endAt: getCurrentDate(),
-        timeType: "day",
-        all: "true",
-      };
-      try {
-        const res = await UserActions.ReferralStatistics(dataRequest);
-        setReferralStatistics(res.payload);
-      } catch (error) {
-        handleError(error);
-      }
-    };
+  // useEffect(() => {
+  //   const fetchReferralStatistics = async () => {
+  //     const dataRequest: ReferralStatisticsRequest = {
+  //       startAt: "2026-01-01",
+  //       endAt: getCurrentDate(),
+  //       timeType: "day",
+  //       all: "true",
+  //     };
+  //     try {
+  //       const res = await UserActions.ReferralStatistics(dataRequest);
+  //       setReferralStatistics(res.payload);
+  //     } catch (error) {
+  //       handleError(error);
+  //     }
+  //   };
 
-    const fetchCommissionsStatistics = async () => {
-      const dataRequest: CommissionsStatisticsRequest = {
-        startAt: "2026-01-01",
-        endAt: getCurrentDate(),
-        timeType: "day",
-        all: "true",
-      };
-      try {
-        const res = await UserActions.CommissionsStatistics(dataRequest);
-        setCommissionsStatistics(res.payload);
-      } catch (error) {
-        handleError(error);
-      }
-    };
+  //   const fetchCommissionsStatistics = async () => {
+  //     const dataRequest: CommissionsStatisticsRequest = {
+  //       startAt: "2026-01-01",
+  //       endAt: getCurrentDate(),
+  //       timeType: "day",
+  //       all: "true",
+  //     };
+  //     try {
+  //       const res = await UserActions.CommissionsStatistics(dataRequest);
+  //       setCommissionsStatistics(res.payload);
+  //     } catch (error) {
+  //       handleError(error);
+  //     }
+  //   };
 
-    fetchReferralStatistics();
-    fetchCommissionsStatistics();
-  }, []);
+  //   fetchReferralStatistics();
+  //   fetchCommissionsStatistics();
+  // }, []);
 
   return (
     <>
@@ -81,14 +80,14 @@ const StatisticsClient = () => {
         <ExchangeStatistics />
       </div>
 
-      <div className="card-border-2 card-border-5 rounded-[18px] p-3">
+      <div className="card-border-2 card-border-5 mb-3 rounded-[18px] p-3">
         <h2 className="mb-2 text-lg font-semibold text-lavenderGray">
           Widgets
         </h2>
         <ChartAnalytic />
       </div>
 
-      <div className="card-border-2 card-border-5 mb-3 mt-3 rounded-[18px] p-3">
+      {/* <div className="card-border-2 card-border-5 mb-3 rounded-[18px] p-3">
         <p className="mb-2 text-lg font-semibold text-lavenderGray">
           Parrainage
         </p>
@@ -113,7 +112,7 @@ const StatisticsClient = () => {
             index={1}
           />
         </div>
-      </div>
+      </div> */}
     </>
   );
 };
