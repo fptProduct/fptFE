@@ -492,7 +492,7 @@ const SubscriptionCheckout = ({
                       isLoading={isLoading}
                       disabled={isLoading}
                     >
-                      Démarrez votre essai
+                      Payer
                     </CommonButton>
                     <CommonButton
                       variant="quaternary"
@@ -563,7 +563,7 @@ const SubscriptionCheckout = ({
                       type="submit"
                       disabled={isLoading}
                     >
-                      Démarrez votre essai
+                      Payer
                     </CommonButton>
                     <CommonButton
                       variant="quaternary"

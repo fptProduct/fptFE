@@ -80,7 +80,7 @@ const SelectGlowave = ({
     <div
       ref={dropdownRef}
       className={cn(
-        "input-gradient filter-blur w-[232px] rounded-xl py-[10px]",
+        "input-gradient filter-blur w-full rounded-xl py-[10px]",
         className,
       )}
     >
