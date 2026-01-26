@@ -1214,38 +1214,7 @@ const CreateGlowave = () => {
               widgets: lockStates.widgets,
             }}
             onLockToggle={() => {
-              const isModel = profileMode === "model";
-              const newLockState = !lockStates.widgets;
-
-              // Sync widgets lock state when main lock is toggled (only for model mode)
-              if (isModel) {
-                if (newLockState) {
-                  // Lock all widgets when locking main widget
-                  setSavedWidgets((prev) =>
-                    prev.map((widget) => ({ ...widget, isLocked: true })),
-                  );
-                } else {
-                  // When unlocking main widget, if all widgets are locked, unlock them all
-                  setSavedWidgets((prev) => {
-                    const allLocked = prev.every((widget) => widget.isLocked);
-                    if (allLocked) {
-                      return prev.map((widget) => ({
-                        ...widget,
-                        isLocked: false,
-                      }));
-                    }
-                    return prev;
-                  });
-                }
-              }
-
-              // Toggle lock state
               handleLockToggle("widgets");
-            }}
-            onUnlockWidgets={() => {
-              if (lockStates.widgets) {
-                handleLockToggle("widgets");
-              }
             }}
           />
         );
