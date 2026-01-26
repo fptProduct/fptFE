@@ -472,10 +472,8 @@ const InfoPage = () => {
   const handleSubscriptionLogic = async () => {
     try {
       if (!AppActions.getFcmToken()) {
-        const fcmToken = await requestPermission();
-        if (fcmToken) {
-          AppActions.setFcmToken(fcmToken);
-        } else {
+        await requestPermission();
+        if (!AppActions.getFcmToken()) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
           );

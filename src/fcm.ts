@@ -32,6 +32,12 @@ export async function requestPermission() {
       "/firebase-messaging-sw.js",
     );
 
+    const readyRegistration = await navigator.serviceWorker.ready;
+
+    if (!readyRegistration.active) {
+      throw new Error("Service Worker is not active");
+    }
+
     const token = await getToken(messaging, {
       vapidKey: import.meta.env.VITE_PUBLIC_VAPID_KEY,
       serviceWorkerRegistration: registration,
