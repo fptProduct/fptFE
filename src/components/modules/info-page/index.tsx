@@ -352,6 +352,7 @@ const InfoPage = () => {
         const res = await GlowaveActions.GetDetailGlowave(
           id as string,
           dataRequest,
+          { incrementView: true },
         );
         setBasicInfo({
           _id: res.payload._id,
