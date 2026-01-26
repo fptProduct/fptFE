@@ -113,6 +113,20 @@ const FormEmail = ({
         } catch (error) {
           // handleError(error);
         }
+
+        const glowaveFollow = localStorage.getItem("glowaveFollow");
+        if (glowaveFollow) {
+          try {
+            await MessageTopicActions.UnSubscribeGlowave({
+              fcmToken: fcmToken,
+              glowaveId: glowaveFollow,
+            });
+            localStorage.removeItem("glowaveFollow");
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          } catch (error) {
+            //   handleError(error);
+          }
+        }
       }
     } catch (error: any) {
       handleFormError(form as any, error);

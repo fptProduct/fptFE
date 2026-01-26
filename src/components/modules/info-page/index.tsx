@@ -507,10 +507,12 @@ const InfoPage = () => {
             if (permission === "granted") {
               await MessageTopicActions.SubscribeGlowave(dataRequest);
               setIsFollowing(true);
+              localStorage.setItem("glowaveFollow", id as string);
             }
           } else if (Notification.permission === "granted") {
             await MessageTopicActions.SubscribeGlowave(dataRequest);
             setIsFollowing(true);
+            localStorage.setItem("glowaveFollow", id as string);
           }
         }
       }
@@ -537,6 +539,7 @@ const InfoPage = () => {
           await MessageTopicActions.UnSubscribeGlowave(dataRequest);
           setIsFollowing(false);
           localStorage.setItem(`notification_popup_shown_${id}`, "true");
+          localStorage.removeItem("glowaveFollow");
         }
       }
     } catch (error) {
