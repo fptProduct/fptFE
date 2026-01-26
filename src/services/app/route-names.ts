@@ -17,7 +17,7 @@ export const RouteNames = {
   Address: "address",
   Payment: "payment",
   Membres: "/members",
-  Sponsorship: "/sponsorship",
+  // Sponsorship: "/sponsorship",
   MesClients: "/mes-clients",
   NotificationModel: "model",
   Statistiques: "/statistiques",

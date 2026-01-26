@@ -90,7 +90,7 @@ function InitLayout({ children }: { children: React.ReactNode }) {
         "/shop",
         "/statistiques",
         "/members",
-        "/sponsorship",
+        // "/sponsorship",
         "/mes-clients",
       ];
       const isAllowedPath = allowedPaths.includes(location.pathname);

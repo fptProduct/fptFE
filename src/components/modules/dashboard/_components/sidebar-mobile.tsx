@@ -34,12 +34,12 @@ const NAVIGATION_LINKS_USER = [
     label: "Mes GloWave",
     to: RouteNames.MesGloWave,
   },
-  {
-    id: "parrainage",
-    icon: Parrainage,
-    label: "Parrainage",
-    to: RouteNames.Sponsorship,
-  },
+  // {
+  //   id: "parrainage",
+  //   icon: Parrainage,
+  //   label: "Parrainage",
+  //   to: RouteNames.Sponsorship,
+  // },
   {
     id: "menu",
     icon: Burger,

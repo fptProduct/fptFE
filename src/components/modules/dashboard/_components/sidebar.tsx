@@ -80,12 +80,12 @@ const NAVIGATION_LINKS_USER = [
     label: "Membres",
     alt: "Membres",
   },
-  {
-    to: RouteNames.Sponsorship,
-    icon: Parrainage,
-    label: "Parrainage",
-    alt: "Parrainage",
-  },
+  // {
+  //   to: RouteNames.Sponsorship,
+  //   icon: Parrainage,
+  //   label: "Parrainage",
+  //   alt: "Parrainage",
+  // },
 ];
 
 const NAVIGATION_LINKS_SALE = [

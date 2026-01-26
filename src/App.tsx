@@ -51,7 +51,7 @@ import CardPVCPreview from "./components/modules/dashboard/shop-page/card-pvc-pr
 import CartPage from "./components/modules/dashboard/shop-page/cart-page.tsx";
 import ShopPage from "./components/modules/dashboard/shop-page/index.tsx";
 import PaymentPage from "./components/modules/dashboard/shop-page/payment-page.tsx";
-import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
+// import Sponsorship from "./components/modules/dashboard/Sponsorship/index.tsx";
 import Statistics from "./components/modules/dashboard/statistiques-page/index.tsx";
 import DumbPage from "./components/modules/dumb-page/index.tsx";
 import InfoPage from "./components/modules/info-page/index.tsx";
@@ -279,14 +279,14 @@ const router = createBrowserRouter([
               </UserRoute>
             ),
           },
-          {
-            path: RouteNames.Sponsorship,
-            element: (
-              <UserRoute>
-                <Sponsorship />
-              </UserRoute>
-            ),
-          },
+          // {
+          //   path: RouteNames.Sponsorship,
+          //   element: (
+          //     <UserRoute>
+          //       <Sponsorship />
+          //     </UserRoute>
+          //   ),
+          // },
           {
             path: RouteNames.MesClients,
             element: (
