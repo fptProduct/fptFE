@@ -4,7 +4,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { AdminStatisticsRequest, Statistics } from "@/services/dashboard/types";
 import { formatEuroIntl } from "@/utils/format-currency";
-import { getLastThirtyDaysRange } from "@/utils/format-date-time";
+import { getCurrentDate } from "@/utils/format-date-time";
 
 import ChartKpi from "../statistiques-page/chart-kpi";
 
@@ -88,12 +88,10 @@ const DashboardAdmin = () => {
     });
 
   useEffect(() => {
-    const { startAt, endAt } = getLastThirtyDaysRange();
-
     const fetchCAgeneratedStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res = await DashboardActions.CAGeneratedStatistics(dataRequest);
@@ -105,8 +103,8 @@ const DashboardAdmin = () => {
 
     const fetchActiveCustomerAccountsStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res =
@@ -119,8 +117,8 @@ const DashboardAdmin = () => {
 
     const fetchCustomerTrialAccountsStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res =
@@ -134,8 +132,8 @@ const DashboardAdmin = () => {
     const fetchGlowavePublishedStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
         type: "PUBLISHED",
-        startAt,
-        endAt,
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res =
@@ -148,8 +146,8 @@ const DashboardAdmin = () => {
 
     const fetchPVCCardsOrderedStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res =
@@ -162,8 +160,8 @@ const DashboardAdmin = () => {
 
     const fetchNotificationsSentStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res =
@@ -176,9 +174,9 @@ const DashboardAdmin = () => {
 
     const fetchRecoveredProspectsStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
         type: "EXCHANGE",
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res = await DashboardActions.WaterSavingsStatistics(dataRequest);
@@ -190,9 +188,9 @@ const DashboardAdmin = () => {
 
     const fetchWaterSavingsStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
         type: "VIEW",
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res = await DashboardActions.WaterSavingsStatistics(dataRequest);
@@ -204,8 +202,8 @@ const DashboardAdmin = () => {
 
     const fetchSaleAccountCreatedStatistics = async () => {
       const dataRequest: AdminStatisticsRequest = {
-        startAt,
-        endAt,
+        startAt: "2026-01-01",
+        endAt: getCurrentDate(),
       };
       try {
         const res =

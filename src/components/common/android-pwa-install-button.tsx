@@ -15,22 +15,47 @@ interface AndroidPwaInstallButtonProps {
   onClose: () => void;
   avatarPwa: string;
   appName: string;
+  onAlreadyInstalled?: () => void;
 }
 
 const AndroidPwaInstallButton = ({
   onClose,
   avatarPwa,
   appName,
+  onAlreadyInstalled,
 }: AndroidPwaInstallButtonProps) => {
   const handleError = useHandleError();
+  const { id } = useParams<{ id: string }>();
+  const manifestKey = id ?? "default";
 
   const [isInstallReady, setIsInstallReady] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
   const [localPrompt, setLocalPrompt] = useState<any>(null);
   const [manifestUpdated, setManifestUpdated] = useState(false);
   const [lastManifestKey, setLastManifestKey] = useState<string | null>(null);
-  const { id } = useParams<{ id: string }>();
-  const manifestKey = id ?? "default";
+
+  useEffect(() => {
+    // Check if app is already installed (only relevant when accessed from browser)
+    // If beforeinstallprompt event exists, app is not installed or was uninstalled
+    const installedKey = `pwa_installed_${manifestKey}`;
+    const isInstalled = localStorage.getItem(installedKey) === "true";
+
+    if (
+      isInstalled &&
+      !globalDeferredPrompt &&
+      !localPrompt &&
+      onAlreadyInstalled
+    ) {
+      // Wait a bit to see if beforeinstallprompt event fires
+      const timer = setTimeout(() => {
+        // Double check - if still no prompt, app is installed
+        if (!localPrompt && !globalDeferredPrompt) {
+          onAlreadyInstalled();
+        }
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [onAlreadyInstalled, manifestKey, localPrompt]);
 
   useEffect(() => {
     const savedIcon =
@@ -77,6 +102,12 @@ const AndroidPwaInstallButton = ({
       setLocalPrompt(null);
       setIsInstalling(false);
 
+      const installedKey = `pwa_installed_${manifestKey}`;
+      localStorage.setItem(installedKey, "true");
+
+      // Dispatch custom event to notify parent component
+      window.dispatchEvent(new CustomEvent("pwa-installed"));
+
       try {
         await GlowaveActions.OnInstallation(id as string);
       } catch (error) {
@@ -112,6 +143,23 @@ const AndroidPwaInstallButton = ({
   const handleInstallClick = async () => {
     if (isInstalling || !isInstallReady) {
       return;
+    }
+
+    // Check if app is already installed (only relevant when accessed from browser)
+    // If beforeinstallprompt exists, app is not installed
+    if (localPrompt || globalDeferredPrompt) {
+      // App is not installed, proceed with installation
+    } else {
+      // No prompt available - check localStorage
+      const installedKey = `pwa_installed_${manifestKey}`;
+      const isInstalled = localStorage.getItem(installedKey) === "true";
+      if (isInstalled) {
+        if (onAlreadyInstalled) {
+          onAlreadyInstalled();
+        }
+        onClose();
+        return;
+      }
     }
 
     setIsInstalling(true);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
@@ -8,17 +8,17 @@ import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useAppStore } from "@/services/app/stores";
-import { MessageTopicActions } from "@/services/message-topic/actions";
+// import { MessageTopicActions } from "@/services/message-topic/actions";
 import { TeamActions } from "@/services/team/actions";
 import { UserActions } from "@/services/user/actions";
 import { disconnectSocket, initSocket } from "@/socket";
 import { delay } from "@/utils";
-import { isPWAInstalled } from "@/utils/pwaDetection";
 import { readNotification } from "@/utils/read-notifcation";
 
 function InitLayout({ children }: { children: React.ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const handleError = useHandleError();
 
   const { status } = useAppStore();
@@ -87,28 +87,26 @@ function InitLayout({ children }: { children: React.ReactNode }) {
           setTimeout(() => reject(new Error("FCM timeout")), 10000),
         );
 
-        let fcmToken = null;
-        const isStandalone = isPWAInstalled();
+        const allowedPaths = [
+          "/dashboard",
+          "/mes-gloWave",
+          "/notifications",
+          "/prospects",
+          "/shop",
+          "/statistiques",
+          "/members",
+          "/sponsorship",
+          "/mes-clients",
+        ];
+        const isAllowedPath = allowedPaths.includes(location.pathname);
+        const isNotSignIn = location.pathname !== "/sign-in";
 
-        if (isStandalone) {
-          if (Notification.permission === "granted") {
-            fcmToken = await Promise.race([
-              requestPermission(),
-              timeoutPromise,
-            ]);
-          }
-        } else {
-          fcmToken = await Promise.race([requestPermission(), timeoutPromise]);
-        }
-
-        if (fcmToken) {
-          AppActions.setFcmToken(fcmToken);
-          if (accessToken) {
-            try {
-              await MessageTopicActions.SubscribeMessageTopic(fcmToken);
-              // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            } catch (error) {
-              // console.warn("FCM subscription failed:", error);
+        if (isNotSignIn) {
+          if (isAllowedPath) {
+            await Promise.race([requestPermission(), timeoutPromise]);
+          } else {
+            if (Notification.permission === "granted") {
+              await Promise.race([requestPermission(), timeoutPromise]);
             }
           }
         }
@@ -123,7 +121,7 @@ function InitLayout({ children }: { children: React.ReactNode }) {
     return () => {
       disconnectSocket();
     };
-  }, []);
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {

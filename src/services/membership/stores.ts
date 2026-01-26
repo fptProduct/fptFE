@@ -1,7 +1,9 @@
 import { create } from "zustand";
 
+import { formatPackageName } from "@/utils/format-package-name";
+
 import { MembershipActions } from "./actions";
-import { PriceId } from "./types";
+import { NextBilling, PriceId } from "./types";
 
 interface MembershipStore {
   usedGlowave: number;
@@ -15,6 +17,7 @@ interface MembershipStore {
   isTrial: boolean | null;
   isCancelSubscription: boolean | null;
   tier: "FREE" | "BASIC" | "PREMIUM" | null;
+  nextBilling: NextBilling | null;
   fetchMembership: () => Promise<void>;
   setGlowaves: (usedGlowave: number, totalGlowave: number) => void;
   setStripePriceId: (stripePriceId: PriceId) => void;
@@ -61,6 +64,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   isTrial: null,
   isCancelSubscription: null,
   tier: null,
+  nextBilling: null,
 
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),
@@ -81,6 +85,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         isTrial: res.payload.isTrial,
         isCancelSubscription: res.payload.isCancelSubscription,
         tier: res.payload.tier,
+        nextBilling: res.payload.nextBilling,
       });
     } catch (error) {
       console.log(error);
@@ -118,18 +123,9 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
     return `${planType}-${paymentType?.toLowerCase() || ""}`;
   },
 
+  // Helper functions format package name for tier
   getPackageName: () => {
-    const tier = get().tier;
-    switch (tier) {
-      case "FREE":
-        return "Free";
-      case "BASIC":
-        return "Basic";
-      case "PREMIUM":
-        return "Premium";
-      default:
-        return "Free";
-    }
+    return formatPackageName(get().tier);
   },
 
   totalPrice: () => {

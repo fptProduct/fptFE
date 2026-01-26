@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import Overlay from "@/components/common/overlay";
 
 import ShareIcon from "@/assets/share.svg";
+import { isPWAInstalled } from "@/utils/pwaDetection";
 
 import AndroidPwaInstallButton from "./android-pwa-install-button";
 import CloseButton from "./close-button";
@@ -13,6 +14,7 @@ interface PwaInstallButtonProps {
   name?: string;
   avatarPwa: string;
   appName: string;
+  onAlreadyInstalled?: () => void;
 }
 
 const IMAGE_DEFAULT = "/assets/logo.svg";
@@ -32,8 +34,16 @@ const PwaInstallButton = ({
   name,
   avatarPwa,
   appName,
+  onAlreadyInstalled,
 }: PwaInstallButtonProps) => {
   if (!isOpen) return null;
+
+  if (isPWAInstalled()) {
+    if (onAlreadyInstalled) {
+      onAlreadyInstalled();
+    }
+    return null;
+  }
 
   if (isAndroid()) {
     return createPortal(
@@ -52,6 +62,7 @@ const PwaInstallButton = ({
               avatarPwa={avatarPwa}
               appName={appName}
               onClose={onClose}
+              onAlreadyInstalled={onAlreadyInstalled}
             />
           </div>
         </div>

@@ -1,16 +1,15 @@
 import {
   // Button,
   Card,
-  Chip,
+  // Chip,
   // Dropdown,
   // DropdownItem,
   // DropdownMenu,
   // DropdownTrigger,
 } from "@heroui/react";
-import { Icon } from "@iconify/react";
 
-import { formatEuroIntl } from "@/utils/format-currency";
-
+// import { Icon } from "@iconify/react";
+// import { formatEuroIntl } from "@/utils/format-currency";
 import MiniLineKpi from "./mini-line-kpi";
 
 type Props = {
@@ -27,7 +26,7 @@ const ChartKpi = ({
   title,
   subtitle,
   value,
-  change,
+  // change,
   color,
   chartData,
   index,
@@ -50,7 +49,7 @@ const ChartKpi = ({
               <dd className="text-xl font-semibold text-default-700">
                 {value}
               </dd>
-              <Chip
+              {/* <Chip
                 classNames={{ content: "font-medium" }}
                 color={color as any}
                 radius="sm"
@@ -79,7 +78,7 @@ const ChartKpi = ({
                 variant="flat"
               >
                 <span>{formatEuroIntl(change)}%</span>
-              </Chip>
+              </Chip> */}
             </div>
           </div>
         </div>
