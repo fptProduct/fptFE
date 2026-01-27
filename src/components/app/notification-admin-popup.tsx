@@ -44,12 +44,12 @@ const NotificationAdminPopup = ({
 
         <div className="border-color h-[1px] border-t"></div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto pb-1 pl-6 pr-6 text-sm text-white">
-          <p className="my-4 break-words text-sm font-medium text-lavenderGray">
+        <div className="min-h-0 flex-1 overflow-y-auto pb-6 pl-6 pr-6 text-sm text-white">
+          <p className="mt-4 break-words text-sm font-medium text-lavenderGray">
             {description}
           </p>
           <div
-            className="ProseMirror tiptap"
+            className="ProseMirror tiptap mt-4"
             dangerouslySetInnerHTML={{ __html: content as string }}
           />
         </div>
