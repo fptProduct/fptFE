@@ -127,7 +127,7 @@ const NotificationSidebar = ({
     <DropdownMenuContent
       side="bottom"
       align="end"
-      sideOffset={10}
+      sideOffset={5}
       alignOffset={-350}
       // @ts-expect-error - onOpenAutoFocus is a valid Radix UI prop
       onOpenAutoFocus={(e: Event) => e.preventDefault()}
