@@ -54,8 +54,8 @@ export type PayLoad = {
   totalViews: number;
   isPublished: boolean;
   _id: string;
-  totalGlowaves: number;
-  usedGlowaves: number;
+  totalGlowave: number;
+  usedGlowave: number;
   glowaveId: string;
   config: Config;
   totalFollowers: number;

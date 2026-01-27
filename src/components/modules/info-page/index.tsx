@@ -1197,7 +1197,7 @@ const InfoPage = () => {
         </div>
       </div>
 
-      <div className="mb-3 flex-center lg:hidden">
+      <a href="http://www.glowave.app/" className="mb-3 flex-center lg:hidden">
         {textMain === "text-black" ? (
           <img
             src="/assets/logo-glowave-black.svg"
@@ -1211,7 +1211,7 @@ const InfoPage = () => {
             className="w-16"
           />
         )}
-      </div>
+      </a>
     </div>
   );
 };
