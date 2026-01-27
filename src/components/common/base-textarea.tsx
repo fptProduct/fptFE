@@ -21,7 +21,7 @@ const BaseTextarea = ({
         <Textarea
           {...props}
           className={cn(
-            "input-border h-full w-full resize-none border px-4 py-[10px] text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-outerSpace focus:border-blueViolet focus:outline-none",
+            "input-border h-full w-full resize-none border px-4 py-[10px] text-base font-medium text-white inherit-rounded placeholder:font-medium placeholder:text-[#FFFFFF73] focus:border-blueViolet focus:outline-none",
             error && "border-crimsonRed focus:border-crimsonRed",
           )}
           value={value}

@@ -175,6 +175,7 @@ const Members = () => {
                 <BaseInput
                   {...field}
                   className="h-[33px] w-full rounded-xl lg:w-[129px]"
+                  classNameInput="pr-[34px]"
                   placeholder="Rechercher"
                   onChange={(e) => {
                     field.onChange(e);
