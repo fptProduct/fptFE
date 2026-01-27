@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
+import AppIcon from "@/components/app/app-icon";
 import { SocialNetworksIcon } from "@/components/app/popup-gen-me";
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
@@ -1275,11 +1276,28 @@ const CreateGlowave = () => {
                 className="hidden md:block"
               />
             </div>
+
             {profileMode === "glowave" && isEditMode && (
               <ButtonAction
                 icon={<img src={Share} alt="Share" width={18} height={18} />}
                 onClick={() => setShowQrPopup(true)}
                 className="hidden transition-opacity hover:opacity-80 md:flex"
+              />
+            )}
+
+            {profileMode === "glowave" && (
+              <ButtonAction
+                icon={
+                  <div className="text-lavenderGray">
+                    <AppIcon
+                      src="/assets/update-icon.svg#id"
+                      width={18}
+                      height={18}
+                    />
+                  </div>
+                }
+                onClick={() => onSubmit(false)}
+                className="transition-opacity hover:opacity-80"
               />
             )}
 
