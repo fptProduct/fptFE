@@ -17,6 +17,7 @@ export type GetStatisticsRequest = {
   endAt?: string;
   timeType?: TimeType;
   timeValue?: string;
+  all?: "true" | "false";
 };
 
 export type Statistics = {
@@ -43,6 +44,7 @@ export type AdminStatisticsRequest = {
   endAt?: string;
   timeValue?: string;
   type?: StatisticsType;
+  all?: "true" | "false";
 };
 
 export type WidgetStatistics = {

@@ -348,7 +348,7 @@ const NotificationPushUser = () => {
             className={cn(openSelect && "pointer-events-none")}
           />
           {openSelect && (
-            <div className="absolute top-6 z-50">
+            <div className="absolute top-6 z-50 w-full">
               <SelectGlowave
                 attached={attached}
                 initialSelectedIds={selectedAttached}

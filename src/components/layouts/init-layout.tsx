@@ -82,36 +82,32 @@ function InitLayout({ children }: { children: React.ReactNode }) {
         AppActions.setState({ status: AppStatus.INITIALIZED });
       }
 
-      try {
-        const timeoutPromise = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("FCM timeout")), 10000),
-        );
+      const allowedPaths = [
+        "/dashboard",
+        "/mes-gloWave",
+        "/notifications",
+        "/prospects",
+        "/shop",
+        "/statistiques",
+        "/members",
+        // "/sponsorship",
+        "/mes-clients",
+      ];
+      const isAllowedPath = allowedPaths.includes(location.pathname);
+      const isNotSignIn = location.pathname !== "/sign-in";
 
-        const allowedPaths = [
-          "/dashboard",
-          "/mes-gloWave",
-          "/notifications",
-          "/prospects",
-          "/shop",
-          "/statistiques",
-          "/members",
-          "/sponsorship",
-          "/mes-clients",
-        ];
-        const isAllowedPath = allowedPaths.includes(location.pathname);
-        const isNotSignIn = location.pathname !== "/sign-in";
-
-        if (isNotSignIn) {
-          if (isAllowedPath) {
-            await Promise.race([requestPermission(), timeoutPromise]);
-          } else {
-            if (Notification.permission === "granted") {
-              await Promise.race([requestPermission(), timeoutPromise]);
-            }
+      if (isNotSignIn) {
+        if (isAllowedPath && accessToken) {
+          requestPermission().catch((error) => {
+            console.warn("FCM request failed:", error);
+          });
+        } else {
+          if (Notification.permission === "granted") {
+            requestPermission().catch((error) => {
+              console.warn("FCM request failed:", error);
+            });
           }
         }
-      } catch (error) {
-        console.warn("FCM request failed:", error);
       }
     };
 
