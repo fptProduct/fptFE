@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import Button from "@/components/modules/dashboard/dashboard-page/components/button";
 
 import useHandleError from "@/hooks/use-handle-error";
+import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
 import { DashboardActions } from "@/services/dashboard/actions";
 import { GetStatisticsRequest, Statistics } from "@/services/dashboard/types";
@@ -279,7 +280,12 @@ const DashboardClient = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-4 px-3 pb-6 md:grid-cols-2 xl:grid-cols-2",
+          user.userType === "C" ? "2xl:grid-cols-3" : "2xl:grid-cols-4",
+        )}
+      >
         <Button
           key="create-glowave"
           title="Créer votre application"

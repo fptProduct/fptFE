@@ -31,6 +31,42 @@ const SelectGlowave = ({
   const [localSelected, setLocalSelected] = useState<Record<string, boolean>>(
     {},
   );
+  const [search, setSearch] = useState("");
+
+  const filteredAttached = useMemo(() => {
+    if (!search.trim()) return attached;
+
+    const keyword = search.toLowerCase();
+
+    return attached
+      .map((group) => {
+        // Template có children
+        if (group.type === "template" && group.glowaves?.length) {
+          const groupMatches = group.name.toLowerCase().includes(keyword);
+          const filteredChildren = group.glowaves.filter((child) =>
+            child.name.toLowerCase().includes(keyword),
+          );
+
+          // If the template name matches, return the group with all its children unfiltered
+          if (groupMatches) return group;
+
+          // If only child items match, return the group with filtered children
+          if (filteredChildren.length) {
+            return { ...group, glowaves: filteredChildren };
+          }
+
+          return null;
+        }
+
+        // Glowave đơn
+        if (group.name.toLowerCase().includes(keyword)) {
+          return group;
+        }
+
+        return null;
+      })
+      .filter(Boolean) as GlowaveWithTemplate[];
+  }, [attached, search]);
 
   // Re-init local selection from parent each time dropdown opens
   useEffect(() => {
@@ -84,21 +120,29 @@ const SelectGlowave = ({
         className,
       )}
     >
-      <div className="input-border border-b px-[18px] pb-3 text-sm font-medium text-[#787580]">
-        Rechercher
+      <div className="input-border border-b px-[18px] pb-3">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Rechercher"
+          className="w-full bg-transparent text-sm font-medium text-white outline-none placeholder:text-[#787580]"
+        />
       </div>
       <div className="h-max max-h-[200px] overflow-y-auto px-[10px]">
         <Check title="Tout" checked={allSelected} onCheckedChange={toggleAll} />
-        {attached.map((group) => (
+        {filteredAttached.map((group) => (
           <div key={group.id}>
             {group.type === "template" ? (
               <>
                 <Check
                   title={group.name}
                   icon="/assets/group-user-icon.svg#id"
-                  checked={group.glowaves?.every(
-                    (child) => localSelected[child.id],
-                  )}
+                  // NOTE: `.every()` returns true on empty arrays, which incorrectly marks the checkbox as checked.
+                  checked={
+                    !!group.glowaves?.length &&
+                    group.glowaves.every((child) => localSelected[child.id])
+                  }
                   onCheckedChange={(c) => {
                     group.glowaves?.forEach((child) => toggleOne(child.id, c));
                   }}
