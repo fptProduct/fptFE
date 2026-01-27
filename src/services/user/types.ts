@@ -41,12 +41,12 @@ export type IUser = {
   totalGlowaveTemplateCreated: number;
   notificationUnreadCount: number;
   notificationSetting: {
-    adsEmail: boolean;
-    adsFCM: boolean;
-    exchangeEmail: boolean;
-    exchangeFCM: boolean;
     glowaveEmail: boolean;
     glowaveFCM: boolean;
+    referralEmail: boolean;
+    referralFCM: boolean;
+    exchangeEmail: boolean;
+    exchangeFCM: boolean;
   };
   adminRole: "ADMIN" | "MONITOR";
   isSaleAccount: boolean;
@@ -111,8 +111,8 @@ export type UpdateEmailResponse = {
 export type NotificationSettingRequest = {
   glowaveEmail: boolean;
   glowaveFCM: boolean;
-  adsEmail: boolean;
-  adsFCM: boolean;
+  referralEmail: boolean;
+  referralFCM: boolean;
   exchangeEmail: boolean;
   exchangeFCM: boolean;
 };
@@ -268,10 +268,11 @@ export type GetReferralCommissionResponse = {
 
 // referral statistics
 export type ReferralStatisticsRequest = {
-  timeType: TimeType;
+  timeType?: TimeType;
   startAt?: string;
   endAt?: string;
   timeValue?: string;
+  all?: "true" | "false";
 };
 
 export type ReferralStatisticsResponse = {

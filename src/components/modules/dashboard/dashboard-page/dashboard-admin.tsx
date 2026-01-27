@@ -92,6 +92,7 @@ const DashboardAdmin = () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.CAGeneratedStatistics(dataRequest);
@@ -105,6 +106,7 @@ const DashboardAdmin = () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res =
@@ -119,6 +121,7 @@ const DashboardAdmin = () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res =
@@ -134,6 +137,7 @@ const DashboardAdmin = () => {
         type: "PUBLISHED",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res =
@@ -148,6 +152,7 @@ const DashboardAdmin = () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res =
@@ -162,6 +167,7 @@ const DashboardAdmin = () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res =
@@ -177,6 +183,7 @@ const DashboardAdmin = () => {
         type: "EXCHANGE",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.WaterSavingsStatistics(dataRequest);
@@ -191,6 +198,7 @@ const DashboardAdmin = () => {
         type: "VIEW",
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res = await DashboardActions.WaterSavingsStatistics(dataRequest);
@@ -204,6 +212,7 @@ const DashboardAdmin = () => {
       const dataRequest: AdminStatisticsRequest = {
         startAt: "2026-01-01",
         endAt: getCurrentDate(),
+        all: "true",
       };
       try {
         const res =

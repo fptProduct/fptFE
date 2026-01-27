@@ -15,8 +15,8 @@ const ManageNotificationsPage = () => {
   const [settings, setSettings] = useState<NotificationSettingRequest>({
     glowaveEmail: user!.notificationSetting?.glowaveEmail || false,
     glowaveFCM: user!.notificationSetting?.glowaveFCM || false,
-    adsEmail: user!.notificationSetting?.adsEmail || false,
-    adsFCM: user!.notificationSetting?.adsFCM || false,
+    referralEmail: user!.notificationSetting?.referralEmail || false,
+    referralFCM: user!.notificationSetting?.referralFCM || false,
     exchangeEmail: user!.notificationSetting?.exchangeEmail || false,
     exchangeFCM: user!.notificationSetting?.exchangeFCM || false,
   });
@@ -79,14 +79,14 @@ const ManageNotificationsPage = () => {
           <CardManageNotification
             title="Parrainage"
             desc="Suivez vos gains et les statuts de vos filleuls."
-            checked={settings.exchangeEmail}
-            onChange={(v) => updateSetting({ exchangeEmail: v })}
+            checked={settings.referralEmail}
+            onChange={(v) => updateSetting({ referralEmail: v })}
           />
           <CardManageNotification
             title="Prospect"
             desc="Soyez immédiatement informé lorsqu’un prospect transmet ses coordonnées."
-            checked={settings.adsEmail}
-            onChange={(v) => updateSetting({ adsEmail: v })}
+            checked={settings.exchangeEmail}
+            onChange={(v) => updateSetting({ exchangeEmail: v })}
           />
         </div>
       </div>
@@ -105,14 +105,14 @@ const ManageNotificationsPage = () => {
           <CardManageNotification
             title="Parrainage"
             desc="Suivez vos gains et les statuts de vos filleuls."
-            checked={settings.exchangeFCM}
-            onChange={(v) => updateSetting({ exchangeFCM: v })}
+            checked={settings.referralFCM}
+            onChange={(v) => updateSetting({ referralFCM: v })}
           />
           <CardManageNotification
             title="Prospect"
             desc="Soyez immédiatement informé lorsqu’un prospect transmet ses coordonnées."
-            checked={settings.adsFCM}
-            onChange={(v) => updateSetting({ adsFCM: v })}
+            checked={settings.exchangeFCM}
+            onChange={(v) => updateSetting({ exchangeFCM: v })}
           />
           {/* <CardManageNotification
             title="Activité utilisateur"

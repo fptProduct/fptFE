@@ -472,10 +472,8 @@ const InfoPage = () => {
   const handleSubscriptionLogic = async () => {
     try {
       if (!AppActions.getFcmToken()) {
-        const fcmToken = await requestPermission();
-        if (fcmToken) {
-          AppActions.setFcmToken(fcmToken);
-        } else {
+        await requestPermission();
+        if (!AppActions.getFcmToken()) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
           );
@@ -509,10 +507,12 @@ const InfoPage = () => {
             if (permission === "granted") {
               await MessageTopicActions.SubscribeGlowave(dataRequest);
               setIsFollowing(true);
+              localStorage.setItem("glowaveFollow", id as string);
             }
           } else if (Notification.permission === "granted") {
             await MessageTopicActions.SubscribeGlowave(dataRequest);
             setIsFollowing(true);
+            localStorage.setItem("glowaveFollow", id as string);
           }
         }
       }
@@ -539,6 +539,7 @@ const InfoPage = () => {
           await MessageTopicActions.UnSubscribeGlowave(dataRequest);
           setIsFollowing(false);
           localStorage.setItem(`notification_popup_shown_${id}`, "true");
+          localStorage.removeItem("glowaveFollow");
         }
       }
     } catch (error) {
