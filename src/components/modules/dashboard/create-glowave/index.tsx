@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { AxiosError } from "axios";
 
 import { SocialNetworksIcon } from "@/components/app/popup-gen-me";
 import CommonButton from "@/components/common/button";
@@ -85,7 +84,7 @@ const LOGO_DEFAULT =
 const CreateGlowave = () => {
   const handleError = useHandleError();
   const isAdminMode = useCheckAdmin();
-  const { tier, setGlowaves } = useMembershipStore();
+  const { tier, setGlowaves, usedGlowave, totalGlowave } = useMembershipStore();
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
@@ -173,6 +172,8 @@ const CreateGlowave = () => {
     email: undefined,
   });
 
+  const [isPublishedGlowave, setIsPublishedGlowave] = useState<boolean>(false);
+
   const navigate = useNavigate();
   const [widgets, setSavedWidgets] = useState<WidgetItem[]>([]);
 
@@ -180,7 +181,8 @@ const CreateGlowave = () => {
     (searchParams.get("mode") as "glowave" | "model") || "glowave";
 
   const isEditMode = searchParams.get("edit") === "true";
-  // const userId = searchParams.get("userId");
+
+  const isLimitGlowave = usedGlowave >= totalGlowave;
 
   // Fetch glowave details when editing
   useEffect(() => {
@@ -284,6 +286,8 @@ const CreateGlowave = () => {
             designPreview:
               glowaveData.glowavesTemplate?.config.value.logo.isLocked,
           });
+
+          setIsPublishedGlowave(glowaveData.isPublished);
 
           // fetch all widget statistics
           const fetchAllWidgetStatistics = async () => {
@@ -680,7 +684,8 @@ const CreateGlowave = () => {
 
         return widgetData;
       }),
-      isPublished: isPublished,
+
+      isPublished: isPublishedGlowave ? true : isLimitGlowave ? false : true,
     };
 
     const submitDataTemplate: CreateGlowaveTemplatesRequest = {
@@ -829,56 +834,43 @@ const CreateGlowave = () => {
     };
 
     if (profileMode === "glowave" && !isEditMode) {
+      if (isLimitGlowave) {
+        toast.error(
+          `Votre contenu a bien été mis à jour et sauvegardé, mais votre abonnement ${tier} ne permet pas de publier plus d'${totalGlowave} GloWave`,
+        );
+        const dataRequest = {
+          ...submitDataGlowave,
+          isPublished: false,
+        };
+        try {
+          const res = await GlowaveActions.CreateGlowave(dataRequest);
+
+          const queryParams = new URLSearchParams({
+            mode: "glowave",
+            edit: "true",
+            glowave_id: res.payload._id,
+          });
+          navigate(
+            `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
+          );
+        } catch (error: any) {
+          handleError(error);
+        } finally {
+          setIsSubmitting(false);
+        }
+        return;
+      }
+
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
         toast.success("Glowave créé avec succès");
-        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
         setCreatedGlowaveId(res.payload._id);
 
         if (res.payload.isPublished) {
           setShowConfirmPopup(true);
-        } else {
-          navigate(`${RouteNames.MesGloWave}?tab=glowave`);
         }
       } catch (error: any) {
-        // If publish fails due to membership limit, fallback to creating a draft (offline) glowave
-        if (isPublished && AxiosError && error?.isAxiosError) {
-          const key = (error.response?.data as any)?.key as string | undefined;
-          const limitKeys = [
-            "MEMBERSHIP_NOT_ENOUGH",
-            "TIER_GLOWAVE_PUBLISHED_LIMIT_EXCEEDED",
-          ];
-
-          if (key && limitKeys.includes(key)) {
-            // Show the original BE error (expected behavior)
-            handleError(error);
-            try {
-              const resDraft = await GlowaveActions.CreateGlowave({
-                ...submitDataGlowave,
-                isPublished: false,
-              });
-              setCreatedGlowaveId(resDraft.payload._id);
-
-              // toast.success(
-              //   "Limite atteinte. Votre GloWave a été sauvegardée en brouillon (offline).",
-              // );
-
-              const queryParams = new URLSearchParams({
-                mode: "glowave",
-                edit: "true",
-                glowave_id: resDraft.payload._id,
-              });
-              navigate(
-                `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?${queryParams.toString()}`,
-              );
-              return;
-            } catch (draftError: any) {
-              handleError(draftError);
-              return;
-            }
-          }
-        }
-
         handleError(error);
       } finally {
         setIsSubmitting(false);
@@ -905,7 +897,8 @@ const CreateGlowave = () => {
           submitDataUpdateGlowave,
         );
         toast.success("Glowave mis à jour avec succès");
-        setGlowaves(res.payload.usedGlowaves, res.payload.totalGlowaves);
+        setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
+        setIsPublishedGlowave(res.payload.isPublished);
         // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
       } catch (error: any) {
         handleError(error);
