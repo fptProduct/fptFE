@@ -259,10 +259,26 @@ const ExchangePopup = ({
             </motion.div>
           )}
 
-          <span className="mb-2 mt-1 block text-[10px] font-medium text-[#b4b1c7]">
-            En validant le formulaire, vous acceptez de vous conformer à la
-            Politique de confidentialité et aux Conditions générales de GloWave.
-          </span>
+          <p className="mb-2 mt-1 block text-center text-[10px] font-medium text-[#b4b1c7]">
+            En validant le formulaire, vous acceptez de vous conformer à la{" "}
+            <a
+              className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+              href="https://www.glowave.app/politique-de-confidentialite"
+              target="_blank"
+            >
+              Politique de confidentialité
+            </a>{" "}
+            et <br />
+            aux{" "}
+            <a
+              className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+              href="https://www.glowave.app/conditions-generales-utilisation"
+              target="_blank"
+            >
+              Conditions générales
+            </a>{" "}
+            de GloWave.
+          </p>
 
           <CommonButton
             variant="primary"

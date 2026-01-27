@@ -173,18 +173,8 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
 ];
 
 const FOOTER_MENU_ITEMS = [
-  // { label: "FAQ" },
-  // { label: "Contact support" },
-  {
-    label: "Lien Politique de confidentialité",
-    to: "https://www.glowave.app/politique-de-confidentialite",
-    contentType: "community",
-  },
-  {
-    label: "Lien Conditions générales de GloWave (utilisation)",
-    to: "https://www.glowave.app/conditions-generales-utilisation",
-    contentType: "conditions",
-  },
+  { label: "FAQ", to: "https://www.glowave.app/support" },
+  { label: "Contact support", to: "https://www.glowave.app/support" },
 ];
 
 interface SideBarProps {
@@ -430,23 +420,22 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   side="bottom"
-                  align="end"
-                  sideOffset={10}
-                  alignOffset={-210}
-                  className="background-calendar mb-2 rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
+                  align="start"
+                  sideOffset={5}
+                  className="background-calendar rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
                 >
                   {FOOTER_MENU_ITEMS.map((item) => (
                     <DropdownMenuItem
                       key={item.label}
                       className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-faintWhite"
                     >
-                      <Link
-                        to={item.to}
-                        state={{ contentType: item.contentType }}
+                      <a
+                        href={item.to}
+                        target="_blank"
                         className="block w-full"
                       >
                         {item.label}
-                      </Link>
+                      </a>
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>

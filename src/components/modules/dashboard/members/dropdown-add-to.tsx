@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
 
@@ -26,6 +26,15 @@ const DropdownAddTo = ({
 }: DropdownAddToProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const [search, setSearch] = useState("");
+
+  const filteredOptions = useMemo(() => {
+    if (!search.trim()) return options;
+
+    const keyword = search.toLowerCase();
+    return options.filter((opt) => opt.label.toLowerCase().includes(keyword));
+  }, [options, search]);
+
   return (
     <div
       ref={dropdownRef}
@@ -35,11 +44,17 @@ const DropdownAddTo = ({
         className,
       )}
     >
-      <div className="input-border border-b px-[18px] pb-3 text-sm font-medium text-mutedPurpleGray">
-        Rechercher
+      <div className="input-border border-b px-[18px] pb-3">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Rechercher"
+          className="w-full bg-transparent text-sm font-medium text-white outline-none placeholder:text-mutedPurpleGray"
+        />
       </div>
       <div className="flex h-max max-h-[132px] flex-col overflow-auto overflow-y-auto px-[10px] pt-1">
-        {options.map((option) => {
+        {filteredOptions.map((option) => {
           const isSelected = selectedValues.includes(option.value);
           return (
             <span

@@ -214,8 +214,22 @@ const FormEmail = ({
 
             <div>
               <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
-                En vous inscrivant, vous acceptez nos <br /> conditions
-                d’utilisation et notre politique de confidentialité.
+                En vous inscrivant, vous acceptez nos <br />
+                <a
+                  className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+                  href="https://www.glowave.app/conditions-generales-utilisation"
+                  target="_blank"
+                >
+                  conditions d'utilisation
+                </a>{" "}
+                et{" "}
+                <a
+                  className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+                  href="https://www.glowave.app/politique-de-confidentialite"
+                  target="_blank"
+                >
+                  notre politique de confidentialité.
+                </a>
               </p>
 
               <p
