@@ -10,15 +10,18 @@ import CommonButton from "@/components/common/button";
 import Overlay from "@/components/common/overlay";
 
 import useHandleError from "@/hooks/use-handle-error";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { GlowaveActions } from "@/services/glowave/actions";
+import { GlowaveWithTemplate } from "@/services/glowave/types";
 import { TeamActions } from "@/services/team/actions";
 import { InviteMembersRequest } from "@/services/team/types";
-import { addOrRemoveStringArray } from "@/utils/add-or-remove-string-array";
 
-import DropdownAddTo from "./dropdown-add-to";
+import SelectButton from "../_components/select-button";
+import SelectGlowave from "../notification-push-page/select-glowave";
+
 import DropdownOption from "./dropdown-option";
 import RoleInfoCard from "./role-info-card";
-import SelectMenu from "./select-menu";
 import { InviteUserFormValues, inviteUserSchema } from "./validate-members";
 
 interface InviteUserProps {
@@ -57,19 +60,15 @@ const InviteUser = ({
   className,
 }: InviteUserProps) => {
   const [isOpenMenuRole, setIsOpenMenuRole] = useState(false);
-  const [isOpenMenuAddTo, setIsOpenMenuAddTo] = useState(false);
+  const [openSelect, setOpenSelect] = useState(false);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   //const [selectedValueRole, setSelectedValueRole] = useState("Administrateur");
   const [selectedValueRole, setSelectedValueRole] = useState("ADMIN");
-  const [selectedGlowaves, setSelectedGlowaves] = useState<string[]>([]);
-  const [selectedGlowaveNames, setSelectedGlowaveNames] = useState<string[]>(
-    [],
-  );
-  const [listAddTo, setListAddTo] = useState([
-    { value: "None", label: "Aucun" },
-  ]);
+  const [attached, setAttached] = useState<GlowaveWithTemplate[]>([]);
+  const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
 
   const handleError = useHandleError();
+  useLockScroll(openSelect);
   const {
     handleSubmit,
     control,
@@ -94,70 +93,76 @@ const InviteUser = ({
     return roleMap[roleValue] || roleValue;
   };
 
-  // get team glowaves (select)
+  // get glowaves with template (select)
   useEffect(() => {
-    const fetchTeamGlowaves = async () => {
+    const fetchAttached = async () => {
       try {
-        const res = await TeamActions.GetTeamGlowaves();
-        const glowaveOptions = [
-          { value: "None", label: "Aucun" },
-          ...(res?.payload || []).map((glowave) => ({
-            value: glowave._id,
-            label: glowave.name,
-          })),
-        ];
-        setListAddTo(glowaveOptions);
+        const res = await GlowaveActions.GetGlowaveWithTemplate();
+        setAttached(res.payload);
+
+        // Initialize with all glowaves selected
+        const allIds: string[] = [];
+        res.payload.forEach((item) => {
+          if (item.glowaves && item.glowaves.length > 0) {
+            item.glowaves.forEach((child) => allIds.push(child.id));
+          } else {
+            allIds.push(item.id);
+          }
+        });
+        setSelectedAttached(allIds);
       } catch (error) {
         handleError(error);
       }
     };
 
     if (isOpen) {
-      fetchTeamGlowaves();
+      fetchAttached();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
-
-  const handleOpenMenuAddTo = () => {
-    setIsOpenMenuAddTo(true);
-  };
 
   const handleSelectRole = (value: string) => {
     setSelectedValueRole(value);
     setIsOpenMenuRole(false);
   };
 
-  const handleSelectAddTo = (
-    e: React.MouseEvent<HTMLSpanElement>,
-    value: string,
-  ) => {
-    e.stopPropagation();
-
-    if (value === "None") {
-      setSelectedGlowaves([]);
-      setSelectedGlowaveNames([]);
-      return;
+  const getSelectedAttachedDisplayText = () => {
+    if (selectedAttached.length === 0) {
+      return "Aucun";
     }
 
-    setSelectedGlowaves((prev) => {
-      const updatedGlowaveIds = addOrRemoveStringArray(prev, value);
-      const updatedGlowaveLabels = listAddTo
-        .filter(
-          (option) =>
-            updatedGlowaveIds.includes(option.value) && option.value !== "None",
-        )
-        .map((option) => option.label);
+    // Calculate total selectable glowaves (including children in templates)
+    const totalSelectable = attached.reduce((total, item) => {
+      if (item.glowaves && item.glowaves.length > 0) {
+        return total + item.glowaves.length;
+      }
+      return total + 1;
+    }, 0);
 
-      setSelectedGlowaveNames(updatedGlowaveLabels);
-      return updatedGlowaveIds;
-    });
+    if (selectedAttached.length === totalSelectable && totalSelectable > 0) {
+      return "Tout";
+    }
+
+    return `${selectedAttached.length} GloWave sélectionnées`;
   };
 
   const resetForm = () => {
     reset();
     setSelectedValueRole("ADMIN");
-    setSelectedGlowaves([]);
-    setSelectedGlowaveNames([]);
+    // Reset to all selected if attached data is available
+    if (attached.length > 0) {
+      const allIds: string[] = [];
+      attached.forEach((item) => {
+        if (item.glowaves && item.glowaves.length > 0) {
+          item.glowaves.forEach((child) => allIds.push(child.id));
+        } else {
+          allIds.push(item.id);
+        }
+      });
+      setSelectedAttached(allIds);
+    } else {
+      setSelectedAttached([]);
+    }
   };
 
   const handleCancel = () => {
@@ -170,7 +175,7 @@ const InviteUser = ({
       const inviteData: InviteMembersRequest = {
         email: data.email,
         role: selectedValueRole,
-        glowaves: selectedGlowaves,
+        glowaves: selectedAttached,
       };
 
       await TeamActions.InviteMember(inviteData);
@@ -243,34 +248,26 @@ const InviteUser = ({
             />
           </div>
 
-          <div className="mt-3 space-y-[1px]">
-            <BaseLabel title="Ajouter à une GloWave" />
-
-            <div className="relative">
-              <SelectMenu
-                selectedValue={
-                  selectedGlowaveNames.length === 0
-                    ? "Aucun"
-                    : selectedGlowaveNames.length === 1
-                      ? selectedGlowaveNames[0]
-                      : `${selectedGlowaveNames.length} GloWaves sélectionnées`
-                }
-                onOpen={handleOpenMenuAddTo}
-                className={cn(
-                  "input-gradient input-border w-full border",
-                  isOpenMenuAddTo && "pointer-events-none",
-                )}
-              />
-
-              <DropdownAddTo
-                isOpen={isOpenMenuAddTo}
-                onClose={() => setIsOpenMenuAddTo(false)}
-                options={listAddTo || []}
-                selectedValues={selectedGlowaves}
-                handleSelect={handleSelectAddTo}
-                className="w-full !bg-midnightPlum"
-              />
-            </div>
+          <div className="relative mt-3 space-y-[1px]">
+            <BaseLabel title="GloWave rattachée(s)" />
+            <SelectButton
+              title={getSelectedAttachedDisplayText()}
+              onClick={() => {
+                setOpenSelect(true);
+              }}
+              className={cn(openSelect && "pointer-events-none")}
+            />
+            {openSelect && (
+              <div className="top-30 absolute z-50 w-full rounded-xl bg-midnightPlum">
+                <SelectGlowave
+                  attached={attached}
+                  initialSelectedIds={selectedAttached}
+                  isOpen={openSelect}
+                  setSelectedAttached={setSelectedAttached}
+                  onClose={() => setOpenSelect(false)}
+                />
+              </div>
+            )}
           </div>
 
           <div className="mt-[25px] flex gap-3">
