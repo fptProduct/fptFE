@@ -1164,36 +1164,50 @@ const InfoPage = () => {
           {[...widgets]
             .filter((widget) => widget.icon)
             .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-            .map((widget, idx) => (
-              <a
-                href={widget.value}
-                target="_blank"
-                key={idx}
-                className={cn(
-                  "relative flex h-[58px] items-center rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
-                  isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
-                )}
-                style={{
-                  backgroundColor: selectedWidgetBgColor,
-                  color: selectedIconColor,
-                }}
-                onClick={() => onClickWidget(widget._id)}
-              >
-                <SvgIcon
-                  url={widget.icon?.image || ""}
-                  width="24"
-                  height="24"
-                  className="absolute left-4 top-1/2 -translate-y-1/2"
-                />
-                <span
+            .map((widget, idx) => {
+              const isTelephone =
+                widget.icon?.name === "Telephone" ||
+                widget.icon?.name === "WhatsApp";
+              const isEmail = widget.icon?.name === "Mail";
+
+              let href = widget.value;
+              if (isTelephone && !widget.value.startsWith("tel:")) {
+                href = `tel:${widget.value}`;
+              } else if (isEmail && !widget.value.startsWith("mailto:")) {
+                href = `mailto:${widget.value}`;
+              }
+
+              return (
+                <a
+                  href={href}
+                  target={isTelephone || isEmail ? undefined : "_blank"}
+                  key={idx}
                   className={cn(
-                    "line-clamp-2 flex-1 break-words pl-3 pr-[26px] text-center text-sm font-medium",
+                    "relative flex h-[58px] items-center rounded-[18px] border py-[17px] pl-[34px] pr-[10px] text-white",
+                    isDarkBg ? "border-[#FFFFFF1A]" : "border-darkTranslucen",
                   )}
+                  style={{
+                    backgroundColor: selectedWidgetBgColor,
+                    color: selectedIconColor,
+                  }}
+                  onClick={() => onClickWidget(widget._id)}
                 >
-                  {widget.name}
-                </span>
-              </a>
-            ))}
+                  <SvgIcon
+                    url={widget.icon?.image || ""}
+                    width="24"
+                    height="24"
+                    className="absolute left-4 top-1/2 -translate-y-1/2"
+                  />
+                  <span
+                    className={cn(
+                      "line-clamp-2 flex-1 break-words pl-3 pr-[26px] text-center text-sm font-medium",
+                    )}
+                  >
+                    {widget.name}
+                  </span>
+                </a>
+              );
+            })}
         </div>
       </div>
 
