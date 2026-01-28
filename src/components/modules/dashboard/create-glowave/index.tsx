@@ -79,8 +79,7 @@ export type ContactType = {
   email?: string;
 };
 
-const LOGO_DEFAULT =
-  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2025/11/68f1d1ee26ee06b7b35b0e98-176224187485544vy1d.png";
+const LOGO_DEFAULT = import.meta.env.VITE_LOGO_PWA_DEFAULT;
 
 const CreateGlowave = () => {
   const handleError = useHandleError();
