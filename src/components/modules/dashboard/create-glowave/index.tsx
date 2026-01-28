@@ -79,7 +79,7 @@ export type ContactType = {
 };
 
 const LOGO_DEFAULT =
-  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2025/11/68f1d1ee26ee06b7b35b0e98-176224187485544vy1d.png";
+  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2026/1/696d8dd3b3273c7c9a65418d-1769509973705ydu2dp.png";
 
 const CreateGlowave = () => {
   const handleError = useHandleError();
