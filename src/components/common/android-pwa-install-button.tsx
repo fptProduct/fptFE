@@ -210,6 +210,11 @@ const AndroidPwaInstallButton = ({
 
   return (
     <div className="flex flex-col items-center text-center">
+      <img
+        src={avatarPwa}
+        alt="logo"
+        className="mb-3 size-12 rounded-md object-cover"
+      />
       <p className="mb-4 text-sm text-lavenderGray">
         Ajoutez cette application à votre écran d'accueil Android pour un accès
         rapide.

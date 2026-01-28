@@ -28,6 +28,7 @@ interface OptionsPopupProps {
   glowaveTitle?: string;
   className?: string;
   profileMode?: "glowave" | "model";
+  isPublishedGlowave: boolean;
 }
 
 const OptionsPopup = ({
@@ -41,6 +42,7 @@ const OptionsPopup = ({
   glowaveTitle,
   className = "",
   // profileMode = "glowave",
+  isPublishedGlowave,
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -219,11 +221,11 @@ const OptionsPopup = ({
       icon: "/assets/delete-icon.svg#id",
       label: "Supprimer la GloWave",
     },
-    // {
-    //   id: "set-offline",
-    //   icon: "/assets/close-2.svg#id",
-    //   label: "Mettre hors ligne",
-    // },
+    {
+      id: "set-offline",
+      icon: "/assets/close-2.svg#id",
+      label: "Mettre hors ligne",
+    },
   ];
 
   //setting edit glowave template
@@ -249,7 +251,14 @@ const OptionsPopup = ({
   const menuItems = isEditMode
     ? isTemplateMode
       ? editModeTemplateMenuItems
-      : editModeMenuItems
+      : isPublishedGlowave
+        ? editModeMenuItems
+        : editModeMenuItems.filter(
+            (item) =>
+              item.id !== "set-offline" &&
+              item.id !== "order-pvc" &&
+              item.id !== "send-notification",
+          )
     : defaultMenuItems;
 
   if (!isOpen) return null;

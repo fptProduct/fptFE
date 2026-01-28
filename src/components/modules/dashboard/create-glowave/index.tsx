@@ -79,8 +79,7 @@ export type ContactType = {
   email?: string;
 };
 
-const LOGO_DEFAULT =
-  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2025/11/68f1d1ee26ee06b7b35b0e98-176224187485544vy1d.png";
+const LOGO_DEFAULT = import.meta.env.VITE_LOGO_PWA_DEFAULT;
 
 const CreateGlowave = () => {
   const handleError = useHandleError();
@@ -184,6 +183,25 @@ const CreateGlowave = () => {
   const isEditMode = searchParams.get("edit") === "true";
 
   const isLimitGlowave = usedGlowave >= totalGlowave;
+
+  const checkIsPublishedGlowave = (isPublished: boolean) => {
+    if (isPublishedGlowave && isPublished) {
+      return true;
+    }
+    if (isPublishedGlowave && !isPublished) {
+      return false;
+    }
+    if (!isPublishedGlowave && !isPublished) {
+      return false;
+    }
+    if (!isPublishedGlowave && isPublished && !isLimitGlowave) {
+      return true;
+    }
+    if (!isPublishedGlowave && isPublished && isLimitGlowave) {
+      return false;
+    }
+    return false;
+  };
 
   // Fetch glowave details when editing
   useEffect(() => {
@@ -686,7 +704,7 @@ const CreateGlowave = () => {
         return widgetData;
       }),
 
-      isPublished: isPublishedGlowave ? true : isLimitGlowave ? false : true,
+      isPublished: checkIsPublishedGlowave(isPublished),
     };
 
     const submitDataTemplate: CreateGlowaveTemplatesRequest = {
@@ -835,7 +853,7 @@ const CreateGlowave = () => {
     };
 
     if (profileMode === "glowave" && !isEditMode) {
-      if (isLimitGlowave) {
+      if (isLimitGlowave && isPublished) {
         toast.error(
           `Votre contenu a bien été mis à jour et sauvegardé, mais votre abonnement ${tier} ne permet pas de publier plus d'${totalGlowave} GloWave`,
         );
@@ -897,7 +915,13 @@ const CreateGlowave = () => {
           id,
           submitDataUpdateGlowave,
         );
-        toast.success("Glowave mis à jour avec succès");
+        if (!isPublishedGlowave && isPublished && isLimitGlowave) {
+          toast.error(
+            `Votre contenu a bien été mis à jour et sauvegardé, mais votre abonnement ${tier} ne permet pas de publier plus d'${totalGlowave} GloWave`,
+          );
+        } else {
+          toast.success("Glowave mis à jour avec succès");
+        }
         setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
         setIsPublishedGlowave(res.payload.isPublished);
         // navigate(`${RouteNames.MesGloWave}?tab=glowave`);
@@ -1274,6 +1298,7 @@ const CreateGlowave = () => {
                 glowaveTitle={formValues.name}
                 profileMode={profileMode}
                 className="hidden md:block"
+                isPublishedGlowave={isPublishedGlowave}
               />
             </div>
 
@@ -1285,7 +1310,7 @@ const CreateGlowave = () => {
               />
             )}
 
-            {profileMode === "glowave" && (
+            {profileMode === "glowave" && !isPublishedGlowave && (
               <ButtonAction
                 icon={
                   <div className="text-lavenderGray">
@@ -1337,6 +1362,7 @@ const CreateGlowave = () => {
             "fixed left-0 right-0 block min-w-[100px] md:hidden",
             isAdminMode ? "top-[175px]" : "top-[132px]",
           )}
+          isPublishedGlowave={isPublishedGlowave}
         />
       </div>
       {/* Split Layout Content */}

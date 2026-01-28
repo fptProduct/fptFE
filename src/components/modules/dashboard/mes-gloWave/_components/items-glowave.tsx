@@ -39,7 +39,7 @@ export interface GloWaveItemProps {
   glowaveIdFormat: string;
 }
 
-const IMAGE_DEFAULT = "/assets/logo.svg#id";
+const IMAGE_DEFAULT = "/assets/GloWave.png";
 
 const getUserInitials = (name: string): string => {
   return name

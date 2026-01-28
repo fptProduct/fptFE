@@ -53,7 +53,7 @@ const PwaInstallButton = ({
             className="relative w-full max-w-[350px] rounded-xl dark:bg-GunmetalGray"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-5 flex w-full items-center justify-end">
+            <div className="mb-2 flex w-full items-center justify-end">
               <button className="text-white" onClick={onClose}>
                 <CloseButton onClose={onClose} />
               </button>
@@ -78,7 +78,7 @@ const PwaInstallButton = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-[350px] max-w-full">
-          <div className="flex w-full items-center justify-end">
+          <div className="mb-2 flex w-full items-center justify-end">
             <button className="text-white" onClick={onClose}>
               <CloseButton onClose={onClose} />
             </button>
