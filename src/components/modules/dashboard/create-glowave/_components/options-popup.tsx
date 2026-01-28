@@ -40,7 +40,7 @@ const OptionsPopup = ({
   glowaveTemplateId,
   glowaveTitle,
   className = "",
-  profileMode = "glowave",
+  // profileMode = "glowave",
 }: OptionsPopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -161,15 +161,15 @@ const OptionsPopup = ({
       icon: "/assets/view-icon.svg#id",
       label: "Voir l'application",
     },
-    ...(profileMode === "glowave"
-      ? [
-          {
-            id: "set-offline",
-            icon: "/assets/close-2.svg#id",
-            label: "Mettre hors ligne",
-          },
-        ]
-      : []),
+    // ...(profileMode === "glowave"
+    //   ? [
+    //       {
+    //         id: "set-offline",
+    //         icon: "/assets/close-2.svg#id",
+    //         label: "Mettre hors ligne",
+    //       },
+    //     ]
+    //   : []),
     // {
     //   id: "user-management",
     //   icon: "/assets/member-icon.svg#id",
@@ -219,11 +219,11 @@ const OptionsPopup = ({
       icon: "/assets/delete-icon.svg#id",
       label: "Supprimer la GloWave",
     },
-    {
-      id: "set-offline",
-      icon: "/assets/close-2.svg#id",
-      label: "Mettre hors ligne",
-    },
+    // {
+    //   id: "set-offline",
+    //   icon: "/assets/close-2.svg#id",
+    //   label: "Mettre hors ligne",
+    // },
   ];
 
   //setting edit glowave template

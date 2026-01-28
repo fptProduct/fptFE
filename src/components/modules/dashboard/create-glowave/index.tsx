@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
+import AppIcon from "@/components/app/app-icon";
 import { SocialNetworksIcon } from "@/components/app/popup-gen-me";
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
@@ -78,8 +79,7 @@ export type ContactType = {
   email?: string;
 };
 
-const LOGO_DEFAULT =
-  "https://dashment-dev.s3.ap-southeast-1.amazonaws.com/2026/1/696d8dd3b3273c7c9a65418d-1769509973705ydu2dp.png";
+const LOGO_DEFAULT = import.meta.env.VITE_LOGO_PWA_DEFAULT;
 
 const CreateGlowave = () => {
   const handleError = useHandleError();
@@ -1275,11 +1275,28 @@ const CreateGlowave = () => {
                 className="hidden md:block"
               />
             </div>
+
             {profileMode === "glowave" && isEditMode && (
               <ButtonAction
                 icon={<img src={Share} alt="Share" width={18} height={18} />}
                 onClick={() => setShowQrPopup(true)}
                 className="hidden transition-opacity hover:opacity-80 md:flex"
+              />
+            )}
+
+            {profileMode === "glowave" && (
+              <ButtonAction
+                icon={
+                  <div className="text-lavenderGray">
+                    <AppIcon
+                      src="/assets/update-icon.svg#id"
+                      width={18}
+                      height={18}
+                    />
+                  </div>
+                }
+                onClick={() => onSubmit(false)}
+                className="transition-opacity hover:opacity-80"
               />
             )}
 
