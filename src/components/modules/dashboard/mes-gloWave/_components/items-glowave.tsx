@@ -222,15 +222,14 @@ const GloWaveItem = ({
               <div className="flex items-center gap-[6px]">
                 <img src={view} alt="view" />
                 <span className="text-sm font-medium text-lavenderGray">
-                  {totalViews} vues
+                  {totalViews} {totalViews > 1 ? " vues" : " vue"}
                 </span>
               </div>
               <div className="flex items-center gap-[6px]">
                 <img src={User} alt="view" className="size-4" />
                 <div className="text-sm font-medium text-lavenderGray">
-                  <span className="text-sm">{totalFollowers} </span>
                   <span className="text-sm">
-                    {totalFollowers === 0 ? "abonné" : "abonnés"}
+                    {totalFollowers} {totalFollowers > 1 ? "abonnés" : "abonné"}
                   </span>
                 </div>
               </div>
