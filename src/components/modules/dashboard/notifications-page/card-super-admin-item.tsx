@@ -111,7 +111,7 @@ const CardSuperAdminItem = ({ card, type, tab }: CardSuperAdminItemProps) => {
           <TabSuperAdmin key={type} type={type} />
         ))}
         {/* <TabSuperAdmin type="popup" /> */}
-        <TabUser quantity={card?.sentCount || 0} />
+        <TabUser quantity={card?.totalSent || card?.sentCount || 0} />
       </div>
 
       {type !== NOTIFICATION_STATUS.SENT && (
