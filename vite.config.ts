@@ -44,22 +44,23 @@ export default defineConfig({
       manifest: {
         name: undefined,
         short_name: undefined,
-        description: "Custom PWA with dynamic icon",
+        description: undefined,
         start_url: undefined,
         scope: "/",
         display: "standalone",
-        orientation: "any",
+        orientation: "portrait",
         background_color: "#FFFF00",
         theme_color: "#000",
         id: "/",
         categories: ["productivity", "utilities"],
         lang: "fr",
+        dir: "ltr",
         icons: [
           {
             src: "icons/LOGO-512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any",
+            purpose: "any maskable",
           },
           {
             src: "icons/LOGO-192.png",
@@ -75,5 +76,8 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  optimizeDeps: {
+    force: true,
   },
 });

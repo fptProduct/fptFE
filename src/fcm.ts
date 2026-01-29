@@ -16,6 +16,10 @@ export async function requestPermission() {
     return null;
   }
 
+  // if (!isStandalone) {
+  //   return null;
+  // }
+
   let permission = Notification.permission;
 
   if (permission === "denied") {
@@ -56,10 +60,33 @@ export async function requestPermission() {
     }
 
     // return token;
-  } else {
-    console.warn("Notification permission not granted.");
+  }
 
-    // return null;
+  // re-use registration if exists
+  const existing = await navigator.serviceWorker.getRegistration("/");
+  const registration =
+    existing ||
+    (await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
+      scope: "/",
+    }));
+
+  await navigator.serviceWorker.ready;
+
+  const token = await getToken(messaging, {
+    vapidKey: import.meta.env.VITE_PUBLIC_VAPID_KEY,
+    serviceWorkerRegistration: registration,
+  });
+
+  if (token) {
+    AppActions.setFcmToken(token);
+    const accessToken = AppActions.getAccessToken();
+    if (accessToken) {
+      try {
+        await MessageTopicActions.SubscribeMessageTopic(token);
+      } catch (error) {
+        console.warn("FCM subscription failed:", error);
+      }
+    }
   }
 }
 
