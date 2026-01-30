@@ -42,6 +42,7 @@ const FormEmail = ({
 }: FormEmailProps) => {
   const handleFormError = useHandleFormError();
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [emailExists, setEmailExists] = useState(false);
   // const handleError = useHandleError();
 
   const {
@@ -69,7 +70,8 @@ const FormEmail = ({
 
     if (isValid) {
       try {
-        await AuthActions.SendCode(getValues("email").trim());
+        const res = await AuthActions.SendCode(getValues("email").trim());
+        setEmailExists(res.payload?.emailExists ?? false);
         toast.success(
           "Un code de vérification vous sera envoyé par e-mail. Veuillez vérifier votre boîte de réception.",
         );
@@ -183,7 +185,9 @@ const FormEmail = ({
 
         {isVerification && (
           <div className="mt-4 space-y-2">
-            <BaseLabel title="Code d'inscription – Nous venons de l'envoyer à votre adresse e-mail" />
+            <BaseLabel
+              title={`${emailExists ? "Code de vérification" : "Code d'inscription"} – Nous venons de l'envoyer à votre adresse e-mail`}
+            />
             <div className="relative">
               <Controller
                 name="code"
@@ -213,24 +217,26 @@ const FormEmail = ({
             </CommonButton>
 
             <div>
-              <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
-                En vous inscrivant, vous acceptez nos <br />
-                <a
-                  className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
-                  href="https://www.glowave.app/conditions-generales-utilisation"
-                  target="_blank"
-                >
-                  conditions d'utilisation
-                </a>{" "}
-                et{" "}
-                <a
-                  className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
-                  href="https://www.glowave.app/politique-de-confidentialite"
-                  target="_blank"
-                >
-                  notre politique de confidentialité.
-                </a>
-              </p>
+              {!emailExists && (
+                <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
+                  En vous inscrivant, vous acceptez nos <br />
+                  <a
+                    className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+                    href="https://www.glowave.app/conditions-generales-utilisation"
+                    target="_blank"
+                  >
+                    conditions d'utilisation
+                  </a>{" "}
+                  et{" "}
+                  <a
+                    className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+                    href="https://www.glowave.app/politique-de-confidentialite"
+                    target="_blank"
+                  >
+                    notre politique de confidentialité.
+                  </a>
+                </p>
+              )}
 
               <p
                 className="mt-[20px] cursor-pointer text-center text-sm font-medium text-white underline"
