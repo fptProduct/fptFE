@@ -1,6 +1,9 @@
 export type SenCodeResponse = {
   status: number;
   message: string;
+  payload: {
+    emailExists: boolean;
+  };
 };
 
 export type PayLoadResponse = {

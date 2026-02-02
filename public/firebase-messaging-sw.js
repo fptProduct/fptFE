@@ -35,6 +35,7 @@ messaging.onBackgroundMessage((payload) => {
   return self.registration.showNotification(title, {
     body,
     icon: "/icons/LOGO-192.png",
+    badge: "/icons/LOGO-192.png",
     tag: notificationId || `glowave-${Date.now()}`,
     data: { notificationId, type, sendData, content, body, title },
   });
@@ -44,10 +45,20 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const { sendData, type, content, title, body, notificationId } =
-    event.notification.data || {};
+  // Get data from notification.data (for both manual and auto-shown notifications)
+  const notificationData = event.notification.data || {};
+  const { sendData, type, content, title, body, notificationId } = notificationData;
 
-  const glowaveId = JSON.parse(sendData).glowave;
+  // Handle case where sendData might be a string (JSON) or already parsed
+  let glowaveId = null;
+  if (sendData) {
+    try {
+      const parsedData = typeof sendData === 'string' ? JSON.parse(sendData) : sendData;
+      glowaveId = parsedData?.glowave || null;
+    } catch (e) {
+      console.error('Error parsing sendData:', e);
+    }
+  }
 
   const targetPath =
     glowaveId && type === "GLOWAVE_NEWS"

@@ -13,6 +13,8 @@ export type NotificationAdminItem = {
   sendType?: "SYSTEM_MARKETING" | "SYSTEM_NEWS";
   receiveTypes: ReceiveType[];
   sentCount: number;
+  totalSent?: number;
+  totalClicked?: number;
 };
 export type GetNotificationAdminRequest = {
   q?: string;
