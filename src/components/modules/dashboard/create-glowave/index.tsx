@@ -917,7 +917,7 @@ const CreateGlowave = () => {
         );
         if (!isPublishedGlowave && isPublished && isLimitGlowave) {
           toast.error(
-            `Votre contenu a bien été mis à jour et sauvegardé, mais votre abonnement ${tier} ne permet pas de publier plus d'${totalGlowave} GloWave`,
+            `La limite de GloWave publiée est atteinte. Votre GloWave a été sauvegardée dans vos Glowave “Hors ligne”`,
           );
         } else {
           toast.success("Glowave mis à jour avec succès");
