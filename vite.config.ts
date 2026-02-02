@@ -60,7 +60,7 @@ export default defineConfig({
             src: "icons/LOGO-512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable",
+            purpose: "any",
           },
           {
             src: "icons/LOGO-192.png",
