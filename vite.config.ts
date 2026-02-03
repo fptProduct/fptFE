@@ -6,6 +6,156 @@ import path from "path";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+const manifestJsonRegex = /^\/info\/([^/]+)\/manifest\.json$/;
+const swJsRegex = /^\/info\/([^/]+)\/sw\.js$/;
+
+function serveManifestJson(req: any, res: any, next: () => void) {
+  const pathname = req.url?.split("?")[0] ?? "";
+  const match = pathname.match(manifestJsonRegex);
+  if (!match) return next();
+  const appId = match[1];
+  const body = JSON.stringify({
+    id: `/pwa-${appId}`,
+    name: `My PWA ${appId}`,
+    short_name: `App${appId}`,
+    start_url: `/info/${appId}/`,
+    scope: `/info/${appId}/`,
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#111111",
+  });
+  res.setHeader("Content-Type", "application/manifest+json");
+  res.setHeader("Cache-Control", "no-cache");
+  res.statusCode = 200;
+  res.end(body);
+}
+
+function buildSw(appId: string) {
+  return `
+// ===== SW for appId=${appId} =====
+
+const APP_ID = ${JSON.stringify(appId)};
+const SCOPE_URL = new URL(self.registration.scope);
+const BASE_PATH = SCOPE_URL.pathname.endsWith("/") ? SCOPE_URL.pathname : (SCOPE_URL.pathname + "/");
+
+const CACHE_NAME = "pwa-" + APP_ID + "-v1";
+
+self.addEventListener("install", (event) => {
+  console.log('[SW] Installing service worker for app:', APP_ID);
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener("activate", (event) => {
+  console.log('[SW] Activating service worker for app:', APP_ID);
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    let title = "Notification";
+    let body = "";
+    let icon = BASE_PATH + "icon-192.png";
+    let url = BASE_PATH;
+    let customData = {};
+
+    try {
+      if (event.data) {
+        const payload = event.data.json();
+        console.log('[SW Push] Received payload:', payload);
+
+        if (payload.notification) {
+          title = payload.notification.title || title;
+          body = payload.notification.body || body;
+          icon = payload.notification.icon || icon;
+        } else if (payload.data) {
+          title = payload.data.title || title;
+          body = payload.data.body || body;
+          icon = payload.data.icon || icon;
+          url = payload.data.url || url;
+        } else {
+          title = payload.title || title;
+          body = payload.body || body;
+          icon = payload.icon || icon;
+          url = payload.url || url;
+        }
+
+        customData = payload.data || {};
+      }
+    } catch (error) {
+      console.error('[SW Push] Error parsing push data:', error);
+    }
+
+    console.log('[SW Push] Showing notification:', { title, body, icon, url });
+
+    const options = {
+      body: body,
+      icon: icon,
+      data: {
+        url: url,
+        appId: APP_ID,
+        ...customData
+      }
+    };
+
+    await self.registration.showNotification(title, options);
+  })());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification?.data?.url || BASE_PATH;
+
+  event.waitUntil((async () => {
+    const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+
+    for (const client of allClients) {
+      if (client.url.startsWith(self.location.origin + BASE_PATH)) {
+        client.focus();
+        client.postMessage({ type: "OPEN_URL", url: targetUrl });
+        return;
+      }
+    }
+    await self.clients.openWindow(targetUrl);
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  if (!url.pathname.startsWith(BASE_PATH)) return;
+
+  if (req.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        return await fetch(req);
+      } catch {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(BASE_PATH + "index.html")) || new Response("Offline", { status: 503 });
+      }
+    })());
+    return;
+  }
+});
+`;
+}
+
+function serveSwJs(req: any, res: any, next: () => void) {
+  const pathname = req.url?.split("?")[0] ?? "";
+  const match = pathname.match(swJsRegex);
+  if (!match) return next();
+  const appId = match[1];
+  res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Service-Worker-Allowed", "/");
+  res.statusCode = 200;
+  res.end(buildSw(appId));
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   server: {
@@ -17,6 +167,13 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: "dev-manifest-json",
+      configureServer(server) {
+        server.middlewares.use(serveManifestJson);
+        server.middlewares.use(serveSwJs);
+      },
+    },
     react(),
     VitePWA({
       registerType: "prompt",

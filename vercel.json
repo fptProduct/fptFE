@@ -56,6 +56,14 @@
   ],
   "rewrites": [
     {
+      "source": "/info/:id/manifest.json",
+      "destination": "/api/info/:id/manifest"
+    },
+    {
+      "source": "/info/:id/sw.js",
+      "destination": "/api/info/:id/sw"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

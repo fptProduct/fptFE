@@ -14,6 +14,8 @@ import Picture from "@/assets/picture-icon.svg";
 import { requestPermission } from "@/fcm";
 import { useCheckMobile } from "@/hooks/use-check-mobile";
 import useHandleError from "@/hooks/use-handle-error";
+import { bootPwaAndFcm } from "@/lib/pwa-boot";
+import { setManifest } from "@/lib/pwa-utils";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 // import { CURRENT_PATH } from "@/services/app/constants";
@@ -105,6 +107,11 @@ const InfoPage = () => {
   const [isFirstNotificationRequest, setIsFirstNotificationRequest] =
     useState(false);
 
+  const [fcmToken, setFcmToken] = useState<string | null>(null);
+  const [, setFcmStatus] = useState<"idle" | "loading" | "success" | "error">(
+    "idle",
+  );
+
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -182,13 +189,14 @@ const InfoPage = () => {
   // };
 
   useEffect(() => {
-    if (logo && appName) {
-      if (!isIOS()) {
-        updateManifestWithIcon(logo, appName, id);
-      } else {
-        updateIOSIconOnly(logo, appName);
-        updateIOSAppName(appName);
-      }
+    if (logo && appName && id) {
+      setManifest(id || "");
+      // if (!isIOS()) {
+      //   updateManifestWithIcon(logo, appName, id);
+      // } else {
+      //   updateIOSIconOnly(logo, appName);
+      //   updateIOSAppName(appName);
+      // }
     }
   }, [logo, appName, id]);
 
@@ -372,6 +380,14 @@ const InfoPage = () => {
         setIsFollowing(res.payload.isFollowing);
         setContact(res.payload.contact);
         setCurrentUserRole(res.payload.currentUserRole);
+
+        const fcmToken = await bootPwaAndFcm(res.payload.config.name);
+        if (fcmToken) {
+          setFcmToken(fcmToken);
+          setFcmStatus("success");
+        } else {
+          setFcmStatus("error");
+        }
       } catch (error: any) {
         if (error.response?.status === 404 || error.response?.status === 400) {
           setStatus(error.response?.status);
@@ -470,10 +486,12 @@ const InfoPage = () => {
   };
 
   const handleSubscriptionLogic = async () => {
+    const token = fcmToken;
     try {
-      if (!AppActions.getFcmToken()) {
+      if (!token) {
         await requestPermission();
-        if (!AppActions.getFcmToken()) {
+
+        if (!token) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
           );
@@ -485,7 +503,7 @@ const InfoPage = () => {
         const res = await GlowaveActions.FollowGlowave(id as string);
         setIsFollowing(res.payload.isFollowing);
       } else {
-        const fcmToken = AppActions.getFcmToken();
+        const fcmToken = token;
         if (!fcmToken) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
@@ -659,6 +677,10 @@ const InfoPage = () => {
       className="flex min-h-screen flex-col"
       style={{ backgroundColor: selectedBgColor }}
     >
+      {/* <div style={{ height: "200px", background: "blue" }}>
+        <PwaBootstrap topic={id} />
+      </div> */}
+
       {/* Header */}
       {user && currentUserRole && currentUserRole !== "USER" && (
         <div
@@ -970,7 +992,7 @@ const InfoPage = () => {
                   !contact.lastName &&
                   !contact.phoneNumber &&
                   !contact.email)) &&
-                "opacity-50",
+              "opacity-50",
             )}
             onClick={downloadVcf}
             disabled={
@@ -1056,13 +1078,13 @@ const InfoPage = () => {
                     }, 300);
                   }}
                   className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
-                  // contactData={{
-                  //   enabled: false,
-                  //   firstName: contact?.firstName ?? "",
-                  //   lastName: contact?.lastName ?? "",
-                  //   phone: contact?.phoneNumber ?? "",
-                  //   email: contact?.email ?? "",
-                  // }}
+                // contactData={{
+                //   enabled: false,
+                //   firstName: contact?.firstName ?? "",
+                //   lastName: contact?.lastName ?? "",
+                //   phone: contact?.phoneNumber ?? "",
+                //   email: contact?.email ?? "",
+                // }}
                 />
               </div>
             </>
