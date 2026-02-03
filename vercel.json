@@ -57,11 +57,11 @@
   "rewrites": [
     {
       "source": "/info/:id/manifest.json",
-      "destination": "/api/app/:id/manifest"
+      "destination": "/api/info/:id/manifest"
     },
     {
       "source": "/info/:id/sw.js",
-      "destination": "/api/app/:id/sw"
+      "destination": "/api/info/:id/sw"
     },
     {
       "source": "/(.*)",
