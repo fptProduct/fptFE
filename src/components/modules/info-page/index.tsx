@@ -482,7 +482,7 @@ const InfoPage = () => {
         token = await bootPwaAndFcm();
 
         if (token) {
-          setFcmToken(fcmToken);
+          setFcmToken(token);
           setFcmStatus("success");
         } else {
           setFcmStatus("error");
@@ -522,10 +522,12 @@ const InfoPage = () => {
             if (permission === "granted") {
               await MessageTopicActions.SubscribeGlowave(dataRequest);
               setIsFollowing(true);
+              setFcmToken(token);
               localStorage.setItem("glowaveFollow", id as string);
             }
           } else if (Notification.permission === "granted") {
             await MessageTopicActions.SubscribeGlowave(dataRequest);
+            setFcmToken(token);
             setIsFollowing(true);
             localStorage.setItem("glowaveFollow", id as string);
           }
@@ -673,6 +675,16 @@ const InfoPage = () => {
       className="flex min-h-screen flex-col"
       style={{ backgroundColor: selectedBgColor }}
     >
+      {/* <div style={{ padding: 50, background: "brown" }}>
+        <p>isBrowserPwaInstalled: {isBrowserPwaInstalled.toString()}</p>
+        <p>isStandalone: {isStandalone.toString()}</p>
+        <p>isIOS: {isIOS().toString()}</p>
+        <p>isMobile: {isMobile.toString()}</p>
+        <p>isMobileOrTabletSafari: {isMobileOrTabletSafari().toString()}</p>
+        <p>isPWAInstalled: {isPWAInstalled().toString()}</p>
+        <p>isPWAInstalled: {isPWAInstalled().toString()}</p>
+        <p style={{ wordBreak: "break-all" }}>fcmToken: {fcmToken}</p>
+      </div> */}
       {/* <div style={{ height: "200px", background: "blue" }}>
         <PwaBootstrap topic={id} />
       </div> */}
@@ -988,7 +1000,7 @@ const InfoPage = () => {
                   !contact.lastName &&
                   !contact.phoneNumber &&
                   !contact.email)) &&
-                "opacity-50",
+              "opacity-50",
             )}
             onClick={downloadVcf}
             disabled={
@@ -1074,13 +1086,13 @@ const InfoPage = () => {
                     }, 300);
                   }}
                   className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
-                  // contactData={{
-                  //   enabled: false,
-                  //   firstName: contact?.firstName ?? "",
-                  //   lastName: contact?.lastName ?? "",
-                  //   phone: contact?.phoneNumber ?? "",
-                  //   email: contact?.email ?? "",
-                  // }}
+                // contactData={{
+                //   enabled: false,
+                //   firstName: contact?.firstName ?? "",
+                //   lastName: contact?.lastName ?? "",
+                //   phone: contact?.phoneNumber ?? "",
+                //   email: contact?.email ?? "",
+                // }}
                 />
               </div>
             </>

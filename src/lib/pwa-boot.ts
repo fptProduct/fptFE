@@ -8,17 +8,36 @@ import { getFcmTokenWithSw } from "@/app/firebase";
 import { getAppIdFromPath, registerAppSw } from "./pwa-utils";
 
 /**
+ * Request notification permission (must be called from a user gesture)
+ * @returns Promise resolving to the permission status ("granted", "denied", or "default")
+ */
+export async function requestNotificationPermission(): Promise<
+  "granted" | "denied" | "default"
+> {
+  if (!("Notification" in window)) {
+    console.warn("[PWA Boot] Notifications are not supported in this browser");
+    return "denied";
+  }
+
+  const permission = await Notification.requestPermission();
+  return permission;
+}
+
+/**
  * Boot PWA and FCM workflow
  *
  * This function:
  * 1. Extracts app ID from URL path
  * 2. Sets up dynamic manifest
  * 3. Checks for service worker support
- * 4. Requests notification permission
+ * 4. Checks notification permission (must be granted already)
  * 5. Registers service worker
  * 6. Obtains FCM token
  * 7. Registers token with backend
  * 8. Subscribes to a topic
+ *
+ * Note: Notification permission must be requested separately using
+ * requestNotificationPermission() from a user gesture before calling this function.
  *
  * @param topic - Optional topic to subscribe to (defaults to "news")
  * @returns Promise resolving to the FCM token or null
@@ -48,14 +67,25 @@ export async function bootPwaAndFcm(): Promise<string | null> {
       return null;
     }
 
-    // Step 4: Request notification permission
-    console.log("[PWA Boot] Requesting notification permission...");
-    const permission = await Notification.requestPermission();
-    if (permission !== "granted") {
-      console.warn(`[PWA Boot] Notification permission ${permission}`);
+    // Step 4: Check notification permission
+    // Note: requestPermission() can only be called from a user gesture
+    // So we check the current permission status instead
+    const permission = Notification.permission;
+    console.log(`[PWA Boot] Current notification permission: ${permission}`);
+
+    if (permission === "default") {
+      console.warn(
+        "[PWA Boot] Notification permission not yet requested. Permission must be requested from a user gesture.",
+      );
       return null;
     }
-    console.log("[PWA Boot] Notification permission granted");
+
+    if (permission !== "granted") {
+      console.warn(`[PWA Boot] Notification permission denied: ${permission}`);
+      return null;
+    }
+
+    console.log("[PWA Boot] Notification permission already granted");
 
     // Step 5: Register service worker
     console.log("[PWA Boot] Registering service worker...");

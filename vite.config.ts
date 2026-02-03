@@ -6,225 +6,206 @@ import path from "path";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// const manifestJsonRegex = /^\/info\/([^/]+)\/manifest\.json$/;
-// const swJsRegex = /^\/info\/([^/]+)\/sw\.js$/;
+const manifestJsonRegex = /^\/info\/([^/]+)\/manifest\.json$/;
+const swJsRegex = /^\/info\/([^/]+)\/sw\.js$/;
 
-// function serveManifestJson(req: any, res: any, next: () => void) {
-//   const pathname = req.url?.split("?")[0] ?? "";
-//   const match = pathname.match(manifestJsonRegex);
-//   if (!match) return next();
-//   const appId = match[1];
-//   const body = JSON.stringify({
-//     id: `/pwa-${appId}`,
-//     name: `My PWA ${appId}`,
-//     short_name: `App${appId}`,
-//     start_url: `/info/${appId}/`,
-//     scope: `/info/${appId}/`,
-//     display: "standalone",
-//     background_color: "#ffffff",
-//     theme_color: "#111111",
-//   });
-//   res.setHeader("Content-Type", "application/manifest+json");
-//   res.setHeader("Cache-Control", "no-cache");
-//   res.statusCode = 200;
-//   res.end(body);
-// }
+function serveManifestJson(req: any, res: any, next: () => void) {
+  const pathname = req.url?.split("?")[0] ?? "";
+  const match = pathname.match(manifestJsonRegex);
+  if (!match) return next();
+  const appId = match[1];
+  const body = JSON.stringify({
+    id: `/pwa-${appId}`,
+    name: `My PWA ${appId}`,
+    short_name: `App${appId}`,
+    start_url: `/info/${appId}/`,
+    scope: `/info/${appId}/`,
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#111111",
+  });
+  res.setHeader("Content-Type", "application/manifest+json");
+  res.setHeader("Cache-Control", "no-cache");
+  res.statusCode = 200;
+  res.end(body);
+}
 
-// function buildSw(appId: string) {
-//   return `
-// // ===== SW for appId=${appId} =====
+function buildSw(appId: string) {
+  return `
+// ===== SW for appId=${appId} =====
 
-// const APP_ID = ${JSON.stringify(appId)};
-// const SCOPE_URL = new URL(self.registration.scope);
-// const BASE_PATH = SCOPE_URL.pathname.endsWith("/") ? SCOPE_URL.pathname : (SCOPE_URL.pathname + "/");
+const APP_ID = ${JSON.stringify(appId)};
+const SCOPE_URL = new URL(self.registration.scope);
+const BASE_PATH = SCOPE_URL.pathname.endsWith("/") ? SCOPE_URL.pathname : (SCOPE_URL.pathname + "/");
 
-// const CACHE_NAME = "pwa-" + APP_ID + "-v1";
+const CACHE_NAME = "pwa-" + APP_ID + "-v1";
 
-// self.addEventListener("install", (event) => {
-//   console.log('[SW] Installing service worker for app:', APP_ID);
-//   event.waitUntil(self.skipWaiting());
-// });
+self.addEventListener("install", (event) => {
+  console.log('[SW] Installing service worker for app:', APP_ID);
+  event.waitUntil(self.skipWaiting());
+});
 
-// self.addEventListener("activate", (event) => {
-//   console.log('[SW] Activating service worker for app:', APP_ID);
-//   event.waitUntil(self.clients.claim());
-// });
+self.addEventListener("activate", (event) => {
+  console.log('[SW] Activating service worker for app:', APP_ID);
+  event.waitUntil(self.clients.claim());
+});
 
-// self.addEventListener("message", (event) => {
-//   if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
-// });
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 
-// self.addEventListener("push", (event) => {
-//   event.waitUntil((async () => {
-//     let title = "Notification";
-//     let body = "";
-//     let icon = BASE_PATH + "icon-192.png";
-//     let url = BASE_PATH;
-//     let customData = {};
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    let title = "Notification";
+    let body = "";
+    let icon = BASE_PATH + "icon-192.png";
+    let url = BASE_PATH;
+    let customData = {};
 
-//     try {
-//       if (event.data) {
-//         const payload = event.data.json();
-//         console.log('[SW Push] Received payload:', payload);
+    try {
+      if (event.data) {
+        const payload = event.data.json();
+        console.log('[SW Push] Received payload:', payload);
 
-//         if (payload.notification) {
-//           title = payload.notification.title || title;
-//           body = payload.notification.body || body;
-//           icon = payload.notification.icon || icon;
-//         } else if (payload.data) {
-//           title = payload.data.title || title;
-//           body = payload.data.body || body;
-//           icon = payload.data.icon || icon;
-//           url = payload.data.url || url;
-//         } else {
-//           title = payload.title || title;
-//           body = payload.body || body;
-//           icon = payload.icon || icon;
-//           url = payload.url || url;
-//         }
+        if (payload.notification) {
+          title = payload.notification.title || title;
+          body = payload.notification.body || body;
+          icon = payload.notification.icon || icon;
+        } else if (payload.data) {
+          title = payload.data.title || title;
+          body = payload.data.body || body;
+          icon = payload.data.icon || icon;
+          url = payload.data.url || url;
+        } else {
+          title = payload.title || title;
+          body = payload.body || body;
+          icon = payload.icon || icon;
+          url = payload.url || url;
+        }
 
-//         customData = payload.data || {};
-//       }
-//     } catch (error) {
-//       console.error('[SW Push] Error parsing push data:', error);
-//     }
+        customData = payload.data || {};
+      }
+    } catch (error) {
+      console.error('[SW Push] Error parsing push data:', error);
+    }
 
-//     console.log('[SW Push] Showing notification:', { title, body, icon, url });
+    console.log('[SW Push] Showing notification:', { title, body, icon, url });
 
-//     const options = {
-//       body: body,
-//       icon: icon,
-//       data: {
-//         url: url,
-//         appId: APP_ID,
-//         ...customData
-//       }
-//     };
+    const options = {
+      body: body,
+      icon: icon,
+      data: {
+        url: url,
+        appId: APP_ID,
+        ...customData
+      }
+    };
 
-//     await self.registration.showNotification(title, options);
-//   })());
-// });
+    await self.registration.showNotification(title, options);
+  })());
+});
 
-// self.addEventListener("notificationclick", (event) => {
-// event.notification.close();
+self.addEventListener("notificationclick", (event) => {
+event.notification.close();
 
-// // Get data from notification.data (for both manual and auto-shown notifications)
-// const notificationData = event.notification.data || {};
-// const { sendData, type, content, title, body, notificationId } = notificationData;
+// Get data from notification.data (for both manual and auto-shown notifications)
+const notificationData = event.notification.data || {};
+const { sendData, type, content, title, body, notificationId } = notificationData;
 
-// // Handle case where sendData might be a string (JSON) or already parsed
-// let glowaveId = null;
-// if (sendData) {
-//   try {
-//     const parsedData = typeof sendData === 'string' ? JSON.parse(sendData) : sendData;
-//     glowaveId = parsedData?.glowave || null;
-//   } catch (e) {
-//     console.error('Error parsing sendData:', e);
-//   }
-// }
+// Handle case where sendData might be a string (JSON) or already parsed
+let glowaveId = null;
+if (sendData) {
+  try {
+    const parsedData = typeof sendData === 'string' ? JSON.parse(sendData) : sendData;
+    glowaveId = parsedData?.glowave || null;
+  } catch (e) {
+    console.error('Error parsing sendData:', e);
+  }
+}
 
-// const targetPath =
-//   glowaveId && type === "GLOWAVE_NEWS"
-//     ? '/info/' + glowaveId + '/'
-//     : "/test/";
-//     console.log('targetPath',targetPath);
-// const urlToOpen = new URL(targetPath, self.location.origin);
+const targetPath =
+  glowaveId && type === "GLOWAVE_NEWS"
+    ? '/info/' + glowaveId + '/'
+    : "/test/";
+    console.log('targetPath',targetPath);
+const urlToOpen = new URL(targetPath, self.location.origin);
 
-// if (notificationId) urlToOpen.searchParams.set("notif_id", notificationId);
-// if (type) urlToOpen.searchParams.set("notif_type", type);
-// if (glowaveId) urlToOpen.searchParams.set("notif_glowave_id", glowaveId);
-// if (title) urlToOpen.searchParams.set("notif_title", title);
-// if (body) urlToOpen.searchParams.set("notif_body", body);
+if (notificationId) urlToOpen.searchParams.set("notif_id", notificationId);
+if (type) urlToOpen.searchParams.set("notif_type", type);
+if (glowaveId) urlToOpen.searchParams.set("notif_glowave_id", glowaveId);
+if (title) urlToOpen.searchParams.set("notif_title", title);
+if (body) urlToOpen.searchParams.set("notif_body", body);
 
-// event.waitUntil(
-//   clients
-//     .matchAll({ type: "window", includeUncontrolled: true })
-//     .then((clientList) => {
-//       // 1. Try to find an existing client that matches the current glowaveId
-//       let matchingClient = null;
-//       for (const client of clientList) {
-//         if (glowaveId && client.url.includes("/info/" + glowaveId)) {
-//           matchingClient = client;
-//           break;
-//         }
-//       }
+event.waitUntil(
+  clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((clientList) => {
+      // 1. Try to find an existing client that matches the current glowaveId
+      let matchingClient = null;
+      for (const client of clientList) {
+        if (glowaveId && client.url.includes("/info/" + glowaveId)) {
+          matchingClient = client;
+          break;
+        }
+      }
 
-//       if (matchingClient) {
-//         return matchingClient.focus().then((windowClient) => {
-//           return new Promise((resolve) => {
-//             setTimeout(() => {
-//               windowClient.postMessage({
-//                 glowaveId,
-//                 type,
-//                 content,
-//                 title,
-//                 body,
-//                 notificationId,
-//               });
-//               resolve();
-//             }, 500);
-//           });
-//         });
-//       }
+      if (matchingClient) {
+        return matchingClient.focus().then((windowClient) => {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              windowClient.postMessage({
+                glowaveId,
+                type,
+                content,
+                title,
+                body,
+                notificationId,
+              });
+              resolve();
+            }, 500);
+          });
+        });
+      }
 
-//       // 2. If no matching window, open new one.
+      // 2. If no matching window, open new one.
 
-//       return clients.openWindow(urlToOpen.href);
-//     }),
-// );
-// });
+      return clients.openWindow(urlToOpen.href);
+    }),
+);
+});
 
-// self.addEventListener("fetch", (event) => {
-//   const req = event.request;
-//   const url = new URL(req.url);
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
 
-//   if (!url.pathname.startsWith(BASE_PATH)) return;
+  if (!url.pathname.startsWith(BASE_PATH)) return;
 
-//   if (req.mode === "navigate") {
-//     event.respondWith((async () => {
-//       try {
-//         return await fetch(req);
-//       } catch {
-//         const cache = await caches.open(CACHE_NAME);
-//         return (await cache.match(BASE_PATH + "index.html")) || new Response("Offline", { status: 503 });
-//       }
-//     })());
-//     return;
-//   }
-// });
-// `;
-// }
+  if (req.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        return await fetch(req);
+      } catch {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(BASE_PATH + "index.html")) || new Response("Offline", { status: 503 });
+      }
+    })());
+    return;
+  }
+});
+`;
+}
 
-// const BACKEND_SW_BASE =
-//   process.env.VITE_API_BASE_URL ||
-//   "https://ml6d7340-3005.asse.devtunnels.ms/api/v1.0/client";
-
-// async function serveSwJs(req: any, res: any, next: () => void) {
-//   const pathname = req.url?.split("?")[0] ?? "";
-//   const match = pathname.match(swJsRegex);
-//   if (!match) return next();
-//   const appId = match[1];
-//   const backendSwUrl = `${BACKEND_SW_BASE}/glowaves/${appId}/sw.js`;
-//   try {
-//     const r = await fetch(backendSwUrl);
-//     if (r.ok) {
-//       const text = await r.text();
-//       res.setHeader("Content-Type", "text/javascript; charset=utf-8");
-//       res.setHeader("Cache-Control", "no-store");
-//       res.setHeader("Service-Worker-Allowed", "/");
-//       res.statusCode = 200;
-//       res.end(text);
-//       return;
-//     }
-//   } catch (_) {
-//     /* fallback to local */
-//   }
-//   res.setHeader("Content-Type", "text/javascript; charset=utf-8");
-//   res.setHeader("Cache-Control", "no-store");
-//   res.setHeader("Service-Worker-Allowed", "/");
-//   res.statusCode = 200;
-//   res.end(buildSw(appId));
-// }
+function serveSwJs(req: any, res: any, next: () => void) {
+  const pathname = req.url?.split("?")[0] ?? "";
+  const match = pathname.match(swJsRegex);
+  if (!match) return next();
+  const appId = match[1];
+  res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Service-Worker-Allowed", "/");
+  res.statusCode = 200;
+  res.end(buildSw(appId));
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -237,13 +218,13 @@ export default defineConfig({
     },
   },
   plugins: [
-    // {
-    //   name: "dev-manifest-json",
-    //   configureServer(server) {
-    //     server.middlewares.use(serveManifestJson);
-    //     server.middlewares.use(serveSwJs);
-    //   },
-    // },
+    {
+      name: "dev-manifest-json",
+      configureServer(server) {
+        server.middlewares.use(serveManifestJson);
+        server.middlewares.use(serveSwJs);
+      },
+    },
     react(),
     VitePWA({
       registerType: "prompt",
