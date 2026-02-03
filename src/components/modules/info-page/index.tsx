@@ -11,11 +11,9 @@ import PwaInstallButton from "@/components/common/pwa-install-button";
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo-1.svg";
 import Picture from "@/assets/picture-icon.svg";
-import { requestPermission } from "@/fcm";
 import { useCheckMobile } from "@/hooks/use-check-mobile";
 import useHandleError from "@/hooks/use-handle-error";
 import { bootPwaAndFcm } from "@/lib/pwa-boot";
-import { setManifest } from "@/lib/pwa-utils";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 // import { CURRENT_PATH } from "@/services/app/constants";
@@ -190,13 +188,12 @@ const InfoPage = () => {
 
   useEffect(() => {
     if (logo && appName && id) {
-      setManifest(id || "");
-      // if (!isIOS()) {
-      //   updateManifestWithIcon(logo, appName, id);
-      // } else {
-      //   updateIOSIconOnly(logo, appName);
-      //   updateIOSAppName(appName);
-      // }
+      if (!isIOS()) {
+        updateManifestWithIcon(logo, appName, id);
+      } else {
+        updateIOSIconOnly(logo, appName);
+        updateIOSAppName(appName);
+      }
     }
   }, [logo, appName, id]);
 
@@ -339,10 +336,10 @@ const InfoPage = () => {
   // Re-check install status when page is done loading
   useEffect(() => {
     if (isDoneLoadPage && !isStandalone && id) {
-      const manifestKey = id ?? "default";
-      const installedKey = `pwa_installed_${manifestKey}`;
-      const isInstalled = localStorage.getItem(installedKey) === "true";
-      setIsBrowserPwaInstalled(isInstalled);
+      // const manifestKey = id ?? "default";
+      // const installedKey = `pwa_installed_${manifestKey}`;
+      // const isInstalled = localStorage.getItem(installedKey) === "true";
+      // setIsBrowserPwaInstalled(isInstalled);
     }
   }, [isDoneLoadPage, id, isStandalone]);
 
@@ -353,7 +350,7 @@ const InfoPage = () => {
       if (user) {
         dataRequest = undefined;
       } else {
-        dataRequest = AppActions.getFcmToken();
+        dataRequest = await bootPwaAndFcm();
       }
 
       try {
@@ -380,14 +377,7 @@ const InfoPage = () => {
         setIsFollowing(res.payload.isFollowing);
         setContact(res.payload.contact);
         setCurrentUserRole(res.payload.currentUserRole);
-
-        const fcmToken = await bootPwaAndFcm(res.payload.config.name);
-        if (fcmToken) {
-          setFcmToken(fcmToken);
-          setFcmStatus("success");
-        } else {
-          setFcmStatus("error");
-        }
+        setFcmToken(dataRequest || null);
       } catch (error: any) {
         if (error.response?.status === 404 || error.response?.status === 400) {
           setStatus(error.response?.status);
@@ -486,10 +476,17 @@ const InfoPage = () => {
   };
 
   const handleSubscriptionLogic = async () => {
-    const token = fcmToken;
+    let token = fcmToken;
     try {
       if (!token) {
-        await requestPermission();
+        token = await bootPwaAndFcm();
+
+        if (token) {
+          setFcmToken(fcmToken);
+          setFcmStatus("success");
+        } else {
+          setFcmStatus("error");
+        }
 
         if (!token) {
           toast.error(
@@ -548,7 +545,6 @@ const InfoPage = () => {
           localStorage.setItem(`notification_popup_shown_${id}`, "true");
         }
       } else {
-        const fcmToken = AppActions.getFcmToken();
         if (fcmToken && isFollowing) {
           const dataRequest: SubscribeGlowaveRequest = {
             fcmToken: fcmToken,

@@ -23,9 +23,7 @@ import { getAppIdFromPath, registerAppSw } from "./pwa-utils";
  * @param topic - Optional topic to subscribe to (defaults to "news")
  * @returns Promise resolving to the FCM token or null
  */
-export async function bootPwaAndFcm(
-  topic: string = "news",
-): Promise<string | null> {
+export async function bootPwaAndFcm(): Promise<string | null> {
   try {
     console.log("[PWA Boot] Starting PWA and FCM initialization...");
 

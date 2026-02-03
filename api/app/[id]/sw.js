@@ -74,72 +74,71 @@ self.addEventListener("push", (event) => {
 });
 
 self.addEventListener("notificationclick", (event) => {
+event.notification.close();
 
-  event.notification.close();
+// Get data from notification.data (for both manual and auto-shown notifications)
+const notificationData = event.notification.data || {};
+const { sendData, type, content, title, body, notificationId } = notificationData;
 
-  // Get data from notification.data (for both manual and auto-shown notifications)
-  const notificationData = event.notification.data || {};
-  const { sendData, type, content, title, body, notificationId } = notificationData;
-
-  // Handle case where sendData might be a string (JSON) or already parsed
-  let glowaveId = null;
-  if (sendData) {
-    try {
-      const parsedData = typeof sendData === 'string' ? JSON.parse(sendData) : sendData;
-      glowaveId = parsedData?.glowave || null;
-    } catch (e) {
-      console.error('Error parsing sendData:', e);
-    }
+// Handle case where sendData might be a string (JSON) or already parsed
+let glowaveId = null;
+if (sendData) {
+  try {
+    const parsedData = typeof sendData === 'string' ? JSON.parse(sendData) : sendData;
+    glowaveId = parsedData?.glowave || null;
+  } catch (e) {
+    console.error('Error parsing sendData:', e);
   }
+}
 
-  const targetPath =
-    glowaveId && type === "GLOWAVE_NEWS"
-      ? '/info/' + glowaveId + '/'
-      : "/dashboard/";
-  const urlToOpen = new URL(targetPath, self.location.origin);
+const targetPath =
+  glowaveId && type === "GLOWAVE_NEWS"
+    ? '/info/' + glowaveId + '/'
+    : "/dashboard/";
+const urlToOpen = new URL(targetPath, self.location.origin);
 
-  if (notificationId) urlToOpen.searchParams.set("notif_id", notificationId);
-  if (type) urlToOpen.searchParams.set("notif_type", type);
-  if (glowaveId) urlToOpen.searchParams.set("notif_glowave_id", glowaveId);
-  if (title) urlToOpen.searchParams.set("notif_title", title);
-  if (body) urlToOpen.searchParams.set("notif_body", body);
+if (notificationId) urlToOpen.searchParams.set("notif_id", notificationId);
+if (type) urlToOpen.searchParams.set("notif_type", type);
+if (glowaveId) urlToOpen.searchParams.set("notif_glowave_id", glowaveId);
+if (title) urlToOpen.searchParams.set("notif_title", title);
+if (body) urlToOpen.searchParams.set("notif_body", body);
 
-  event.waitUntil(
-    clients
-      .matchAll({ type: "window", includeUncontrolled: true })
-      .then((clientList) => {
-        // 1. Try to find an existing client that matches the current glowaveId
-        let matchingClient = null;
-        for (const client of clientList) {
-          if (glowaveId && client.url.includes("/info/" + glowaveId)) {
-            matchingClient = client;
-            break;
-          }
+event.waitUntil(
+  clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((clientList) => {
+      // 1. Try to find an existing client that matches the current glowaveId
+      let matchingClient = null;
+      for (const client of clientList) {
+        if (glowaveId && client.url.includes("/info/" + glowaveId)) {
+          matchingClient = client;
+          break;
         }
+      }
 
-        if (matchingClient) {
-          return matchingClient.focus().then((windowClient) => {
-            return new Promise((resolve) => {
-              setTimeout(() => {
-                windowClient.postMessage({
-                  glowaveId,
-                  type,
-                  content,
-                  title,
-                  body,
-                  notificationId,
-                });
-                resolve();
-              }, 500);
-            });
+      if (matchingClient) {
+        return matchingClient.focus().then((windowClient) => {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              windowClient.postMessage({
+                glowaveId,
+                type,
+                content,
+                title,
+                body,
+                notificationId,
+              });
+              resolve();
+            }, 500);
           });
-        }
+        });
+      }
 
-        // 2. If no matching window, open new one.
+      // 2. If no matching window, open new one.
 
-        return clients.openWindow(urlToOpen.href);
-      }),
-  );
+      return clients.openWindow(urlToOpen.href);
+    }),
+);
 });
 
 self.addEventListener("fetch", (event) => {

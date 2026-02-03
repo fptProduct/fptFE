@@ -3,6 +3,8 @@
  * Helper functions for Progressive Web App setup and configuration
  */
 
+import { getBackendManifestUrl } from "@/utils/updateManifest";
+
 /**
  * Extract app ID from the current URL pathname
  * Expected format: /app/{appId}/...
@@ -24,7 +26,8 @@ export function getAppIdFromPath(): string | null {
  * @param appId - The application ID
  */
 export function setManifest(appId: string): void {
-  const href = `/info/${appId}/manifest.json`;
+  // const href = `/info/${appId}/manifest.json`;
+  const href = getBackendManifestUrl(appId);
   let link = document.querySelector(
     'link[rel="manifest"]',
   ) as HTMLLinkElement | null;

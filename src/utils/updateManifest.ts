@@ -1,3 +1,28 @@
+export const getBackendManifestUrl = (glowaveId: string) => {
+  const base = import.meta.env.VITE_PUBLIC_API_URL ?? "";
+  return `${base.replace(/\/$/, "")}/client/glowaves/${glowaveId}/manifest.json?frontendUrl=${window.location.origin}`;
+};
+
+/**
+ * Set manifest link to backend-generated manifest (for glowave info page, like Jotform /app/:id/manifest.json).
+ */
+export function setManifestFromBackend(glowaveId: string) {
+  const manifestUrl = getBackendManifestUrl(glowaveId);
+  let manifestLink = document.querySelector<HTMLLinkElement>(
+    'link[rel="manifest"]',
+  );
+  if (manifestLink) {
+    manifestLink.setAttribute("href", manifestUrl);
+    manifestLink.setAttribute("crossorigin", "anonymous");
+  } else {
+    manifestLink = document.createElement("link");
+    manifestLink.setAttribute("rel", "manifest");
+    manifestLink.setAttribute("href", manifestUrl);
+    manifestLink.setAttribute("crossorigin", "anonymous");
+    document.head.appendChild(manifestLink);
+  }
+}
+
 export function updateManifestWithIcon(
   iconUrl: string,
   appName: string,
@@ -8,100 +33,67 @@ export function updateManifestWithIcon(
   const userId =
     userIdOverride !== undefined ? userIdOverride : derivedUserId || null;
 
-  const scopeSuffix = userId ? `/info/${userId}/` : `/dashboard/`;
-
-  // Use absolute URLs for start_url/scope/id to keep them valid when the manifest is served via a blob URL
-  const origin = window.location.origin;
-  const absoluteStartUrl = `${origin}${scopeSuffix}`;
-
-  const absoluteScope = absoluteStartUrl;
-  const manifestId = absoluteStartUrl;
-
-  const customManifest = {
-    name: appName,
-    short_name: appName,
-    description: "Custom PWA with dynamic icon",
-    start_url: absoluteStartUrl,
-    display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#000",
-    orientation: "any",
-    scope: absoluteScope,
-    id: manifestId,
-    categories: ["productivity", "utilities"],
-    lang: "fr",
-    dir: "ltr",
-    launch_handler: {
-      client_mode: ["navigate-existing", "auto"],
-    },
-    icons: [
-      {
-        src: iconUrl,
-        sizes: "72x72",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "96x96",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "128x128",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "144x144",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "152x152",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "384x384",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: iconUrl,
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
-    ],
-  };
-
-  const stringManifest = JSON.stringify(customManifest);
-  const blob = new Blob([stringManifest], { type: "application/json" });
-  const manifestURL = URL.createObjectURL(blob);
-
-  // update manifest
-  const manifestLink = document.querySelector('link[rel="manifest"]');
-  if (manifestLink) {
-    manifestLink.setAttribute("href", manifestURL);
-    manifestLink.setAttribute("crossorigin", "use-credentials");
-  } else {
-    const newLink = document.createElement("link");
-    newLink.setAttribute("rel", "manifest");
-    newLink.setAttribute("href", manifestURL);
-    newLink.setAttribute("crossorigin", "use-credentials");
-    document.head.appendChild(newLink);
+  const isGlowaveId = userId && /^[a-f\d]{24}$/i.test(userId);
+  if (isGlowaveId) {
+    setManifestFromBackend(userId);
   }
+
+  // if (userId) {
+  // } else {
+  //   const scopeSuffix = "/info/";
+  //   const origin = window.location.origin;
+  //   const absoluteStartUrl = `${origin}${scopeSuffix}`;
+  //   const absoluteScope = absoluteStartUrl;
+  //   const customManifest = {
+  //     name: appName,
+  //     short_name: appName,
+  //     description: "Custom PWA with dynamic icon",
+  //     start_url: absoluteStartUrl,
+  //     display: "standalone",
+  //     background_color: "#ffffff",
+  //     theme_color: "#000",
+  //     orientation: "any",
+  //     scope: absoluteScope,
+  //     id: absoluteStartUrl,
+  //     categories: ["productivity", "utilities"],
+  //     lang: "fr",
+  //     dir: "ltr",
+  //     launch_handler: { client_mode: ["navigate-existing", "auto"] },
+  //     icons: [
+  //       { src: iconUrl, sizes: "72x72", type: "image/png", purpose: "any" },
+  //       { src: iconUrl, sizes: "96x96", type: "image/png", purpose: "any" },
+  //       { src: iconUrl, sizes: "128x128", type: "image/png", purpose: "any" },
+  //       { src: iconUrl, sizes: "144x144", type: "image/png", purpose: "any" },
+  //       { src: iconUrl, sizes: "152x152", type: "image/png", purpose: "any" },
+  //       {
+  //         src: iconUrl,
+  //         sizes: "192x192",
+  //         type: "image/png",
+  //         purpose: "any maskable",
+  //       },
+  //       { src: iconUrl, sizes: "384x384", type: "image/png", purpose: "any" },
+  //       {
+  //         src: iconUrl,
+  //         sizes: "512x512",
+  //         type: "image/png",
+  //         purpose: "any maskable",
+  //       },
+  //     ],
+  //   };
+  //   const manifestURL = URL.createObjectURL(
+  //     new Blob([JSON.stringify(customManifest)], { type: "application/json" }),
+  //   );
+  //   if (manifestLink) {
+  //     manifestLink.setAttribute("href", manifestURL);
+  //     manifestLink.setAttribute("crossorigin", "use-credentials");
+  //   } else {
+  //     const newLink = document.createElement("link");
+  //     newLink.setAttribute("rel", "manifest");
+  //     newLink.setAttribute("href", manifestURL);
+  //     newLink.setAttribute("crossorigin", "use-credentials");
+  //     document.head.appendChild(newLink);
+  //   }
+  // }
 
   // Update Android Chrome meta tags
   updateAndroidMeta(appName, "#000");

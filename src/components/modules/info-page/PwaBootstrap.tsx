@@ -49,7 +49,7 @@ export default function PwaBootstrap({ topic = "news" }: PwaBootstrapProps) {
     const initPwa = async () => {
       setStatus("loading");
       try {
-        const fcmToken = await bootPwaAndFcm(topic);
+        const fcmToken = await bootPwaAndFcm();
         console.log("🚀 ~ initPwa ~ fcmToken:", fcmToken);
         if (fcmToken) {
           setToken(fcmToken);

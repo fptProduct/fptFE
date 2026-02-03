@@ -1,8 +1,8 @@
-import { deleteToken } from "firebase/messaging";
-
 // import { onMessage } from "firebase/messaging";
 
-export async function requestPermission() { }
+export async function requestPermission() {
+  return null;
+}
 
 // Foreground message listener
 // export function listenFCM() {
@@ -14,14 +14,5 @@ export async function requestPermission() { }
 // }
 
 export async function removeFcmToken() {
-  try {
-    const deleted = await deleteToken(messaging);
-    if (deleted) {
-      console.log("FCM token deleted successfully.");
-    } else {
-      console.log("No FCM token to delete.");
-    }
-  } catch (err) {
-    console.error("Unable to delete token.", err);
-  }
+  return null;
 }
