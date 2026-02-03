@@ -11,9 +11,9 @@ import PwaInstallButton from "@/components/common/pwa-install-button";
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo-1.svg";
 import Picture from "@/assets/picture-icon.svg";
-import { requestPermission } from "@/fcm";
 import { useCheckMobile } from "@/hooks/use-check-mobile";
 import useHandleError from "@/hooks/use-handle-error";
+import { bootPwaAndFcm } from "@/lib/pwa-boot";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 // import { CURRENT_PATH } from "@/services/app/constants";
@@ -105,6 +105,11 @@ const InfoPage = () => {
   const [isFirstNotificationRequest, setIsFirstNotificationRequest] =
     useState(false);
 
+  const [fcmToken, setFcmToken] = useState<string | null>(null);
+  const [, setFcmStatus] = useState<"idle" | "loading" | "success" | "error">(
+    "idle",
+  );
+
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -182,7 +187,7 @@ const InfoPage = () => {
   // };
 
   useEffect(() => {
-    if (logo && appName) {
+    if (logo && appName && id) {
       if (!isIOS()) {
         updateManifestWithIcon(logo, appName, id);
       } else {
@@ -331,10 +336,10 @@ const InfoPage = () => {
   // Re-check install status when page is done loading
   useEffect(() => {
     if (isDoneLoadPage && !isStandalone && id) {
-      const manifestKey = id ?? "default";
-      const installedKey = `pwa_installed_${manifestKey}`;
-      const isInstalled = localStorage.getItem(installedKey) === "true";
-      setIsBrowserPwaInstalled(isInstalled);
+      // const manifestKey = id ?? "default";
+      // const installedKey = `pwa_installed_${manifestKey}`;
+      // const isInstalled = localStorage.getItem(installedKey) === "true";
+      // setIsBrowserPwaInstalled(isInstalled);
     }
   }, [isDoneLoadPage, id, isStandalone]);
 
@@ -345,7 +350,7 @@ const InfoPage = () => {
       if (user) {
         dataRequest = undefined;
       } else {
-        dataRequest = AppActions.getFcmToken();
+        dataRequest = await bootPwaAndFcm();
       }
 
       try {
@@ -372,6 +377,7 @@ const InfoPage = () => {
         setIsFollowing(res.payload.isFollowing);
         setContact(res.payload.contact);
         setCurrentUserRole(res.payload.currentUserRole);
+        setFcmToken(dataRequest || null);
       } catch (error: any) {
         if (error.response?.status === 404 || error.response?.status === 400) {
           setStatus(error.response?.status);
@@ -470,10 +476,19 @@ const InfoPage = () => {
   };
 
   const handleSubscriptionLogic = async () => {
+    let token = fcmToken;
     try {
-      if (!AppActions.getFcmToken()) {
-        await requestPermission();
-        if (!AppActions.getFcmToken()) {
+      if (!token) {
+        token = await bootPwaAndFcm();
+
+        if (token) {
+          setFcmToken(fcmToken);
+          setFcmStatus("success");
+        } else {
+          setFcmStatus("error");
+        }
+
+        if (!token) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
           );
@@ -485,7 +500,7 @@ const InfoPage = () => {
         const res = await GlowaveActions.FollowGlowave(id as string);
         setIsFollowing(res.payload.isFollowing);
       } else {
-        const fcmToken = AppActions.getFcmToken();
+        const fcmToken = token;
         if (!fcmToken) {
           toast.error(
             "Impossible d'activer les notifications pour le moment. Veuillez réessayer plus tard",
@@ -530,7 +545,6 @@ const InfoPage = () => {
           localStorage.setItem(`notification_popup_shown_${id}`, "true");
         }
       } else {
-        const fcmToken = AppActions.getFcmToken();
         if (fcmToken && isFollowing) {
           const dataRequest: SubscribeGlowaveRequest = {
             fcmToken: fcmToken,
@@ -659,6 +673,10 @@ const InfoPage = () => {
       className="flex min-h-screen flex-col"
       style={{ backgroundColor: selectedBgColor }}
     >
+      {/* <div style={{ height: "200px", background: "blue" }}>
+        <PwaBootstrap topic={id} />
+      </div> */}
+
       {/* Header */}
       {user && currentUserRole && currentUserRole !== "USER" && (
         <div
@@ -970,7 +988,7 @@ const InfoPage = () => {
                   !contact.lastName &&
                   !contact.phoneNumber &&
                   !contact.email)) &&
-                "opacity-50",
+              "opacity-50",
             )}
             onClick={downloadVcf}
             disabled={
@@ -1056,13 +1074,13 @@ const InfoPage = () => {
                     }, 300);
                   }}
                   className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
-                  // contactData={{
-                  //   enabled: false,
-                  //   firstName: contact?.firstName ?? "",
-                  //   lastName: contact?.lastName ?? "",
-                  //   phone: contact?.phoneNumber ?? "",
-                  //   email: contact?.email ?? "",
-                  // }}
+                // contactData={{
+                //   enabled: false,
+                //   firstName: contact?.firstName ?? "",
+                //   lastName: contact?.lastName ?? "",
+                //   phone: contact?.phoneNumber ?? "",
+                //   email: contact?.email ?? "",
+                // }}
                 />
               </div>
             </>
