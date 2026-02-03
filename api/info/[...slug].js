@@ -1,3 +1,4 @@
+
 function buildSw(appId) {
   return `
 // ===== SW for appId=${appId} =====
@@ -162,7 +163,50 @@ self.addEventListener("fetch", (event) => {
 `;
 }
 
-export default function handler(req, res) {
+async function handleManifest(appId, res) {
+  const body = {
+    id: `/pwa-${appId}`,
+    name: `My PWA ${appId}`,
+    short_name: `App${appId}`,
+    start_url: `/info/${appId}/`,
+    scope: `/info/${appId}/`,
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#111111",
+  };
+  res.setHeader("Content-Type", "application/manifest+json");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.status(200).json(body);
+}
+
+async function handleSW(appId, req, res) {
+  const base = process.env.BACKEND_SW_BASE_URL;
+  if (base) {
+    try {
+      const r = await fetch(`${base}/glowaves/${appId}/sw.js`);
+      if (r.ok) {
+        const text = await r.text();
+        res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("Service-Worker-Allowed", "/");
+        res.status(200).send(text);
+        return;
+      }
+    } catch (_) {
+      /* fallback to buildSw */
+    }
+  }
+
+  res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Service-Worker-Allowed", "/");
+  res.status(200).send(buildSw(appId));
+}
+
+export default async function handler(req, res) {
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -177,17 +221,31 @@ export default function handler(req, res) {
     return;
   }
 
-  const appId = req.query.id;
-  if (!appId) {
-    res.status(400).json({ error: "Missing app id" });
+  const { slug } = req.query; // slug is an array, e.g. ['1'] or ['1', 'manifest']
+
+  if (!slug || slug.length === 0) {
+    res.status(400).json({ error: "Invalid path" });
     return;
   }
 
-  res.setHeader("Content-Type", "text/javascript; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Service-Worker-Allowed", "/");
-  res.status(200).send(buildSw(appId));
+  const appId = slug[0];
+  const type = slug[1];
+
+  if (!type) {
+     // Handle /api/info/:id -> Return basic info JSON
+     // You didn't specify exactly what this should return, but based on your request "domain.com/api/info/1"
+     // I'll return a simple JSON object identifying the app.
+     res.status(200).json({ app_id: appId, status: "ok" });
+     return;
+  }
+
+  if (type === "manifest" || type === "manifest.json") {
+    return handleManifest(appId, res);
+  }
+
+  if (type === "sw" || type === "sw.js") {
+    return await handleSW(appId, req, res);
+  }
+
+  res.status(404).json({ error: "Not found" });
 }

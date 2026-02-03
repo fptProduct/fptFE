@@ -42,6 +42,8 @@ export function setManifest(appId: string): void {
   console.log(`[PWA] Manifest set to: ${href}`);
 }
 
+const API_BASE_URL = "https://ml6d7340-3005.asse.devtunnels.ms/api/v1.0/client";
+
 /**
  * Register a service worker scoped to a specific app
  * @param appId - The application ID
@@ -50,30 +52,16 @@ export function setManifest(appId: string): void {
 export async function registerAppSw(
   appId: string,
 ): Promise<ServiceWorkerRegistration> {
-  const swUrl = `/info/${appId}/sw.js`;
+  const apiSwUrl = `${API_BASE_URL}/glowaves/${appId}/sw.js`;
   const scope = `/info/${appId}/`;
-
-  // Cross-domain SW support: Use loader if API is on different domain
-  // Simply checking if API_BASE_URL starts with http (absolute URL)
-  // If it is absolute, we must use the loader pattern to keep the scope on current origin
-  const finalSwUrl = swUrl;
+  // Always register same-origin URL; when API is cross-origin, server (Vite/Vercel) proxies to backend
+  const finalSwUrl = `/info/${appId}/sw.js`;
 
   console.log(
-    `[PWA] Registering service worker: ${finalSwUrl} (Target: ${swUrl}) with scope: ${scope}`,
+    `[PWA] Registering service worker: ${finalSwUrl} (backend: ${apiSwUrl}) scope: ${scope}`,
   );
 
   try {
-    // DISABLED: Unregistering old service worker for exact scope causes FCM token reset
-    // const existingRegistrations = await navigator.serviceWorker.getRegistrations();
-    // for (const reg of existingRegistrations) {
-    //   // Only unregister if scope matches EXACTLY (not just includes)
-    //   if (reg.scope === `${window.location.origin}${scope}`) {
-    //     console.log(`[PWA] Unregistering old service worker for exact scope: ${reg.scope}`);
-    //     await reg.unregister();
-    //   }
-    // }
-
-    // App SW (scope /info/:id/) – loader includes sw-fetch so page fetches get JSON
     const registration = await navigator.serviceWorker.register(finalSwUrl, {
       scope,
       updateViaCache: "none",
