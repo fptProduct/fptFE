@@ -51,7 +51,7 @@ const QuantityCounter = ({
         max={max}
       />
       <button onClick={increase} className="text-lavenderGray">
-        <AppIcon src="/assets/plus-gray-icon.svg#id" width={14} height={14} />
+        <AppIcon src="/assets/plus-gray-icon.svg" width={14} height={14} />
       </button>
     </div>
   );
