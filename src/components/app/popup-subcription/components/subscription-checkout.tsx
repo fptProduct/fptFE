@@ -64,7 +64,7 @@ const SubscriptionCheckout = ({
   currentPrice,
   selectedPlan,
   onSuccess,
-  onNavigateBack,
+  // onNavigateBack,
   subDescription,
   stripeDiscount,
 }: SubscriptionCheckoutProps) => {
@@ -494,7 +494,7 @@ const SubscriptionCheckout = ({
                     >
                       Payer
                     </CommonButton>
-                    <CommonButton
+                    {/* <CommonButton
                       variant="quaternary"
                       className="w-full"
                       type="button"
@@ -502,7 +502,7 @@ const SubscriptionCheckout = ({
                       onClick={onNavigateBack}
                     >
                       Sans méthode de paiement
-                    </CommonButton>
+                    </CommonButton> */}
                   </div>
                 </form>
               ),
@@ -565,7 +565,7 @@ const SubscriptionCheckout = ({
                     >
                       Payer
                     </CommonButton>
-                    <CommonButton
+                    {/* <CommonButton
                       variant="quaternary"
                       className="w-full"
                       type="button"
@@ -573,7 +573,7 @@ const SubscriptionCheckout = ({
                       onClick={onNavigateBack}
                     >
                       Sans méthode de paiement
-                    </CommonButton>
+                    </CommonButton> */}
                   </div>
                 </form>
               ),

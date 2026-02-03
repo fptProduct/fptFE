@@ -28,7 +28,7 @@ interface SubscriptionCheckoutPopupProps {
 
 const SubscriptionCheckoutPopup = ({
   onSuccess,
-  onNavigateBack,
+  // onNavigateBack,
   onLoadingChange,
 }: SubscriptionCheckoutPopupProps) => {
   const stripe = useStripe();
@@ -234,7 +234,7 @@ const SubscriptionCheckoutPopup = ({
                 >
                   Payer
                 </CommonButton>
-                <CommonButton
+                {/* <CommonButton
                   variant="quaternary"
                   className="w-full"
                   type="button"
@@ -242,7 +242,7 @@ const SubscriptionCheckoutPopup = ({
                   onClick={onNavigateBack}
                 >
                   Sans méthode de paiement
-                </CommonButton>
+                </CommonButton> */}
               </div>
             </form>
           ),
@@ -311,7 +311,7 @@ const SubscriptionCheckoutPopup = ({
                 >
                   Payer
                 </CommonButton>
-                <CommonButton
+                {/* <CommonButton
                   variant="quaternary"
                   className="w-full"
                   type="button"
@@ -319,7 +319,7 @@ const SubscriptionCheckoutPopup = ({
                   onClick={onNavigateBack}
                 >
                   Sans méthode de paiement
-                </CommonButton>
+                </CommonButton> */}
               </div>
             </form>
           ),
