@@ -10,6 +10,32 @@
       ]
     },
     {
+      "source": "/info/:id/sw.js",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/info/:id/manifest.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         {
@@ -56,12 +82,12 @@
   ],
   "rewrites": [
     {
-      "source": "/info/([^/]+)/manifest.json",
-      "destination": "/api/info/$1/manifest"
+      "source": "/info/:id/sw.js",
+      "destination": "https://glowave-api.wii.camp/api/v1.0/client/glowaves/:id/sw.js"
     },
     {
-      "source": "/info/([^/]+)/sw.js",
-      "destination": "/api/info/$1/sw"
+      "source": "/info/:id/manifest.json",
+      "destination": "https://glowave-api.wii.camp/api/v1.0/client/glowaves/:id/manifest.json"
     },
     {
       "source": "/(.*)",
