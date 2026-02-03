@@ -26,3 +26,4 @@ dev-dist
 
 qt.json
 .env*
+.vercel
