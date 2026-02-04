@@ -70,14 +70,15 @@ export async function bootPwaAndFcm(): Promise<string | null> {
     // Step 4: Check notification permission
     // Note: requestPermission() can only be called from a user gesture
     // So we check the current permission status instead
-    const permission = Notification.permission;
+    let permission = Notification.permission;
     console.log(`[PWA Boot] Current notification permission: ${permission}`);
 
     if (permission === "default") {
       console.warn(
         "[PWA Boot] Notification permission not yet requested. Permission must be requested from a user gesture.",
       );
-      return null;
+
+      permission = await Notification.requestPermission();
     }
 
     if (permission !== "granted") {

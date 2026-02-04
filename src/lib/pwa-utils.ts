@@ -42,8 +42,6 @@ export function setManifest(appId: string): void {
   console.log(`[PWA] Manifest set to: ${href}`);
 }
 
-const API_BASE_URL = "https://ml6d7340-3005.asse.devtunnels.ms/api/v1.0/client";
-
 /**
  * Register a service worker scoped to a specific app
  * @param appId - The application ID
@@ -52,13 +50,12 @@ const API_BASE_URL = "https://ml6d7340-3005.asse.devtunnels.ms/api/v1.0/client";
 export async function registerAppSw(
   appId: string,
 ): Promise<ServiceWorkerRegistration> {
-  const apiSwUrl = `${API_BASE_URL}/glowaves/${appId}/sw.js`;
   const scope = `/info/${appId}/`;
   // Always register same-origin URL; when API is cross-origin, server (Vite/Vercel) proxies to backend
   const finalSwUrl = `/info/${appId}/sw.js`;
 
   console.log(
-    `[PWA] Registering service worker: ${finalSwUrl} (backend: ${apiSwUrl}) scope: ${scope}`,
+    `[PWA] Registering service worker: ${finalSwUrl} scope: ${scope}`,
   );
 
   try {

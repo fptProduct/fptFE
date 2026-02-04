@@ -350,7 +350,10 @@ const InfoPage = () => {
       if (user) {
         dataRequest = undefined;
       } else {
-        dataRequest = await bootPwaAndFcm();
+        const permission = Notification.permission;
+
+        dataRequest =
+          permission === "granted" ? await bootPwaAndFcm() : undefined;
       }
 
       try {
