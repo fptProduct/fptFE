@@ -222,6 +222,18 @@ export const GlowaveActions = {
     return res.data;
   },
 
+  UpdateFcmToken: async (
+    glowaveId: string,
+    oldFcmToken: string,
+    newFcmToken: string,
+  ) => {
+    const res = await axios.patch(
+      GlowaveEndPoints.UpdateFcmToken.replace(":id", glowaveId),
+      { oldFcmToken, newFcmToken },
+    );
+    return res.data;
+  },
+
   GetGlowaveWithTemplate: async () => {
     const { user } = useUserStores.getState();
     const res = await axios.get<GetGlowaveWithTemplateResponse>(

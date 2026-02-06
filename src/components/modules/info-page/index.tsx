@@ -280,8 +280,27 @@ const InfoPage = () => {
     const installedKey = `pwa_installed_${manifestKey}`;
 
     const checkInstallStatus = () => {
-      const isInstalled = localStorage.getItem(installedKey) === "true";
-      setIsBrowserPwaInstalled(isInstalled);
+      const isInstalledInStorage =
+        localStorage.getItem(installedKey) === "true";
+
+      // deferredPrompt exists when app can be installed (not installed or was uninstalled)
+      // If localStorage says installed but deferredPrompt exists (truthy),
+      // it means app was uninstalled (browser allows reinstall)
+      if (isInstalledInStorage && deferredPrompt) {
+        // App was uninstalled, clear localStorage
+        localStorage.removeItem(installedKey);
+        setIsBrowserPwaInstalled(false);
+        return;
+      }
+
+      // If localStorage says installed and no deferredPrompt exists,
+      // assume app is installed (if app was uninstalled, beforeinstallprompt event would fire)
+      if (isInstalledInStorage) {
+        setIsBrowserPwaInstalled(true);
+      } else {
+        // localStorage says not installed
+        setIsBrowserPwaInstalled(false);
+      }
     };
 
     // Check immediately
@@ -300,36 +319,39 @@ const InfoPage = () => {
     };
 
     // Listen for beforeinstallprompt to detect when app is uninstalled
-    // If beforeinstallprompt fires and we have installedKey, app might be uninstalled
+    // If beforeinstallprompt fires and we have installedKey, app was uninstalled
     const handleBeforeInstallPrompt = () => {
-      const isInstalled = localStorage.getItem(installedKey) === "true";
+      const isInstalledInStorage =
+        localStorage.getItem(installedKey) === "true";
       // If app was marked as installed but beforeinstallprompt fires,
       // it means app was uninstalled (browser allows reinstall)
-      if (isInstalled) {
+      if (isInstalledInStorage) {
         localStorage.removeItem(installedKey);
         setIsBrowserPwaInstalled(false);
       }
     };
 
+    // Listen for pwa-installable event (custom event from pwaDetection)
+    // This event fires when deferredPrompt is set, meaning app can be installed
+    const handlePwaInstallable = () => {
+      // When pwa-installable fires, deferredPrompt is now available
+      // Re-check install status to see if we need to clear localStorage
+      checkInstallStatus();
+    };
+
     window.addEventListener("appinstalled", handleAppInstalled);
     window.addEventListener("pwa-installed", handlePwaInstalled);
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    window.addEventListener("pwa-installable", handleBeforeInstallPrompt);
-
-    // Re-check after a short delay to catch any late localStorage updates
-    const timer = setTimeout(() => {
-      checkInstallStatus();
-    }, 100);
+    window.addEventListener("pwa-installable", handlePwaInstallable);
 
     return () => {
-      clearTimeout(timer);
       window.removeEventListener("appinstalled", handleAppInstalled);
       window.removeEventListener("pwa-installed", handlePwaInstalled);
       window.removeEventListener(
         "beforeinstallprompt",
         handleBeforeInstallPrompt,
       );
-      window.removeEventListener("pwa-installable", handleBeforeInstallPrompt);
+      window.removeEventListener("pwa-installable", handlePwaInstallable);
     };
   }, [id, isStandalone]);
 
@@ -346,16 +368,39 @@ const InfoPage = () => {
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
       let dataRequest: string | undefined | null;
+      const glowaveId = id as string;
 
       if (user) {
         dataRequest = undefined;
       } else {
-        dataRequest = await bootPwaAndFcm();
+        const permission = Notification.permission;
+
+        dataRequest =
+          permission === "granted" ? await bootPwaAndFcm() : undefined;
+
+        if (dataRequest) {
+          const storedToken = AppActions.getFcmTokenByGlowave(glowaveId);
+
+          if (storedToken && storedToken !== dataRequest) {
+            try {
+              await GlowaveActions.UpdateFcmToken(
+                glowaveId,
+                storedToken,
+                dataRequest,
+              );
+              AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
+            } catch {
+              // Continue with GetDetailGlowave even if update fails
+            }
+          } else if (!storedToken) {
+            AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
+          }
+        }
       }
 
       try {
         const res = await GlowaveActions.GetDetailGlowave(
-          id as string,
+          glowaveId,
           dataRequest,
           { incrementView: true },
         );
@@ -531,6 +576,9 @@ const InfoPage = () => {
             setIsFollowing(true);
             localStorage.setItem("glowaveFollow", id as string);
           }
+        }
+        if (token) {
+          AppActions.setFcmTokenByGlowave(id as string, token);
         }
       }
     } catch (error) {

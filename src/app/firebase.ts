@@ -1,15 +1,7 @@
 import { FirebaseApp, getApp, initializeApp } from "firebase/app";
 import { getMessaging, getToken, isSupported } from "firebase/messaging";
 
-const firebaseConfig = {
-  // apiKey: "AIzaSyBBMEBtZ3ifohXL7-StFbDAezSXebXFT_I",
-  // authDomain: "developer-of.firebaseapp.com",
-  // projectId: "developer-of",
-  // storageBucket: "developer-of.firebasestorage.app",
-  // messagingSenderId: "857652018174",
-  // appId: "1:857652018174:web:c250cc74a0e52fc63d5eaf",
-  // measurementId: "G-8VT75TN9RZ",
-
+export const firebaseConfig = {
   apiKey: "AIzaSyDnGFgeZnj77nczFdBridVB3yO3KhPq4DI",
   authDomain: "bigfive-7319d.firebaseapp.com",
   projectId: "bigfive-7319d",
@@ -21,6 +13,8 @@ const firebaseConfig = {
 
 // Default Firebase app (for backward compatibility)
 export const fbApp = initializeApp(firebaseConfig);
+
+export const messaging = getMessaging(fbApp);
 
 /**
  * Get or create a Firebase app instance for a specific appId
