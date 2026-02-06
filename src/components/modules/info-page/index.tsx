@@ -368,6 +368,7 @@ const InfoPage = () => {
   useEffect(() => {
     const fetchGlowaveDetail = async () => {
       let dataRequest: string | undefined | null;
+      const glowaveId = id as string;
 
       if (user) {
         dataRequest = undefined;
@@ -376,11 +377,30 @@ const InfoPage = () => {
 
         dataRequest =
           permission === "granted" ? await bootPwaAndFcm() : undefined;
+
+        if (dataRequest) {
+          const storedToken = AppActions.getFcmTokenByGlowave(glowaveId);
+
+          if (storedToken && storedToken !== dataRequest) {
+            try {
+              await GlowaveActions.UpdateFcmToken(
+                glowaveId,
+                storedToken,
+                dataRequest,
+              );
+              AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
+            } catch {
+              // Continue with GetDetailGlowave even if update fails
+            }
+          } else if (!storedToken) {
+            AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
+          }
+        }
       }
 
       try {
         const res = await GlowaveActions.GetDetailGlowave(
-          id as string,
+          glowaveId,
           dataRequest,
           { incrementView: true },
         );
@@ -556,6 +576,9 @@ const InfoPage = () => {
             setIsFollowing(true);
             localStorage.setItem("glowaveFollow", id as string);
           }
+        }
+        if (token) {
+          AppActions.setFcmTokenByGlowave(id as string, token);
         }
       }
     } catch (error) {

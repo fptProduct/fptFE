@@ -4,6 +4,7 @@ import {
   AccessToken,
   AdminToken,
   FcmToken,
+  getFcmTokenKey,
   PrivateToken,
   ReferralCode,
   ReferralCodeQuery,
@@ -50,6 +51,13 @@ export const AppActions = {
   setFcmToken: (token: string = "") => localStorage.setItem(FcmToken, token),
   getFcmToken: () => localStorage.getItem(FcmToken),
   removeFcmToken: () => localStorage.removeItem(FcmToken),
+
+  getFcmTokenByGlowave: (glowaveId: string) =>
+    localStorage.getItem(getFcmTokenKey(glowaveId)),
+  setFcmTokenByGlowave: (glowaveId: string, token: string) =>
+    localStorage.setItem(getFcmTokenKey(glowaveId), token),
+  removeFcmTokenByGlowave: (glowaveId: string) =>
+    localStorage.removeItem(getFcmTokenKey(glowaveId)),
 
   // Admin Token
   setAdminToken: (token: string = "") =>

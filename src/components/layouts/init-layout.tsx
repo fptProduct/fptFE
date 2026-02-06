@@ -121,6 +121,12 @@ function InitLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === "PUSH_SUBSCRIPTION_CHANGE") {
+        // alert(
+        //   "Push subscription has changed. You may need to re-subscribe for notifications.",
+        // );
+        return;
+      }
       processNotification(event.data);
     };
 
