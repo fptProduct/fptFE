@@ -855,7 +855,9 @@ const CreateGlowave = () => {
     if (profileMode === "glowave" && !isEditMode) {
       if (isLimitGlowave && isPublished) {
         toast.error(
-          `Votre contenu a bien été mis à jour et sauvegardé, mais votre abonnement ${tier} ne permet pas de publier plus d'${totalGlowave} GloWave`,
+          `Votre contenu a bien été sauvegardé.
+La limite de publication de GloWave associée à votre abonnement est atteinte.
+Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
         );
         const dataRequest = {
           ...submitDataGlowave,
@@ -917,7 +919,9 @@ const CreateGlowave = () => {
         );
         if (!isPublishedGlowave && isPublished && isLimitGlowave) {
           toast.error(
-            `La limite de GloWave publiée est atteinte. Votre GloWave a été sauvegardée dans vos Glowave “Hors ligne”`,
+            `Votre contenu a bien été sauvegardé.
+La limite de publication de GloWave associée à votre abonnement est atteinte.
+Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
           );
         } else {
           toast.success("Glowave mis à jour avec succès");
