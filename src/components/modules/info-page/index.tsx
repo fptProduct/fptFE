@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { detectIncognito } from "detect-incognito";
@@ -83,7 +83,13 @@ const splitIntoRows = <T,>(items: T[], maxPerRow: number = 5): T[][] => {
   return rows;
 };
 
-const InfoPage = () => {
+type InfoPageContentProps = {
+  initialData: {
+    isBrowserPwaInstalled: boolean;
+  };
+};
+
+const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
   const handleError = useHandleError();
   const user = useUserStores((state) => state.user!);
   const isMobile = useCheckMobile();
@@ -154,9 +160,14 @@ const InfoPage = () => {
 
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
   const [isDoneLoadPage, setIsDoneLoadPage] = useState(false);
-  const [isBrowserPwaInstalled, setIsBrowserPwaInstalled] = useState(false);
+  const [isBrowserPwaInstalled, setIsBrowserPwaInstalled] = useState(
+    initialData.isBrowserPwaInstalled,
+  );
 
   const isStandalone = isPWAInstalled();
+
+  const appType = isStandalone ? "pwa" : "browser";
+
   const isIOS = () => {
     if (typeof window === "undefined") return false;
     return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
@@ -289,6 +300,8 @@ const InfoPage = () => {
       if (isInstalledInStorage && deferredPrompt) {
         // App was uninstalled, clear localStorage
         localStorage.removeItem(installedKey);
+        localStorage.removeItem(`glowaveFollow_pwa_${manifestKey}`);
+        localStorage.removeItem(`glowaveFollow_browser_${manifestKey}`);
         setIsBrowserPwaInstalled(false);
         return;
       }
@@ -327,6 +340,8 @@ const InfoPage = () => {
       // it means app was uninstalled (browser allows reinstall)
       if (isInstalledInStorage) {
         localStorage.removeItem(installedKey);
+        localStorage.removeItem(`glowaveFollow_pwa_${manifestKey}`);
+        localStorage.removeItem(`glowaveFollow_browser_${manifestKey}`);
         setIsBrowserPwaInstalled(false);
       }
     };
@@ -375,8 +390,23 @@ const InfoPage = () => {
       } else {
         const permission = Notification.permission;
 
-        dataRequest =
-          permission === "granted" ? await bootPwaAndFcm() : undefined;
+        const getBootAndFcm = async () => {
+          const isBrowser = !isStandalone;
+          const isFollowing = localStorage.getItem(
+            `glowaveFollow_${appType}_${id}`,
+          );
+
+          if (
+            permission !== "granted" ||
+            (isBrowser && isBrowserPwaInstalled) ||
+            !isFollowing
+          )
+            return undefined;
+
+          return await bootPwaAndFcm();
+        };
+
+        dataRequest = await getBootAndFcm();
 
         if (dataRequest) {
           const storedToken = AppActions.getFcmTokenByGlowave(glowaveId);
@@ -520,7 +550,7 @@ const InfoPage = () => {
     );
   };
 
-  const handleSubscriptionLogic = async () => {
+  const handleSubscriptionLogic = useCallback(async () => {
     let token = fcmToken;
     try {
       if (!token) {
@@ -568,13 +598,13 @@ const InfoPage = () => {
               await MessageTopicActions.SubscribeGlowave(dataRequest);
               setIsFollowing(true);
               setFcmToken(token);
-              localStorage.setItem("glowaveFollow", id as string);
+              localStorage.setItem(`glowaveFollow_${appType}_${id}`, "true");
             }
           } else if (Notification.permission === "granted") {
             await MessageTopicActions.SubscribeGlowave(dataRequest);
             setFcmToken(token);
             setIsFollowing(true);
-            localStorage.setItem("glowaveFollow", id as string);
+            localStorage.setItem(`glowaveFollow_${appType}_${id}`, "true");
           }
         }
         if (token) {
@@ -584,7 +614,7 @@ const InfoPage = () => {
     } catch (error) {
       handleError(error);
     }
-  };
+  }, [appType, fcmToken, handleError, id, isFollowing, user]);
 
   const handleDisableNotifications = async () => {
     try {
@@ -603,7 +633,7 @@ const InfoPage = () => {
           await MessageTopicActions.UnSubscribeGlowave(dataRequest);
           setIsFollowing(false);
           localStorage.setItem(`notification_popup_shown_${id}`, "true");
-          localStorage.removeItem("glowaveFollow");
+          localStorage.removeItem(`glowaveFollow_${appType}_${id}`);
         }
       }
     } catch (error) {
@@ -611,7 +641,7 @@ const InfoPage = () => {
     }
   };
 
-  const onFollowing = async () => {
+  const onFollowing = useCallback(async () => {
     const isSafari = isMobileOrTabletSafari();
 
     if (!isSafari && !isStandalone) {
@@ -647,7 +677,7 @@ const InfoPage = () => {
 
     await handleSubscriptionLogic();
     setIsLoadingFollow(false);
-  };
+  }, [handleSubscriptionLogic, isStandalone]);
 
   const onClickWidget = async (widgetId: string) => {
     try {
@@ -693,6 +723,45 @@ const InfoPage = () => {
       }
     }
   };
+
+  const buttonFollowRender = useCallback(() => {
+    const isBrowser = !isStandalone;
+    if (isBrowser && isBrowserPwaInstalled) return null;
+    if (!isFollowing && isDoneLoadPage) {
+      return (
+        <button
+          className={cn(
+            "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
+            btnBg,
+            textMain,
+            isLoadingFollow && "pointer-events-none opacity-50",
+          )}
+          onClick={onFollowing}
+        >
+          {isLoadingFollow && <Spinner className={cn(textMain)} />}
+
+          <div>
+            <AppIcon src="/assets/bell-icon.svg#id" width={18} height={18} />
+          </div>
+
+          <p className={cn("text-sm font-medium", textMain)}>
+            Activer les notifications
+          </p>
+        </button>
+      );
+    }
+
+    return null;
+  }, [
+    btnBg,
+    isBrowserPwaInstalled,
+    isDoneLoadPage,
+    isFollowing,
+    isLoadingFollow,
+    isStandalone,
+    onFollowing,
+    textMain,
+  ]);
 
   if (status === 404 || status === 400) {
     return <NotFoundPage />;
@@ -980,6 +1049,7 @@ const InfoPage = () => {
 
         {/* Action Buttons */}
         <div className="mt-6 flex w-full flex-col space-y-3">
+          {/* Install */}
           {!isStandalone && !isBrowserPwaInstalled && (
             <button
               className={cn(
@@ -1010,29 +1080,9 @@ const InfoPage = () => {
               setShowPwaPopup(false);
             }}
           />
-          {!isFollowing && isDoneLoadPage && (
-            <button
-              className={cn(
-                "flex h-[44px] items-center justify-center gap-2 rounded-[14px]",
-                btnBg,
-                textMain,
-                isLoadingFollow && "pointer-events-none opacity-50",
-              )}
-              onClick={onFollowing}
-            >
-              {isLoadingFollow && <Spinner className={cn(textMain)} />}
-              <div>
-                <AppIcon
-                  src="/assets/bell-icon.svg#id"
-                  width={18}
-                  height={18}
-                />
-              </div>
-              <p className={cn("text-sm font-medium", textMain)}>
-                Activer les notifications
-              </p>
-            </button>
-          )}
+
+          {/* Follow */}
+          {buttonFollowRender()}
         </div>
 
         {/* Contact and Exchange Buttons */}
@@ -1308,4 +1358,55 @@ const InfoPage = () => {
   );
 };
 
+const InfoPage = () => {
+  const { id } = useParams<{ id: string }>();
+
+  const [isReady, setIsReady] = useState(false);
+  const [isBrowserPwaInstalled, setIsBrowserPwaInstalled] = useState(false);
+
+  useEffect(() => {
+    const manifestKey = id ?? "default";
+    const installedKey = `pwa_installed_${manifestKey}`;
+
+    const checkInstallStatus = () => {
+      const isInstalledInStorage =
+        localStorage.getItem(installedKey) === "true";
+
+      // deferredPrompt exists when app can be installed (not installed or was uninstalled)
+      // If localStorage says installed but deferredPrompt exists (truthy),
+      // it means app was uninstalled (browser allows reinstall)
+      if (isInstalledInStorage && deferredPrompt) {
+        // App was uninstalled, clear localStorage
+        setIsBrowserPwaInstalled(false);
+        return;
+      }
+
+      // If localStorage says installed and no deferredPrompt exists,
+      // assume app is installed (if app was uninstalled, beforeinstallprompt event would fire)
+      if (isInstalledInStorage) {
+        setIsBrowserPwaInstalled(true);
+      } else {
+        // localStorage says not installed
+        setIsBrowserPwaInstalled(false);
+      }
+    };
+
+    // Check immediately
+    checkInstallStatus();
+
+    setTimeout(() => {
+      setIsReady(true);
+    }, 100);
+  }, [id]);
+
+  const initialData: InfoPageContentProps["initialData"] = useMemo(
+    () => ({
+      isBrowserPwaInstalled,
+    }),
+    [isBrowserPwaInstalled],
+  );
+
+  if (!isReady) return <></>;
+  return <InfoPageContent initialData={initialData} />;
+};
 export default InfoPage;
