@@ -86,6 +86,7 @@ export async function bootPwaAndFcm(): Promise<string | null> {
       return null;
     }
 
+    console.log("[PWA Boot] Notification permission:", permission);
     console.log("[PWA Boot] Notification permission already granted");
 
     // Step 5: Register service worker

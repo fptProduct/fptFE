@@ -1,13 +1,54 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
 import react from "@vitejs/plugin-react";
 import path from "path";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 const manifestJsonRegex = /^\/info\/([^/]+)\/manifest\.json$/;
 const swJsRegex = /^\/info\/([^/]+)\/sw\.js$/;
+
+function serveManifestJson1(apiUrl: string) {
+  return async (req: any, res: any, next: () => void) => {
+    const pathname = req.url?.split("?")[0] ?? "";
+    const match = pathname.match(manifestJsonRegex);
+    if (!match) return next();
+    const appId = match[1];
+
+    const data = await fetch(`${apiUrl}/client/glowaves/${appId}/manifest.json`)
+      .then((response) => response.json())
+      .catch(() => null);
+    if (!data) return next();
+
+    res.setHeader("Content-Type", "application/manifest+json");
+    res.setHeader("Cache-Control", "no-cache");
+    res.statusCode = 200;
+    res.end(JSON.stringify(data));
+  };
+}
+
+function serveSwJs1(apiUrl: string) {
+  return async (req: any, res: any, next: () => void) => {
+    const pathname = req.url?.split("?")[0] ?? "";
+    const match = pathname.match(swJsRegex);
+    if (!match) return next();
+    const appId = match[1];
+
+    const data = await fetch(`${apiUrl}/client/glowaves/${appId}/sw.js`)
+      .then((response) => response.text())
+      .catch(() => null);
+
+    if (!data) return next();
+
+    res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Service-Worker-Allowed", "/");
+    res.statusCode = 200;
+    res.end(data);
+  };
+}
 
 function serveManifestJson(req: any, res: any, next: () => void) {
   const pathname = req.url?.split("?")[0] ?? "";
@@ -218,84 +259,88 @@ function serveSwJs(req: any, res: any, next: () => void) {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  server: {
-    host: true,
-    port: 5173,
-    strictPort: true,
-    headers: {
-      "Service-Worker-Allowed": "/",
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  return {
+    server: {
+      host: true,
+      port: 5173,
+      strictPort: true,
+      headers: {
+        "Service-Worker-Allowed": "/",
+      },
+      allowedHosts: ["glowave.nport.link"],
     },
-  },
-  plugins: [
-    {
-      name: "dev-manifest-json",
-      configureServer(server) {
-        server.middlewares.use(serveManifestJson);
-        server.middlewares.use(serveSwJs);
+    plugins: [
+      {
+        name: "dev-manifest-json",
+        configureServer(server) {
+          server.middlewares.use(serveManifestJson1(env.VITE_PUBLIC_API_URL));
+          server.middlewares.use(serveSwJs1(env.VITE_PUBLIC_API_URL));
+        },
       },
-    },
-    react(),
-    VitePWA({
-      registerType: "prompt",
-      includeAssets: [
-        "favicon.svg",
-        "favicon.ico",
-        "apple-touch-icon.png",
-        "masked-icon.svg",
-        "icons/LOGO-180.png",
-      ],
-      injectRegister: "auto",
-      workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,json,vue,txt,woff2}"],
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        cleanupOutdatedCaches: true,
-        skipWaiting: true,
-        clientsClaim: true,
-      },
-      devOptions: {
-        enabled: false,
-        type: "module",
-        // navigateFallback: "index.html",
-      },
-
-      manifest: {
-        name: undefined,
-        short_name: undefined,
-        description: undefined,
-        start_url: undefined,
-        scope: "/",
-        display: "standalone",
-        orientation: "portrait",
-        background_color: "#FFFF00",
-        theme_color: "#000",
-        id: "/",
-        categories: ["productivity", "utilities"],
-        lang: "fr",
-        dir: "ltr",
-        icons: [
-          {
-            src: "icons/LOGO-512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any",
-          },
-          {
-            src: "icons/LOGO-192.png",
-            sizes: "192x192",
-            type: "image/png",
-            purpose: "any",
-          },
+      react(),
+      VitePWA({
+        registerType: "prompt",
+        includeAssets: [
+          "favicon.svg",
+          "favicon.ico",
+          "apple-touch-icon.png",
+          "masked-icon.svg",
+          "icons/LOGO-180.png",
         ],
+        injectRegister: "auto",
+        workbox: {
+          globPatterns: ["**/*.{js,css,html,ico,png,svg,json,vue,txt,woff2}"],
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
+        },
+        devOptions: {
+          enabled: false,
+          type: "module",
+          // navigateFallback: "index.html",
+        },
+
+        manifest: {
+          name: undefined,
+          short_name: undefined,
+          description: undefined,
+          start_url: undefined,
+          scope: "/",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#FFFF00",
+          theme_color: "#000",
+          id: "/",
+          categories: ["productivity", "utilities"],
+          lang: "fr",
+          dir: "ltr",
+          icons: [
+            {
+              src: "icons/LOGO-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any",
+            },
+            {
+              src: "icons/LOGO-192.png",
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any",
+            },
+          ],
+        },
+      }),
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
       },
-    }),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
     },
-  },
-  optimizeDeps: {
-    force: true,
-  },
+    optimizeDeps: {
+      force: true,
+    },
+  };
 });
