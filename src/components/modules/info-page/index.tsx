@@ -388,13 +388,15 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
       if (user) {
         dataRequest = undefined;
       } else {
-        const permission = Notification.permission;
-
         const getBootAndFcm = async () => {
+          const isSafari = isMobileOrTabletSafari();
           const isBrowser = !isStandalone;
+          if (isSafari && isBrowser) return undefined;
+
           const isFollowing = localStorage.getItem(
             `glowaveFollow_${appType}_${id}`,
           );
+          const permission = Notification.permission;
 
           if (
             permission !== "granted" ||
