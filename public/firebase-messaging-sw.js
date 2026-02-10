@@ -1,47 +1,43 @@
 // Firebase Messaging Service Worker
-// Import Firebase scripts
 importScripts(
   "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js",
-);
-importScripts(
   "https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js",
 );
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDnGFgeZnj77nczFdBridVB3yO3KhPq4DI",
-  authDomain: "bigfive-7319d.firebaseapp.com",
-  projectId: "bigfive-7319d",
-  storageBucket: "bigfive-7319d.firebasestorage.app",
-  messagingSenderId: "1043421277290",
-  appId: "1:1043421277290:web:e611a6a609e28478942e13",
-  measurementId: "G-QM6S2PN8V9",
-};
-
-// Initialize Firebase
-firebase.initializeApp(firebaseConfig);
-
-// Initialize Firebase Messaging
-const messaging = firebase.messaging();
-
+let messaging = null;
 let glowaveNotificationId = "";
 
-messaging.onBackgroundMessage((payload) => {
-  const { notificationId, type, title, body, sendData, content } = payload.data;
+async function initFirebase() {
+  const res = await fetch("./firebase.json");
+  const firebaseConfig = await res.json();
+  firebase.initializeApp(firebaseConfig);
+  messaging = firebase.messaging();
+  setupBackgroundMessage();
+}
 
-  if (glowaveNotificationId === notificationId) {
-    return;
-  }
+function setupBackgroundMessage() {
+  if (!messaging) return;
 
-  glowaveNotificationId = notificationId;
+  messaging.onBackgroundMessage((payload) => {
+    const { notificationId, type, title, body, sendData, content } = payload.data;
 
-  return self.registration.showNotification(title, {
-    body,
-    icon: "/icons/LOGO-192.png",
-    badge: "/icons/LOGO-192.png",
-    tag: notificationId || `glowave-${Date.now()}`,
-    data: { notificationId, type, sendData, content, body, title },
+    if (glowaveNotificationId === notificationId) {
+      return;
+    }
+
+    glowaveNotificationId = notificationId;
+
+    return self.registration.showNotification(title, {
+      body,
+      icon: "/icons/LOGO-192.png",
+      badge: "/icons/LOGO-192.png",
+      tag: notificationId || `glowave-${Date.now()}`,
+      data: { notificationId, type, sendData, content, body, title },
+    });
   });
-});
+}
+
+initFirebase();
 
 // Focus client when notification is clicked
 self.addEventListener("notificationclick", (event) => {
