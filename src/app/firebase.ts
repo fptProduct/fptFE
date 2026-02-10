@@ -1,9 +1,15 @@
 import { FirebaseApp, getApp, initializeApp } from "firebase/app";
 import { getMessaging, getToken, isSupported } from "firebase/messaging";
 
-import firebaseJson from "@/../public/firebase.json";
-
-export const firebaseConfig = firebaseJson;
+export const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+};
 
 // Default Firebase app (for backward compatibility)
 export const fbApp = initializeApp(firebaseConfig);
@@ -62,10 +68,7 @@ export async function getFcmTokenWithSw(
   console.log("[getFcmTokenWithSw] Using Firebase app:", firebaseApp.name);
 
   const messaging = getMessaging(firebaseApp);
-  const vapidKey =
-    "BJba85oXWrJ_Ky7wszE9GFYY1T9L1p1I8h1UDjCtLmqc_dexMv0jDIcwPX8d7YzReuAMoAosl6o2Qby3TLFzYZ4";
-  // const vapidKey =
-  // "BAzNfLxZQl6nt-YbwbhsQkxTeQojgyG-wontH7Gdzm_yZzsTHfDpN_vIG8M-vG4YPlgfoKLASiXHovSpSXcWK5E";
+  const vapidKey = import.meta.env.VITE_PUBLIC_VAPID_KEY;
 
   try {
     // Generate token for this specific Firebase app instance + service worker
