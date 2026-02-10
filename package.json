@@ -87,7 +87,6 @@
     "input-otp": "^1.4.2",
     "jspdf": "^3.0.3",
     "konva": "^10.0.8",
-    "lodas": "^1.2.0",
     "lucide-react": "^0.525.0",
     "next-themes": "^0.4.6",
     "nuqs": "^2.4.3",
@@ -146,6 +145,9 @@
     "workbox-routing": "^7.3.0",
     "workbox-strategies": "^7.3.0",
     "workbox-window": "^7.3.0"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-musl": "4.53.2"
   },
   "resolutions": {
     "sharp": "0.32.6",
