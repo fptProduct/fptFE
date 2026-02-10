@@ -1,30 +1,74 @@
 // Firebase Messaging Service Worker
+// Import Firebase scripts
 importScripts(
   "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js",
+);
+importScripts(
   "https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js",
 );
 
+/**
+ * IMPORTANT:
+ * - This SW file is in /public so it cannot read Vite env directly.
+ * - We will receive firebaseConfig from the app via postMessage:
+ *   { type: "INIT_FIREBASE", payload: firebaseConfig }
+ */
+
 let messaging = null;
+let firebaseReadyResolve;
+const firebaseReady = new Promise((resolve) => {
+  firebaseReadyResolve = resolve;
+});
+
+let isFirebaseInitialized = false;
+
+// Optional: if background message arrives before init completes, we queue it.
+const pendingBackgroundPayloads = [];
+
+// Receive config from client (React app)
+self.addEventListener("message", (event) => {
+  const data = event?.data;
+
+  if (
+    data?.type === "INIT_FIREBASE" &&
+    data?.payload &&
+    !isFirebaseInitialized
+  ) {
+    try {
+      firebase.initializeApp(data.payload);
+      messaging = firebase.messaging();
+      isFirebaseInitialized = true;
+
+      // Setup background handler after init
+      setupBackgroundMessageHandler();
+
+      // Flush queued payloads (if any)
+      if (pendingBackgroundPayloads.length) {
+        pendingBackgroundPayloads
+          .splice(0)
+          .forEach((p) => handleBackgroundMessage(p));
+      }
+
+      firebaseReadyResolve(true);
+    } catch (e) {
+      console.error("[SW] Failed to initialize Firebase:", e);
+    }
+  }
+});
+
 let glowaveNotificationId = "";
 
-async function initFirebase() {
-  const res = await fetch("./firebase.json");
-  const firebaseConfig = await res.json();
-  firebase.initializeApp(firebaseConfig);
-  messaging = firebase.messaging();
-  setupBackgroundMessage();
-}
+/**
+ * Separate handler so we can call it both directly & from queue.
+ */
+function handleBackgroundMessage(payload) {
+  try {
+    const { notificationId, type, title, body, sendData, content } =
+      payload?.data || {};
 
-function setupBackgroundMessage() {
-  if (!messaging) return;
+    if (!title && !body) return;
 
-  messaging.onBackgroundMessage((payload) => {
-    const { notificationId, type, title, body, sendData, content } = payload.data;
-
-    if (glowaveNotificationId === notificationId) {
-      return;
-    }
-
+    if (glowaveNotificationId === notificationId) return;
     glowaveNotificationId = notificationId;
 
     return self.registration.showNotification(title, {
@@ -34,10 +78,23 @@ function setupBackgroundMessage() {
       tag: notificationId || `glowave-${Date.now()}`,
       data: { notificationId, type, sendData, content, body, title },
     });
-  });
+  } catch (e) {
+    console.error("[SW] handleBackgroundMessage error:", e);
+  }
 }
 
-initFirebase();
+function setupBackgroundMessageHandler() {
+  if (!messaging || !messaging.onBackgroundMessage) return;
+
+  messaging.onBackgroundMessage((payload) => {
+    // If init somehow not ready, queue
+    if (!isFirebaseInitialized) {
+      pendingBackgroundPayloads.push(payload);
+      return;
+    }
+    return handleBackgroundMessage(payload);
+  });
+}
 
 // Focus client when notification is clicked
 self.addEventListener("notificationclick", (event) => {
@@ -45,16 +102,18 @@ self.addEventListener("notificationclick", (event) => {
 
   // Get data from notification.data (for both manual and auto-shown notifications)
   const notificationData = event.notification.data || {};
-  const { sendData, type, content, title, body, notificationId } = notificationData;
+  const { sendData, type, content, title, body, notificationId } =
+    notificationData;
 
   // Handle case where sendData might be a string (JSON) or already parsed
   let glowaveId = null;
   if (sendData) {
     try {
-      const parsedData = typeof sendData === 'string' ? JSON.parse(sendData) : sendData;
+      const parsedData =
+        typeof sendData === "string" ? JSON.parse(sendData) : sendData;
       glowaveId = parsedData?.glowave || null;
     } catch (e) {
-      console.error('Error parsing sendData:', e);
+      console.error("Error parsing sendData:", e);
     }
   }
 

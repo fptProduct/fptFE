@@ -217,25 +217,25 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
   }, []);
 
   // Check notification permission on first PWA launch
-  useEffect(() => {
-    const checkNotificationPermission = async () => {
-      if (!isStandalone) {
-        return;
-      }
+  // useEffect(() => {
+  //   const checkNotificationPermission = async () => {
+  //     if (!isStandalone) {
+  //       return;
+  //     }
 
-      if (isDoneLoadPage && id) {
-        const storageKey = `notification_popup_shown_${id}`;
-        const hasShownPopup = localStorage.getItem(storageKey) === "true";
+  //     if (isDoneLoadPage && id) {
+  //       const storageKey = `notification_popup_shown_${id}`;
+  //       const hasShownPopup = localStorage.getItem(storageKey) === "true";
 
-        if (!hasShownPopup && !isFollowing) {
-          setIsFirstNotificationRequest(true);
-          setIsNotificationPermissionPopupOpen(true);
-        }
-      }
-    };
+  //       if (!hasShownPopup && !isFollowing) {
+  //         setIsFirstNotificationRequest(true);
+  //         setIsNotificationPermissionPopupOpen(true);
+  //       }
+  //     }
+  //   };
 
-    checkNotificationPermission();
-  }, [isStandalone, isFollowing, isDoneLoadPage, id]);
+  //   checkNotificationPermission();
+  // }, [isStandalone, isFollowing, isDoneLoadPage, id]);
 
   // Cleanup localStorage when app is uninstalled or reinstalled
   useEffect(() => {
@@ -410,24 +410,24 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
 
         dataRequest = await getBootAndFcm();
 
-        if (dataRequest) {
-          const storedToken = AppActions.getFcmTokenByGlowave(glowaveId);
+        // if (dataRequest) {
+        //   const storedToken = AppActions.getFcmTokenByGlowave(glowaveId);
 
-          if (storedToken && storedToken !== dataRequest) {
-            try {
-              await GlowaveActions.UpdateFcmToken(
-                glowaveId,
-                storedToken,
-                dataRequest,
-              );
-              AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
-            } catch {
-              // Continue with GetDetailGlowave even if update fails
-            }
-          } else if (!storedToken) {
-            AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
-          }
-        }
+        //   if (storedToken && storedToken !== dataRequest) {
+        //     try {
+        //       await GlowaveActions.UpdateFcmToken(
+        //         glowaveId,
+        //         storedToken,
+        //         dataRequest,
+        //       );
+        //       AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
+        //     } catch {
+        //       // Continue with GetDetailGlowave even if update fails
+        //     }
+        //   } else if (!storedToken) {
+        //     AppActions.setFcmTokenByGlowave(glowaveId, dataRequest);
+        //   }
+        // }
       }
 
       try {
@@ -436,6 +436,9 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
           dataRequest,
           { incrementView: true },
         );
+
+        const nextIsFollowing = res.payload.isFollowing;
+
         setBasicInfo({
           _id: res.payload._id,
           slug: res.payload.slug,
@@ -451,10 +454,27 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
         setPreview(res.payload.avatar);
         setLogo(res.payload.config.logo);
         setAppName(res.payload.config.name);
-        setIsFollowing(res.payload.isFollowing);
+        setIsFollowing(nextIsFollowing);
         setContact(res.payload.contact);
         setCurrentUserRole(res.payload.currentUserRole);
-        setFcmToken(dataRequest || null);
+
+        const nextToken = nextIsFollowing ? dataRequest || null : null;
+
+        setFcmToken(nextToken);
+        AppActions.setFcmTokenByGlowave(glowaveId, nextToken || "");
+
+        const checkNotificationPermission = async () => {
+          if (!isStandalone) {
+            return;
+          }
+
+          if (!nextIsFollowing) {
+            setIsFirstNotificationRequest(true);
+            setIsNotificationPermissionPopupOpen(true);
+          }
+        };
+
+        checkNotificationPermission();
       } catch (error: any) {
         if (error.response?.status === 404 || error.response?.status === 400) {
           setStatus(error.response?.status);
