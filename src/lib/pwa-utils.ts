@@ -50,7 +50,7 @@ export function setManifest(appId: string): void {
 export async function registerAppSw(
   appId: string,
 ): Promise<ServiceWorkerRegistration> {
-  const scope = `/info/${appId}/`;
+  const scope = `/info/${appId}`;
   // Always register same-origin URL; when API is cross-origin, server (Vite/Vercel) proxies to backend
   const finalSwUrl = `/info/${appId}/sw.js`;
 
