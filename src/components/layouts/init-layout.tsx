@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
+import logo from "@/assets/Logo-1.svg";
 import { requestPermission } from "@/fcm";
 import useHandleError from "@/hooks/use-handle-error";
 import { setAxiosToken, setAxiosTokenWithoutInterceptor } from "@/lib/axios";
@@ -205,7 +206,15 @@ function InitLayout({ children }: { children: React.ReactNode }) {
   }, [searchParams]);
 
   if (!isInitialized)
-    return <div className="h-screen w-screen flex-center">...Loading</div>;
+    return (
+      <div className="h-screen w-screen flex-center">
+        <img
+          src={logo}
+          alt="GloWave Logo"
+          className="mb-1 size-20 animate-bounce"
+        />
+      </div>
+    );
   return children;
 }
 

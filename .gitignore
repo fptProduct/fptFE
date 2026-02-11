@@ -27,5 +27,3 @@ dev-dist
 qt.json
 .env*
 .vercel
-
-public/firebase.json
