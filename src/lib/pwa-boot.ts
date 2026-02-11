@@ -110,17 +110,53 @@ export async function bootPwaAndFcm(): Promise<string | null> {
       console.log("[PWA Boot] ✅ Service worker scope is correct");
     }
 
-    // Wait for service worker to be ready (activated)
-    console.log("[PWA Boot] Waiting for service worker to be ready...");
-    const readyReg = await navigator.serviceWorker.ready;
-    console.log(
-      "[PWA Boot] Service worker is ready with scope:",
-      readyReg.scope,
-    );
+    // Wait for service worker to activate
+    console.log("[PWA Boot] Waiting for service worker to activate...");
+    const sw = swReg.installing || swReg.waiting || swReg.active;
+
+    if (sw) {
+      console.log(`[PWA Boot] Service worker current state: ${sw.state}`);
+
+      if (sw.state !== "activated") {
+        // Wait for activation with timeout
+        await new Promise<void>((resolve) => {
+          const timeout = setTimeout(() => {
+            console.warn(
+              "[PWA Boot] Service worker activation timeout, continuing anyway...",
+            );
+            resolve();
+          }, 3000); // Shorter timeout - 3 seconds
+
+          const handler = () => {
+            console.log(
+              `[PWA Boot] Service worker state changed to: ${sw.state}`,
+            );
+            if (sw.state === "activated") {
+              clearTimeout(timeout);
+              sw.removeEventListener("statechange", handler);
+              resolve();
+            }
+          };
+
+          sw.addEventListener("statechange", handler);
+
+          // If already activated, resolve immediately
+          if (sw.state === "activated") {
+            clearTimeout(timeout);
+            sw.removeEventListener("statechange", handler);
+            resolve();
+          }
+        });
+      }
+
+      console.log(`[PWA Boot] Service worker final state: ${sw.state}`);
+    } else {
+      console.warn("[PWA Boot] No service worker found in registration");
+    }
 
     // Step 6: Get FCM token
     console.log("[PWA Boot] Obtaining FCM token...");
-    const token = await getFcmTokenWithSw(readyReg, appId);
+    const token = await getFcmTokenWithSw(swReg, appId);
     if (!token) {
       console.warn("[PWA Boot] Failed to obtain FCM token");
       return null;
