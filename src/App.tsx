@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import toast, { ToastBar, Toaster } from "react-hot-toast";
 import {
@@ -7,8 +7,6 @@ import {
   Outlet,
   RouterProvider,
 } from "react-router-dom";
-import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
 import { IntlProvider } from "use-intl";
@@ -65,14 +63,17 @@ import NotFoundPage from "./components/modules/not-found-page/index.tsx";
 import HeaderSignup from "./components/modules/sign-in/_components/basic-profile/header-sign-in.tsx";
 import SignIn from "./components/modules/sign-in/index.tsx";
 import { ThemeProvider } from "./components/providers/theme-provider";
+
+const StripeElementsLazy = lazy(() =>
+  import("./components/providers/stripe-elements-lazy").then((m) => ({
+    default: m.StripeElementsLazy,
+  })),
+);
 import { cn } from "./lib/utils.ts";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
 
 import "./App.css";
-
-// Stripe public key
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 const router = createBrowserRouter([
   {
@@ -81,45 +82,12 @@ const router = createBrowserRouter([
       <>
         <ScrollToTop />
 
-        <Toaster position="bottom-right" toastOptions={{ duration: 6000 }}>
-          {(t) => (
-            <ToastBar
-              toast={t}
-              style={{
-                padding: "0px",
-                backdropFilter: "blur(30px)",
-                borderRadius: "12px",
-                background: "rgba(255, 255, 255, 0.05)",
-              }}
-            >
-              {({ message }) => (
-                <div
-                  className={cn(
-                    "flex items-center justify-between gap-3 rounded-xl border bg-transparent p-5 text-sm text-lavenderGray",
-                    t.type === "success"
-                      ? "border-jungleGreen"
-                      : t.type === "error"
-                        ? "border-red-500"
-                        : "border-gray-500",
-                  )}
-                >
-                  <div className="flex-1 [&>div]:m-0">{message}</div>
-                  {t.type !== "loading" && (
-                    <CloseButton
-                      onClose={() => {
-                        toast.dismiss(t.id);
-                      }}
-                      className="self-start"
-                    />
-                  )}
-                </div>
-              )}
-            </ToastBar>
-          )}
-        </Toaster>
-
         <InitLayout>
-          <AppLayout />
+          <Suspense fallback={null}>
+            <StripeElementsLazy>
+              <AppLayout />
+            </StripeElementsLazy>
+          </Suspense>
         </InitLayout>
       </>
     ),
@@ -317,7 +285,7 @@ const router = createBrowserRouter([
           },
         ],
       },
-
+      //
       {
         path: RouteNames.Info,
         element: <InfoPage />,
@@ -484,6 +452,11 @@ const router = createBrowserRouter([
       },
     ],
   },
+
+  // {
+  //   path: RouteNames.Info,
+  //   element: <InfoPage />,
+  // },
 ]);
 
 const queryClient = new QueryClient({
@@ -532,14 +505,47 @@ function App() {
               messages={messages}
             >
               <ThemeProvider>
-                <Elements
-                  stripe={stripePromise}
-                  options={{
-                    locale: "fr",
-                  }}
+                <Toaster
+                  position="bottom-right"
+                  toastOptions={{ duration: 6000 }}
                 >
-                  <RouterProvider router={router} />
-                </Elements>
+                  {(t) => (
+                    <ToastBar
+                      toast={t}
+                      style={{
+                        padding: "0px",
+                        backdropFilter: "blur(30px)",
+                        borderRadius: "12px",
+                        background: "rgba(255, 255, 255, 0.05)",
+                      }}
+                    >
+                      {({ message }) => (
+                        <div
+                          className={cn(
+                            "flex items-center justify-between gap-3 rounded-xl border bg-transparent p-5 text-sm text-lavenderGray",
+                            t.type === "success"
+                              ? "border-jungleGreen"
+                              : t.type === "error"
+                                ? "border-red-500"
+                                : "border-gray-500",
+                          )}
+                        >
+                          <div className="flex-1 [&>div]:m-0">{message}</div>
+                          {t.type !== "loading" && (
+                            <CloseButton
+                              onClose={() => {
+                                toast.dismiss(t.id);
+                              }}
+                              className="self-start"
+                            />
+                          )}
+                        </div>
+                      )}
+                    </ToastBar>
+                  )}
+                </Toaster>
+
+                <RouterProvider router={router} />
               </ThemeProvider>
             </IntlProvider>
           </NuqsAdapter>

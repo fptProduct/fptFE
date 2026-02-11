@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { detectIncognito } from "detect-incognito";
 
 import AppIcon from "@/components/app/app-icon";
-import NotificationAdminPopup from "@/components/app/notification-admin-popup";
 import { Spinner } from "@/components/common/loading";
-import PwaInstallButton from "@/components/common/pwa-install-button";
 
 import ArrowLeft from "@/assets/arrow-left.svg";
 import Logo from "@/assets/Logo-1.svg";
@@ -16,7 +21,6 @@ import useHandleError from "@/hooks/use-handle-error";
 import { bootPwaAndFcm } from "@/lib/pwa-boot";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
-// import { CURRENT_PATH } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import SvgIcon from "@/services/app/svg-icons";
 import { GlowaveActions } from "@/services/glowave/actions";
@@ -27,7 +31,6 @@ import {
 } from "@/services/glowave/types";
 import { MessageTopicActions } from "@/services/message-topic/actions";
 import { SubscribeGlowaveRequest } from "@/services/message-topic/types";
-// import { UserActions } from "@/services/user/actions";
 import { useUserStores } from "@/services/user/stores";
 import { getSocket } from "@/socket";
 import { isMobileOrTabletSafari } from "@/utils/check-ios";
@@ -39,14 +42,26 @@ import {
   updateManifestWithIcon,
 } from "@/utils/updateManifest";
 
-// import ContactPopup from "../dashboard/create-glowave/_components/contact-popup";
-import ExchangePopup from "../dashboard/create-glowave/_components/exchange-popup";
-import QrPopup from "../dashboard/create-glowave/_components/qr-popup";
-import NotFoundPage from "../not-found-page";
-
-import NotificationPermissionPopup from "./notification-permission-popup";
-import NotificationPopup from "./notification-popup";
-import PwaNotificationRequestPopup from "./pwa-notification-request-popup";
+const ExchangePopup = lazy(
+  () => import("../dashboard/create-glowave/_components/exchange-popup"),
+);
+const QrPopup = lazy(
+  () => import("../dashboard/create-glowave/_components/qr-popup"),
+);
+const NotFoundPage = lazy(() => import("../not-found-page"));
+const NotificationAdminPopup = lazy(
+  () => import("@/components/app/notification-admin-popup"),
+);
+const PwaInstallButton = lazy(
+  () => import("@/components/common/pwa-install-button"),
+);
+const NotificationPermissionPopup = lazy(
+  () => import("./notification-permission-popup"),
+);
+const NotificationPopup = lazy(() => import("./notification-popup"));
+const PwaNotificationRequestPopup = lazy(
+  () => import("./pwa-notification-request-popup"),
+);
 
 export type BasicInfo = {
   _id: string;
@@ -786,7 +801,11 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
   ]);
 
   if (status === 404 || status === 400) {
-    return <NotFoundPage />;
+    return (
+      <Suspense fallback={null}>
+        <NotFoundPage />
+      </Suspense>
+    );
   }
 
   const downloadVcf = () => {
@@ -889,21 +908,23 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
             {/* Notification Popup - Desktop centered, Mobile bottom sheet */}
             {isNotificationPopup && !isMobile && (
               <div className="absolute inset-0 left-0 top-[30px] z-20 mx-auto flex h-[515px] w-[276px] items-center justify-center">
-                <NotificationPopup
-                  id={id || ""}
-                  onClose={() => setIsNotificationPopup(false)}
-                  onOpenPopup={(title, description, content) => {
-                    setPopupData({
-                      isOpen: true,
-                      title,
-                      description,
-                      content,
-                    });
-                    setIsNotificationPopup(false);
-                  }}
-                  onDisableNotifications={handleDisableNotifications}
-                  isFollowing={isFollowing}
-                />
+                <Suspense fallback={null}>
+                  <NotificationPopup
+                    id={id || ""}
+                    onClose={() => setIsNotificationPopup(false)}
+                    onOpenPopup={(title, description, content) => {
+                      setPopupData({
+                        isOpen: true,
+                        title,
+                        description,
+                        content,
+                      });
+                      setIsNotificationPopup(false);
+                    }}
+                    onDisableNotifications={handleDisableNotifications}
+                    isFollowing={isFollowing}
+                  />
+                </Suspense>
               </div>
             )}
 
@@ -931,32 +952,34 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
                       : "translate-y-full",
                   )}
                 >
-                  <NotificationPopup
-                    id={id || ""}
-                    onClose={() => {
-                      setIsNotificationPopupAnimating(false);
-                      setTimeout(() => {
-                        setIsNotificationPopup(false);
+                  <Suspense fallback={null}>
+                    <NotificationPopup
+                      id={id || ""}
+                      onClose={() => {
                         setIsNotificationPopupAnimating(false);
-                      }, 300);
-                    }}
-                    onOpenPopup={(title, description, content) => {
-                      setPopupData({
-                        isOpen: true,
-                        title,
-                        description,
-                        content,
-                      });
-                      setIsNotificationPopupAnimating(false);
-                      setTimeout(() => {
-                        setIsNotificationPopup(false);
+                        setTimeout(() => {
+                          setIsNotificationPopup(false);
+                          setIsNotificationPopupAnimating(false);
+                        }, 300);
+                      }}
+                      onOpenPopup={(title, description, content) => {
+                        setPopupData({
+                          isOpen: true,
+                          title,
+                          description,
+                          content,
+                        });
                         setIsNotificationPopupAnimating(false);
-                      }, 300);
-                    }}
-                    onDisableNotifications={handleDisableNotifications}
-                    isFollowing={isFollowing}
-                    className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
-                  />
+                        setTimeout(() => {
+                          setIsNotificationPopup(false);
+                          setIsNotificationPopupAnimating(false);
+                        }, 300);
+                      }}
+                      onDisableNotifications={handleDisableNotifications}
+                      isFollowing={isFollowing}
+                      className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
+                    />
+                  </Suspense>
                 </div>
               </>
             )}
@@ -975,6 +998,7 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
                   src={preview}
                   alt="appIcon"
                   className="size-full rounded-full object-cover"
+                  fetchPriority="high"
                 />
               ) : (
                 <SvgIcon
@@ -1059,11 +1083,13 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
 
             {isPopupOpen && !isMobile && (
               <div className="background-calendar filter-blur absolute right-0 top-[30px] z-20 mx-auto flex h-[551px] w-[276px] rounded-2xl">
-                <QrPopup
-                  onClose={() => setIsPopupOpen(false)}
-                  className="h-full w-full !bg-transparent"
-                  id={basicInfo._id}
-                />
+                <Suspense fallback={null}>
+                  <QrPopup
+                    onClose={() => setIsPopupOpen(false)}
+                    className="h-full w-full !bg-transparent"
+                    id={basicInfo._id}
+                  />
+                </Suspense>
               </div>
             )}
           </div>
@@ -1092,16 +1118,18 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
             </button>
           )}
 
-          <PwaInstallButton
-            isOpen={showPwaPopup}
-            onClose={() => setShowPwaPopup(false)}
-            name={basicInfo.name}
-            avatarPwa={logo}
-            appName={appName}
-            onAlreadyInstalled={() => {
-              setShowPwaPopup(false);
-            }}
-          />
+          <Suspense fallback={null}>
+            <PwaInstallButton
+              isOpen={showPwaPopup}
+              onClose={() => setShowPwaPopup(false)}
+              name={basicInfo.name}
+              avatarPwa={logo}
+              appName={appName}
+              onAlreadyInstalled={() => {
+                setShowPwaPopup(false);
+              }}
+            />
+          </Suspense>
 
           {/* Follow */}
           {buttonFollowRender()}
@@ -1169,7 +1197,9 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
           {/* Exchange Popup - Desktop centered, Mobile bottom sheet */}
           {isExchangePopupOpen && !isMobile && (
             <div className="absolute inset-0 top-[110px] z-20 mx-auto flex h-[585px] w-[276px] items-center justify-center sm:top-[100px]">
-              <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+              <Suspense fallback={null}>
+                <ExchangePopup onClose={() => setIsExchangePopupOpen(false)} />
+              </Suspense>
             </div>
           )}
 
@@ -1197,23 +1227,18 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
                     : "translate-y-full",
                 )}
               >
-                <ExchangePopup
-                  onClose={() => {
-                    setIsExchangePopupAnimating(false);
-                    setTimeout(() => {
-                      setIsExchangePopupOpen(false);
+                <Suspense fallback={null}>
+                  <ExchangePopup
+                    onClose={() => {
                       setIsExchangePopupAnimating(false);
-                    }, 300);
-                  }}
-                  className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
-                  // contactData={{
-                  //   enabled: false,
-                  //   firstName: contact?.firstName ?? "",
-                  //   lastName: contact?.lastName ?? "",
-                  //   phone: contact?.phoneNumber ?? "",
-                  //   email: contact?.email ?? "",
-                  // }}
-                />
+                      setTimeout(() => {
+                        setIsExchangePopupOpen(false);
+                        setIsExchangePopupAnimating(false);
+                      }, 300);
+                    }}
+                    className="h-full w-full !max-w-none !rounded-b-none !rounded-t-2xl !bg-transparent !filter-none"
+                  />
+                </Suspense>
               </div>
             </>
           )}
@@ -1227,49 +1252,55 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
             )}
           >
             {isFirstNotificationRequest ? (
-              <PwaNotificationRequestPopup
-                onClose={() => {
-                  setIsNotificationPermissionPopupOpen(false);
-                  setIsFirstNotificationRequest(false);
-                  if (id) {
-                    localStorage.setItem(
-                      `notification_popup_shown_${id}`,
-                      "true",
-                    );
-                  }
-                }}
-                onPermissionGranted={async () => {
-                  if (id) {
-                    localStorage.setItem(
-                      `notification_popup_shown_${id}`,
-                      "true",
-                    );
-                  }
-                  await handleSubscriptionLogic();
-                }}
-              />
+              <Suspense fallback={null}>
+                <PwaNotificationRequestPopup
+                  onClose={() => {
+                    setIsNotificationPermissionPopupOpen(false);
+                    setIsFirstNotificationRequest(false);
+                    if (id) {
+                      localStorage.setItem(
+                        `notification_popup_shown_${id}`,
+                        "true",
+                      );
+                    }
+                  }}
+                  onPermissionGranted={async () => {
+                    if (id) {
+                      localStorage.setItem(
+                        `notification_popup_shown_${id}`,
+                        "true",
+                      );
+                    }
+                    await handleSubscriptionLogic();
+                  }}
+                />
+              </Suspense>
             ) : (
-              <NotificationPermissionPopup
-                onClose={() => setIsNotificationPermissionPopupOpen(false)}
-              />
+              <Suspense fallback={null}>
+                <NotificationPermissionPopup
+                  onClose={() => setIsNotificationPermissionPopupOpen(false)}
+                />
+              </Suspense>
             )}
           </div>
         )}
 
-        <NotificationAdminPopup
-          isOpen={popupData.isOpen}
-          title={popupData.title}
-          description={popupData.description}
-          content={popupData.content || ""}
-          onClose={() => {
-            setPopupData({
-              isOpen: false,
-              title: "",
-              description: "",
-              content: "",
-            });
-          }}
-        />
+        <Suspense fallback={null}>
+          <NotificationAdminPopup
+            isOpen={popupData.isOpen}
+            title={popupData.title}
+            description={popupData.description}
+            content={popupData.content || ""}
+            onClose={() => {
+              setPopupData({
+                isOpen: false,
+                title: "",
+                description: "",
+                content: "",
+              });
+            }}
+          />
+        </Suspense>
 
         {/* Mobile Share Bottom Sheet */}
         {isPopupOpen && isMobile && (
@@ -1293,17 +1324,19 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
                 isPopupAnimating ? "translate-y-0" : "translate-y-full",
               )}
             >
-              <QrPopup
-                onClose={() => {
-                  setIsPopupAnimating(false);
-                  setTimeout(() => {
-                    setIsPopupOpen(false);
+              <Suspense fallback={null}>
+                <QrPopup
+                  onClose={() => {
                     setIsPopupAnimating(false);
-                  }, 300);
-                }}
-                className="h-full w-full !bg-transparent"
-                id={basicInfo._id}
-              />
+                    setTimeout(() => {
+                      setIsPopupOpen(false);
+                      setIsPopupAnimating(false);
+                    }, 300);
+                  }}
+                  className="h-full w-full !bg-transparent"
+                  id={basicInfo._id}
+                />
+              </Suspense>
             </div>
           </>
         )}
@@ -1380,55 +1413,25 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
   );
 };
 
-const InfoPage = () => {
-  const { id } = useParams<{ id: string }>();
-
-  const [isReady, setIsReady] = useState(false);
-  const [isBrowserPwaInstalled, setIsBrowserPwaInstalled] = useState(false);
-
-  useEffect(() => {
+function getInitialPwaInstalled(id: string | undefined): boolean {
+  try {
     const manifestKey = id ?? "default";
     const installedKey = `pwa_installed_${manifestKey}`;
+    const isInstalledInStorage = localStorage.getItem(installedKey) === "true";
+    if (isInstalledInStorage && deferredPrompt) return false;
+    return isInstalledInStorage;
+  } catch {
+    return false;
+  }
+}
 
-    const checkInstallStatus = () => {
-      const isInstalledInStorage =
-        localStorage.getItem(installedKey) === "true";
-
-      // deferredPrompt exists when app can be installed (not installed or was uninstalled)
-      // If localStorage says installed but deferredPrompt exists (truthy),
-      // it means app was uninstalled (browser allows reinstall)
-      if (isInstalledInStorage && deferredPrompt) {
-        // App was uninstalled, clear localStorage
-        setIsBrowserPwaInstalled(false);
-        return;
-      }
-
-      // If localStorage says installed and no deferredPrompt exists,
-      // assume app is installed (if app was uninstalled, beforeinstallprompt event would fire)
-      if (isInstalledInStorage) {
-        setIsBrowserPwaInstalled(true);
-      } else {
-        // localStorage says not installed
-        setIsBrowserPwaInstalled(false);
-      }
-    };
-
-    // Check immediately
-    checkInstallStatus();
-
-    setTimeout(() => {
-      setIsReady(true);
-    }, 100);
-  }, [id]);
-
-  const initialData: InfoPageContentProps["initialData"] = useMemo(
-    () => ({
-      isBrowserPwaInstalled,
-    }),
-    [isBrowserPwaInstalled],
+const InfoPage = () => {
+  const { id } = useParams<{ id: string }>();
+  const initialData = useMemo<InfoPageContentProps["initialData"]>(
+    () => ({ isBrowserPwaInstalled: getInitialPwaInstalled(id) }),
+    [id],
   );
-
-  if (!isReady) return <></>;
   return <InfoPageContent initialData={initialData} />;
 };
+
 export default InfoPage;
