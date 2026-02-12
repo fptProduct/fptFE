@@ -110,7 +110,6 @@ export async function bootPwaAndFcm(): Promise<string | null> {
       console.log("[PWA Boot] ✅ Service worker scope is correct");
     }
 
-    // Giờ đây dòng này sẽ chạy tiếp
     const readyReg = await navigator.serviceWorker.ready;
     console.log("[PWA] SW is fully ready!");
 
