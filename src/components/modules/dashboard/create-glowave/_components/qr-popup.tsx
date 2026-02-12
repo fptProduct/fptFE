@@ -40,7 +40,7 @@ const QrPopup = ({
 
   useClickOutside(qrRef, onClose);
 
-  const shareUrl = `${URL_QR}/info/${id}`;
+  const shareUrl = `${URL_QR}/info/${id}/`;
 
   const onShareCLickGlowave = async () => {
     try {
@@ -87,7 +87,7 @@ const QrPopup = ({
 
         <div className="mx-auto flex items-center justify-center overflow-hidden rounded bg-white p-[2px]">
           <QRCode
-            value={`${URL_QR}/info/${id}?share=true`}
+            value={`${URL_QR}/info/${id}/?share=true`}
             size={150}
             logoImage="/assets/logo-qr.svg"
             logoWidth={30}
