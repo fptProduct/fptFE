@@ -45,7 +45,7 @@ interface DesignProps {
   appName: string;
 }
 
-const IMAGE_DEFAULT = "/assets/logo-color.svg#id";
+const IMAGE_DEFAULT = "/assets/GloWave.png";
 
 const DesignPage = ({
   profileMode = "glowave",
