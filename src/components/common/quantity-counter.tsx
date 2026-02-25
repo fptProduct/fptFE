@@ -7,6 +7,7 @@ interface QuantityCounterProps {
   onChange?: (value: number) => void;
   min?: number;
   max?: number;
+  disabled?: boolean;
 }
 
 const QuantityCounter = ({
@@ -14,6 +15,7 @@ const QuantityCounter = ({
   onChange,
   min = 1,
   max = 999,
+  disabled = false,
 }: QuantityCounterProps) => {
   const [internalQuantity, setInternalQuantity] = useState(1);
 
@@ -32,7 +34,11 @@ const QuantityCounter = ({
 
   return (
     <div className="background-quantity card-border-5 flex items-center justify-between rounded-xl px-3 py-2">
-      <button onClick={decrease} className="text-lavenderGray">
+      <button
+        onClick={decrease}
+        disabled={disabled}
+        className="text-lavenderGray disabled:cursor-not-allowed disabled:opacity-50"
+      >
         <AppIcon src="/assets/minus-icon.svg" width={14} height={14} />
       </button>
 
@@ -46,11 +52,16 @@ const QuantityCounter = ({
           );
           setQuantity(newValue);
         }}
-        className="no-arrow w-[46px] border-none bg-transparent text-center outline-none"
+        className="no-arrow w-[46px] border-none bg-transparent text-center outline-none disabled:cursor-not-allowed disabled:opacity-50"
         min={min}
         max={max}
+        disabled={disabled}
       />
-      <button onClick={increase} className="text-lavenderGray">
+      <button
+        onClick={increase}
+        disabled={disabled}
+        className="text-lavenderGray disabled:cursor-not-allowed disabled:opacity-50"
+      >
         <AppIcon src="/assets/plus-gray-icon.svg" width={14} height={14} />
       </button>
     </div>
