@@ -90,7 +90,7 @@ module.exports = {
         emerald: "#10B981",
         translucentWhite: "#FFFFFFBF",
         greenItems: "#479d9d",
-        almostTransparentWhite: "#FFFFFF05",
+        // almostTransparentWhite: "#FFFFFF05",
         darkRoseRed: "#9F1239",
         darkCharcoal: "#352E40",
         card: {

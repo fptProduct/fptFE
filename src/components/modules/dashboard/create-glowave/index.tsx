@@ -1406,7 +1406,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
                   {modelName ? (
                     <GlowaveType
                       title={modelName}
-                      content={`Votre application est basé sur le modèle : ${modelName}`}
+                      content={`Votre application est basée sur le modèle : ${modelName}`}
                     />
                   ) : (
                     <GlowaveType

@@ -107,8 +107,10 @@ const PaymentPage = () => {
       )}
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
-          <ButtonReturn onClick={handleRedirect} />
-          <p className="text-lg font-semibold text-white">Shop</p>
+          <div className="flex items-center gap-[12px]">
+            <ButtonReturn onClick={handleRedirect} />
+            <p className="text-lg font-semibold text-white">Shop</p>
+          </div>
           <div className="flex items-center gap-1 p-[6px]">
             <AppIcon src="/assets/shop-icon.svg#id" width={18} height={18} />
             <p className="text-sm font-medium text-lavenderGray">Panier</p>

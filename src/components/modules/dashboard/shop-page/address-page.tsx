@@ -174,8 +174,10 @@ const AddressPage = () => {
       )}
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
-          <ButtonReturn onClick={handleRedirect} />
-          <p className="text-lg font-semibold text-white">Shop</p>
+          <div className="flex items-center gap-[12px]">
+            <ButtonReturn onClick={handleRedirect} />
+            <p className="text-lg font-semibold text-white">Shop</p>
+          </div>
           <div
             className="flex cursor-pointer items-center gap-1 p-[6px]"
             onClick={handleNavigateToCart}

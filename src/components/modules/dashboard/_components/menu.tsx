@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
+import AppIcon from "@/components/app/app-icon";
 import Choice from "@/components/app/popup-gen-me/components/choice";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
@@ -87,29 +88,29 @@ const MENU_ITEMS_ACCOUNT = [
 
 const MENU_ITEMS_SUPPORT = [
   {
-    to: RouteNames.FAQ,
+    to: "https://www.glowave.app/support",
     icon: "/assets/faq-icon.svg#id",
     label: "FAQ",
     alt: "FAQ",
   },
   {
-    to: RouteNames.ContactSupport,
+    to: "https://www.glowave.app/support",
     icon: "/assets/member-icon.svg#id",
     label: "Contact Support",
     alt: "Contact Support",
   },
-  {
-    to: "https://www.glowave.app/politique-de-confidentialite",
-    icon: "/assets/discord-icon-1.svg#id",
-    label: "Lien Politique de confidentialité",
-    alt: "Rejondre la communauté",
-  },
-  {
-    to: "https://www.glowave.app/conditions-generales-utilisation",
-    icon: "/assets/sheet-icon.svg#id",
-    label: "Lien Conditions générales de GloWave (utilisation)",
-    alt: "Conditions",
-  },
+  // {
+  //   to: "https://www.glowave.app/politique-de-confidentialite",
+  //   icon: "/assets/discord-icon-1.svg#id",
+  //   label: "Lien Politique de confidentialité",
+  //   alt: "Rejondre la communauté",
+  // },
+  // {
+  //   to: "https://www.glowave.app/conditions-generales-utilisation",
+  //   icon: "/assets/sheet-icon.svg#id",
+  //   label: "Lien Conditions générales de GloWave (utilisation)",
+  //   alt: "Conditions",
+  // },
 ];
 
 interface MenuItemsProps {
@@ -219,15 +220,41 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
           <h5 className="text-sm font-medium text-lavenderGray">Support</h5>
 
           <div className="flex flex-col gap-2 pt-2">
-            {MENU_ITEMS_SUPPORT.map((item) => (
-              <ProfileChoice
-                key={item.to}
-                icon={item.icon}
-                title={item.label}
-                to={item.to}
-                onClick={() => onRequestClose()}
-              />
-            ))}
+            {MENU_ITEMS_SUPPORT.map((item) =>
+              item.to.startsWith("http") ? (
+                <a
+                  key={item.to + item.label}
+                  href={item.to}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full cursor-pointer items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-center text-lavenderGray">
+                      <AppIcon src={item.icon} width={18} height={18} />
+                    </div>
+                    <p className="text-base font-medium text-white">
+                      {item.label}
+                    </p>
+                  </div>
+                  <div>
+                    <AppIcon
+                      src="/assets/chevron-icon.svg#id"
+                      width={7}
+                      height={14}
+                    />
+                  </div>
+                </a>
+              ) : (
+                <ProfileChoice
+                  key={item.to}
+                  icon={item.icon}
+                  title={item.label}
+                  to={item.to}
+                  onClick={() => onRequestClose()}
+                />
+              ),
+            )}
           </div>
         </div>
 

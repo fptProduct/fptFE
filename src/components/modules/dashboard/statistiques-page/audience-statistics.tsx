@@ -62,16 +62,17 @@ const AudienceStatistics = () => {
     chartData: [],
   });
 
-  const [downloadChart, setDownloadChart] = useState<StatItem>({
-    name: "Applications installées",
-    value: 0,
-    suffix: "installation",
-    type: "number",
-    change: 0,
-    changeType: "neutral",
-    dateType: "month",
-    chartData: [],
-  });
+  // Hidden: app download count UI
+  // const [downloadChart, setDownloadChart] = useState<StatItem>({
+  //   name: "Applications installées",
+  //   value: 0,
+  //   suffix: "installation",
+  //   type: "number",
+  //   change: 0,
+  //   changeType: "neutral",
+  //   dateType: "month",
+  //   chartData: [],
+  // });
 
   const [followChart, setFollowChart] = useState<StatItem>({
     name: "Abonnés",
@@ -132,29 +133,29 @@ const AudienceStatistics = () => {
       }
     };
 
-    const fetchDownloadStatistics = async () => {
-      const data: AudienceRequest = {
-        type: "DOWNLOAD",
-        startAt: dataRequest.startAt,
-        endAt: dataRequest.endAt,
-        timeType: dataRequest.timeType,
-        timeValue: dataRequest.timeValue,
-      };
-
-      try {
-        const res = await StatisticsActions.AudienceStatistics(data);
-        setDownloadChart((prev) => ({
-          ...prev,
-          value: res.payload.total,
-          change: res.payload.percentageChange,
-          changeType: getTrend(res.payload.trend),
-          dateType: res.payload.timeType,
-          chartData: res.payload.data,
-        }));
-      } catch (error) {
-        handleError(error);
-      }
-    };
+    // Hidden: app download count UI
+    // const fetchDownloadStatistics = async () => {
+    //   const data: AudienceRequest = {
+    //     type: "DOWNLOAD",
+    //     startAt: dataRequest.startAt,
+    //     endAt: dataRequest.endAt,
+    //     timeType: dataRequest.timeType,
+    //     timeValue: dataRequest.timeValue,
+    //   };
+    //   try {
+    //     const res = await StatisticsActions.AudienceStatistics(data);
+    //     setDownloadChart((prev) => ({
+    //       ...prev,
+    //       value: res.payload.total,
+    //       change: res.payload.percentageChange,
+    //       changeType: getTrend(res.payload.trend),
+    //       dateType: res.payload.timeType,
+    //       chartData: res.payload.data,
+    //     }));
+    //   } catch (error) {
+    //     handleError(error);
+    //   }
+    // };
 
     const fetchFollowStatistics = async () => {
       const data: AudienceRequest = {
@@ -183,12 +184,12 @@ const AudienceStatistics = () => {
     if (tier !== null && tier !== "FREE") {
       fetchViewStatistics();
       fetchShareStatistics();
-      fetchDownloadStatistics();
+      // fetchDownloadStatistics(); // Hidden: app download count UI
       fetchFollowStatistics();
     }
   }, [dataRequest, tier]);
 
-  const charts = [viewChart, shareChart, downloadChart, followChart];
+  const charts = [viewChart, shareChart, /* downloadChart */ followChart];
 
   return (
     <div className="relative">

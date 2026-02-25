@@ -10,7 +10,7 @@ const RoleInfoCard = ({ onClose }: RoleInfoCardProps) => {
     onClose();
   };
   return (
-    <div className="background-calendar card-border-3 h-max w-[460px] rounded-xl p-3 backdrop-blur-[60px] backdrop-filter">
+    <div className="background-calendar card-border-3 h-max w-full min-w-0 max-w-[460px] rounded-xl p-3 backdrop-blur-[60px] backdrop-filter">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-medium text-white">Admin</h3>
 
