@@ -730,13 +730,14 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
     if (deferredPrompt) {
       // App is not installed, proceed with installation
       setShowPwaPopup(true);
-      if (isMobileOrTabletSafari()) {
-        try {
-          await GlowaveActions.OnInstallation(id as string);
-        } catch (error) {
-          handleError(error);
-        }
-      }
+      // Hidden: POST download statistics (iOS - click download app on public page)
+      // if (isMobileOrTabletSafari()) {
+      //   try {
+      //     await GlowaveActions.OnInstallation(id as string);
+      //   } catch (error) {
+      //     handleError(error);
+      //   }
+      // }
       return;
     }
 
@@ -752,13 +753,14 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
 
     setShowPwaPopup(true);
 
-    if (isMobileOrTabletSafari()) {
-      try {
-        await GlowaveActions.OnInstallation(id as string);
-      } catch (error) {
-        handleError(error);
-      }
-    }
+    // Hidden: POST download statistics (iOS - click download app on public page)
+    // if (isMobileOrTabletSafari()) {
+    //   try {
+    //     await GlowaveActions.OnInstallation(id as string);
+    //   } catch (error) {
+    //     handleError(error);
+    //   }
+    // }
   };
 
   const buttonFollowRender = useCallback(() => {

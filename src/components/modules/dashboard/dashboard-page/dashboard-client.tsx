@@ -45,12 +45,13 @@ const DashboardClient = () => {
     data: [],
   });
 
-  const [downloadStatistics, setDownloadStatistics] = useState<Statistics>({
-    total: 0,
-    percentageChange: 0,
-    trend: "NONE",
-    data: [],
-  });
+  const [, /*downloadStatistics */ setDownloadStatistics] =
+    useState<Statistics>({
+      total: 0,
+      percentageChange: 0,
+      trend: "NONE",
+      data: [],
+    });
 
   const [followerStatistics, setFollowerStatistics] = useState<Statistics>({
     total: 0,
@@ -237,7 +238,7 @@ const DashboardClient = () => {
           />
         </div>
 
-        {/* Installed applications */}
+        {/* Hidden: app download count UI
         <div className="relative">
           {tier === "FREE" && <CheckFree />}
           <ChartKpi
@@ -250,6 +251,7 @@ const DashboardClient = () => {
             index={3}
           />
         </div>
+        */}
 
         {/* Subscribers */}
         <div className="relative">

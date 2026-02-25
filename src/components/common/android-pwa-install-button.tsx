@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
 import useHandleError from "@/hooks/use-handle-error";
-import { GlowaveActions } from "@/services/glowave/actions";
+// import { GlowaveActions } from "@/services/glowave/actions";
 import {
   deferredPrompt as globalDeferredPrompt,
   showPWAInstallPrompt,
@@ -108,12 +108,13 @@ const AndroidPwaInstallButton = ({
       // Dispatch custom event to notify parent component
       window.dispatchEvent(new CustomEvent("pwa-installed"));
 
-      try {
-        await GlowaveActions.OnInstallation(id as string);
-      } catch (error) {
-        console.error("Failed to track installation:", error);
-        handleError(error);
-      }
+      // Hidden: POST download/install statistics (Android PWA install event)
+      // try {
+      //   await GlowaveActions.OnInstallation(id as string);
+      // } catch (error) {
+      //   console.error("Failed to track installation:", error);
+      //   handleError(error);
+      // }
     };
 
     window.addEventListener("pwa-installable", handleInstallable);

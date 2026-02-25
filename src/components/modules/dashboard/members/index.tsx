@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import debounce from "lodash/debounce";
@@ -51,6 +51,13 @@ const Members = () => {
   const [members, setMembers] = useState<MemberItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const [popupPosition, setPopupPosition] = useState({
+    top: 0,
+    left: 0,
+    maxHeight: 400,
+    isMobile: false,
+  });
+  const roleTriggerRef = useRef<HTMLDivElement>(null);
 
   // Pagination states
   const [paginationState, setPaginationState] = useState({
@@ -63,6 +70,20 @@ const Members = () => {
   const handleError = useHandleError();
 
   const handleIconClick = () => {
+    const el = roleTriggerRef.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+      const padding = 16;
+      const maxPopupHeight =
+        typeof window !== "undefined" ? window.innerHeight - padding * 2 : 400;
+      setPopupPosition({
+        top: rect.bottom + 8,
+        left: isMobile ? padding : rect.left,
+        maxHeight: maxPopupHeight,
+        isMobile,
+      });
+    }
     setIsPopupVisible(true);
   };
 
@@ -139,9 +160,15 @@ const Members = () => {
     <div className="">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex flex-1 items-center justify-between">
-          <div className="flex">
+          <div className="group relative flex cursor-pointer">
             <p className="text-2xl font-semibold lg:text-lg">Membres</p>
             <p className="mt-[1px] text-base font-medium md:text-xs">?</p>
+            <p className="input-border background-calendar filter-blur absolute left-0 top-full z-[100] hidden w-max max-w-[min(320px,calc(100vw-2rem))] translate-x-0 break-all rounded-xl border p-[10px] text-left text-sm font-medium text-white group-hover:block md:left-1/2 md:max-w-[320px] md:-translate-x-1/2">
+              Gérez les membres de votre interface de gestion en toute
+              simplicité. Ajoutez de nouveaux utilisateurs, attribuez-leur un
+              rôle (admin, modérateur ou utilisateur) et contrôlez facilement
+              leurs accès.
+            </p>
           </div>
           <CommonButton
             variant="primary"
@@ -157,7 +184,7 @@ const Members = () => {
 
       <div className="mx-auto max-w-[560px] px-4 pb-5 pt-8 md:px-0">
         <div className="flex items-center justify-between">
-          <div className="flex flex-1 items-center gap-1">
+          <div ref={roleTriggerRef} className="flex flex-1 items-center gap-1">
             <p className="text-base font-semibold">Gestion des rôles</p>
             <AppIcon
               src="/assets/question-mark-icon.svg#id"
@@ -267,7 +294,15 @@ const Members = () => {
           onClick={() => setIsPopupVisible(false)}
         >
           <div
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            className="fixed w-[460px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl"
+            style={{
+              top: popupPosition.top,
+              left: popupPosition.left,
+              maxHeight: popupPosition.maxHeight,
+              ...(popupPosition.isMobile
+                ? { right: 16, left: 16, width: "auto" }
+                : {}),
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             <RoleInfoCard onClose={() => setIsPopupVisible(false)} />

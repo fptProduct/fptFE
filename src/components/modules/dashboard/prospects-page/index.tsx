@@ -284,11 +284,20 @@ const ProspectsPage = () => {
 
   return (
     <div className="bg-black">
-      <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
+      <NavBar
+        onToggle={setIsCollapsed}
+        isCollapsed={isCollapsed}
+        className="z-40"
+      >
         <div className="flex w-full items-center justify-between">
-          <div className="flex">
+          <div className="group relative flex cursor-pointer">
             <p className="text-lg font-semibold">Prospects</p>
             <p className="mt-[1px] text-xs font-medium">?</p>
+            <p className="input-border background-calendar filter-blur absolute left-0 top-full z-[100] hidden w-max max-w-[min(320px,calc(100vw-2rem))] translate-x-0 break-all rounded-xl border p-[10px] text-left text-sm font-medium text-white group-hover:block md:left-1/2 md:max-w-[320px] md:-translate-x-1/2">
+              Accédez à toutes les informations de vos prospects en un coup
+              d'œil. Filtrez, triez et exportez facilement vos listes pour
+              optimiser votre suivi et vos actions commerciales.
+            </p>
           </div>
 
           {/* <ProspectsExportButton />  */}

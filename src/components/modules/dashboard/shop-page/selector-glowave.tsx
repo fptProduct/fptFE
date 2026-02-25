@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
@@ -30,6 +30,7 @@ const SelectorGloWave = ({
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [items, setItems] = useState<Glowaves[]>([]);
+  const [search, setSearch] = useState("");
 
   const handleError = useHandleError();
   const navigate = useNavigate();
@@ -73,6 +74,18 @@ const SelectorGloWave = ({
     ? items.find((item) => item._id === selectedId)?.name
     : null;
 
+  const filteredItems = useMemo(() => {
+    if (!search.trim()) return items;
+    const keyword = search.toLowerCase().trim();
+    return items.filter((item) =>
+      (item.name || "").toLowerCase().includes(keyword),
+    );
+  }, [items, search]);
+
+  useEffect(() => {
+    if (!open) setSearch("");
+  }, [open]);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -90,7 +103,13 @@ const SelectorGloWave = ({
       <PopoverContent className="background-calendar card-border-3 w-[232px] rounded-2xl p-0 py-[10px] text-white backdrop-blur-[60px] backdrop-filter">
         <div className="flex flex-col gap-1">
           <div className="input-border text-quaternary-2 border-b px-[18px] pb-3 text-sm font-medium">
-            Rechercher
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Rechercher"
+              className="w-full bg-transparent outline-none placeholder:text-white/60"
+            />
           </div>
           <div className="px-[10px]">
             {items.length === 0 && (
@@ -98,7 +117,12 @@ const SelectorGloWave = ({
                 Aucune GloWave disponible
               </p>
             )}
-            {items.map((u) => (
+            {items.length > 0 && filteredItems.length === 0 && (
+              <p className="px-2 py-2 text-sm text-lavenderGray">
+                Aucun résultat
+              </p>
+            )}
+            {filteredItems.map((u) => (
               <button
                 key={u._id}
                 onClick={() => {
