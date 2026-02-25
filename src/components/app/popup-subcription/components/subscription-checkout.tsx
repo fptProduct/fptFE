@@ -57,6 +57,9 @@ interface SubscriptionCheckoutProps {
     paymentType: "MONTHLY" | "YEARLY";
     discount: number;
   }[];
+  isTrialMode?: boolean;
+  onTrialPlan?: () => Promise<void>;
+  isLoadingTrial?: boolean;
 }
 
 const SubscriptionCheckout = ({
@@ -67,6 +70,9 @@ const SubscriptionCheckout = ({
   // onNavigateBack,
   subDescription,
   stripeDiscount,
+  isTrialMode = false,
+  onTrialPlan,
+  isLoadingTrial = false,
 }: SubscriptionCheckoutProps) => {
   const stripe = useStripe();
   const elements = useElements();
@@ -325,7 +331,16 @@ const SubscriptionCheckout = ({
       <div className="mb-8 text-center">
         <p className="text-base font-medium text-lavenderGray">Montant total</p>
         <div className="my-2 flex items-end justify-center gap-2">
-          {hasDiscount ? (
+          {isTrialMode ? (
+            <>
+              <span className="title-gradient text-5xl font-bold text-white">
+                0€
+              </span>
+              <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
+                /7 jours/glowave
+              </span>
+            </>
+          ) : hasDiscount ? (
             <div className="flex items-end gap-2">
               {/* Original price with strikethrough */}
               <span className="text-3xl font-bold text-lavenderGray line-through">
@@ -337,13 +352,15 @@ const SubscriptionCheckout = ({
               </span>
             </div>
           ) : (
-            <span className="title-gradient text-5xl font-bold text-white">
-              {formatEuroIntl(finalPrice * quantity)}€
-            </span>
+            <>
+              <span className="title-gradient text-5xl font-bold text-white">
+                {formatEuroIntl(finalPrice * quantity)}€
+              </span>
+              <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
+                {pricingPlan ? "/an" : "/mois"}
+              </span>
+            </>
           )}
-          <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-            {pricingPlan ? "/an" : "/mois"}
-          </span>
         </div>
         <div className="mb-2 gap-[6px] flex-center">
           <img src={Lock} alt="lock" />
@@ -353,6 +370,7 @@ const SubscriptionCheckout = ({
         </div>
       </div>
 
+      {/* Banner with selected plan and price */}
       <div className="banner-gradient mx-auto mb-[30px] max-w-[390px] rounded-[25px] p-[2px] sm:max-w-[460px]">
         <div className="rounded-[25px] bg-DarkBurgundy p-6">
           <div className="flex flex-wrap items-center justify-between gap-1">
@@ -367,7 +385,14 @@ const SubscriptionCheckout = ({
           </div>
 
           <div className="flex items-end gap-[6px] pt-3">
-            {glowaveHasDiscount ? (
+            {isTrialMode ? (
+              <>
+                <p className="text-3xl font-medium text-white">0€</p>
+                <p className="text-base font-medium text-lavenderGray">
+                  /7 jours/glowave
+                </p>
+              </>
+            ) : glowaveHasDiscount ? (
               <div className="flex items-end gap-2">
                 {/* Original price with strikethrough */}
                 <div className="flex items-end gap-[6px]">
@@ -411,12 +436,33 @@ const SubscriptionCheckout = ({
             <h3 className="text-base font-medium text-paleLavender">
               GloWave à publier
             </h3>
-            <QuantityCounter value={quantity} onChange={setQuantity} />
+            <QuantityCounter
+              value={quantity}
+              onChange={setQuantity}
+              disabled={isTrialMode}
+            />
           </div>
         </div>
       </div>
 
-      {(!isMembership || !pricing) && (
+      {/* Button Essai gratuit - only shown when isTrialMode = true */}
+      {isTrialMode && onTrialPlan && (
+        <div className="mx-auto mb-[30px] max-w-[390px] sm:max-w-[460px]">
+          <CommonButton
+            variant="primary"
+            className="w-full"
+            type="button"
+            onClick={onTrialPlan}
+            isLoading={isLoadingTrial}
+            disabled={isLoadingTrial}
+          >
+            Essai gratuit
+          </CommonButton>
+        </div>
+      )}
+
+      {/* Payment form - only shown when not in trial mode */}
+      {!isTrialMode && (!isMembership || !pricing) && (
         <div className="glow-purple mx-auto max-w-[390px] rounded-[18px] border border-darkLavenderGrey bg-darkEggplant p-8 shadow-2xl sm:max-w-[460px]">
           <PaymentMethod
             method={method}
@@ -582,7 +628,8 @@ const SubscriptionCheckout = ({
         </div>
       )}
 
-      {isMembership && pricing && (
+      {/* Only show button "Modifier votre abonnement" if not trial mode */}
+      {!isTrialMode && isMembership && pricing && (
         <div className="mx-auto mb-[30px] max-w-[390px] sm:max-w-[460px]">
           <CommonButton
             variant="primary"

@@ -43,6 +43,7 @@ const PopupSubscription = ({
   const [isLoadingTrial, setIsLoadingTrial] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [isTrialMode, setIsTrialMode] = useState(false);
   const navigate = useNavigate();
   const { user } = useUserStores();
   const { fetchMembership, stripePriceId, expiredAt } = useMembershipStore();
@@ -165,11 +166,16 @@ const PopupSubscription = ({
             }
 
             if (user?.allowTrial && plan === "Premium") {
-              onTrialPlan();
+              // Instead of calling onTrialPlan(), navigate to checkout with trial mode
+              setSelectedPlan(plan);
+              setIsTrialMode(true);
+              setCheckState(true);
+              onEnterCheckout?.();
               return;
             }
 
             setSelectedPlan(plan);
+            setIsTrialMode(false);
             setCheckState(true);
             onEnterCheckout?.();
           }}
@@ -194,9 +200,13 @@ const PopupSubscription = ({
           }}
           onNavigateBack={() => {
             setCheckState(false);
+            setIsTrialMode(false);
             onExitCheckout?.();
           }}
           stripeDiscount={user?.stripeDiscount}
+          isTrialMode={isTrialMode}
+          onTrialPlan={onTrialPlan}
+          isLoadingTrial={isLoadingTrial}
         />
       )}
     </>
