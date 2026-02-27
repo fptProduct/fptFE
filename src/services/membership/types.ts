@@ -3,6 +3,7 @@ export type MembershipRequest = {
   priceId: string;
   totalGlowaves: number;
   paymentMethodType: "card" | "sepa_debit";
+  couponCode?: string;
 };
 
 export type MembershipResponse = {
@@ -214,5 +215,40 @@ export type GetBillingInfoByUrlResponse = {
   message: string;
   payload: {
     url: string;
+  };
+};
+
+export type Lines = {
+  description: string;
+  quantity: number;
+  unitAmount: number;
+  amount: number;
+  period: {
+    start: string;
+    end: string;
+  };
+};
+
+export type GetPreviewBuyMembershipRequest = {
+  priceId: PriceId;
+  totalGlowaves: number;
+  couponCode: string;
+};
+
+export type GetPreviewBuyMembershipResponse = {
+  status: number;
+  message: string;
+  payload: {
+    priceId: string;
+    name: string;
+    tier: "FREE" | "BASIC" | "PREMIUM";
+    paymentType: "MONTHLY" | "YEARLY";
+    totalGlowaves: number;
+    currency: string;
+    subtotal: number;
+    totalDiscountAmounts: number;
+    voucherApplied: boolean;
+    total: number;
+    lines: Lines[];
   };
 };

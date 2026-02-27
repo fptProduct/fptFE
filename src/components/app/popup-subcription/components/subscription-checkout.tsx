@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import {
   CardCvcElement,
@@ -9,6 +10,8 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 
+import AppIcon from "@/components/app/app-icon";
+import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
@@ -21,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { MembershipActions } from "@/services/membership/actions";
 import { getPlanConfig } from "@/services/membership/plan-config";
 import { useMembershipStore } from "@/services/membership/stores";
+import { GetPreviewBuyMembershipResponse } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { getCardIcon } from "@/utils/get-card-icon";
@@ -106,8 +110,34 @@ const SubscriptionCheckout = ({
     sepa: { name: "", coupon: "", email: "" },
   });
 
-  // const [showCouponInput, setShowCouponInput] = useState(true);
+  const [showCouponInput, setShowCouponInput] = useState(true);
   const [brand, setBrand] = useState<string | null>(null);
+  // Preview data from GetPreviewBuyMembership API - can be used to display preview information
+  const [previewData, setPreviewData] = useState<
+    GetPreviewBuyMembershipResponse["payload"] | null
+  >(null);
+  // Store applied coupon codes per payment method
+  const [appliedCardCouponCode, setAppliedCardCouponCode] =
+    useState<string>("");
+  const [appliedSepaCouponCode, setAppliedSepaCouponCode] =
+    useState<string>("");
+
+  // Form for coupon - carte
+  const carteForm = useForm<{ coupon: string }>({
+    defaultValues: {
+      coupon: "",
+    },
+  });
+
+  // Form for coupon - sepa
+  const sepaForm = useForm<{ coupon: string }>({
+    defaultValues: {
+      coupon: "",
+    },
+  });
+
+  // Show coupon input state for sepa
+  const [showSepaCouponInput, setShowSepaCouponInput] = useState(true);
 
   // set quantity to totalGlowave if user is a member
   useEffect(() => {
@@ -132,7 +162,13 @@ const SubscriptionCheckout = ({
       setSavedSubscriptionId(null);
       setSavedSubscriptionFingerprint(null);
     }
-  }, [selectedPlan, pricingPlan, quantity, method]);
+  }, [
+    selectedPlan,
+    pricingPlan,
+    quantity,
+    method,
+    savedSubscriptionFingerprint,
+  ]);
 
   // Calculate discounted price if stripeDiscount exists
   const calculateDiscountedPrice = (originalPrice: number): number => {
@@ -157,14 +193,74 @@ const SubscriptionCheckout = ({
     return getPlanConfig(selectedPlan.toLowerCase(), billingType);
   }, [selectedPlan, billingType]);
 
+  // Function to fetch preview data
+  const fetchPreviewData = useCallback(
+    async (coupon: string = "") => {
+      // Skip if trial mode or no plan selected
+      if (isTrialMode || !selectedPlan || !planConfig) return;
+      try {
+        const response = await MembershipActions.GetPreviewBuyMembership({
+          priceId: planConfig.priceId,
+          totalGlowaves: quantity,
+          couponCode: coupon,
+        });
+        if (response.status === 200) {
+          setPreviewData(response.payload);
+        }
+      } catch (error) {
+        console.error("Error fetching preview:", error);
+        // Don't show error toast for preview, just log it
+      }
+    },
+    [isTrialMode, selectedPlan, planConfig, quantity],
+  );
+
+  // Derive applied coupon based on current payment method
+  const appliedCouponCode =
+    method === "carte" ? appliedCardCouponCode : appliedSepaCouponCode;
+
+  // Call GetPreviewBuyMembership API when component mounts or when plan/quantity changes
+  // Use applied coupon code for the current payment method if available
+  useEffect(() => {
+    // Use applied coupon code if available, otherwise use empty string
+    fetchPreviewData(appliedCouponCode);
+  }, [fetchPreviewData, appliedCouponCode]);
+
+  // Use preview data if available and voucher is applied, otherwise use calculated prices
+  const hasPreviewDiscount =
+    previewData?.voucherApplied && previewData.totalDiscountAmounts > 0;
+
+  // Calculate prices - prioritize preview data if coupon is applied
   const discountedPrice = calculateDiscountedPrice(currentPrice);
-  const finalPrice =
+  const calculatedFinalPrice =
     discountedPrice !== currentPrice ? discountedPrice : currentPrice;
-  const hasDiscount = finalPrice !== currentPrice;
+  const finalPrice = hasPreviewDiscount
+    ? previewData!.total / quantity
+    : calculatedFinalPrice;
+  const hasDiscount =
+    hasPreviewDiscount || calculatedFinalPrice !== currentPrice;
 
   const glowaveBasePrice = planConfig?.price ?? currentPrice;
+  // Banner price - only use stripeDiscount, not coupon discount, and always display as monthly
+  // For yearly plans we convert yearly amounts into equivalent monthly amounts
   const glowaveFinalPrice = calculateDiscountedPrice(glowaveBasePrice);
-  const glowaveHasDiscount = glowaveFinalPrice !== glowaveBasePrice;
+
+  // Calculate banner prices with coupon discount if available
+  // When coupon is applied: use preview data to calculate per-glowave *monthly* prices
+  // When no coupon: use glowaveFinalPrice for both original and final
+  const bannerOriginalPrice =
+    hasPreviewDiscount && previewData
+      ? previewData.subtotal /
+        previewData.totalGlowaves /
+        (previewData.paymentType === "YEARLY" ? 12 : 1)
+      : glowaveFinalPrice;
+  const bannerFinalPrice =
+    hasPreviewDiscount && previewData
+      ? previewData.total /
+        previewData.totalGlowaves /
+        (previewData.paymentType === "YEARLY" ? 12 : 1)
+      : glowaveFinalPrice;
+  const bannerHasDiscount = bannerFinalPrice !== bannerOriginalPrice;
 
   const elementOptions = useMemo(
     () => ({
@@ -231,14 +327,26 @@ const SubscriptionCheckout = ({
         subscriptionId = savedSubscriptionId;
       } else {
         // Step 1: Call BuyMembership API to get new client_secret
+        // Get coupon code from applied coupon or current form
+        const currentCouponCode =
+          appliedCouponCode ||
+          (method === "carte"
+            ? carteForm.getValues("coupon")
+            : sepaForm.getValues("coupon")) ||
+          "";
+
         const membershipData: {
           priceId: typeof planConfig.priceId;
           totalGlowaves: number;
           paymentMethodType: "card" | "sepa_debit";
+          couponCode?: string;
         } = {
           priceId: planConfig.priceId,
           totalGlowaves: quantity,
           paymentMethodType,
+          ...(currentCouponCode.trim() && {
+            couponCode: currentCouponCode.trim(),
+          }),
         };
 
         const response = await MembershipActions.BuyMembership(membershipData);
@@ -344,17 +452,33 @@ const SubscriptionCheckout = ({
             <div className="flex items-end gap-2">
               {/* Original price with strikethrough */}
               <span className="text-3xl font-bold text-lavenderGray line-through">
-                {formatEuroIntl(currentPrice * quantity) + " "}
+                {formatEuroIntl(
+                  hasPreviewDiscount
+                    ? previewData!.subtotal
+                    : currentPrice * quantity,
+                ) + " "}
               </span>
               {/* Discounted price */}
               <span className="title-gradient text-5xl font-bold text-white">
-                {formatEuroIntl(finalPrice * quantity) + " "}
+                {formatEuroIntl(
+                  hasPreviewDiscount
+                    ? previewData!.total
+                    : finalPrice * quantity,
+                ) + " "}
+              </span>
+              <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
+                {pricingPlan ? "/an" : "/mois"}
               </span>
             </div>
           ) : (
             <>
               <span className="title-gradient text-5xl font-bold text-white">
-                {formatEuroIntl(finalPrice * quantity)}€
+                {formatEuroIntl(
+                  hasPreviewDiscount
+                    ? previewData!.total
+                    : finalPrice * quantity,
+                )}
+                €
               </span>
               <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
                 {pricingPlan ? "/an" : "/mois"}
@@ -392,18 +516,18 @@ const SubscriptionCheckout = ({
                   /7 jours/glowave
                 </p>
               </>
-            ) : glowaveHasDiscount ? (
+            ) : bannerHasDiscount ? (
               <div className="flex items-end gap-2">
-                {/* Original price with strikethrough */}
+                {/* Original price with strikethrough - current price */}
                 <div className="flex items-end gap-[6px]">
                   <p className="text-2xl font-medium text-lavenderGray line-through">
-                    {formatEuroIntl(glowaveBasePrice) + " "}
+                    {formatEuroIntl(bannerOriginalPrice) + " "}
                   </p>
                 </div>
-                {/* Discounted price */}
+                {/* Discounted price - current price - (subtotal - total) */}
                 <div className="flex items-end gap-[6px]">
                   <p className="text-3xl font-medium text-white">
-                    {formatEuroIntl(glowaveFinalPrice)}€
+                    {formatEuroIntl(bannerFinalPrice)}€
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
                     /mois/Glowave
@@ -413,7 +537,7 @@ const SubscriptionCheckout = ({
             ) : (
               <>
                 <p className="text-3xl font-medium text-white">
-                  {formatEuroIntl(glowaveFinalPrice)}€
+                  {formatEuroIntl(bannerFinalPrice)}€
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
                   /mois/Glowave
@@ -529,6 +653,87 @@ const SubscriptionCheckout = ({
                     />
                   </div>
 
+                  {/* Coupon */}
+                  <div className="space-y-1">
+                    <BaseLabel title="Coupons" />
+                    {showCouponInput ? (
+                      <Controller
+                        name="coupon"
+                        control={carteForm.control}
+                        render={({ field, fieldState: { error } }) => (
+                          <BaseInput
+                            {...field}
+                            value={field.value ?? ""}
+                            placeholder="Coupons"
+                            isShowClear={false}
+                            icon={
+                              <AppIcon
+                                src="/assets/tick-icon.svg#id"
+                                width={18}
+                                height={18}
+                                className="cursor-pointer"
+                                onClick={async () => {
+                                  const couponValue = field.value?.trim();
+                                  if (couponValue) {
+                                    setShowCouponInput(false);
+                                    // Save applied coupon code for card method
+                                    setAppliedCardCouponCode(couponValue);
+                                    // Call API to update preview with new coupon code
+                                    fetchPreviewData(couponValue);
+                                  }
+                                }}
+                              />
+                            }
+                            leftIcon={
+                              <AppIcon
+                                src="/assets/coupon-icon.svg#id"
+                                width={18}
+                                height={18}
+                              />
+                            }
+                            error={error?.message}
+                          />
+                        )}
+                      />
+                    ) : (
+                      <div className="input-gradient input-border rounded-[14px] border px-[10px] py-[10px]">
+                        <div className="flex flex-wrap justify-between">
+                          <div className="flex items-center gap-[11px]">
+                            <AppIcon
+                              src="/assets/coupon-icon.svg#id"
+                              width={18}
+                              height={18}
+                            />
+                            <p className="text-sm font-medium text-outerSpace">
+                              Coupons
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <p className="text-sm font-medium uppercase text-emerald">
+                              {carteForm.watch("coupon")}
+                            </p>
+                            <AppIcon
+                              src="/assets/close-2.svg#id"
+                              width={18}
+                              height={18}
+                              className="cursor-pointer"
+                              onClick={() => {
+                                carteForm.setValue("coupon", "");
+                                setShowCouponInput(true);
+                                // Clear applied coupon code for card method
+                                setAppliedCardCouponCode("");
+                                // Reset preview data and fetch original price without coupon
+                                setPreviewData(null);
+                                fetchPreviewData("");
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   {/* buttons */}
                   <div className="mt-6 flex flex-col gap-3">
                     <CommonButton
@@ -600,6 +805,87 @@ const SubscriptionCheckout = ({
                         }))
                       }
                     />
+                  </div>
+
+                  {/* Coupon */}
+                  <div className="space-y-1">
+                    <BaseLabel title="Coupons" />
+                    {showSepaCouponInput ? (
+                      <Controller
+                        name="coupon"
+                        control={sepaForm.control}
+                        render={({ field, fieldState: { error } }) => (
+                          <BaseInput
+                            {...field}
+                            value={field.value ?? ""}
+                            placeholder="Coupons"
+                            isShowClear={false}
+                            icon={
+                              <AppIcon
+                                src="/assets/tick-icon.svg#id"
+                                width={18}
+                                height={18}
+                                className="cursor-pointer"
+                                onClick={async () => {
+                                  const couponValue = field.value?.trim();
+                                  if (couponValue) {
+                                    setShowSepaCouponInput(false);
+                                    // Save applied coupon code for SEPA method
+                                    setAppliedSepaCouponCode(couponValue);
+                                    // Call API to update preview with new coupon code
+                                    await fetchPreviewData(couponValue);
+                                  }
+                                }}
+                              />
+                            }
+                            leftIcon={
+                              <AppIcon
+                                src="/assets/coupon-icon.svg#id"
+                                width={18}
+                                height={18}
+                              />
+                            }
+                            error={error?.message}
+                          />
+                        )}
+                      />
+                    ) : (
+                      <div className="input-gradient input-border rounded-[14px] border px-[10px] py-[10px]">
+                        <div className="flex flex-wrap justify-between">
+                          <div className="flex items-center gap-[11px]">
+                            <AppIcon
+                              src="/assets/coupon-icon.svg#id"
+                              width={18}
+                              height={18}
+                            />
+                            <p className="text-sm font-medium text-outerSpace">
+                              Coupons
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <p className="text-sm font-medium uppercase text-emerald">
+                              {sepaForm.watch("coupon")}
+                            </p>
+                            <AppIcon
+                              src="/assets/close-2.svg#id"
+                              width={18}
+                              height={18}
+                              className="cursor-pointer"
+                              onClick={() => {
+                                sepaForm.setValue("coupon", "");
+                                setShowSepaCouponInput(true);
+                                // Clear applied coupon code for SEPA method
+                                setAppliedSepaCouponCode("");
+                                // Reset preview data and fetch original price without coupon
+                                setPreviewData(null);
+                                fetchPreviewData("");
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-6 flex flex-col gap-3">

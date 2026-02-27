@@ -194,7 +194,7 @@ button:focus-visible {
   background: var(--gradient-text);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  padding-bottom: 0.15em;
+  /* padding-bottom: 0.15em; */
   box-sizing: border-box;
 }
 
