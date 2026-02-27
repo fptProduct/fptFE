@@ -10,4 +10,5 @@ export const MembershipEndPoints = {
   GetBillingInfo: "/client/memberships/payment-methods",
   GetBillingInfoByUrl: "/client/memberships/stripe-session",
   RegisterFree: "/client/memberships/register-free",
+  GetPreviewBuyMembership: "/client/memberships/buy/preview",
 };

@@ -6,6 +6,8 @@ import {
   GetBillingInfoByUrlResponse,
   GetBillingInfoResponse,
   GetPaymentMethodResponse,
+  GetPreviewBuyMembershipRequest,
+  GetPreviewBuyMembershipResponse,
   MembershipOverviewResponse,
   MembershipRequest,
   MembershipResponse,
@@ -107,6 +109,21 @@ export const MembershipActions = {
   RegisterFree: async () => {
     const res = await axios.post<MembershipOverviewResponse>(
       MembershipEndPoints.RegisterFree,
+    );
+    return res.data;
+  },
+
+  // Get preview buy membership
+  GetPreviewBuyMembership: async (params: GetPreviewBuyMembershipRequest) => {
+    const res = await axios.get<GetPreviewBuyMembershipResponse>(
+      MembershipEndPoints.GetPreviewBuyMembership,
+      {
+        params: {
+          priceId: params.priceId,
+          totalGlowaves: params.totalGlowaves,
+          couponCode: params.couponCode,
+        },
+      },
     );
     return res.data;
   },
