@@ -1,4 +1,5 @@
 import { TransactionItem } from "@/services/transaction/types";
+import { formatPackageName } from "@/utils/format-package-name";
 
 const getTransactionParentProduct = (
   transactionParent: TransactionItem,
@@ -9,11 +10,12 @@ const getTransactionParentProduct = (
     commissionType === "SUBSCRIPTION" ||
     transactionParent.type === "SUBSCRIPTION"
   ) {
-    const subscriptionType =
-      transactionParent.subscriptionTier.charAt(0).toUpperCase() +
-      transactionParent.subscriptionTier.slice(1).toLowerCase();
+    const subscriptionType = formatPackageName(
+      transactionParent.subscriptionTier,
+    );
 
-    const subscriptionGlowave = transactionParent.subscriptionGlowave;
+    const subscriptionGlowave =
+      transactionParent.subscriptionGlowave ?? 1;
     const subscriptionPeriod = transactionParent.subscriptionTrial
       ? "7 jours"
       : transactionParent.subscriptionPaymentType === "YEARLY"
@@ -22,10 +24,10 @@ const getTransactionParentProduct = (
 
     // dot
     if (format === "dot") {
-      return `${subscriptionType} ・ ${subscriptionGlowave} GloWave / ${subscriptionPeriod}`;
+      return `${subscriptionType} ・ ${subscriptionGlowave} GloWave Profile / ${subscriptionPeriod}`;
     }
     // slash
-    return `${subscriptionType} ${subscriptionGlowave} GloWave / ${subscriptionPeriod}`;
+    return `${subscriptionType} ${subscriptionGlowave} GloWave Profile / ${subscriptionPeriod}`;
   } else {
     return `Carte PVC ${transactionParent.pvcProducts.reduce(
       (total, product) => total + product.quantity,

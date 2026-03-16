@@ -25,6 +25,7 @@ import { ClientActions } from "@/services/clients/actions";
 import type { Clients } from "@/services/clients/types";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { toDayMonthYear, toYearMonthDay } from "@/utils/format-date-time";
+import { formatPackageName } from "@/utils/format-package-name";
 
 import ButtonAction from "../_components/button-action";
 import NavBar from "../_components/navbar";
@@ -67,8 +68,7 @@ export const getPlan = (
     return "Free";
   }
 
-  const subscriptionType =
-    tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
+  const subscriptionType = formatPackageName(tier);
   const subscriptionPeriod = isTrial
     ? "7 jours"
     : paymentType === "YEARLY"

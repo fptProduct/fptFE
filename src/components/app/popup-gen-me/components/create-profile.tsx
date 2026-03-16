@@ -79,7 +79,7 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
         />
         <div className="w-full">
           <div className="relative mt-[30px] flex flex-col">
-            <BaseLabel title="Titre de la GloWave" />
+            <BaseLabel title="Titre de la GloWave Profile" />
             <Controller
               name="name"
               control={control}
@@ -87,7 +87,7 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
                 <>
                   <BaseInput
                     {...field}
-                    placeholder="Titre de votre GloWave"
+                    placeholder="Titre de votre GloWave Profile"
                     maxLength={25}
                     className="mt-1"
                     error={error?.message}
@@ -127,7 +127,7 @@ const CreateProfile = ({ onClose, socialNetworks }: CreateProfileProps) => {
           type="submit"
           isLoading={isLoading}
         >
-          <span className="text-base">Découvrez votre GloWave !</span>
+          <span className="text-base">Votre GloWave Profile !</span>
         </CommonButton>
       </form>
     </div>

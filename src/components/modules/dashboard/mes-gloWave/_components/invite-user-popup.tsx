@@ -101,7 +101,7 @@ const InviteUser = ({
     };
     try {
       const res = await GlowaveActions.InviteMemberGlowave(id, dataRequest);
-      toast.success("Membres invités à Glowave avec succès");
+      toast.success("Membres invités à GloWave Profile avec succès");
 
       setListUtilisateur?.(res.payload.slice(0, 3));
       setSelectedMembers([]);

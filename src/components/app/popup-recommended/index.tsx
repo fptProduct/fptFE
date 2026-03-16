@@ -27,7 +27,7 @@ const PopupRecommended = ({
         />
         <div className="space-y-6">
           <p className="text-sm font-medium text-lavenderGray">
-            Indispensable pour bien utiliser votre GloWave. Recevez les
+            Indispensable pour bien utiliser GloWave Profile. Recevez les
             informations essentielles : nouveautés, suivi parrainages, alertes
             prospects.
           </p>

@@ -354,7 +354,7 @@ const OptionsPopup = ({
           >
             <DeleteCard
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-              title="Supprimer la GloWave ?"
+              title="Supprimer la GloWave Profile ?"
               onClose={onCloseDeleteCard}
               handleDelete={async () => {
                 onDeleteGlowave(isTemplateMode, onCloseDeleteCard, onClose);

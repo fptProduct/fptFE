@@ -51,7 +51,7 @@ const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
           </p>
         ) : (
           <p className="text-sm font-medium text-LavenderMist">
-            {packageName} · {total} GloWave
+            {packageName} · {total} GloWave Profile
           </p>
         )}
       </div>

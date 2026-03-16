@@ -125,7 +125,7 @@ const CardPVCPreview = () => {
     if (!currentProduct) return;
 
     if (!selectedGloWave) {
-      toast.error("Veuillez choisir une GloWave");
+      toast.error("Veuillez choisir une GloWave Profile");
       return;
     }
 

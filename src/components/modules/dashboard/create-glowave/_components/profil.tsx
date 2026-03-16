@@ -385,7 +385,11 @@ const Profil = ({
           )}
           <div className="flex flex-col gap-1">
             <BaseLabel
-              title={isModel ? "Titre de l'application" : "Titre de la GloWave"}
+              title={
+                isModel
+                  ? "Titre de l'application"
+                  : "Titre de la GloWave Profile"
+              }
             />
 
             <Controller
@@ -399,7 +403,7 @@ const Profil = ({
                     placeholder={
                       isModel
                         ? "Votre titre de l'application"
-                        : "Titre de votre GloWave"
+                        : "Titre de votre GloWave Profile"
                     }
                     error={error?.message}
                     value={nameValue}

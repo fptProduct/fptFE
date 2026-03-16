@@ -49,8 +49,8 @@ const ChooseCreationMode = ({
       <div className="mt-[30px] space-y-3">
         <Choice
           icon={"/assets/logo.svg#id"}
-          title="Créer une GloWave"
-          desc="Créez votre GloWave à partir de zéro."
+          title="Créer une GloWave Profile"
+          desc="Créez votre GloWave Profile à partir de zéro."
           onClick={() => {
             onChoose("glowave");
           }}
@@ -58,7 +58,7 @@ const ChooseCreationMode = ({
         <Choice
           icon={"/assets/dashboard-icon.svg#id"}
           title="Créer un modèle"
-          desc="Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs."
+          desc="Créez un modèle pour vos équipes et gérez les GloWave Profiles de vos collaborateurs."
           onClick={() => {
             onChoose("model");
           }}

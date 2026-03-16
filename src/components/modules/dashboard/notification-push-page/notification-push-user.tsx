@@ -153,7 +153,7 @@ const NotificationPushUser = () => {
       return "Tout";
     }
 
-    return `${selectedAttached.length} GloWave sélectionnées`;
+    return `${selectedAttached.length} GloWave Profile sélectionnées`;
   };
 
   const onOpenCalendar = () => {
@@ -339,7 +339,7 @@ const NotificationPushUser = () => {
         </div>
 
         <div className="relative mt-[27px] space-y-1">
-          <BaseLabel title="GloWave rattachée(s)" />
+          <BaseLabel title="GloWave Profile rattachée(s)" />
           <SelectButton
             title={getSelectedAttachedDisplayText()}
             onClick={() => {

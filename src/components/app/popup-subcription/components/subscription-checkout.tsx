@@ -530,7 +530,7 @@ const SubscriptionCheckout = ({
                     {formatEuroIntl(bannerFinalPrice)}€
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
-                    /mois/Glowave
+                    /mois/GloWave Profile
                   </p>
                 </div>
               </div>
@@ -540,7 +540,7 @@ const SubscriptionCheckout = ({
                   {formatEuroIntl(bannerFinalPrice)}€
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
-                  /mois/Glowave
+                  /mois/GloWave Profile
                 </p>
               </>
             )}
@@ -558,7 +558,7 @@ const SubscriptionCheckout = ({
 
           <div className="flex items-center justify-between pt-6">
             <h3 className="text-base font-medium text-paleLavender">
-              GloWave à publier
+              GloWave Profile à publier
             </h3>
             <QuantityCounter
               value={quantity}

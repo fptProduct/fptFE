@@ -27,7 +27,7 @@ export const EmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const PAGE_TITLES: Record<string, string> = {
   [RouteNames.DashBoard]: "Dashboard",
-  [RouteNames.MesGloWave]: "Ma GloWave",
+  [RouteNames.MesGloWave]: "Ma GloWave Profile",
   // Add more routes and their corresponding titles here
 };
 

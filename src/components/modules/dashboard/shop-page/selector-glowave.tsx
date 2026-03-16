@@ -92,9 +92,9 @@ const SelectorGloWave = ({
         asChild
         className="flex cursor-pointer items-center justify-between gap-3"
       >
-        <div className="card-border-5 select-gradient w-[190px] justify-between rounded-xl px-3 py-2 text-sm font-medium text-white">
-          <p className="line-clamp-1 w-[183px] break-all">
-            {selectedName || "Choix de la GloWave"}
+        <div className="card-border-5 select-gradient flex min-w-[190px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-white">
+          <p className="min-w-0 flex-1 whitespace-nowrap break-all">
+            {selectedName || "Choix de la GloWave Profile"}
           </p>
           <AppIcon src="/assets/select-icon.svg#id" width={7} height={14} />
         </div>
@@ -114,7 +114,7 @@ const SelectorGloWave = ({
           <div className="px-[10px]">
             {items.length === 0 && (
               <p className="px-2 py-2 text-sm text-lavenderGray">
-                Aucune GloWave disponible
+                Aucune GloWave Profile disponible
               </p>
             )}
             {items.length > 0 && filteredItems.length === 0 && (
@@ -150,7 +150,7 @@ const SelectorGloWave = ({
               className="mt-3 w-full"
               onClick={handleValidate}
             >
-              {items.length === 0 ? "Créer une GloWave" : "Valider"}
+              {items.length === 0 ? "Créer une GloWave Profile" : "Valider"}
             </CommonButton>
           </div>
         </div>

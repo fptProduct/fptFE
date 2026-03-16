@@ -34,8 +34,8 @@ const ListGlowave = ({
       <div className="grid grid-cols-1 gap-4">
         <p className="col-span-3 text-center text-sm font-medium text-lavenderGray">
           {type === "online"
-            ? "Aucun glowave en ligne."
-            : "Aucun glowave hors ligne."}
+            ? "Aucun GloWave Profile en ligne."
+            : "Aucun GloWave Profile hors ligne."}
         </p>
       </div>
     );

@@ -179,7 +179,7 @@ const NotificationModelPage = () => {
             Modèle
           </p>
           <p className="block flex-1 text-center text-lg font-semibold md:hidden">
-            Ma GloWave
+            Ma GloWave Profile
           </p>
           <div className="flex-1"></div>
         </div>
@@ -234,11 +234,11 @@ const NotificationModelPage = () => {
           </div>
 
           <div className="relative mt-[27px] space-y-1">
-            <BaseLabel title="GloWave rattachée(s)" />
+            <BaseLabel title="GloWave Profile rattachée(s)" />
             <SelectButton
               title={
                 selectedAttached.length > 0
-                  ? `${selectedAttached.length} GloWave sélectionnées`
+                  ? `${selectedAttached.length} GloWave Profile sélectionnées`
                   : "Aucun"
               }
               onClick={() => {

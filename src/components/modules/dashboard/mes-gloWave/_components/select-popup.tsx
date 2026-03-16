@@ -19,14 +19,14 @@ interface SelectPopupProps {
 const OPTIONS = [
   {
     icon: "/assets/user-icon.svg#id",
-    title: "Créer une GloWave",
-    desc: "Créez votre GloWave à partir de zéro ou en utilisant un modèle existant.",
+    title: "Créer une GloWave Profile",
+    desc: "Créez votre GloWave Profile à partir de zéro ou en utilisant un modèle existant.",
     to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=glowave`,
   },
   {
     icon: "/assets/widget.svg#id",
     title: "Créer un modèle",
-    desc: "Créez un modèle pour vos équipes et gérez les GloWave de vos collaborateurs.",
+    desc: "Créez un modèle pour vos équipes et gérez les GloWave Profiles de vos collaborateurs.",
     to: `${RouteNames.MesGloWave}/${RouteNames.CreateMesGlowave}?mode=model`,
   },
 ];

@@ -78,7 +78,7 @@ const BillingPage = () => {
                     "Période d’éssai Premium"
                   ) : (
                     <p className="text-sm font-medium text-LavenderMist">
-                      {getPackageName()} · {totalGlowave} GloWave
+                      {getPackageName()} · {totalGlowave} GloWave Profile
                     </p>
                   )}
                 </div>
@@ -103,10 +103,10 @@ const BillingPage = () => {
                 </p>
                 <p>
                   {isCancelSubscription
-                    ? "Free · 1 GloWave : 0€"
+                    ? "Free · 1 GloWave Profile : 0€"
                     : `${formatPackageName(nextBilling?.tier)} · ${
                         nextBilling?.totalGlowaves ?? 1
-                      } GloWave : ${
+                      } GloWave Profile : ${
                         nextBilling?.amount
                           ? `${formatEuroIntl(nextBilling.amount)}€`
                           : "0€"
