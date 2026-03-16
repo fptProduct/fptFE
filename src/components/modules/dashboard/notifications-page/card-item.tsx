@@ -158,7 +158,7 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
             sideOffset={4}
           >
             <div className="flex items-center justify-between">
-              <p className="text-base font-medium">GloWave rattaché</p>
+              <p className="text-base font-medium">GloWave Profile rattaché</p>
               <CloseButton
                 onClose={() => setIsPopoverOpen(false)}
                 className="bg-[#FFFFFF1F]"
@@ -179,7 +179,7 @@ const CardItem = ({ card, cardTemplate, type, tab }: CardItemProps) => {
                 </ul>
               ) : (
                 <p className="text-sm font-medium text-lavenderGray">
-                  Aucune GloWave
+                  Aucune GloWave Profile
                 </p>
               )}
             </div>

@@ -50,7 +50,7 @@ const UseAndDistributionStatistics = () => {
     });
 
   const [glowavePublishedChart, setGlowavePublishedChart] = useState<StatItem>({
-    name: "GloWave publiées",
+    name: "GloWave Profile publiées",
     value: 0,
     suffix: "gloWave",
     type: "number",

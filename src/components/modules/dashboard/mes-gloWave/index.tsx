@@ -57,7 +57,7 @@ type FormValues = z.infer<typeof searchSchema>;
 type TabType = "glowave" | "model";
 
 const tabs = [
-  { id: "glowave" as TabType, label: "Mes GloWave" },
+  { id: "glowave" as TabType, label: "GloWave Profile" },
   { id: "model" as TabType, label: "Mes modèles" },
 ];
 
@@ -352,7 +352,7 @@ const MesGloWare = () => {
     <div className="min-h-screen">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
-          <p className="text-lg font-semibold">Mes GloWave</p>
+          <p className="text-lg font-semibold">Mes GloWave Profile</p>
           <div className="flex items-center gap-3">
             {/* register member */}
             <DropdownMenu modal={false}>
@@ -360,7 +360,7 @@ const MesGloWare = () => {
                 <CommonButton variant="secondary" className="hidden md:block">
                   <img
                     src={Logo}
-                    alt="Logo"
+                    alt="Glowave Logo"
                     className="size-4 brightness-0 invert filter"
                   />
                   <p>

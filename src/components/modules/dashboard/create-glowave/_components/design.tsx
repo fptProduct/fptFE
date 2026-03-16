@@ -230,7 +230,7 @@ const DesignPage = ({
                   <BaseInput
                     {...field}
                     type="text"
-                    placeholder="Titre de votre GloWave"
+                    placeholder="Titre de votre GloWave Profile"
                     error={error?.message}
                     isShowClear={
                       (isModel && !isFieldDisabled("title")) ||

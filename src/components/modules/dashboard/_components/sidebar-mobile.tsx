@@ -31,7 +31,7 @@ const NAVIGATION_LINKS_USER = [
   {
     id: "mes-glowave",
     icon: Mes,
-    label: "Mes GloWave",
+    label: "GloWave Profile",
     to: RouteNames.MesGloWave,
   },
   // {
@@ -63,7 +63,7 @@ const NAVIGATION_LINKS_SALE = [
   {
     id: "mes-glowave",
     icon: Mes,
-    label: "Mes GloWave",
+    label: "GloWave Profile",
     to: RouteNames.MesGloWave,
   },
   {

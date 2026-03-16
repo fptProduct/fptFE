@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
+import { AxiosError } from "axios";
 import debounce from "lodash/debounce";
 
 import AppIcon from "@/components/app/app-icon";
@@ -64,7 +65,7 @@ const allRange = getPresetDateRange("all");
 const fromDefault: Date | undefined = allRange.from;
 const toDefault: Date | undefined = allRange.to;
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 50;
 
 const ProspectsPage = () => {
   const { control } = useForm();
@@ -96,7 +97,7 @@ const ProspectsPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isAttachedLoaded, setIsAttachedLoaded] = useState(false);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
-  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("asc");
 
   const isAdminMode = useCheckAdmin();
 
@@ -190,7 +191,17 @@ const ProspectsPage = () => {
       setData(data);
       setTotalItems(res.payload.total);
     } catch (error) {
-      handleError(error);
+      if (
+        error instanceof AxiosError &&
+        error.response?.data?.key === "TIER_LEAD_VIEW_PAGE_LIMIT_EXCEEDED"
+      ) {
+        setSearchParams({ page: "1" });
+        toast.error(
+          "Votre forfait FREE ne permet de consulter que la première page de prospects. Veuillez mettre à niveau votre forfait pour pouvoir consulter tous vos prospects.",
+        );
+      } else {
+        handleError(error);
+      }
     } finally {
       setIsLoading(false);
     }

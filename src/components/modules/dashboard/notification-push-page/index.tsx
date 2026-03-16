@@ -37,7 +37,7 @@ const NotificationPushPage = () => {
             Notification Push
           </p>
           <p className="block flex-1 text-center text-lg font-semibold md:hidden">
-            Ma GloWave
+            Ma GloWave Profile
           </p>
           <div className="flex-1"></div>
         </div>

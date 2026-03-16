@@ -11,7 +11,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
+import { AppActions } from "@/services/app/actions";
+import { RouteNames } from "@/services/app/route-names";
+import { ClientActions } from "@/services/clients/actions";
 
 import type { Item } from "./index";
 
@@ -31,7 +35,7 @@ const columns: Column[] = [
   { key: "plan", label: "Plan" },
   {
     key: "gloWavePublished",
-    label: "GloWave publiées",
+    label: "GloWave Profile publiées",
   },
   { key: "cardPVC", label: "Carte PVC" },
   {
@@ -74,7 +78,20 @@ const TableData = ({
   orderBy,
   setOrderBy,
 }: TableDataProps) => {
+  const handleError = useHandleError();
   const pageCount = Math.ceil(totalItems / pageSize);
+
+  const onControl = async (id: string) => {
+    try {
+      const res = await ClientActions.GetClientDetail(id);
+      AppActions.setAdminToken(AppActions.getAccessToken() || "");
+      AppActions.setAdminReturnPath(RouteNames.CustomerAccounts);
+      AppActions.setAccessToken(res.payload.impersonationToken);
+      window.location.href = "/dashboard";
+    } catch (error) {
+      handleError(error);
+    }
+  };
 
   const updatePage = (newPage: number) => {
     const validPage = Math.max(1, Math.min(newPage, pageCount));
@@ -192,12 +209,20 @@ const TableData = ({
                     <p
                       className={cn(
                         "min-w-[150px] text-sm font-medium break-word-table",
-                        col.key === "accountId" && "text-lightPurple",
+                        col.key === "accountId" &&
+                          "cursor-pointer text-lightPurple",
                       )}
+                      onClick={
+                        col.key === "accountId"
+                          ? () => onControl(row.id)
+                          : undefined
+                      }
                     >
-                      {row[col.key]}
-                      {col.key === "CAGenerated" && "€"}{" "}
-                      {col.key === "subscription" && row[col.key] && "GloWave"}
+                      {col.key === "subscription" && row[col.key]
+                        ? `${row[col.key]} ${Number(row[col.key]) === 1 ? "GloWave Profile" : "GloWave Profiles"}`
+                        : col.key === "CAGenerated"
+                          ? `${row[col.key]}€`
+                          : row[col.key]}
                     </p>
                   </TableCell>
                 ))}

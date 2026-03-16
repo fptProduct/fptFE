@@ -304,7 +304,7 @@ const DashboardClient = () => {
         />
         <Button
           key="order-card"
-          title="Ajouter une carte PVC à votre GloWave"
+          title="Ajouter une carte PVC à votre GloWave Profile"
           img="/assets/cart-cteate-pvc-icon.svg"
           buttonClick="Commander une carte"
           onClick={onOrderCard}

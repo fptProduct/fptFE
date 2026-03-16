@@ -110,7 +110,7 @@ const PreviewLayout = ({
       >
         <p className="flex items-center gap-2 text-sm font-medium">
           <img src={Logo} alt="logo" className="size-[18px]" />
-          Voici votre GloWave.
+          Voici votre GloWave Profile.
         </p>
         <button onClick={onClose} className="flex items-center gap-2">
           <img src={ArrowLeft} alt="back" className="size-[14px] rotate-180" />

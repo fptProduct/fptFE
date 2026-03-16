@@ -51,3 +51,11 @@ export type BlockClientResponse = {
   status: number;
   message: string;
 };
+
+export type GetClientDetailResponse = {
+  status: number;
+  message: string;
+  payload: {
+    impersonationToken: string;
+  };
+};

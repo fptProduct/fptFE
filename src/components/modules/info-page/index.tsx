@@ -862,7 +862,7 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
             onClick={() => navigate(RouteNames.DashBoard)}
           >
             <img src={Logo} alt="logo" className="size-[18px]" />
-            Voici votre GloWave.
+            Voici votre GloWave Profile.
           </p>
 
           {currentUserRole && currentUserRole !== "USER" && (

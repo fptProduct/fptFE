@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
+import { RouteNames } from "@/services/app/route-names";
 
 import AppIcon from "./app-icon";
 
@@ -9,9 +10,11 @@ interface NavbarModeAdminProps {
 
 const NavbarModeAdmin = ({ className = "" }: NavbarModeAdminProps) => {
   const onLeave = () => {
+    const returnPath = AppActions.getAdminReturnPath() || RouteNames.Resellers;
     AppActions.setAccessToken(AppActions.getAdminToken() || "");
     AppActions.removeAdminToken();
-    window.location.href = "/resellers";
+    AppActions.removeAdminReturnPath();
+    window.location.href = returnPath;
   };
 
   return (

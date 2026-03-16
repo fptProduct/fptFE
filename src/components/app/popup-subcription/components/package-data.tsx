@@ -206,13 +206,12 @@ export const packagesData: PackageColumn[] = [
 ];
 
 export const FEATURES_FREE = [
-  "1 GloWave publiée",
+  "1 GloWave Profile",
   "Application PWA",
-  "1 utilisateur",
-  "Personnalisation de l'application",
-  "2 liens en bio + 3 widgets",
-  "50 prospects",
-  "Cagnotte parrainage",
+  "Widget et lien illimité",
+  "Personnalisation",
+  "Ajout de répertoire",
+  "Partage illimité",
 ];
 
 export const FEATURES_BASIC = [

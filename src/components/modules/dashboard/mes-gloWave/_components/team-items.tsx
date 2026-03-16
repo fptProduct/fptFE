@@ -81,10 +81,10 @@ const TeamCard = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <Tag quantity={count} />
             <div
-              className="relative z-10 flex cursor-pointer gap-1"
+              className="relative z-10 flex cursor-pointer items-center gap-1"
               onClick={(e) => {
                 e.stopPropagation();
                 navigator.clipboard.writeText(glowaveTemplateIdFormat);
@@ -98,10 +98,11 @@ const TeamCard = ({
             </div>
           </div>
 
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-3 flex flex-row gap-2">
             <CommonButton
-              variant="secondary"
+              variant="quaternary"
               className="flex-1"
+              classNameContent="gap-1"
               onMouseDown={(e) => {
                 e.stopPropagation();
               }}
@@ -110,8 +111,10 @@ const TeamCard = ({
                 onEdit();
               }}
             >
-              <AppIcon src="/assets/edit-icon.svg#id" width={16} height={16} />
-              <span className="text-sm">Modifier</span>
+              <div className="text-quaternary">
+                <AppIcon src="/assets/edit-icon.svg#id" width={16} height={16} />
+              </div>
+              <span className="text-quaternary text-base">Modifier</span>
             </CommonButton>
 
             <CommonButton

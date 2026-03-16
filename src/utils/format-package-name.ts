@@ -5,9 +5,9 @@ export const formatPackageName = (
     case "FREE":
       return "Free";
     case "BASIC":
-      return "Basic";
+      return "Pro";
     case "PREMIUM":
-      return "Premium";
+      return "Business";
     default:
       return "Free";
   }

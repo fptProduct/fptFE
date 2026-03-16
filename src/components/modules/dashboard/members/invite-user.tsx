@@ -143,7 +143,7 @@ const InviteUser = ({
       return "Tout";
     }
 
-    return `${selectedAttached.length} GloWave sélectionnées`;
+    return `${selectedAttached.length} GloWave ${selectedAttached.length === 1 ? "Profile" : "Profiles"} sélectionnées`;
   };
 
   const resetForm = () => {
@@ -249,7 +249,7 @@ const InviteUser = ({
           </div>
 
           <div className="relative mt-3 space-y-[1px]">
-            <BaseLabel title="GloWave rattachée(s)" />
+            <BaseLabel title="GloWave Profile rattachée(s)" />
             <SelectButton
               title={getSelectedAttachedDisplayText()}
               onClick={() => {

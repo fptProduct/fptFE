@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
+// import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { debounce } from "lodash";
 
@@ -10,7 +10,7 @@ import CommonButton from "@/components/common/button";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
-import { useMembershipStore } from "@/services/membership/stores";
+// import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 // import ButtonAction from "../_components/button-action";
@@ -21,6 +21,7 @@ import MarketingNotification from "./marketing-notification";
 import MesNotification from "./mes-notification";
 import ModelNotification from "./model-notification";
 import NewsNotification from "./news-notification";
+import NotificationSelectPopup from "./notification-select-popup";
 
 export type TabType = "notification" | "model" | "news" | "marketing";
 
@@ -38,7 +39,7 @@ const NotificationsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const user = useUserStores((state) => state.user!);
-  const { tier } = useMembershipStore();
+  // const { tier } = useMembershipStore();
 
   const currentTab = user.adminRole ? tabsAdmin : tabs;
 
@@ -54,6 +55,7 @@ const NotificationsPage = () => {
     isValidTab ? (queryTab as TabType) : currentTab[0].id,
   );
 
+  const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const debouncedSearchHandler = useMemo(
@@ -89,25 +91,8 @@ const NotificationsPage = () => {
     setActiveTab(tab);
   };
 
-  const handleRedirect = (tab: TabType) => () => {
-    if (tier === "FREE") {
-      if (tab === "notification") {
-        toast.error(
-          "Votre forfait Free ne permet pas de créer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-        );
-      } else {
-        toast.error(
-          "Votre forfait Free ne permet pas de créer des modèles de notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-        );
-      }
-      return;
-    }
-
-    if (tab === "notification" || tab === "news" || tab === "marketing") {
-      navigate(`${RouteNames.NotificationPush}?tab=${tab}`);
-    } else {
-      navigate(`${RouteNames.NotificationModel}?tab=${tab}`);
-    }
+  const handleCreateClick = () => {
+    setIsSelectPopupOpen(true);
   };
 
   return (
@@ -118,7 +103,7 @@ const NotificationsPage = () => {
           <CommonButton
             variant="primary"
             className="z-40"
-            onClick={handleRedirect(activeTab)}
+            onClick={handleCreateClick}
           >
             <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
             <p className="hidden text-base md:block">Créer une notification</p>
@@ -202,6 +187,11 @@ const NotificationsPage = () => {
           </div>
         )}
       </div>
+
+      <NotificationSelectPopup
+        isOpen={isSelectPopupOpen}
+        onClose={() => setIsSelectPopupOpen(false)}
+      />
     </div>
   );
 };

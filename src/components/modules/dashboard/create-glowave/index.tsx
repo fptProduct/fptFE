@@ -856,8 +856,8 @@ const CreateGlowave = () => {
       if (isLimitGlowave && isPublished) {
         toast.error(
           `Votre contenu a bien été sauvegardé.
-La limite de publication de GloWave associée à votre abonnement est atteinte.
-Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
+La limite de publication de GloWave Profile associée à votre abonnement est atteinte.
+Ajoutez une GloWave Profile à votre abonnement pour pouvoir la publier.`,
         );
         const dataRequest = {
           ...submitDataGlowave,
@@ -884,7 +884,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
 
       try {
         const res = await GlowaveActions.CreateGlowave(submitDataGlowave);
-        toast.success("Glowave créé avec succès");
+        toast.success("GloWave Profile créé avec succès");
         setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
         setCreatedGlowaveId(res.payload._id);
 
@@ -901,7 +901,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
     if (profileMode === "model" && !isEditMode) {
       try {
         await GlowaveActions.CreateGlowaveTemplates(submitDataTemplate);
-        toast.success("Glowave template créé avec succès");
+        toast.success("GloWave Profile template créé avec succès");
         navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
         handleError(error);
@@ -920,11 +920,11 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
         if (!isPublishedGlowave && isPublished && isLimitGlowave) {
           toast.error(
             `Votre contenu a bien été sauvegardé.
-La limite de publication de GloWave associée à votre abonnement est atteinte.
-Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
+La limite de publication de GloWave Profile associée à votre abonnement est atteinte.
+Ajoutez une GloWave Profile à votre abonnement pour pouvoir la publier.`,
           );
         } else {
-          toast.success("Glowave mis à jour avec succès");
+          toast.success("GloWave Profile mis à jour avec succès");
         }
         setGlowaves(res.payload.usedGlowave, res.payload.totalGlowave);
         setIsPublishedGlowave(res.payload.isPublished);
@@ -942,7 +942,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
           glowaveTemplateId,
           submitDataUpdateTemplate,
         );
-        toast.success("Glowave template mis à jour avec succès");
+        toast.success("GloWave Profile template mis à jour avec succès");
         // navigate(`${RouteNames.MesGloWave}?tab=model`);
       } catch (error: any) {
         handleError(error);
@@ -1272,7 +1272,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
         <div className="ml-[10px] flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">
-            {profileMode === "glowave" ? "Ma GloWave" : "Modèle"}
+            {profileMode === "glowave" ? "Ma GloWave Profile" : "Modèle"}
           </p>
 
           <div className="flex justify-center gap-[10px]">
@@ -1410,7 +1410,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
                     />
                   ) : (
                     <GlowaveType
-                      title="GloWave sans modèle"
+                      title="GloWave Profile sans modèle"
                       content="Votre application est autonomne et ne dépends d'aucun modèle."
                     />
                   )}
@@ -1473,7 +1473,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
           <div className="flex h-full w-full flex-col items-center justify-center">
             <Loading />
             <p className="mt-3 text-base font-medium text-lavenderGray">
-              Votre GloWave est en cours de publication
+              Votre GloWave Profile est en cours de publication
             </p>
           </div>
         </div>
@@ -1482,7 +1482,7 @@ Ajoutez une GloWave à votre abonnement pour pouvoir la publier.`,
       {/* Confirm Popup */}
       <PopupActionConfirm
         isOpen={showConfirmPopup}
-        title="Votre GloWave est en ligne !"
+        title="Votre GloWave Profile est en ligne !"
         description="Souhaitez vous rajouter une carte PVC ?"
         cancelText="Non merci !"
         confirmText="Commander ma carte"

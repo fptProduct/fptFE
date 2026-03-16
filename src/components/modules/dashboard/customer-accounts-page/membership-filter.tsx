@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 
 import useClickOutside from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
+import { formatPackageName } from "@/utils/format-package-name";
 
 import Check from "../notification-push-page/check";
 
@@ -16,10 +17,22 @@ export type MembershipOption = {
 const MEMBERSHIP_OPTIONS: MembershipOption[] = [
   { label: "Sans plan", value: "NO_PLAN" },
   { label: "Free", value: "FREE" },
-  { label: "Basic mensuel", value: "BASIC_MONTHLY" },
-  { label: "Basic annuel", value: "BASIC_YEARLY" },
-  { label: "Premium mensuel", value: "PREMIUM_MONTHLY" },
-  { label: "Premium annuel", value: "PREMIUM_YEARLY" },
+  {
+    label: `${formatPackageName("BASIC")} mensuel`,
+    value: "BASIC_MONTHLY",
+  },
+  {
+    label: `${formatPackageName("BASIC")} annuel`,
+    value: "BASIC_YEARLY",
+  },
+  {
+    label: `${formatPackageName("PREMIUM")} mensuel`,
+    value: "PREMIUM_MONTHLY",
+  },
+  {
+    label: `${formatPackageName("PREMIUM")} annuel`,
+    value: "PREMIUM_YEARLY",
+  },
 ];
 
 interface MembershipFilterProps {

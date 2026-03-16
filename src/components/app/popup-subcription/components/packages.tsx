@@ -70,6 +70,7 @@ const Packages = ({
     (d) => d.paymentType === paymentType,
   );
   const hasDiscount = discountInfo?.discount && discountInfo.discount > 0;
+  const isYourSubscription = buttonText === "Votre abonnement";
 
   return (
     <div
@@ -179,16 +180,24 @@ const Packages = ({
 
         {type === "Premium" ? (
           <CommonButton
-            className="w-full py-1"
+            className={cn("w-full py-1", isYourSubscription && "opacity-50")}
             variant="primary"
-            onClick={() => onSelect?.(type)}
+            disabled={isYourSubscription}
+            onClick={() => !isYourSubscription && onSelect?.(type)}
           >
             {buttonText}
           </CommonButton>
         ) : (
           <button
-            className="background-iphone card-border-8 w-full rounded-xl py-2 hover:bg-[#5A4A6F]"
-            onClick={() => onSelect?.(type)}
+            className={cn(
+              "background-iphone card-border-8 w-full rounded-xl py-2",
+              isYourSubscription
+                ? "pointer-events-none cursor-default opacity-50"
+                : "hover:bg-[#5A4A6F]",
+            )}
+            type="button"
+            disabled={isYourSubscription}
+            onClick={() => !isYourSubscription && onSelect?.(type)}
           >
             {buttonText}
           </button>

@@ -6,6 +6,7 @@ export const RefreshToken = AppName + "_refresh_token";
 export const ReferralCode = AppName + "_referral_code";
 export const PrivateToken = AppName + "_private_token";
 export const AdminToken = AppName + "_A_token";
+export const AdminReturnPath = AppName + "_A_return_path";
 export const FcmToken = AppName + "_fcm_token";
 
 export const getFcmTokenKey = (glowaveId: string) => `FcmToken${glowaveId}`;
@@ -27,7 +28,7 @@ export const EmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const PAGE_TITLES: Record<string, string> = {
   [RouteNames.DashBoard]: "Dashboard",
-  [RouteNames.MesGloWave]: "Ma GloWave",
+  [RouteNames.MesGloWave]: "Ma GloWave Profile",
   // Add more routes and their corresponding titles here
 };
 
@@ -37,6 +38,9 @@ export const SUBSCRIPTION_PLAN = {
 };
 
 export const CURRENT_PATH = "currentPath";
+
+export const APP_VERSION =
+  (import.meta.env.VITE_APP_VERSION as string | undefined) ?? "26.0";
 
 export const INCLUDE_JOINED = "include_joined_glowave";
 export const EXCLUDE_JOINED = "exclude_joined_glowave";

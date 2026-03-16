@@ -4,6 +4,7 @@ import { ClientsEndPoints } from "./constants";
 import type {
   BlockClientResponse,
   BockClientRequest,
+  GetClientDetailResponse,
   GetClientsRequest,
   GetClientsResponse,
 } from "./types";
@@ -15,6 +16,13 @@ export const ClientActions = {
       {
         params: data,
       },
+    );
+    return res.data;
+  },
+
+  GetClientDetail: async (id: string) => {
+    const res = await axios.get<GetClientDetailResponse>(
+      ClientsEndPoints.GetClientDetail.replace(":id", id),
     );
     return res.data;
   },

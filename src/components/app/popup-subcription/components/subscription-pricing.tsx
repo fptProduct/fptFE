@@ -8,6 +8,7 @@ import { getPlanConfig } from "@/services/membership/plan-config";
 import { useMembershipStore } from "@/services/membership/stores";
 import { PriceId } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
+import { formatPackageName } from "@/utils/format-package-name";
 
 import {
   FEATURES_BASIC,
@@ -19,8 +20,8 @@ export type TabType = "Monthly" | "Annually";
 export type PlanType = "Free" | "Basic" | "Premium";
 
 const tabs = [
-  { id: "Monthly" as TabType, label: "Mensuellement" },
-  { id: "Annually" as TabType, label: "Annuellement" },
+  { id: "Monthly" as TabType, label: "Mensuel" },
+  { id: "Annually" as TabType, label: "Annuel" },
 ];
 
 interface SubscriptionPricingCopyProps {
@@ -108,13 +109,13 @@ const SubscriptionPricing = ({
           planType.period !== type &&
           window.location.pathname === "/manage-billing"
         )
-          return "Passer à Basic";
+          return `Passer à ${formatPackageName("BASIC")}`;
 
         if (
           planType.plan !== "Basic" &&
           window.location.pathname === "/manage-billing"
         )
-          return "Passer à Basic";
+          return `Passer à ${formatPackageName("BASIC")}`;
 
         return "Commencer";
 
@@ -133,13 +134,13 @@ const SubscriptionPricing = ({
           planType.period !== type &&
           window.location.pathname === "/manage-billing"
         )
-          return "Passer à Premium";
+          return `Passer à ${formatPackageName("PREMIUM")}`;
 
         if (
           planType.plan !== "Premium" &&
           window.location.pathname === "/manage-billing"
         )
-          return "Passer à Premium";
+          return `Passer à ${formatPackageName("PREMIUM")}`;
 
         return "Commencer";
     }
@@ -292,9 +293,9 @@ const SubscriptionPricing = ({
                 const isCurrent = isCurrentPlan("Basic", "Monthly");
                 const packageContent = (
                   <Packages
-                    title="Basic"
+                    title={formatPackageName("BASIC")}
                     price={basicMonthlyPrice}
-                    description="/mois/GloWave"
+                    description="/mois/GloWave Profile"
                     buttonText={getButtonText("Basic", "monthly")}
                     features={FEATURES_BASIC}
                     className={cn(
@@ -322,10 +323,10 @@ const SubscriptionPricing = ({
                 const isCurrent = isCurrentPlan("Basic", "Annually");
                 const packageContent = (
                   <Packages
-                    title="Basic"
+                    title={formatPackageName("BASIC")}
                     badge="2 mois offerts"
                     price={basicYearlyPrice}
-                    description="/mois/GloWave"
+                    description="/mois/GloWave Profile"
                     subDescription="Prélèvement annuel de 80€"
                     buttonText={getButtonText("Basic", "yearly")}
                     features={FEATURES_BASIC}
@@ -374,9 +375,9 @@ const SubscriptionPricing = ({
                 )}
                 {activeTab === "Monthly" ? (
                   <Packages
-                    title="Premium"
+                    title={formatPackageName("PREMIUM")}
                     price={premiumMonthlyPrice}
-                    description="/mois/GloWave"
+                    description="/mois/GloWave Profile"
                     buttonText={getButtonText("Premium", "monthly")}
                     features={FEATURES_PREMIUM}
                     className={cn(
@@ -391,10 +392,10 @@ const SubscriptionPricing = ({
                   />
                 ) : (
                   <Packages
-                    title="Premium"
+                    title={formatPackageName("PREMIUM")}
                     badge="2 mois offerts"
                     price={premiumYearlyPrice}
-                    description="/mois/GloWave"
+                    description="/mois/GloWave Profile"
                     subDescription="Prélèvement annuel de 120€"
                     buttonText={getButtonText("Premium", "yearly")}
                     features={FEATURES_PREMIUM}

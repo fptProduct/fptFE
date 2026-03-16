@@ -23,6 +23,7 @@ import PopupBasicProfile, {
 interface DashboardContextType {
   isCollapsed: boolean;
   setIsCollapsed: (collapsed: boolean) => void;
+  openSubscriptionPopup: () => void;
 }
 
 const DashboardContext = createContext<DashboardContextType | undefined>(
@@ -98,8 +99,12 @@ const DashboardLayout = () => {
     setShowProfilePopup(true);
   };
 
+  const openSubscriptionPopup = () => setShowSubscriptionPopup(true);
+
   return (
-    <DashboardContext.Provider value={{ isCollapsed, setIsCollapsed }}>
+    <DashboardContext.Provider
+      value={{ isCollapsed, setIsCollapsed, openSubscriptionPopup }}
+    >
       <div className="relative min-h-screen">
         {isAdminMode && <NavbarModeAdmin />}
 
@@ -127,7 +132,7 @@ const DashboardLayout = () => {
         </main>
 
         {/* Popup flow */}
-        {hasPopup && (
+        {(hasPopup || showSubscriptionPopup) && (
           <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-blackViolet [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <HeaderSignIn
               className="fixed top-0 z-50 w-full"

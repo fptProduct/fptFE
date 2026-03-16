@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 import CommonButton from "@/components/common/button";
 
+import { formatPackageName } from "@/utils/format-package-name";
+
 import { basicData, freeData, premiumData } from "./package-data";
 
 type PlanType = "Free" | "Basic" | "Premium";
@@ -161,13 +163,17 @@ const TableBenefitPackages = ({
             </div>
 
             <div className="flex flex-1 flex-col">
-              <p className="p-6 text-2xl font-bold">Basic</p>
+              <p className="p-6 text-2xl font-bold">
+                {formatPackageName("BASIC")}
+              </p>
               <div className="mt-[2px] border" />
             </div>
 
             <div className="banner-gradient flex flex-1 rounded-t-[26px] p-[2px]">
               <div className="-mb-[2px] flex flex-1 flex-col rounded-t-[26px] bg-black">
-                <p className="p-6 text-2xl font-bold">Premium</p>
+                <p className="p-6 text-2xl font-bold">
+                  {formatPackageName("PREMIUM")}
+                </p>
                 <div className="border" />
               </div>
             </div>
@@ -224,7 +230,7 @@ const TableBenefitPackages = ({
           {/* ===== BASIC ===== */}
           <div className="flex-1">
             <div ref={basicHeaderRef} className="top-0 z-10">
-              <h3 className="p-6 text-2xl font-bold">Basic</h3>
+              <h3 className="p-6 text-2xl font-bold">{formatPackageName("BASIC")}</h3>
               <div className="border" />
             </div>
 
@@ -268,7 +274,7 @@ const TableBenefitPackages = ({
           <div className="banner-gradient flex flex-1 -translate-y-[2px] rounded-[26px] p-[2px]">
             <div className="flex-1 rounded-[26px] bg-black">
               <div ref={premiumHeaderRef} className="top-0 z-10 rounded-[26px]">
-                <h3 className="p-6 text-2xl font-bold">Premium</h3>
+                <h3 className="p-6 text-2xl font-bold">{formatPackageName("PREMIUM")}</h3>
                 <div className="border" />
               </div>
 
