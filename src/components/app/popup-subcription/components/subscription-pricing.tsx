@@ -5,10 +5,10 @@ import ButtonNavigate from "@/components/modules/dashboard/_components/button-na
 
 import { cn } from "@/lib/utils";
 import { getPlanConfig } from "@/services/membership/plan-config";
-import { formatPackageName } from "@/utils/format-package-name";
 import { useMembershipStore } from "@/services/membership/stores";
 import { PriceId } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
+import { formatPackageName } from "@/utils/format-package-name";
 
 import {
   FEATURES_BASIC,
@@ -20,8 +20,8 @@ export type TabType = "Monthly" | "Annually";
 export type PlanType = "Free" | "Basic" | "Premium";
 
 const tabs = [
-  { id: "Monthly" as TabType, label: "Mensuellement" },
-  { id: "Annually" as TabType, label: "Annuellement" },
+  { id: "Monthly" as TabType, label: "Mensuel" },
+  { id: "Annually" as TabType, label: "Annuel" },
 ];
 
 interface SubscriptionPricingCopyProps {

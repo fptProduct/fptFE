@@ -163,13 +163,17 @@ const TableBenefitPackages = ({
             </div>
 
             <div className="flex flex-1 flex-col">
-              <p className="p-6 text-2xl font-bold">Basic</p>
+              <p className="p-6 text-2xl font-bold">
+                {formatPackageName("BASIC")}
+              </p>
               <div className="mt-[2px] border" />
             </div>
 
             <div className="banner-gradient flex flex-1 rounded-t-[26px] p-[2px]">
               <div className="-mb-[2px] flex flex-1 flex-col rounded-t-[26px] bg-black">
-                <p className="p-6 text-2xl font-bold">Premium</p>
+                <p className="p-6 text-2xl font-bold">
+                  {formatPackageName("PREMIUM")}
+                </p>
                 <div className="border" />
               </div>
             </div>
