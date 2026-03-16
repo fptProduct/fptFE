@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
@@ -69,11 +69,20 @@ const SelectPopup = ({
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [templateError, setTemplateError] = useState("");
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
+  const [templateSearch, setTemplateSearch] = useState("");
   const { tier } = useMembershipStore();
 
   const selectedTemplateName = selectedTemplateId
     ? (templates.find((t) => t._id === selectedTemplateId)?.templateName ?? "")
     : "Aucun";
+
+  const filteredTemplates = useMemo(() => {
+    if (!templateSearch.trim()) return templates;
+    const q = templateSearch.toLowerCase().trim();
+    return templates.filter((t) =>
+      (t.templateName || "").toLowerCase().includes(q),
+    );
+  }, [templates, templateSearch]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -81,6 +90,7 @@ const SelectPopup = ({
       setSelectedTemplateId("");
       setTemplateError("");
       setTemplateSelectOpen(false);
+      setTemplateSearch("");
     }
   }, [isOpen]);
 
@@ -262,7 +272,10 @@ const SelectPopup = ({
                         open={templateSelectOpen}
                         onOpenChange={(open) => {
                           setTemplateSelectOpen(open);
-                          if (!open) setTemplateError("");
+                          if (!open) {
+                            setTemplateError("");
+                            setTemplateSearch("");
+                          }
                         }}
                       >
                         <PopoverTrigger asChild>
@@ -292,34 +305,53 @@ const SelectPopup = ({
                           align="start"
                           className="background-calendar card-border-3 w-full min-w-[200px] rounded-2xl p-0 py-[10px] text-white backdrop-blur-[60px] backdrop-filter"
                         >
-                          <div className="flex flex-col gap-1 px-[10px]">
-                            {templates.map((t) => (
-                              <button
-                                key={t._id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedTemplateId(t._id);
-                                  setTemplateError("");
-                                  setTemplateSelectOpen(false);
-                                }}
-                                className={cn(
-                                  "flex w-full items-center gap-[5px] rounded-md p-2 text-left transition-all",
-                                  selectedTemplateId === t._id &&
-                                    "bg-lavenderGray/10",
+                          <div className="flex flex-col gap-1">
+                            <div className="input-border text-quaternary-2 border-b px-[18px] pb-3 text-sm font-medium">
+                              <input
+                                type="text"
+                                value={templateSearch}
+                                onChange={(e) =>
+                                  setTemplateSearch(e.target.value)
+                                }
+                                placeholder="Rechercher"
+                                className="w-full bg-transparent outline-none placeholder:text-white/60"
+                              />
+                            </div>
+                            <div className="px-[10px]">
+                              {templates.length > 0 &&
+                                filteredTemplates.length === 0 && (
+                                  <p className="px-2 py-2 text-sm text-lavenderGray">
+                                    Aucun résultat
+                                  </p>
                                 )}
-                              >
-                                <div className="text-lavenderGray">
-                                  <AppIcon
-                                    src="/assets/group-user-icon.svg#id"
-                                    width={14}
-                                    height={14}
-                                  />
-                                </div>
-                                <span className="line-clamp-1 break-all">
-                                  {t.templateName}
-                                </span>
-                              </button>
-                            ))}
+                              {filteredTemplates.map((t) => (
+                                <button
+                                  key={t._id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedTemplateId(t._id);
+                                    setTemplateError("");
+                                    setTemplateSelectOpen(false);
+                                  }}
+                                  className={cn(
+                                    "flex w-full items-center gap-[5px] rounded-md p-2 text-left transition-all",
+                                    selectedTemplateId === t._id &&
+                                      "bg-lavenderGray/10",
+                                  )}
+                                >
+                                  <div className="text-lavenderGray">
+                                    <AppIcon
+                                      src="/assets/group-user-icon.svg#id"
+                                      width={14}
+                                      height={14}
+                                    />
+                                  </div>
+                                  <span className="line-clamp-1 break-all">
+                                    {t.templateName}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         </PopoverContent>
                       </Popover>
