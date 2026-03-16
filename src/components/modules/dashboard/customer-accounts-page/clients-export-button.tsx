@@ -45,7 +45,7 @@ const ClientsExportButton = ({
         accountHolder: `${item.firstName || ""} ${item.lastName || ""}`,
         userId: item.userId,
         subscription: item.membership?.totalGlowave
-          ? `${item.membership?.totalGlowave} GloWave`
+          ? `${item.membership?.totalGlowave} ${item.membership.totalGlowave === 1 ? "GloWave Profile" : "GloWave Profiles"}`
           : "",
         plan: getPlan(
           item.membership?.tier,
@@ -65,7 +65,7 @@ const ClientsExportButton = ({
         { header: "ID du compte", key: "userId", width: 25 },
         { header: "Abonnement", key: "subscription", width: 25 },
         { header: "Plan", key: "plan", width: 25 },
-        { header: "GloWave publiées", key: "countGlowaves", width: 25 },
+        { header: "GloWave Profile publiées", key: "countGlowaves", width: 25 },
         { header: "Carte PVC", key: "cardPVC", width: 25 },
         {
           header: "Notification envoyées",

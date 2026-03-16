@@ -272,7 +272,7 @@ const DashboardAdmin = () => {
 
         {/* Glowave published */}
         <ChartKpi
-          title="GloWave publiées"
+          title="GloWave Profile publiées"
           subtitle="Total des glowave publiés"
           value={glowavePublishedStatistics.total.toLocaleString("fr-FR")}
           change={glowavePublishedStatistics.percentageChange}

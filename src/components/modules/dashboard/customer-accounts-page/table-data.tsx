@@ -35,7 +35,7 @@ const columns: Column[] = [
   { key: "plan", label: "Plan" },
   {
     key: "gloWavePublished",
-    label: "GloWave Profile",
+    label: "GloWave Profile publiées",
   },
   { key: "cardPVC", label: "Carte PVC" },
   {
@@ -218,9 +218,11 @@ const TableData = ({
                           : undefined
                       }
                     >
-                      {row[col.key]}
-                      {col.key === "CAGenerated" && "€"}{" "}
-                      {col.key === "subscription" && row[col.key] && "GloWave"}
+                      {col.key === "subscription" && row[col.key]
+                        ? `${row[col.key]} ${Number(row[col.key]) === 1 ? "GloWave Profile" : "GloWave Profiles"}`
+                        : col.key === "CAGenerated"
+                          ? `${row[col.key]}€`
+                          : row[col.key]}
                     </p>
                   </TableCell>
                 ))}
