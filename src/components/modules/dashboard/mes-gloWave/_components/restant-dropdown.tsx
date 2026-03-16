@@ -30,7 +30,8 @@ const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
         <div className="text-xl font-bold">
           {current}
           <span className="text-sm font-normal">
-            /{total} GloWave Profile restant
+            /{total} GloWave {total === 1 ? "Profile" : "Profiles"} restant
+            {total === 1 ? "" : "s"}
           </span>
         </div>
 

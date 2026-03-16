@@ -22,12 +22,12 @@ const getTransactionParentProduct = (
         ? "an"
         : "mois";
 
-    // dot
+    const profileLabel =
+      subscriptionGlowave === 1 ? "GloWave Profile" : "GloWave Profiles";
     if (format === "dot") {
-      return `${subscriptionType} ・ ${subscriptionGlowave} GloWave Profile / ${subscriptionPeriod}`;
+      return `${subscriptionType} ・ ${subscriptionGlowave} ${profileLabel} / ${subscriptionPeriod}`;
     }
-    // slash
-    return `${subscriptionType} ${subscriptionGlowave} GloWave Profile / ${subscriptionPeriod}`;
+    return `${subscriptionType} ${subscriptionGlowave} ${profileLabel} / ${subscriptionPeriod}`;
   } else {
     return `Carte PVC ${transactionParent.pvcProducts.reduce(
       (total, product) => total + product.quantity,
