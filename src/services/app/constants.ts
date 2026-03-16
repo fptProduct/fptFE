@@ -39,5 +39,8 @@ export const SUBSCRIPTION_PLAN = {
 
 export const CURRENT_PATH = "currentPath";
 
+export const APP_VERSION =
+  (import.meta.env.VITE_APP_VERSION as string | undefined) ?? "26.0";
+
 export const INCLUDE_JOINED = "include_joined_glowave";
 export const EXCLUDE_JOINED = "exclude_joined_glowave";

@@ -26,6 +26,7 @@ import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
+import { APP_VERSION } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
@@ -365,14 +366,25 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
 
       {/* footer nav*/}
       {user.adminRole === "ADMIN" ? (
-        <img
-          src={LogoGloware}
-          alt="logo Gloware"
-          className={cn(
-            "mx-auto mt-auto h-[25px] w-[100px] transition-opacity duration-500 ease-in-out",
-            isCollapsed && "hidden opacity-0",
-          )}
-        />
+        <div className="mt-auto flex flex-col items-center gap-2">
+          <img
+            src={LogoGloware}
+            alt="logo Gloware"
+            className={cn(
+              "h-[25px] w-[100px] transition-opacity duration-500 ease-in-out",
+              isCollapsed && "hidden opacity-0",
+            )}
+          />
+          <span
+            className={cn(
+              "font-medium transition-opacity duration-500 ease-in-out",
+              isCollapsed && "hidden opacity-0",
+            )}
+            style={{ color: "#9d96b0", fontSize: "11px" }}
+          >
+            {APP_VERSION}
+          </span>
+        </div>
       ) : (
         <div className="mt-auto">
           <div
@@ -396,85 +408,104 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
 
           <div
             className={cn(
-              "flex items-end transition-all duration-500 ease-in-out",
-              isCollapsed ? "justify-center" : "justify-between",
+              "flex flex-col gap-0.5 transition-all duration-500 ease-in-out",
             )}
           >
-            <img
-              src={LogoGloware}
-              alt="logo Gloware"
-              className={cn(
-                "h-[25px] w-[100px] transition-all duration-700 ease-in-out",
-                isCollapsed && "hidden opacity-0",
-              )}
-            />
             <div
               className={cn(
-                "ml-auto flex items-center gap-3 transition-all duration-500 ease-in-out",
-                isCollapsed && "ml-0 flex-col gap-2",
+                "-ml-3 flex items-end transition-all duration-500 ease-in-out",
+                isCollapsed ? "justify-center" : "justify-between",
               )}
             >
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger>
-                  <img src={Question} alt="question" className="size-[18px]" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  side="bottom"
-                  align="start"
-                  sideOffset={5}
-                  className="background-calendar rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
-                >
-                  {FOOTER_MENU_ITEMS.map((item) => (
-                    <DropdownMenuItem
-                      key={item.label}
-                      className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-faintWhite"
-                    >
-                      <a
-                        href={item.to}
-                        target="_blank"
-                        className="block w-full"
-                      >
-                        {item.label}
-                      </a>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu
-                open={isNotificationOpen}
-                onOpenChange={setIsNotificationOpen}
-                modal={false}
+              <img
+                src={LogoGloware}
+                alt="logo Gloware"
+                className={cn(
+                  "h-[25px] w-[100px] transition-all duration-700 ease-in-out",
+                  isCollapsed && "hidden opacity-0",
+                )}
+              />
+              <div
+                className={cn(
+                  "ml-auto flex items-center gap-3 transition-all duration-500 ease-in-out",
+                  isCollapsed && "ml-0 flex-col gap-2",
+                )}
               >
-                <DropdownMenuTrigger>
-                  <div className="relative">
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger>
                     <img
-                      src={Notification}
-                      alt="notification"
+                      src={Question}
+                      alt="question"
                       className="size-[18px]"
                     />
-                    {totalNotification > 0 && (
-                      <div className="absolute right-0 top-0 flex size-[8px] items-center justify-center rounded-full bg-crimsonBloom"></div>
-                    )}
-                  </div>
-                </DropdownMenuTrigger>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side="bottom"
+                    align="start"
+                    sideOffset={5}
+                    className="background-calendar rounded-xl border-none p-2 backdrop-blur-[60px] backdrop-filter"
+                  >
+                    {FOOTER_MENU_ITEMS.map((item) => (
+                      <DropdownMenuItem
+                        key={item.label}
+                        className="cursor-pointer rounded-lg px-3 py-2 text-white hover:bg-faintWhite"
+                      >
+                        <a
+                          href={item.to}
+                          target="_blank"
+                          className="block w-full"
+                        >
+                          {item.label}
+                        </a>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
 
-                {isNotificationOpen && (
-                  <NotificationSidebar
-                    onClose={() => setIsNotificationOpen(false)}
-                    onOpenPopup={(title, description, content) => {
-                      setPopupData({
-                        isOpen: true,
-                        title,
-                        description,
-                        content,
-                      });
-                      setIsNotificationOpen(false);
-                    }}
-                  />
-                )}
-              </DropdownMenu>
+                <DropdownMenu
+                  open={isNotificationOpen}
+                  onOpenChange={setIsNotificationOpen}
+                  modal={false}
+                >
+                  <DropdownMenuTrigger>
+                    <div className="relative">
+                      <img
+                        src={Notification}
+                        alt="notification"
+                        className="size-[18px]"
+                      />
+                      {totalNotification > 0 && (
+                        <div className="absolute right-0 top-0 flex size-[8px] items-center justify-center rounded-full bg-crimsonBloom"></div>
+                      )}
+                    </div>
+                  </DropdownMenuTrigger>
+
+                  {isNotificationOpen && (
+                    <NotificationSidebar
+                      onClose={() => setIsNotificationOpen(false)}
+                      onOpenPopup={(title, description, content) => {
+                        setPopupData({
+                          isOpen: true,
+                          title,
+                          description,
+                          content,
+                        });
+                        setIsNotificationOpen(false);
+                      }}
+                    />
+                  )}
+                </DropdownMenu>
+              </div>
             </div>
+            <span
+              className={cn(
+                "font-medium transition-opacity duration-500 ease-in-out",
+                isCollapsed && "hidden opacity-0",
+              )}
+              style={{ color: "#9d96b0", fontSize: "11px" }}
+            >
+              {APP_VERSION}
+            </span>
           </div>
         </div>
       )}

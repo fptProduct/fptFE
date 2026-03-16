@@ -9,6 +9,7 @@ import CommonLogout from "@/components/common/common-logout";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
+import { APP_VERSION } from "@/services/app/constants";
 import { Logout } from "@/services/app/logout";
 import { RouteNames } from "@/services/app/route-names";
 import { useMembershipStore } from "@/services/membership/stores";
@@ -266,12 +267,18 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
           Se déconnecter
         </CommonButton>
 
-        <div className="mt-[40px] flex-center">
+        <div className="mt-[40px] flex flex-col items-center gap-1">
           <img
             src="/assets/logo-glowave.svg"
             alt="logo-glowave"
             className="w-24"
           />
+          <span
+            className="font-medium"
+            style={{ color: "#9d96b0", fontSize: "11px" }}
+          >
+            {APP_VERSION}
+          </span>
         </div>
 
         {isShowSubscription && (
