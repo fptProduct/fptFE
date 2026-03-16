@@ -2,6 +2,7 @@ import queryString from "query-string";
 
 import {
   AccessToken,
+  AdminReturnPath,
   AdminToken,
   FcmToken,
   getFcmTokenKey,
@@ -65,11 +66,17 @@ export const AppActions = {
   getAdminToken: () => localStorage.getItem(AdminToken),
   removeAdminToken: () => localStorage.removeItem(AdminToken),
 
+  setAdminReturnPath: (path: string = "") =>
+    localStorage.setItem(AdminReturnPath, path),
+  getAdminReturnPath: () => localStorage.getItem(AdminReturnPath),
+  removeAdminReturnPath: () => localStorage.removeItem(AdminReturnPath),
+
   logout: () => {
     AppActions.removeAccessToken();
     AppActions.removePrivateToken();
     AppActions.removeRefreshToken();
     AppActions.removeLSReferralCode();
     AppActions.removeAdminToken();
+    AppActions.removeAdminReturnPath();
   },
 };

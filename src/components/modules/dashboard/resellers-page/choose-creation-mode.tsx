@@ -23,6 +23,7 @@ const ChooseCreationMode = ({
 
   const onChoose = (type: string) => {
     AppActions.setAdminToken(AppActions.getAccessToken() || "");
+    AppActions.setAdminReturnPath(RouteNames.Resellers);
     AppActions.setAccessToken(impersonationToken);
 
     if (type === "glowave") {

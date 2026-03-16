@@ -14,6 +14,7 @@ import {
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
+import { RouteNames } from "@/services/app/route-names";
 import { SalesActions } from "@/services/sales/actions";
 
 import { ItemResellers } from "./resellers";
@@ -83,10 +84,9 @@ const TableData = ({
   const onControl = async (id: string) => {
     try {
       const res = await SalesActions.GetSaleDetail(id);
-
       AppActions.setAdminToken(AppActions.getAccessToken() || "");
+      AppActions.setAdminReturnPath(RouteNames.Resellers);
       AppActions.setAccessToken(res.payload.impersonationToken);
-
       window.location.href = "/dashboard";
     } catch (error) {
       handleError(error);

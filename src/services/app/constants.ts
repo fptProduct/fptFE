@@ -6,6 +6,7 @@ export const RefreshToken = AppName + "_refresh_token";
 export const ReferralCode = AppName + "_referral_code";
 export const PrivateToken = AppName + "_private_token";
 export const AdminToken = AppName + "_A_token";
+export const AdminReturnPath = AppName + "_A_return_path";
 export const FcmToken = AppName + "_fcm_token";
 
 export const getFcmTokenKey = (glowaveId: string) => `FcmToken${glowaveId}`;
