@@ -11,7 +11,11 @@ interface PackProgressProps {
   className?: string;
 }
 
-const PackProgress = ({ total, packageName, className }: PackProgressProps) => {
+const PackProgress = ({
+  // total,
+  packageName,
+  className,
+}: PackProgressProps) => {
   const navigate = useNavigate();
   const { user } = useUserStores();
   const { isTrial, getRemainingDays } = useMembershipStore();

@@ -199,13 +199,17 @@ const TableBenefitPackages = ({
                 <div className="border" />
                 {item.features.map((feature, index) => (
                   <div key={index}>
-                    <div className="flex gap-2 px-6 py-3">
-                      <img src={iconMap[feature.icon]} alt="" className="w-3" />
+                    <div className="flex items-start gap-2 px-6 py-3">
+                      <img
+                        src={iconMap[feature.icon]}
+                        alt=""
+                        className="mt-1 w-3 shrink-0"
+                      />
                       <span
                         className={
                           feature.icon === "cancel"
-                            ? "text-sm font-medium text-lavenderGray"
-                            : "text-sm font-medium text-white"
+                            ? "whitespace-pre-line text-sm font-medium text-lavenderGray"
+                            : "whitespace-pre-line text-sm font-medium text-white"
                         }
                       >
                         {feature.text}
@@ -230,7 +234,9 @@ const TableBenefitPackages = ({
           {/* ===== BASIC ===== */}
           <div className="flex-1">
             <div ref={basicHeaderRef} className="top-0 z-10">
-              <h3 className="p-6 text-2xl font-bold">{formatPackageName("BASIC")}</h3>
+              <h3 className="p-6 text-2xl font-bold">
+                {formatPackageName("BASIC")}
+              </h3>
               <div className="border" />
             </div>
 
@@ -242,13 +248,17 @@ const TableBenefitPackages = ({
                 <div className="border" />
                 {item.features.map((feature, index) => (
                   <div key={index}>
-                    <div className="flex gap-2 px-6 py-3">
-                      <img src={iconMap[feature.icon]} alt="" className="w-3" />
+                    <div className="flex items-start gap-2 px-6 py-3">
+                      <img
+                        src={iconMap[feature.icon]}
+                        alt=""
+                        className="mt-1 w-3 shrink-0"
+                      />
                       <span
                         className={
                           feature.icon === "cancel"
-                            ? "text-sm font-medium text-lavenderGray"
-                            : "text-sm font-medium text-white"
+                            ? "whitespace-pre-line text-sm font-medium text-lavenderGray"
+                            : "whitespace-pre-line text-sm font-medium text-white"
                         }
                       >
                         {feature.text}
@@ -274,7 +284,9 @@ const TableBenefitPackages = ({
           <div className="banner-gradient flex flex-1 -translate-y-[2px] rounded-[26px] p-[2px]">
             <div className="flex-1 rounded-[26px] bg-black">
               <div ref={premiumHeaderRef} className="top-0 z-10 rounded-[26px]">
-                <h3 className="p-6 text-2xl font-bold">{formatPackageName("PREMIUM")}</h3>
+                <h3 className="p-6 text-2xl font-bold">
+                  {formatPackageName("PREMIUM")}
+                </h3>
                 <div className="border" />
               </div>
 
@@ -286,13 +298,13 @@ const TableBenefitPackages = ({
                   <div className="border" />
                   {item.features.map((feature, index) => (
                     <div key={index}>
-                      <div className="flex gap-2 px-6 py-3">
+                      <div className="flex items-start gap-2 px-6 py-3">
                         <img
                           src={iconMap[feature.icon]}
                           alt=""
-                          className="w-3"
+                          className="mt-1 w-3 shrink-0"
                         />
-                        <span className="text-sm font-medium text-white">
+                        <span className="whitespace-pre-line text-sm font-medium text-white">
                           {feature.text}
                         </span>
                       </div>
