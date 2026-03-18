@@ -43,10 +43,12 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
 
   const handleSelect = (item: Icon) => {
     const exists = selected.some((s) => s.name === item.name);
+
     if (exists) {
       setSelected(selected.filter((s) => s.name !== item.name));
     } else {
       const maxSelection = getMaxSelection();
+
       if (selected.length < maxSelection) {
         setSelected([...selected, item]);
       }
@@ -126,21 +128,21 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
           })}
       </div>
 
-      {tier === "FREE" && (
+      {/* {tier === "FREE" && (
         <p className="mt-[30px] text-sm font-medium text-lavenderGray">
           Abonnement Free · Sélectionner deux liens dans la bio
         </p>
-      )}
+      )} */}
 
-      {tier === "BASIC" && (
+      {/* {tier === "BASIC" && (
         <p className="mt-[30px] text-sm font-medium text-lavenderGray">
-          Abonnement Basic · Sélectionner cinq liens dans la bio
+          Abonnement Pro · Sélectionner cinq liens dans la bio
         </p>
-      )}
+      )} */}
 
       {/* {tier === "PREMIUM" && (
         <p className="mt-[30px] text-sm font-medium text-lavenderGray">
-          Abonnement Premium · Sélectionner jusqu'à dix liens dans la bio
+          Abonnement Business · Sélectionner jusqu'à dix liens dans la bio
         </p>
       )} */}
 
