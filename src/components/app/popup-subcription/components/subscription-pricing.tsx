@@ -90,7 +90,8 @@ const SubscriptionPricing = ({
 
     switch (plan) {
       case "Free":
-        if (tier === "FREE") return "Votre abonnement";
+        if (tier === "FREE" && window.location.pathname === "/manage-billing")
+          return "Votre abonnement";
         if (!stripePriceId) return "Commencer";
         return "Passer à Free";
 

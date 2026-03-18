@@ -1272,7 +1272,7 @@ Ajoutez une GloWave Profile à votre abonnement pour pouvoir la publier.`,
         <div className="ml-[10px] flex w-full items-center justify-between">
           <ButtonReturn onClick={handleRedirect} />
           <p className="text-lg font-semibold text-white">
-            {profileMode === "glowave" ? "Ma GloWave Profile" : "Modèle"}
+            {profileMode === "glowave" ? "GloWave Profile" : "Modèle"}
           </p>
 
           <div className="flex justify-center gap-[10px]">
@@ -1410,7 +1410,7 @@ Ajoutez une GloWave Profile à votre abonnement pour pouvoir la publier.`,
                     />
                   ) : (
                     <GlowaveType
-                      title="GloWave Profile sans modèle"
+                      title="Application sans modèle"
                       content="Votre application est autonomne et ne dépends d'aucun modèle."
                     />
                   )}

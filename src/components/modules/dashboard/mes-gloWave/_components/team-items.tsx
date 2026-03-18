@@ -1,13 +1,21 @@
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import CommonButton from "@/components/common/button";
 import CardGradient from "@/components/common/card-gradient";
+import CloseButton from "@/components/common/close-button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import Save from "@/assets/save.svg";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { GlowaveActions } from "@/services/glowave/actions";
 import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import Tag from "../../notifications-page/tag";
@@ -34,6 +42,36 @@ const TeamCard = ({
 }: TeamCardProps) => {
   const navigate = useNavigate();
   const { isUser } = useFieldDisabled({});
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+  const [attachedGlowaveNames, setAttachedGlowaveNames] = useState<
+    string[] | null
+  >(null);
+  const [isLoadingAttached, setIsLoadingAttached] = useState(false);
+
+  // Lazy-load attached glowaves when popover opens
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setIsLoadingAttached(true);
+        const res = await GlowaveActions.GetGlowaveWithTemplate();
+        const templateEntry = res.payload.find(
+          (item) => item.type === "template" && item.id === id,
+        );
+        const names =
+          templateEntry?.glowaves?.map((g) => g.name).filter(Boolean) ?? [];
+        setAttachedGlowaveNames(names);
+      } catch (error) {
+        // Silent fail but keep UX responsive
+        console.log(error);
+        setAttachedGlowaveNames([]);
+      } finally {
+        setIsLoadingAttached(false);
+      }
+    };
+    if (isPopoverOpen && attachedGlowaveNames === null) {
+      load();
+    }
+  }, [isPopoverOpen, attachedGlowaveNames, id]);
 
   const onEdit = () => {
     const queryParams = new URLSearchParams({
@@ -82,7 +120,60 @@ const TeamCard = ({
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <Tag quantity={count} />
+            <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+              <PopoverTrigger asChild>
+                <div
+                  className="cursor-pointer"
+                  onClick={(e) => {
+                    // prevent parent selection toggle
+                    e.stopPropagation();
+                  }}
+                >
+                  <Tag quantity={count} />
+                </div>
+              </PopoverTrigger>
+              <PopoverContent
+                className="background-calendar card-border-3 filter-blur w-[232px] rounded-xl p-3 text-white"
+                align="start"
+                side="bottom"
+                sideOffset={4}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-base font-medium">
+                    GloWave Profile rattaché
+                  </p>
+                  <CloseButton
+                    onClose={() => setIsPopoverOpen(false)}
+                    className="bg-[#FFFFFF1F]"
+                  />
+                </div>
+
+                <div className="mt-3 max-h-[400px] overflow-y-auto scrollbar-hide">
+                  {isLoadingAttached ? (
+                    <p className="text-sm font-medium text-lavenderGray">
+                      Chargement…
+                    </p>
+                  ) : attachedGlowaveNames &&
+                    attachedGlowaveNames.length > 0 ? (
+                    <ul className="flex flex-col gap-2">
+                      {attachedGlowaveNames.map((name, index) => (
+                        <li
+                          key={index}
+                          className="rounded-md p-[6px] text-sm font-medium text-lavenderGray hover:bg-lavenderGray/10"
+                        >
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm font-medium text-lavenderGray">
+                      Aucune GloWave Profile
+                    </p>
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
             <div
               className="relative z-10 flex cursor-pointer items-center gap-1"
               onClick={(e) => {
@@ -112,7 +203,11 @@ const TeamCard = ({
               }}
             >
               <div className="text-quaternary">
-                <AppIcon src="/assets/edit-icon.svg#id" width={16} height={16} />
+                <AppIcon
+                  src="/assets/edit-icon.svg#id"
+                  width={16}
+                  height={16}
+                />
               </div>
               <span className="text-quaternary text-base">Modifier</span>
             </CommonButton>

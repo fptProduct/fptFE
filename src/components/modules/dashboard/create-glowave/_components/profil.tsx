@@ -388,7 +388,7 @@ const Profil = ({
               title={
                 isModel
                   ? "Titre de l'application"
-                  : "Titre de la GloWave Profile"
+                  : "Titre de votre GloWave Profile"
               }
             />
 
@@ -403,7 +403,7 @@ const Profil = ({
                     placeholder={
                       isModel
                         ? "Votre titre de l'application"
-                        : "Titre de votre GloWave Profile"
+                        : "Votre titre ici..."
                     }
                     error={error?.message}
                     value={nameValue}

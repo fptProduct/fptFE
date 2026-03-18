@@ -364,7 +364,7 @@ const MesGloWare = () => {
                     className="size-4 brightness-0 invert filter"
                   />
                   <p>
-                    Publiée(s) : {usedGlowave}/{totalGlowave}
+                    En ligne : {usedGlowave}/{totalGlowave}
                   </p>
                 </CommonButton>
               </DropdownMenuTrigger>

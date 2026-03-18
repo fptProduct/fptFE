@@ -28,11 +28,14 @@ const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
       <div className="flex flex-col items-center gap-4 text-center">
         {/* Count display */}
         <div className="text-xl font-bold">
+          <span className="text-sm font-normal">Disponible : </span>
           {current}
+
+          {/* {current}
           <span className="text-sm font-normal">
             /{total} GloWave {total === 1 ? "Profile" : "Profiles"} restant
             {total === 1 ? "" : "s"}
-          </span>
+          </span> */}
         </div>
 
         {/* Manage button */}
