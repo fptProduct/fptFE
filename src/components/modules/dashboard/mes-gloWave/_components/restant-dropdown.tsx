@@ -11,7 +11,10 @@ interface RestantDropdownProps {
   onManage?: () => void;
 }
 
-const RestantDropdown = ({ current, total }: RestantDropdownProps) => {
+const RestantDropdown = ({
+  current,
+  // total
+}: RestantDropdownProps) => {
   const navigate = useNavigate();
   const { user } = useUserStores();
 

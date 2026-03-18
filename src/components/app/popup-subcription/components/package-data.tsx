@@ -9,23 +9,21 @@ export const packagesData: PackageColumn[] = [
     name: "Free",
     items: [
       {
-        category: "GloWave",
+        category: "GloWave Profile",
         features: [
-          { text: "Personnalisation de l'application", icon: "check" },
-          { text: "GloWave non publiées illimitées", icon: "check" },
+          { text: "1 GloWave Profile", icon: "check" },
           { text: "Application PWA", icon: "check" },
+          { text: "Widget et lien illimité", icon: "check" },
+          { text: "Personnalisation", icon: "check" },
           { text: "Ajout de répertoire", icon: "check" },
-          { text: "Échange de coordonnées", icon: "check" },
           { text: "Partage illimité", icon: "check" },
-          { text: "1 GloWave publiée", icon: "whiteCheck" },
-          { text: "2 liens dans la Bio", icon: "whiteCheck" },
-          { text: "3 widgets", icon: "whiteCheck" },
+          { text: "Échange de coordonnées", icon: "cancel" },
           { text: "Personnalisation icône application", icon: "cancel" },
           { text: "Création de modèle", icon: "cancel" },
         ],
       },
       {
-        category: "Notification",
+        category: "GloWave Profile - Notification Push",
         features: [
           { text: "Historique", icon: "cancel" },
           { text: "Création de modèle(s)", icon: "cancel" },
@@ -37,19 +35,22 @@ export const packagesData: PackageColumn[] = [
       {
         category: "Prospect",
         features: [
-          { text: "Enrichissement fiche prospects", icon: "check" },
-          { text: "50 prospects", icon: "whiteCheck" },
+          { text: "Enrichissement fiche prospect", icon: "cancel" },
           { text: "Export des données", icon: "cancel" },
+          { text: "Prospect", icon: "cancel" },
         ],
       },
       {
-        category: "Shop",
-        features: [{ text: "Carte NFC 49,90€", icon: "whiteCheck" }],
+        category: "Add-ons",
+        features: [
+          { text: "Carte NFC 49,90€", icon: "whiteCheck" },
+          { text: "GloWave Profile supplémentaire\n\n\n", icon: "cancel" },
+        ],
       },
       {
         category: "Management",
         features: [
-          { text: "1 utilisateurs", icon: "whiteCheck" },
+          { text: "1 Utilisateur", icon: "whiteCheck" },
           { text: "Gestion d’équipe", icon: "cancel" },
           { text: "Gestion de rôles", icon: "cancel" },
         ],
@@ -61,63 +62,66 @@ export const packagesData: PackageColumn[] = [
           { text: "Économie d’eau", icon: "cancel" },
           { text: "Notification Push", icon: "cancel" },
           { text: "Échange de coordonnées", icon: "cancel" },
-          { text: "Parrainage", icon: "cancel" },
           { text: "Widget", icon: "cancel" },
         ],
       },
-      {
-        category: "Parrainage",
-        features: [{ text: "Cagnotte parrainage", icon: "check" }],
-      },
+      // {
+      //   category: "Parrainage",
+      //   features: [{ text: "Cagnotte parrainage", icon: "check" }],
+      // },
     ],
   },
   {
     name: "Basic",
     items: [
       {
-        category: "GloWave",
+        category: "GloWave Profile",
         features: [
-          { text: "Personnalisation de l'application", icon: "check" },
-          { text: "GloWave non publiées illimitées", icon: "check" },
+          { text: "2 GloWave Profile", icon: "check" },
           { text: "Application PWA", icon: "check" },
+          { text: "Widget et lien illimité", icon: "check" },
+          { text: "Personnalisation", icon: "check" },
           { text: "Ajout de répertoire", icon: "check" },
-          { text: "Échange de coordonnées", icon: "check" },
           { text: "Partage illimité", icon: "check" },
-          { text: "GloWave publiées illimitées", icon: "check" },
-          { text: "5 liens dans la Bio", icon: "whiteCheck" },
-          { text: "5 widgets", icon: "whiteCheck" },
+          { text: "Échange de coordonnées", icon: "check" },
           { text: "Personnalisation icône application", icon: "check" },
-          { text: "1 modèle", icon: "whiteCheck" },
+          { text: "Création de modèle", icon: "cancel" },
         ],
       },
       {
-        category: "Notification",
+        category: "GloWave Profile - Notification Push",
         features: [
           { text: "Historique", icon: "check" },
-          { text: "Création de modèle(s)", icon: "check" },
           { text: "Envoi groupé", icon: "check" },
-          { text: "1 notification push / GloWave / mois", icon: "whiteCheck" },
+          {
+            text: "1 Notification Push / GloWave Profile / mois",
+            icon: "whiteCheck",
+          },
+          { text: "Création de modèle", icon: "cancel" },
           { text: "Programmer l'envoi d'une notification", icon: "cancel" },
         ],
       },
       {
         category: "Prospect",
         features: [
-          { text: "Enrichissement fiche prospects", icon: "check" },
-          { text: "Prospects illimités", icon: "check" },
+          { text: "Enrichissement fiche prospect", icon: "check" },
           { text: "Export des données", icon: "check" },
+          { text: "50 Prospects", icon: "whiteCheck" },
         ],
       },
       {
-        category: "Shop",
-        features: [{ text: "Carte NFC 39,90€", icon: "whiteCheck" }],
+        category: "Add-ons",
+        features: [
+          { text: "Carte NFC 39,90€", icon: "whiteCheck" },
+          { text: "GloWave Profile supplémentaire\n\n\n", icon: "cancel" },
+        ],
       },
       {
         category: "Management",
         features: [
-          { text: "Utilisateurs illimités", icon: "check" },
-          { text: "Gestion d’équipe", icon: "check" },
-          { text: "Gestion de rôles", icon: "check" },
+          { text: "1 Utilisateur", icon: "whiteCheck" },
+          { text: "Gestion d’équipe", icon: "cancel" },
+          { text: "Gestion de rôles", icon: "cancel" },
         ],
       },
       {
@@ -127,61 +131,64 @@ export const packagesData: PackageColumn[] = [
           { text: "Économie d’eau", icon: "check" },
           { text: "Notification Push", icon: "check" },
           { text: "Échange de coordonnées", icon: "check" },
-          { text: "Parrainage", icon: "check" },
           { text: "Widget", icon: "cancel" },
         ],
       },
-      {
-        category: "Parrainage",
-        features: [{ text: "Cagnotte parrainage", icon: "check" }],
-      },
+      // {
+      //   category: "Parrainage",
+      //   features: [{ text: "Cagnotte parrainage", icon: "check" }],
+      // },
     ],
   },
   {
     name: "Premium",
     items: [
       {
-        category: "GloWave",
+        category: "GloWave Profile",
         features: [
-          { text: "Personnalisation de l'application", icon: "check" },
-          { text: "GloWave non publiées illimitées", icon: "check" },
+          { text: "3 GloWave Profile", icon: "check" },
           { text: "Application PWA", icon: "check" },
+          { text: "Widget et lien illimité", icon: "check" },
+          { text: "Personnalisation", icon: "check" },
           { text: "Ajout de répertoire", icon: "check" },
-          { text: "Échange de coordonnées", icon: "check" },
           { text: "Partage illimité", icon: "check" },
-          { text: "GloWave publiées illimitées", icon: "check" },
-          { text: "Liens dans la Bio illimités", icon: "check" },
-          { text: "Widgets illimités", icon: "check" },
+          { text: "Échange de coordonnées", icon: "check" },
           { text: "Personnalisation icône application", icon: "check" },
-          { text: "Modèles illimités", icon: "check" },
+          { text: "Modèle illimité", icon: "check" },
         ],
       },
       {
-        category: "Notification",
+        category: "GloWave Profile - Notification Push",
         features: [
           { text: "Historique", icon: "check" },
-          { text: "Création de modèle(s)", icon: "check" },
           { text: "Envoi groupé", icon: "check" },
-          { text: "Envoi de notifications push illimités", icon: "check" },
+          { text: "Notification Push illimitée", icon: "check" },
+          { text: "Création de modèle", icon: "check" },
           { text: "Programmer l'envoi d'une notification", icon: "check" },
         ],
       },
       {
         category: "Prospect",
         features: [
-          { text: "Enrichissement fiche prospects", icon: "check" },
-          { text: "Prospects illimités", icon: "check" },
+          { text: "Enrichissement fiche prospect", icon: "check" },
           { text: "Export des données", icon: "check" },
+          { text: "Prospect illimité", icon: "check" },
         ],
       },
       {
-        category: "Shop",
-        features: [{ text: "Carte NFC 29,90€", icon: "check" }],
+        category: "Add-ons",
+        features: [
+          { text: "Carte NFC 29,90€", icon: "check" },
+          {
+            text: "GloWave Profile supplémentaire\n+5€ / mois (mensuel)\n+4€ / mois (annuel)",
+            icon: "check",
+          },
+        ],
       },
       {
         category: "Management",
         features: [
-          { text: "Utilisateurs illimités", icon: "check" },
+          { text: "Utilisateur illimité", icon: "check" },
           { text: "Gestion d’équipe", icon: "check" },
           { text: "Gestion de rôles", icon: "check" },
         ],
@@ -193,14 +200,13 @@ export const packagesData: PackageColumn[] = [
           { text: "Économie d’eau", icon: "check" },
           { text: "Notification Push", icon: "check" },
           { text: "Échange de coordonnées", icon: "check" },
-          { text: "Parrainage", icon: "check" },
           { text: "Widget", icon: "check" },
         ],
       },
-      {
-        category: "Parrainage",
-        features: [{ text: "Cagnotte parrainage", icon: "check" }],
-      },
+      // {
+      //   category: "Parrainage",
+      //   features: [{ text: "Cagnotte parrainage", icon: "check" }],
+      // },
     ],
   },
 ];
@@ -215,26 +221,39 @@ export const FEATURES_FREE = [
 ];
 
 export const FEATURES_BASIC = [
-  "Toutes les fonctionnalitées de Free +",
-  "GloWave publiées illimitées",
-  "Utilisateurs illimités",
-  "5 liens en bio + 5 widgets",
-  "Prospects illimités",
-  "Création d'un modèle",
-  "1 Notification Push / GloWave / mois",
+  "Toutes les fonctionnalités de Free",
+  "2 GloWave Profile",
+  "1 Notification Push / GloWave Profile / mois",
+  "Échange de coordonnées",
   "Personnalisation de l'icône de l'application",
+  "50 prospects",
+  "Enrichissement fiche prospect",
   "Statistiques",
-  "Gestion d'équipe",
 ];
 
-export const FEATURES_PREMIUM = [
-  "Toutes les fonctionnalitées de Basic +",
-  "Lien en bio illimités",
-  "Widgets illimités",
-  "Création de modèle illimités",
-  "Notification illimités",
-  "Programmé l'envoi de la notification",
+const FEATURES_PREMIUM_BASE = [
+  "Toutes les fonctionnalités de Pro",
+  "3 GloWave Profile",
+  "Notification illimitée",
+  "Prospect illimité",
+  "Création de modèles illimitée",
+  "Programmer l'envoi de la notification",
+  "Utilisateur illimité",
+  "Gestion des rôles",
 ];
+
+const EXTRA_PROFILE_MONTHLY = "GloWave Profile supplémentaire +5€ / mois";
+const EXTRA_PROFILE_YEARLY = "GloWave Profile supplémentaire +4€ / mois";
+
+export type BillingTabType = "Monthly" | "Annually";
+
+export function getFeaturesPremium(billingType: BillingTabType): string[] {
+  const extraProfile =
+    billingType === "Monthly" ? EXTRA_PROFILE_MONTHLY : EXTRA_PROFILE_YEARLY;
+  return [...FEATURES_PREMIUM_BASE, extraProfile];
+}
+
+export const FEATURES_PREMIUM = getFeaturesPremium("Annually");
 
 export const freeData: PackageColumn | undefined = packagesData.find(
   (p) => p.name === "Free",

@@ -13,7 +13,7 @@ import { formatPackageName } from "@/utils/format-package-name";
 import {
   FEATURES_BASIC,
   FEATURES_FREE,
-  FEATURES_PREMIUM,
+  getFeaturesPremium,
 } from "./package-data";
 
 export type TabType = "Monthly" | "Annually";
@@ -296,7 +296,7 @@ const SubscriptionPricing = ({
                   <Packages
                     title={formatPackageName("BASIC")}
                     price={basicMonthlyPrice}
-                    description="/mois/GloWave Profile"
+                    description="/mois"
                     buttonText={getButtonText("Basic", "monthly")}
                     features={FEATURES_BASIC}
                     className={cn(
@@ -327,7 +327,7 @@ const SubscriptionPricing = ({
                     title={formatPackageName("BASIC")}
                     badge="2 mois offerts"
                     price={basicYearlyPrice}
-                    description="/mois/GloWave Profile"
+                    description="/mois"
                     subDescription="Prélèvement annuel de 80€"
                     buttonText={getButtonText("Basic", "yearly")}
                     features={FEATURES_BASIC}
@@ -378,9 +378,9 @@ const SubscriptionPricing = ({
                   <Packages
                     title={formatPackageName("PREMIUM")}
                     price={premiumMonthlyPrice}
-                    description="/mois/GloWave Profile"
+                    description="/mois"
                     buttonText={getButtonText("Premium", "monthly")}
-                    features={FEATURES_PREMIUM}
+                    features={getFeaturesPremium("Monthly")}
                     className={cn(
                       "flex-1",
                       shouldShowDarkBg && "!bg-DarkBurgundy",
@@ -396,10 +396,10 @@ const SubscriptionPricing = ({
                     title={formatPackageName("PREMIUM")}
                     badge="2 mois offerts"
                     price={premiumYearlyPrice}
-                    description="/mois/GloWave Profile"
+                    description="/mois"
                     subDescription="Prélèvement annuel de 120€"
                     buttonText={getButtonText("Premium", "yearly")}
-                    features={FEATURES_PREMIUM}
+                    features={getFeaturesPremium("Annually")}
                     className={cn(
                       "flex-1",
                       shouldShowDarkBg && "!bg-DarkBurgundy",
