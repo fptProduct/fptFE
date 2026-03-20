@@ -26,9 +26,9 @@ export const packagesData: PackageColumn[] = [
         category: "GloWave Profile - Notification Push",
         features: [
           { text: "Historique", icon: "cancel" },
-          { text: "Création de modèle(s)", icon: "cancel" },
           { text: "Envoi groupé", icon: "cancel" },
           { text: "Envoi de notifications push", icon: "cancel" },
+          { text: "Création de modèle(s)", icon: "cancel" },
           { text: "Programmer l'envoi d'une notification", icon: "cancel" },
         ],
       },

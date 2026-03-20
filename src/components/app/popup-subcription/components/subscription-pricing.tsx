@@ -10,8 +10,7 @@ import { PriceId } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
 import { formatPackageName } from "@/utils/format-package-name";
 
-import AppIcon from "../../app-icon";
-
+// import AppIcon from "../../app-icon";
 import {
   FEATURES_BASIC,
   FEATURES_FREE,
@@ -232,14 +231,14 @@ const SubscriptionPricing = ({
       {/* <p className="pb-3 text-center text-xs font-semibold text-lavenderGray">
         Prix hors taxes
       </p> */}
-      <div className="background-purple mx-auto mb-[42px] w-max gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal flex-center">
+      {/* <div className="background-purple mx-auto mb-[42px] w-max gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal flex-center">
         <div className="text-lightPurple">
           <AppIcon src="/assets/check-percent-icon.svg#id" />
         </div>
         <span className="gradient-text text-sm font-medium">
           Offre de lancement !
         </span>
-      </div>
+      </div> */}
       {/* button navigate */}
       <div
         id="packagesSection"
