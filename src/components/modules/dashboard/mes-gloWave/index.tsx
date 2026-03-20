@@ -352,7 +352,7 @@ const MesGloWare = () => {
     <div className="min-h-screen">
       <NavBar onToggle={setIsCollapsed} isCollapsed={isCollapsed}>
         <div className="flex w-full items-center justify-between">
-          <p className="text-lg font-semibold">Mes GloWave Profile</p>
+          <p className="text-lg font-semibold">GloWave Profile</p>
           <div className="flex items-center gap-3">
             {/* register member */}
             <DropdownMenu modal={false}>
