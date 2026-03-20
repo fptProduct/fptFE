@@ -120,7 +120,7 @@ export const MembershipActions = {
       {
         params: {
           priceId: params.priceId,
-          totalGlowaves: params.totalGlowaves,
+          totalExtraGlowaves: params.totalExtraGlowaves,
           couponCode: params.couponCode,
         },
       },

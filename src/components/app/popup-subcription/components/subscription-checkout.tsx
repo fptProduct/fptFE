@@ -27,6 +27,7 @@ import { useMembershipStore } from "@/services/membership/stores";
 import { GetPreviewBuyMembershipResponse } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
+import { convertDateFormat } from "@/utils/format-date-time";
 import { getCardIcon } from "@/utils/get-card-icon";
 import { pollMembershipChanges } from "@/utils/membership-polling";
 
@@ -87,11 +88,11 @@ const SubscriptionCheckout = ({
   // const totalGlowave = useMembershipStore((state) => state.totalGlowave);
   const isMembership = Boolean(user?.isMembership);
 
-  const { isTrial, totalGlowave, fetchMembership, pricing } =
+  const { isTrial, totalGlowave, fetchMembership, pricing, stripePriceId } =
     useMembershipStore();
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [showPreviewPopup, setShowPreviewPopup] = useState(false);
 
@@ -113,7 +114,10 @@ const SubscriptionCheckout = ({
   const [showCouponInput, setShowCouponInput] = useState(true);
   const [brand, setBrand] = useState<string | null>(null);
   // Preview data from GetPreviewBuyMembership API - can be used to display preview information
-  const [previewData, setPreviewData] = useState<
+  const [cardPreviewData, setCardPreviewData] = useState<
+    GetPreviewBuyMembershipResponse["payload"] | null
+  >(null);
+  const [sepaPreviewData, setSepaPreviewData] = useState<
     GetPreviewBuyMembershipResponse["payload"] | null
   >(null);
   // Store applied coupon codes per payment method
@@ -195,17 +199,18 @@ const SubscriptionCheckout = ({
 
   // Function to fetch preview data
   const fetchPreviewData = useCallback(
-    async (coupon: string = "") => {
+    async (paymentMethod: "carte" | "sepa", coupon: string = "") => {
       // Skip if trial mode or no plan selected
       if (isTrialMode || !selectedPlan || !planConfig) return;
       try {
         const response = await MembershipActions.GetPreviewBuyMembership({
           priceId: planConfig.priceId,
-          totalGlowaves: quantity,
+          totalExtraGlowaves: quantity,
           couponCode: coupon,
         });
         if (response.status === 200) {
-          setPreviewData(response.payload);
+          if (paymentMethod === "carte") setCardPreviewData(response.payload);
+          else setSepaPreviewData(response.payload);
         }
       } catch (error) {
         console.error("Error fetching preview:", error);
@@ -219,12 +224,14 @@ const SubscriptionCheckout = ({
   const appliedCouponCode =
     method === "carte" ? appliedCardCouponCode : appliedSepaCouponCode;
 
+  const previewData = method === "carte" ? cardPreviewData : sepaPreviewData;
+
   // Call GetPreviewBuyMembership API when component mounts or when plan/quantity changes
   // Use applied coupon code for the current payment method if available
   useEffect(() => {
     // Use applied coupon code if available, otherwise use empty string
-    fetchPreviewData(appliedCouponCode);
-  }, [fetchPreviewData, appliedCouponCode]);
+    fetchPreviewData(method, appliedCouponCode);
+  }, [fetchPreviewData, method, appliedCouponCode]);
 
   // Use preview data if available and voucher is applied, otherwise use calculated prices
   const hasPreviewDiscount =
@@ -234,11 +241,43 @@ const SubscriptionCheckout = ({
   const discountedPrice = calculateDiscountedPrice(currentPrice);
   const calculatedFinalPrice =
     discountedPrice !== currentPrice ? discountedPrice : currentPrice;
+  const effectiveQuantity = quantity > 0 ? quantity : 1;
+  const billingQuantity = selectedPlan === "Premium" ? effectiveQuantity : 1;
   const finalPrice = hasPreviewDiscount
-    ? previewData!.total / quantity
+    ? previewData!.total / effectiveQuantity
     : calculatedFinalPrice;
   const hasDiscount =
     hasPreviewDiscount || calculatedFinalPrice !== currentPrice;
+
+  const premiumUiEnabled = selectedPlan === "Premium" && !isTrialMode;
+
+  // Custom pricing rule for Premium (quantity = extra Glowaves):
+  // - Premium monthly: each extra Glowave adds +5€/month
+  // - Premium yearly: each extra Glowave adds +4€/month => 4*12€/year
+  let premiumRecurringAmount = 0;
+  if (premiumUiEnabled) {
+    if (hasPreviewDiscount && previewData) {
+      // When coupon/preview is applied, trust backend total
+      premiumRecurringAmount = previewData.total;
+    } else {
+      const baseMonthlyPrice = planConfig?.price ?? currentPrice; // price per month for 1 Glowave
+      const extraCount = Math.max(0, quantity);
+
+      if (!pricingPlan) {
+        // Premium billed monthly
+        const monthlyTotal = baseMonthlyPrice + 5 * extraCount;
+        premiumRecurringAmount = monthlyTotal;
+      } else {
+        // Premium billed yearly: baseYear + (4€/mo * 12) per extra Glowave
+        const baseAnnual = baseMonthlyPrice * 12;
+        const extraAnnualPerGlowave = 4 * 12;
+        const annualTotal = baseAnnual + extraAnnualPerGlowave * extraCount;
+        premiumRecurringAmount = annualTotal;
+      }
+    }
+  }
+
+  const premiumStartDate = convertDateFormat(new Date().toISOString());
 
   const glowaveBasePrice = planConfig?.price ?? currentPrice;
   // Banner price - only use stripeDiscount, not coupon discount, and always display as monthly
@@ -250,15 +289,11 @@ const SubscriptionCheckout = ({
   // When no coupon: use glowaveFinalPrice for both original and final
   const bannerOriginalPrice =
     hasPreviewDiscount && previewData
-      ? previewData.subtotal /
-        previewData.totalGlowaves /
-        (previewData.paymentType === "YEARLY" ? 12 : 1)
+      ? previewData.subtotal / (previewData.paymentType === "YEARLY" ? 12 : 1)
       : glowaveFinalPrice;
   const bannerFinalPrice =
     hasPreviewDiscount && previewData
-      ? previewData.total /
-        previewData.totalGlowaves /
-        (previewData.paymentType === "YEARLY" ? 12 : 1)
+      ? previewData.total / (previewData.paymentType === "YEARLY" ? 12 : 1)
       : glowaveFinalPrice;
   const bannerHasDiscount = bannerFinalPrice !== bannerOriginalPrice;
 
@@ -337,12 +372,12 @@ const SubscriptionCheckout = ({
 
         const membershipData: {
           priceId: typeof planConfig.priceId;
-          totalGlowaves: number;
+          totalExtraGlowaves: number;
           paymentMethodType: "card" | "sepa_debit";
           couponCode?: string;
         } = {
           priceId: planConfig.priceId,
-          totalGlowaves: quantity,
+          totalExtraGlowaves: quantity,
           paymentMethodType,
           ...(currentCouponCode.trim() && {
             couponCode: currentCouponCode.trim(),
@@ -437,55 +472,80 @@ const SubscriptionCheckout = ({
       </>
 
       <div className="mb-8 text-center">
-        <p className="text-base font-medium text-lavenderGray">Montant total</p>
-        <div className="my-2 flex items-end justify-center gap-2">
-          {isTrialMode ? (
-            <>
+        {premiumUiEnabled ? (
+          <div className="mb-2 text-center">
+            <p className="text-3xl font-medium text-lavenderGray">
+              Aujourd’hui :{" "}
               <span className="title-gradient text-5xl font-bold text-white">
-                0€
+                {formatEuroIntl(premiumRecurringAmount)}€
               </span>
-              <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-                /7 jours/glowave
-              </span>
-            </>
-          ) : hasDiscount ? (
-            <div className="flex items-end gap-2">
-              {/* Original price with strikethrough */}
-              <span className="text-3xl font-bold text-lavenderGray line-through">
-                {formatEuroIntl(
-                  hasPreviewDiscount
-                    ? previewData!.subtotal
-                    : currentPrice * quantity,
-                ) + " "}
-              </span>
-              {/* Discounted price */}
-              <span className="title-gradient text-5xl font-bold text-white">
-                {formatEuroIntl(
-                  hasPreviewDiscount
-                    ? previewData!.total
-                    : finalPrice * quantity,
-                ) + " "}
-              </span>
-              <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-                {pricingPlan ? "/an" : "/mois"}
-              </span>
+            </p>
+            {!isTrialMode && selectedPlan === "Premium" && !stripePriceId && (
+              <p className="mt-2 text-lg font-medium text-lavenderGray">
+                À partir du {premiumStartDate} :{" "}
+                {formatEuroIntl(premiumRecurringAmount)}
+                {pricingPlan ? "€/an" : "€/mois"}
+              </p>
+            )}
+            <p className="mt-2 text-base font-medium text-lavenderGray">
+              Nous enverrons un rappel 2 jours avant le prélèvement.
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="text-base font-medium text-lavenderGray">
+              Montant total
+            </p>
+            <div className="my-2 flex items-end justify-center gap-2">
+              {isTrialMode ? (
+                <>
+                  <span className="title-gradient text-5xl font-bold text-white">
+                    0€
+                  </span>
+                  <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
+                    /7 jours/glowave
+                  </span>
+                </>
+              ) : hasDiscount ? (
+                <div className="flex items-end gap-2">
+                  {/* Original price with strikethrough */}
+                  <span className="text-3xl font-bold text-lavenderGray line-through">
+                    {formatEuroIntl(
+                      hasPreviewDiscount
+                        ? previewData!.subtotal
+                        : currentPrice * billingQuantity,
+                    ) + " "}
+                  </span>
+                  {/* Discounted price */}
+                  <span className="title-gradient text-5xl font-bold text-white">
+                    {formatEuroIntl(
+                      hasPreviewDiscount
+                        ? previewData!.total
+                        : finalPrice * billingQuantity,
+                    ) + " "}
+                  </span>
+                  <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
+                    {pricingPlan ? "/an" : "/mois"}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <span className="title-gradient text-5xl font-bold text-white">
+                    {formatEuroIntl(
+                      hasPreviewDiscount
+                        ? previewData!.total
+                        : finalPrice * billingQuantity,
+                    )}
+                    €
+                  </span>
+                  <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
+                    {pricingPlan ? "/an" : "/mois"}
+                  </span>
+                </>
+              )}
             </div>
-          ) : (
-            <>
-              <span className="title-gradient text-5xl font-bold text-white">
-                {formatEuroIntl(
-                  hasPreviewDiscount
-                    ? previewData!.total
-                    : finalPrice * quantity,
-                )}
-                €
-              </span>
-              <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
-                {pricingPlan ? "/an" : "/mois"}
-              </span>
-            </>
-          )}
-        </div>
+          </>
+        )}
         <div className="mb-2 gap-[6px] flex-center">
           <img src={Lock} alt="lock" />
           <span className="text-sm font-medium text-lavenderGray">
@@ -502,7 +562,7 @@ const SubscriptionCheckout = ({
               {selectedPlan ?? "Free"}
             </h3>
             <div className="background-purple flex items-center gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal">
-              <span className="gradient-text text-sm font-medium">
+              <span className="gradient-text text-sm font-medium !leading-[14px]">
                 {pricingPlan ? "Facturé annuellement" : "Facturé mensuellement"}
               </span>
             </div>
@@ -530,7 +590,7 @@ const SubscriptionCheckout = ({
                     {formatEuroIntl(bannerFinalPrice)}€
                   </p>
                   <p className="text-base font-medium text-lavenderGray">
-                    /mois/GloWave Profile
+                    /mois
                   </p>
                 </div>
               </div>
@@ -539,9 +599,7 @@ const SubscriptionCheckout = ({
                 <p className="text-3xl font-medium text-white">
                   {formatEuroIntl(bannerFinalPrice)}€
                 </p>
-                <p className="text-base font-medium text-lavenderGray">
-                  /mois/GloWave Profile
-                </p>
+                <p className="text-base font-medium text-lavenderGray">/mois</p>
               </>
             )}
           </div>
@@ -553,19 +611,29 @@ const SubscriptionCheckout = ({
           )}
 
           {/* Removed annual total display to always show monthly pricing in UI */}
+          {/* basic */}
+          {selectedPlan !== "Basic" && (
+            <>
+              <div className="fading-line mx-10 mt-6"></div>
 
-          <div className="fading-line mx-10 mt-6"></div>
-
-          <div className="flex items-center justify-between pt-6">
-            <h3 className="text-base font-medium text-paleLavender">
-              GloWave Profile à publier
-            </h3>
-            <QuantityCounter
-              value={quantity}
-              onChange={setQuantity}
-              disabled={isTrialMode}
-            />
-          </div>
+              <div className="flex items-center justify-between pt-6">
+                <div className="flex flex-col items-start">
+                  <h3 className="text-base font-medium text-paleLavender">
+                    GloWave Profile supplémentaire
+                  </h3>
+                  <p className="text-xs font-medium text-lavenderGray">
+                    3 inclus dans l’abonnement
+                  </p>
+                </div>
+                <QuantityCounter
+                  value={quantity}
+                  onChange={setQuantity}
+                  min={0}
+                  disabled={isTrialMode}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -679,7 +747,7 @@ const SubscriptionCheckout = ({
                                     // Save applied coupon code for card method
                                     setAppliedCardCouponCode(couponValue);
                                     // Call API to update preview with new coupon code
-                                    fetchPreviewData(couponValue);
+                                    fetchPreviewData("carte", couponValue);
                                   }
                                 }}
                               />
@@ -724,8 +792,8 @@ const SubscriptionCheckout = ({
                                 // Clear applied coupon code for card method
                                 setAppliedCardCouponCode("");
                                 // Reset preview data and fetch original price without coupon
-                                setPreviewData(null);
-                                fetchPreviewData("");
+                                setCardPreviewData(null);
+                                fetchPreviewData("carte", "");
                               }}
                             />
                           </div>
@@ -833,7 +901,7 @@ const SubscriptionCheckout = ({
                                     // Save applied coupon code for SEPA method
                                     setAppliedSepaCouponCode(couponValue);
                                     // Call API to update preview with new coupon code
-                                    await fetchPreviewData(couponValue);
+                                    await fetchPreviewData("sepa", couponValue);
                                   }
                                 }}
                               />
@@ -878,8 +946,8 @@ const SubscriptionCheckout = ({
                                 // Clear applied coupon code for SEPA method
                                 setAppliedSepaCouponCode("");
                                 // Reset preview data and fetch original price without coupon
-                                setPreviewData(null);
-                                fetchPreviewData("");
+                                setSepaPreviewData(null);
+                                fetchPreviewData("sepa", "");
                               }}
                             />
                           </div>
@@ -926,6 +994,13 @@ const SubscriptionCheckout = ({
             Modifier votre abonnement
           </CommonButton>
         </div>
+      )}
+
+      {!isTrialMode && selectedPlan === "Premium" && !stripePriceId && (
+        <p className="mt-[42px] text-center text-sm font-medium text-lavenderGray">
+          Votre abonnement commencera le {premiumStartDate}. <br />
+          Vous pouvez le modifier ou l’annuler à tout moment.
+        </p>
       )}
 
       <PreviewPopup

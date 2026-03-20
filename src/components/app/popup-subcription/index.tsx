@@ -55,12 +55,12 @@ const PopupSubscription = ({
     if (plan === "Free") return 0;
     if (tab === "Annually") {
       // monthly-equivalent when billed annually
-      if (plan === "Basic") return 80;
-      return 120;
+      if (plan === "Basic") return 144;
+      return 348;
     }
     // monthly price when billed monthly
-    if (plan === "Basic") return 8;
-    return 12;
+    if (plan === "Basic") return 15;
+    return 35;
   };
 
   const currentPrice = getMonthlyDisplayed(selectedPlan, activeTab);
@@ -188,8 +188,8 @@ const PopupSubscription = ({
           subDescription={
             activeTab === "Annually" && selectedPlan !== "Free"
               ? selectedPlan === "Basic"
-                ? "Prélèvement annuel de 80€"
-                : "Prélèvement annuel de 120€"
+                ? "Prélèvement annuel de 144€"
+                : "Prélèvement annuel de 348€"
               : undefined
           }
           onSuccess={async () => {
