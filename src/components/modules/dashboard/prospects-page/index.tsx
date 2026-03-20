@@ -197,7 +197,14 @@ const ProspectsPage = () => {
       ) {
         setSearchParams({ page: "1" });
         toast.error(
-          "Votre forfait FREE ne permet de consulter que la première page de prospects. Veuillez mettre à niveau votre forfait pour pouvoir consulter tous vos prospects.",
+          "Votre forfait ne permet de consulter que la première page de prospects. Veuillez mettre à niveau votre forfait pour pouvoir consulter tous vos prospects.",
+        );
+      } else if (
+        error instanceof AxiosError &&
+        error.response?.data?.key === "TIER_LEAD_VIEW_NONE_NOT_ALLOWED"
+      ) {
+        toast.error(
+          "Votre forfait ne permet de consulter aucun prospect. Veuillez mettre à niveau votre forfait pour pouvoir consulter des prospects.",
         );
       } else {
         handleError(error);

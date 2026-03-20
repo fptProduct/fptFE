@@ -242,22 +242,7 @@ const Profil = ({
   const isModel = profileMode === "model";
 
   const onAddLinkBio = () => {
-    if (tier === "FREE" && selectedSocialNetworks.length === 2) {
-      toast.error(
-        "Votre forfait Free permet uniquement 2 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser des liens supplémentaires",
-      );
-      setIsUpdatePackagePopupOpen(true);
-      return false;
-    }
-
-    if (tier === "BASIC" && selectedSocialNetworks.length === 5) {
-      toast.error(
-        "Votre forfait Basic permet uniquement 5 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser des liens supplémentaires",
-      );
-      setIsUpdatePackagePopupOpen(true);
-      return false;
-    }
-
+    // Validation for tier limits (FREE/BASIC are unlimited in new version)
     if (tier === "PREMIUM" && selectedSocialNetworks.length === 10) {
       toast.error("Votre forfait Premium permet uniquement 10 liens sociaux");
       return false;

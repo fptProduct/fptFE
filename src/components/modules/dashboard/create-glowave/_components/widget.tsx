@@ -309,21 +309,7 @@ const WidgetPage = ({
   );
 
   const onAddWidget = () => {
-    if (tier === "FREE" && widgets.length === 3) {
-      toast.error(
-        "Votre forfait Free permet uniquement 3 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
-      setIsUpdatePackagePopupOpen(true);
-      return false;
-    }
-
-    if (tier === "BASIC" && widgets.length === 5) {
-      toast.error(
-        "Votre forfait Basic permet uniquement 5 widgets. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
-      setIsUpdatePackagePopupOpen(true);
-      return false;
-    }
+    // Validation for tier limits (FREE/BASIC are unlimited in new version)
     return !isFieldDisabled("widgets") && setShowCard(true);
   };
 
