@@ -102,7 +102,7 @@ const BillingPage = () => {
                       ? toDayMonthYear(expiredAt)
                       : "-"}
                 </p>
-                <p>
+                {/* <p>
                   {isCancelSubscription
                     ? "Free · 1 GloWave Profile : 0€"
                     : `${formatPackageName(nextBilling?.tier)} · ${
@@ -110,6 +110,17 @@ const BillingPage = () => {
                       } GloWave ${(nextBilling?.totalGlowaves ?? 1) === 1 ? "Profile" : "Profiles"} : ${
                         nextBilling?.amount
                           ? `${formatEuroIntl(nextBilling.amount)}€`
+                          : "0€"
+                      }`}
+                </p> */}
+                <p>
+                  {isCancelSubscription === true
+                    ? "Free · 1 GloWave Profile : 0€"
+                    : `${nextBilling?.tier ? formatPackageName(nextBilling.tier) : getPackageName()} · ${
+                        nextBilling?.totalGlowaves ?? totalGlowave ?? 1
+                      } GloWave ${(nextBilling?.totalGlowaves ?? totalGlowave ?? 1) === 1 ? "Profile" : "Profiles"} : ${
+                        (nextBilling?.amount ?? amount)
+                          ? `${formatEuroIntl((nextBilling?.amount ?? amount) as number)}€`
                           : "0€"
                       }`}
                 </p>

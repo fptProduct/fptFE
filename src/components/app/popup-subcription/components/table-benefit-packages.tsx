@@ -182,7 +182,7 @@ const TableBenefitPackages = ({
       )}
 
       {/* HORIZONTAL SCROLL CONTAINER */}
-      <div ref={scrollContainerRef} className="overflow-x-auto pt-[58px]">
+      <div ref={scrollContainerRef} className="overflow-x-auto pt-[27px]">
         <div className="mx-auto flex w-[1052px] min-w-[1052px]">
           {/* ===== FREE ===== */}
           <div className="flex-1">

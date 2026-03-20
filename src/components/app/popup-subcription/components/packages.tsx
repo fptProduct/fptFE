@@ -34,7 +34,7 @@ const Packages = ({
   buttonText,
   features,
   className = "",
-  badge,
+  // badge,
   badgeDiscount,
   type = "Free",
   onSelect,
@@ -85,7 +85,7 @@ const Packages = ({
             {title}
           </h3>
           <div>
-            {badge && (
+            {/* {badge && (
               <div className="background-purple gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal flex-center">
                 <div className="text-lightPurple">
                   <AppIcon src="/assets/check-percent-icon.svg#id" />
@@ -94,7 +94,7 @@ const Packages = ({
                   {badge}
                 </span>
               </div>
-            )}
+            )} */}
             {badgeDiscount && (
               <div className="background-green mt-1 flex items-center gap-[2px] rounded-full border-1 border-Green px-2 py-[6px] text-sm font-normal">
                 <div className="text-Green">
@@ -180,10 +180,9 @@ const Packages = ({
 
         {type === "Premium" ? (
           <CommonButton
-            className={cn("w-full py-1", isYourSubscription && "opacity-50")}
+            className="w-full py-1"
             variant="primary"
-            disabled={isYourSubscription}
-            onClick={() => !isYourSubscription && onSelect?.(type)}
+            onClick={() => onSelect?.(type)}
           >
             {buttonText}
           </CommonButton>
@@ -192,7 +191,7 @@ const Packages = ({
             className={cn(
               "background-iphone card-border-8 w-full rounded-xl py-2",
               isYourSubscription
-                ? "pointer-events-none cursor-default opacity-50"
+                ? "disabled:cursor-not-allowed disabled:opacity-50"
                 : "hover:bg-[#5A4A6F]",
             )}
             type="button"

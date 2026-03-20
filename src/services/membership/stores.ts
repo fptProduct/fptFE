@@ -16,6 +16,7 @@ interface MembershipStore {
   createdAt: string | null;
   isTrial: boolean | null;
   isCancelSubscription: boolean | null;
+  subscriptionPriceId: PriceId | null;
   tier: "FREE" | "BASIC" | "PREMIUM" | null;
   nextBilling: NextBilling | null;
   fetchMembership: () => Promise<void>;
@@ -65,6 +66,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
   isCancelSubscription: null,
   tier: null,
   nextBilling: null,
+  subscriptionPriceId: null,
 
   setGlowaves: (usedGlowave, totalGlowave) =>
     set({ usedGlowave, totalGlowave }),

@@ -10,6 +10,8 @@ import { PriceId } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
 import { formatPackageName } from "@/utils/format-package-name";
 
+import AppIcon from "../../app-icon";
+
 import {
   FEATURES_BASIC,
   FEATURES_FREE,
@@ -227,9 +229,17 @@ const SubscriptionPricing = ({
           </p>
         </div>
       )}
-      <p className="pb-3 text-center text-xs font-semibold text-lavenderGray">
+      {/* <p className="pb-3 text-center text-xs font-semibold text-lavenderGray">
         Prix hors taxes
-      </p>
+      </p> */}
+      <div className="background-purple mx-auto mb-[42px] w-max gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal flex-center">
+        <div className="text-lightPurple">
+          <AppIcon src="/assets/check-percent-icon.svg#id" />
+        </div>
+        <span className="gradient-text text-sm font-medium">
+          Offre de lancement !
+        </span>
+      </div>
       {/* button navigate */}
       <div
         id="packagesSection"
@@ -328,7 +338,7 @@ const SubscriptionPricing = ({
                     badge="2 mois offerts"
                     price={basicYearlyPrice}
                     description="/mois"
-                    subDescription="Prélèvement annuel de 80€"
+                    subDescription="Prélèvement annuel de 144€"
                     buttonText={getButtonText("Basic", "yearly")}
                     features={FEATURES_BASIC}
                     className={cn(
@@ -397,7 +407,7 @@ const SubscriptionPricing = ({
                     badge="2 mois offerts"
                     price={premiumYearlyPrice}
                     description="/mois"
-                    subDescription="Prélèvement annuel de 120€"
+                    subDescription="Prélèvement annuel de 348€"
                     buttonText={getButtonText("Premium", "yearly")}
                     features={getFeaturesPremium("Annually")}
                     className={cn(
@@ -494,6 +504,10 @@ const SubscriptionPricing = ({
               </button>
             </div>
           </div>
+
+          <h2 className="text-3xl font-bold text-paleLavender">
+            Comparez les plans
+          </h2>
 
           <div id="benefitPackages" className="">
             <TableBenefitPackages

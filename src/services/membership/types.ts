@@ -1,7 +1,7 @@
 // buy membership
 export type MembershipRequest = {
   priceId: string;
-  totalGlowaves: number;
+  totalExtraGlowaves: number;
   paymentMethodType: "card" | "sepa_debit";
   couponCode?: string;
 };
@@ -231,7 +231,7 @@ export type Lines = {
 
 export type GetPreviewBuyMembershipRequest = {
   priceId: PriceId;
-  totalGlowaves: number;
+  totalExtraGlowaves: number;
   couponCode: string;
 };
 
@@ -243,7 +243,7 @@ export type GetPreviewBuyMembershipResponse = {
     name: string;
     tier: "FREE" | "BASIC" | "PREMIUM";
     paymentType: "MONTHLY" | "YEARLY";
-    totalGlowaves: number;
+    totalExtraGlowaves: number;
     currency: string;
     subtotal: number;
     totalDiscountAmounts: number;
