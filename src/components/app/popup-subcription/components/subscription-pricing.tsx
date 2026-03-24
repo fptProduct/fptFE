@@ -111,7 +111,8 @@ const SubscriptionPricing = ({
           planType.period !== type &&
           window.location.pathname === "/manage-billing"
         )
-          return `Passer à ${formatPackageName("BASIC")}`;
+          // return `Passer à ${formatPackageName("BASIC")}`;
+          return "Mise à niveau";
 
         if (
           planType.plan !== "Basic" &&
@@ -129,14 +130,16 @@ const SubscriptionPricing = ({
           planType.period === type &&
           window.location.pathname === "/manage-billing"
         )
-          return "Votre abonnement";
+          // return "Votre abonnement";
+          return "Mise à niveau";
 
         if (
           planType.plan === "Premium" &&
           planType.period !== type &&
           window.location.pathname === "/manage-billing"
         )
-          return `Passer à ${formatPackageName("PREMIUM")}`;
+          // return `Passer à ${formatPackageName("PREMIUM")}`;
+          return "Mise à niveau";
 
         if (
           planType.plan !== "Premium" &&
@@ -161,7 +164,22 @@ const SubscriptionPricing = ({
   // Check if a plan is the current plan
   const isCurrentPlan = (plan: PlanType, billingType: TabType): boolean => {
     const type = billingType === "Monthly" ? "monthly" : "yearly";
-    return getButtonText(plan, type) === "Votre abonnement";
+    // return getButtonText(plan, type) === "Votre abonnement";
+    if (window.location.pathname !== "/manage-billing") return false;
+
+    const currentPlan = getPlanTypeFromPriceId(stripePriceId);
+
+    if (plan === "Free") {
+      return tier === "FREE";
+    }
+
+    if (user?.allowTrial) return false;
+
+    if (plan === "Basic") {
+      return currentPlan.plan === "Basic" && currentPlan.period === type;
+    }
+
+    return currentPlan.plan === "Premium" && currentPlan.period === type;
   };
 
   // Get badge discount text if there's a monthly discount
