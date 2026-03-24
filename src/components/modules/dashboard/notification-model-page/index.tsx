@@ -227,7 +227,7 @@ const NotificationModelPage = () => {
             <SelectButton
               title={
                 selectedAttached.length > 0
-                  ? `${selectedAttached.length} GloWave ${selectedAttached.length === 1 ? "Profile" : "Profiles"} sélectionnées`
+                  ? `${selectedAttached.length} GloWave ${selectedAttached.length > 1 ? "Profiles" : "Profile"} sélectionnées`
                   : "Aucun"
               }
               onClick={() => {

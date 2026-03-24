@@ -219,7 +219,7 @@ const TableData = ({
                       }
                     >
                       {col.key === "subscription" && row[col.key]
-                        ? `${row[col.key]} ${Number(row[col.key]) === 1 ? "GloWave Profile" : "GloWave Profiles"}`
+                        ? `${row[col.key]} ${Number(row[col.key]) > 1 ? "GloWave Profiles" : "GloWave Profile"}`
                         : col.key === "CAGenerated"
                           ? `${row[col.key]}€`
                           : row[col.key]}
