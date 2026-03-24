@@ -17,7 +17,7 @@ const PopupRecommended = ({
     <div className="mx-auto max-w-[500px] px-[11px] py-[30px]">
       <TitleCommon
         title="Recommandé pour un usage optimal"
-        className="text-2xl font-bold leading-tight sm:text-3xl sm:leading-snug md:text-4xl md:leading-normal lg:text-5xl lg:leading-[52px]"
+        className="pb-[5px] text-2xl font-bold leading-tight sm:text-3xl sm:leading-snug md:text-4xl md:leading-normal lg:text-5xl lg:leading-[52px]"
       />
       <div className="input-border mx-auto mt-[30px] flex w-full gap-3 rounded-[18px] border bg-glassWhite p-3 sm:w-[450px]">
         <Checkbox

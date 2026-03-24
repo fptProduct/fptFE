@@ -197,7 +197,7 @@ const ProspectsPage = () => {
       ) {
         setSearchParams({ page: "1" });
         toast.error(
-          "Votre forfait ne permet de consulter que la première page de prospects. Veuillez mettre à niveau votre forfait pour pouvoir consulter tous vos prospects.",
+          "Votre réseau continue de grandir ! Accédez à tous vos prospects sans limite en évoluant vers la formule supérieure.",
         );
       } else if (
         error instanceof AxiosError &&

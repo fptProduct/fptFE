@@ -28,7 +28,7 @@ export const packagesData: PackageColumn[] = [
           { text: "Historique", icon: "cancel" },
           { text: "Envoi groupé", icon: "cancel" },
           { text: "Envoi de notifications push", icon: "cancel" },
-          { text: "Création de modèle(s)", icon: "cancel" },
+          { text: "Création de modèle", icon: "cancel" },
           { text: "Programmer l'envoi d'une notification", icon: "cancel" },
         ],
       },

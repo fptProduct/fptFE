@@ -134,8 +134,7 @@ const NotificationsPage = () => {
             onClick={handleCreateClick}
           >
             <AppIcon src="/assets/plus-icon.svg#id" width={12} height={12} />
-            <p className="hidden text-base md:block">Créer une notification</p>
-            <p className="block text-base md:hidden">Créer</p>
+            <p className="text-base">Créer</p>
           </CommonButton>
         </div>
       </NavBar>
