@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import Choice from "@/components/app/popup-gen-me/components/choice";
+import LimitPopup from "@/components/common/limit-popup";
 import {
   Popover,
   PopoverContent,
@@ -70,6 +70,7 @@ const SelectPopup = ({
   const [templateError, setTemplateError] = useState("");
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [templateSearch, setTemplateSearch] = useState("");
+  const [isLimitPopupOpen, setIsLimitPopupOpen] = useState(false);
   const { tier } = useMembershipStore();
 
   const selectedTemplateName = selectedTemplateId
@@ -91,6 +92,7 @@ const SelectPopup = ({
       setTemplateError("");
       setTemplateSelectOpen(false);
       setTemplateSearch("");
+      setIsLimitPopupOpen(false);
     }
   }, [isOpen]);
 
@@ -123,10 +125,8 @@ const SelectPopup = ({
   if (!isOpen) return null;
 
   const onAddModel = () => {
-    if (tier === "FREE") {
-      toast.error(
-        "Votre forfait Free ne permet pas de créer un modèle. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
+    if (tier === "FREE" || tier === "BASIC") {
+      setIsLimitPopupOpen(true);
       return false;
     }
     return true;
@@ -379,6 +379,16 @@ const SelectPopup = ({
           setShowCreateModelPopup(false);
         }}
       />
+
+      <LimitPopup
+        isOpen={isLimitPopupOpen}
+        onClose={() => setIsLimitPopupOpen(false)}
+      >
+        <div>
+          <p>La création de modèles est réservée à l'offre Business.</p>
+          <p>Activez-la pour optimiser la gestion de vos GloWave.</p>
+        </div>
+      </LimitPopup>
     </div>
   );
 };

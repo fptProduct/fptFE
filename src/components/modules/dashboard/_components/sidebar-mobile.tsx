@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import LimitPopup from "@/components/common/limit-popup";
+
 import Burger from "@/assets/burger.svg";
 import Dashboard from "@/assets/Dashboard.svg";
 import Mes from "@/assets/logo-icon.svg";
 import Notification from "@/assets/Notfication.svg";
 import Parrainage from "@/assets/Parrainage.svg";
 import Seller from "@/assets/seller-icon.svg";
-// import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
+import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
 import MenuItems from "./menu";
@@ -111,7 +114,10 @@ const NAVIGATION_LINKS_SUPER_ADMIN = [
 const SidebarIphone = () => {
   const location = useLocation();
   const user = useUserStores((state) => state.user!);
+  const { tier } = useMembershipStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isNotificationLimitPopupOpen, setIsNotificationLimitPopupOpen] =
+    useState(false);
 
   const currentNavigationLinks = useMemo(() => {
     switch (true) {
@@ -124,10 +130,26 @@ const SidebarIphone = () => {
     }
   }, [user.adminRole, user.userType]);
 
-  const handleMenuClick = (e: React.MouseEvent, itemId: string) => {
+  useLockScroll(isMenuOpen || isNotificationLimitPopupOpen);
+
+  const handleMenuClick = (
+    e: React.MouseEvent,
+    itemId: string,
+    itemTo: string,
+  ) => {
     if (itemId === "menu") {
       e.preventDefault();
       setIsMenuOpen(!isMenuOpen);
+      return;
+    }
+
+    if (
+      tier === "FREE" &&
+      currentNavigationLinks === NAVIGATION_LINKS_USER &&
+      itemTo === RouteNames.Notifications
+    ) {
+      e.preventDefault();
+      setIsNotificationLimitPopupOpen(true);
       return;
     }
 
@@ -163,7 +185,7 @@ const SidebarIphone = () => {
               <Link
                 key={item.id}
                 to={item.to}
-                onClick={(e) => handleMenuClick(e, item.id)}
+                onClick={(e) => handleMenuClick(e, item.id, item.to)}
                 className={cn(
                   "flex flex-1 flex-col items-center gap-1",
                   active ? "text-white" : "text-lavenderGray",
@@ -183,6 +205,21 @@ const SidebarIphone = () => {
           })}
         </nav>
       </div>
+
+      <LimitPopup
+        isOpen={isNotificationLimitPopupOpen}
+        onClose={() => setIsNotificationLimitPopupOpen(false)}
+      >
+        <div>
+          <p>
+            Cette fonctionnalité n'est pas disponible avec votre formule
+            actuelle.
+          </p>
+          <p>
+            Activez une offre supérieure et engagez votre réseau en temps réel.
+          </p>
+        </div>
+      </LimitPopup>
     </>
   );
 };

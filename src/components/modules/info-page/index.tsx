@@ -27,6 +27,7 @@ import { GlowaveActions } from "@/services/glowave/actions";
 import {
   Contact,
   SocialNetworkDetail,
+  Tier,
   WidgetDetail,
 } from "@/services/glowave/types";
 import { MessageTopicActions } from "@/services/message-topic/actions";
@@ -157,6 +158,9 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
   const [isFollowing, setIsFollowing] = useState<boolean | undefined>(false);
   const [contact, setContact] = useState<Contact | null>(null);
   const [currentUserRole, setCurrentUserRole] = useState<string | undefined>(
+    undefined,
+  );
+  const [ownerTeamTier, setOwnerTeamTier] = useState<Tier | undefined>(
     undefined,
   );
 
@@ -472,6 +476,7 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
         setIsFollowing(nextIsFollowing);
         setContact(res.payload.contact);
         setCurrentUserRole(res.payload.currentUserRole);
+        setOwnerTeamTier(res.payload.ownerTeamTier);
 
         const nextToken = nextIsFollowing ? dataRequest || null : null;
 
@@ -1171,8 +1176,10 @@ const InfoPageContent = ({ initialData }: InfoPageContentProps) => {
               "flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-medium",
               btnLightBg,
               textMain,
+              ownerTeamTier == "FREE" && "opacity-50",
             )}
             onClick={openExchangePopup}
+            disabled={ownerTeamTier == "FREE"}
           >
             <AppIcon
               src="/assets/exchange-icon.svg#id"

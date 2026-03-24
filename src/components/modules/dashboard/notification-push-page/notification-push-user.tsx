@@ -10,6 +10,7 @@ import BaseLabel from "@/components/common/base-label";
 import BaseTextarea from "@/components/common/base-textarea";
 import CommonButton from "@/components/common/button";
 import DeleteCard from "@/components/common/delete-card";
+import LimitPopup from "@/components/common/limit-popup";
 import Overlay from "@/components/common/overlay";
 import { Switch } from "@/components/ui/switch";
 
@@ -57,6 +58,7 @@ const NotificationPushUser = () => {
   const [attached, setAttached] = useState<GlowaveWithTemplate[]>([]);
   const [selectedAttached, setSelectedAttached] = useState<string[]>([]);
   const [status, setStatus] = useState<number | null>(null);
+  const [isLimitPopupOpen, setIsLimitPopupOpen] = useState(false);
 
   const notificationId = searchParams.get("notification_id") || "";
   const notificationTemplateId =
@@ -175,9 +177,7 @@ const NotificationPushUser = () => {
 
   const handleSchedulingToggle = (val: boolean) => {
     if (tier === "BASIC") {
-      toast.error(
-        "Votre forfait Basic ne permet pas de programmer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
+      setIsLimitPopupOpen(true);
       return;
     }
     setOpenOptionCalendar(val);
@@ -274,14 +274,11 @@ const NotificationPushUser = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (tier === "FREE") {
-      toast.error(
-        "Votre forfait Free ne permet pas de créer des notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
-      navigate(RouteNames.Notifications, { replace: true });
-    }
-  }, [tier]);
+  // useEffect(() => {
+  //   if (tier === "FREE") {
+  //     navigate(RouteNames.Notifications, { replace: true });
+  //   }
+  // }, [tier]);
 
   if (status === 404) {
     return (
@@ -480,6 +477,17 @@ const NotificationPushUser = () => {
         onClose={onCloseDeleteCard}
         handleDelete={handleDelete}
       />
+
+      <LimitPopup
+        isOpen={isLimitPopupOpen}
+        onClose={() => setIsLimitPopupOpen(false)}
+        title="Envie de programmer vos notifications ?"
+      >
+        <p>
+          Passez au niveau supérieur et pilotez votre communication en toute
+          liberté.
+        </p>
+      </LimitPopup>
     </div>
   );
 };

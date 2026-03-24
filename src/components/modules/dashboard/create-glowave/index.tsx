@@ -15,6 +15,7 @@ import Pen from "@/assets/pen-icon.svg";
 import Share from "@/assets/share.svg";
 import useCheckAdmin from "@/hooks/use-check-admin";
 import useHandleError from "@/hooks/use-handle-error";
+import useLimitCreateGlowave from "@/hooks/use-limit-create-glowave";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
@@ -183,6 +184,8 @@ const CreateGlowave = () => {
   const isEditMode = searchParams.get("edit") === "true";
 
   const isLimitGlowave = usedGlowave >= totalGlowave;
+
+  const isLimitCreateGlowave = useLimitCreateGlowave();
 
   const checkIsPublishedGlowave = (isPublished: boolean) => {
     if (isPublishedGlowave && isPublished) {
@@ -603,6 +606,25 @@ const CreateGlowave = () => {
 
     // eslint-disable-next-line
   }, [isEditMode, id, glowaveTemplateId]);
+
+  useEffect(() => {
+    if (isLimitCreateGlowave && !isEditMode && !createdGlowaveId) {
+      navigate(`${RouteNames.MesGloWave}?isLimitCreateGlowave=true`);
+      return;
+    }
+
+    if (profileMode === "model" && (tier === "FREE" || tier === "BASIC")) {
+      navigate(`${RouteNames.MesGloWave}?isNotAllowedCreateModel=true`);
+      return;
+    }
+  }, [
+    isLimitCreateGlowave,
+    isEditMode,
+    createdGlowaveId,
+    navigate,
+    profileMode,
+    tier,
+  ]);
 
   const onSubmit = async (isPublished: boolean) => {
     setIsSubmitting(true);
