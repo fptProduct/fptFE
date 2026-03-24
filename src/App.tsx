@@ -69,6 +69,8 @@ const StripeElementsLazy = lazy(() =>
     default: m.StripeElementsLazy,
   })),
 );
+import SubscriptionGuard from "./components/layouts/subscription-guard.tsx";
+import { SubscriptionLimitQueryParam } from "./components/layouts/subscription-limit-popup-queries.tsx";
 import { cn } from "./lib/utils.ts";
 import { AppActions } from "./services/app/actions.ts";
 import { LocaleDefault } from "./services/app/i18n";
@@ -173,15 +175,44 @@ const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <NotificationsPage />,
+                element: (
+                  <SubscriptionGuard
+                    allowedTiers={["BASIC", "PREMIUM"]}
+                    accessDeniedQueryParam={
+                      SubscriptionLimitQueryParam.isNotAllowedNotification
+                    }
+                  >
+                    <NotificationsPage />
+                  </SubscriptionGuard>
+                ),
               },
               {
                 path: RouteNames.NotificationPush,
-                element: <NotificationPushPage />,
+                element: (
+                  <SubscriptionGuard
+                    allowedTiers={["BASIC", "PREMIUM"]}
+                    accessDeniedQueryParam={
+                      SubscriptionLimitQueryParam.isNotAllowedNotification
+                    }
+                  >
+                    <NotificationPushPage />
+                  </SubscriptionGuard>
+                ),
               },
               {
                 path: RouteNames.NotificationModel,
-                element: <NotificationModelPage />,
+                element: (
+                  <UserRoute>
+                    <SubscriptionGuard
+                      allowedTiers={["PREMIUM"]}
+                      accessDeniedQueryParam={
+                        SubscriptionLimitQueryParam.isNotAllowedCreateNotificationModel
+                      }
+                    >
+                      <NotificationModelPage />
+                    </SubscriptionGuard>
+                  </UserRoute>
+                ),
               },
             ],
           },
@@ -189,7 +220,14 @@ const router = createBrowserRouter([
             path: RouteNames.Prospects,
             element: (
               <UserRoute>
-                <ProspectsPage />
+                <SubscriptionGuard
+                  allowedTiers={["BASIC", "PREMIUM"]}
+                  accessDeniedQueryParam={
+                    SubscriptionLimitQueryParam.isNotAllowedProspects
+                  }
+                >
+                  <ProspectsPage />
+                </SubscriptionGuard>
               </UserRoute>
             ),
           },
@@ -243,7 +281,14 @@ const router = createBrowserRouter([
             path: RouteNames.Membres,
             element: (
               <UserRoute>
-                <Members />
+                <SubscriptionGuard
+                  allowedTiers={["PREMIUM"]}
+                  accessDeniedQueryParam={
+                    SubscriptionLimitQueryParam.isNotAllowedMembers
+                  }
+                >
+                  <Members />
+                </SubscriptionGuard>
               </UserRoute>
             ),
           },
@@ -265,7 +310,16 @@ const router = createBrowserRouter([
           },
           {
             path: RouteNames.Statistiques,
-            element: <Statistics />,
+            element: (
+              <SubscriptionGuard
+                allowedTiers={["BASIC", "PREMIUM"]}
+                accessDeniedQueryParam={
+                  SubscriptionLimitQueryParam.isNotAllowedStatistics
+                }
+              >
+                <Statistics />
+              </SubscriptionGuard>
+            ),
           },
           {
             path: RouteNames.CustomerAccounts,

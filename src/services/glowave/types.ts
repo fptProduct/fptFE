@@ -1,5 +1,7 @@
 import { IUser } from "../user/types";
 
+export type Tier = "FREE" | "BASIC" | "PREMIUM";
+
 export type SocialNetworks = {
   icon: string;
   value: string;
@@ -252,6 +254,7 @@ export type GlowaveDetailPayload = {
   isFollowing?: boolean;
   glowavesTemplate: PayloadGlowaveTemplatesDetail;
   glowaveId: string;
+  ownerTeamTier: Tier;
 };
 
 export type GetDetailGlowaveResponse = {

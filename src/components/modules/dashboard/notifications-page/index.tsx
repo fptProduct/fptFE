@@ -7,9 +7,11 @@ import { debounce } from "lodash";
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
+import LimitPopup from "@/components/common/limit-popup";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 
 import { RouteNames } from "@/services/app/route-names";
+import { useMembershipStore } from "@/services/membership/stores";
 // import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
@@ -39,7 +41,7 @@ const NotificationsPage = () => {
   const { control } = useForm();
   const { isCollapsed, setIsCollapsed } = useDashboard();
   const user = useUserStores((state) => state.user!);
-  // const { tier } = useMembershipStore();
+  const { tier } = useMembershipStore();
 
   const currentTab = user.adminRole ? tabsAdmin : tabs;
 
@@ -55,8 +57,12 @@ const NotificationsPage = () => {
     isValidTab ? (queryTab as TabType) : currentTab[0].id,
   );
 
+  const blockModelTab =
+    !user.adminRole && tier === "BASIC" && activeTab === "model";
+
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [isLimitPopupOpen, setIsLimitPopupOpen] = useState(false);
 
   const debouncedSearchHandler = useMemo(
     () =>
@@ -82,7 +88,25 @@ const NotificationsPage = () => {
   }, [debouncedSearchHandler]);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!blockModelTab) return;
+
+    setIsLimitPopupOpen(true);
+
+    const params = new URLSearchParams(location.search);
+    params.set("tab", "notification");
+    navigate(`${RouteNames.Notifications}?${params.toString()}`, {
+      replace: true,
+    });
+    setActiveTab("notification");
+  }, [blockModelTab, navigate, location.search]);
+
   const handleTabChange = (tab: TabType) => {
+    if (tier === "BASIC") {
+      setIsLimitPopupOpen(true);
+      return;
+    }
     const queryParams = new URLSearchParams(location.search);
     queryParams.set("tab", tab);
     navigate(`${RouteNames.Notifications}?${queryParams.toString()}`, {
@@ -92,6 +116,10 @@ const NotificationsPage = () => {
   };
 
   const handleCreateClick = () => {
+    if (user.adminRole) {
+      navigate(`${RouteNames.NotificationPush}?tab=${activeTab}`);
+      return;
+    }
     setIsSelectPopupOpen(true);
   };
 
@@ -178,7 +206,7 @@ const NotificationsPage = () => {
           <div className="mt-[30px] w-full">
             {activeTab === "notification" ? (
               <MesNotification activeTab={activeTab} search={debouncedSearch} />
-            ) : (
+            ) : blockModelTab ? null : (
               <ModelNotification
                 activeTab={activeTab}
                 search={debouncedSearch}
@@ -192,6 +220,17 @@ const NotificationsPage = () => {
         isOpen={isSelectPopupOpen}
         onClose={() => setIsSelectPopupOpen(false)}
       />
+
+      <LimitPopup
+        isOpen={isLimitPopupOpen}
+        onClose={() => setIsLimitPopupOpen(false)}
+        className="w-[480px]"
+        title="Envie de réutiliser vos modèles de notifications ?"
+      >
+        <div>
+          <p>Passez au niveau supérieur et simplifiez votre communication.</p>
+        </div>
+      </LimitPopup>
     </div>
   );
 };

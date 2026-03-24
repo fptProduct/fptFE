@@ -1,7 +1,8 @@
-import { createContext, useContext, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { createContext, useContext, useEffect, useState } from "react";
+import { Outlet, useSearchParams } from "react-router-dom";
 
 import PopupGenMe from "@/components/app/popup-gen-me";
+import LimitPopup from "@/components/common/limit-popup";
 
 import useCheckAdmin from "@/hooks/use-check-admin";
 import useLockScroll from "@/hooks/use-lock-scroll";
@@ -19,6 +20,9 @@ import HeaderSignIn from "../modules/sign-in/_components/basic-profile/header-si
 import PopupBasicProfile, {
   BasicProfileFormValues,
 } from "../modules/sign-in/_components/basic-profile/popup-basic-profile";
+
+import type { SubscriptionLimitPopupPayload } from "./subscription-guard";
+import { SUBSCRIPTION_LIMIT_POPUPS } from "./subscription-limit-popup-queries.tsx";
 
 interface DashboardContextType {
   isCollapsed: boolean;
@@ -39,6 +43,7 @@ export const useDashboard = () => {
 };
 
 const DashboardLayout = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const user = useUserStores((state) => state.user!);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isInCheckoutStep, setIsInCheckoutStep] = useState(false);
@@ -57,6 +62,26 @@ const DashboardLayout = () => {
   });
 
   const [acceptNotification, setAcceptNotification] = useState(false);
+
+  const [subscriptionLimitOpen, setSubscriptionLimitOpen] = useState(false);
+  const [subscriptionLimitPayload, setSubscriptionLimitPayload] =
+    useState<SubscriptionLimitPopupPayload | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams);
+    for (const key of Object.keys(SUBSCRIPTION_LIMIT_POPUPS)) {
+      if (params.get(key) !== "true") continue;
+      const payload = SUBSCRIPTION_LIMIT_POPUPS[key];
+      if (!payload) continue;
+      setSubscriptionLimitPayload(payload);
+      setSubscriptionLimitOpen(true);
+      params.delete(key);
+      setSearchParams(params, { replace: true });
+      return;
+    }
+  }, [searchParams, setSearchParams]);
+
+  useLockScroll(subscriptionLimitOpen);
 
   const shouldShowSubscriptionPopup =
     !user.isMembership &&
@@ -197,6 +222,17 @@ const DashboardLayout = () => {
           </div>
         )}
       </div>
+
+      <LimitPopup
+        isOpen={subscriptionLimitOpen}
+        onClose={() => {
+          setSubscriptionLimitOpen(false);
+          setSubscriptionLimitPayload(null);
+        }}
+        title={subscriptionLimitPayload?.title}
+      >
+        {subscriptionLimitPayload?.children}
+      </LimitPopup>
     </DashboardContext.Provider>
   );
 };

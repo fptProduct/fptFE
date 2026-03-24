@@ -45,17 +45,17 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
   );
   const [checkSkipToNameMode, setCheckSkipToNameMode] = useState(false);
 
-  const steps = tier === "FREE" ? stepsFree : stepsOther;
+  const steps = tier !== "PREMIUM" ? stepsFree : stepsOther;
 
   const onNext = () => {
     if (
       checkSkipToNameMode ||
-      (tier !== "FREE" && currentStep === steps.length - 2) ||
-      (tier === "FREE" && currentStep === steps.length - 1)
+      (tier === "PREMIUM" && currentStep === steps.length - 2) ||
+      (tier !== "PREMIUM" && currentStep === steps.length - 1)
     ) {
       onClose?.();
     } else {
-      if (tier === "FREE") {
+      if (tier !== "PREMIUM") {
         if (currentStep === 0 && selectedSocials.length === 0) {
           setCurrentStep(2);
           return;
@@ -77,7 +77,7 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
       setCheckSkipToNameMode(false);
     } else {
       if (
-        tier === "FREE" &&
+        tier !== "PREMIUM" &&
         currentStep === 2 &&
         selectedSocials.length === 0
       ) {
@@ -86,7 +86,7 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
       }
 
       if (
-        tier !== "FREE" &&
+        tier === "PREMIUM" &&
         currentStep === 3 &&
         selectedSocials.length === 0
       ) {
@@ -144,7 +144,7 @@ const PopupGenMe = ({ onClose }: PopupGenMeProps) => {
         progressValue={steps[currentStep].progress}
         onNext={
           currentStep === steps.length - 1 ||
-          (tier !== "FREE" && currentStep === 0)
+          (tier === "PREMIUM" && currentStep === 0)
             ? onClose
             : onNext
         }

@@ -9,6 +9,7 @@ import { AppActions } from "@/services/app/actions";
 import { AppStatus, ReferralCodeQuery } from "@/services/app/constants";
 import { RouteNames } from "@/services/app/route-names";
 import { useAppStore } from "@/services/app/stores";
+import { useMembershipStore } from "@/services/membership/stores";
 // import { MessageTopicActions } from "@/services/message-topic/actions";
 import { TeamActions } from "@/services/team/actions";
 import { UserActions } from "@/services/user/actions";
@@ -69,7 +70,12 @@ function InitLayout({ children }: { children: React.ReactNode }) {
         setAxiosTokenWithoutInterceptor(accessToken);
 
         UserActions.GetMe()
-          .then((r) => UserActions.setState({ user: r.payload }))
+          .then((r) => {
+            UserActions.setState({ user: r.payload });
+            if (!r.payload.adminRole) {
+              useMembershipStore.getState().fetchMembership();
+            }
+          })
           .catch(() => {
             UserActions.setState({ user: null as any });
             AppActions.setAccessToken("");

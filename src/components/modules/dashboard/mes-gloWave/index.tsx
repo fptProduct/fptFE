@@ -12,6 +12,7 @@ import BaseInput from "@/components/common/base-input";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 import DeleteCard from "@/components/common/delete-card";
+import LimitPopup from "@/components/common/limit-popup";
 import { useDashboard } from "@/components/layouts/dashboard-layout";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 import PackProgress from "@/components/modules/dashboard/_components/pack-progress";
@@ -30,6 +31,7 @@ import Logo from "@/assets/logo-icon.svg";
 import Plus from "@/assets/plus-icon.svg";
 import useCheckAdmin from "@/hooks/use-check-admin";
 import useHandleError from "@/hooks/use-handle-error";
+import useLimitCreateGlowave from "@/hooks/use-limit-create-glowave";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { RouteNames } from "@/services/app/route-names";
@@ -95,7 +97,7 @@ const MesGloWare = () => {
   const [currentPageTemplates, setCurrentPageTemplates] = useState(1);
   const [totalPagesTemplates, setTotalPagesTemplates] = useState(0);
 
-  const { totalGlowave, usedGlowave, getPackageName, fetchMembership } =
+  const { tier, totalGlowave, usedGlowave, getPackageName, fetchMembership } =
     useMembershipStore();
   const { isUser } = useFieldDisabled({});
   const { isCollapsed, setIsCollapsed } = useDashboard();
@@ -105,8 +107,15 @@ const MesGloWare = () => {
 
   const [showSelectionBar, setShowSelectionBar] = useState(false);
   const [isSelectPopupOpen, setIsSelectPopupOpen] = useState(false);
+  const [isLimitCreateGlowavePopupOpen, setIsLimitCreateGlowavePopupOpen] =
+    useState(false);
+  const [
+    isNotAllowedCreateModelPopupOpen,
+    setIsNotAllowedCreateModelPopupOpen,
+  ] = useState(false);
 
   const initialTab = (queryParams.get("tab") as TabType) || tabs[0].id;
+
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
   const [isShowSubscription, setIsShowSubscription] = useState(false);
@@ -116,6 +125,8 @@ const MesGloWare = () => {
   const handleCloseDeleteCard = () => setIsOpenDeleteCard(false);
 
   const isAdminMode = useCheckAdmin();
+
+  const isLimitCreateGlowave = useLimitCreateGlowave();
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(searchSchema),
@@ -206,22 +217,52 @@ const MesGloWare = () => {
 
   // Initial fetch on mount
   React.useEffect(() => {
-    if (activeTab === "glowave") {
-      setCurrentPageOnline(1);
-      setCurrentPageOffline(1);
-      fetchGlowaveOnline("", 1);
-      fetchGlowaveOffline("", 1);
-    } else {
-      setCurrentPageTemplates(1);
-      fetchGlowaveTemplates("", 1);
-    }
+    if (activeTab !== "glowave") return;
+    setCurrentPageOnline(1);
+    setCurrentPageOffline(1);
+    fetchGlowaveOnline("", 1);
+    fetchGlowaveOffline("", 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
+  // Model tab: wait for tier, then redirect or fetch templates
+  React.useEffect(() => {
+    if (activeTab !== "model") return;
+    if (tier === null) return;
+    if (tier === "FREE" || tier === "BASIC") {
+      navigate(`${RouteNames.MesGloWave}?isNotAllowedCreateModel=true`);
+      return;
+    }
+    setCurrentPageTemplates(1);
+    fetchGlowaveTemplates("", 1);
+  }, [activeTab, tier, navigate]);
+
   React.useEffect(() => {
     fetchMembership();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  React.useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("isLimitCreateGlowave") === "true") {
+      setIsLimitCreateGlowavePopupOpen(true);
+      params.delete("isLimitCreateGlowave");
+      const qs = params.toString();
+      navigate(qs ? `${RouteNames.MesGloWave}?${qs}` : RouteNames.MesGloWave, {
+        replace: true,
+      });
+    }
+
+    if (params.get("isNotAllowedCreateModel") === "true") {
+      setIsNotAllowedCreateModelPopupOpen(true);
+      params.delete("isNotAllowedCreateModel");
+      setActiveTab("glowave");
+      const qs2 = params.toString();
+      navigate(
+        qs2 ? `${RouteNames.MesGloWave}?${qs2}` : RouteNames.MesGloWave,
+        { replace: true },
+      );
+    }
+  }, [location.search, navigate]);
 
   // Delete Glowave
   const onDeleteSelected = async () => {
@@ -294,6 +335,11 @@ const MesGloWare = () => {
   const remaining = totalGlowave - usedGlowave;
 
   const handleTabChange = (tab: TabType) => {
+    if (tab === "model" && (tier === "FREE" || tier === "BASIC")) {
+      setIsNotAllowedCreateModelPopupOpen(true);
+      return;
+    }
+
     const queryParams = new URLSearchParams(location.search);
     queryParams.set("tab", tab);
     navigate(`${RouteNames.MesGloWave}?${queryParams.toString()}`, {
@@ -346,7 +392,9 @@ const MesGloWare = () => {
     fetchGlowaveTemplates(searchValue, page);
   };
 
-  useLockScroll(isSelectPopupOpen || isShowSubscription);
+  useLockScroll(
+    isSelectPopupOpen || isShowSubscription || isLimitCreateGlowavePopupOpen,
+  );
 
   return (
     <div className="min-h-screen">
@@ -384,7 +432,13 @@ const MesGloWare = () => {
               variant="primary"
               className="z-40"
               disabled={isUser}
-              onClick={() => setIsSelectPopupOpen(true)}
+              onClick={() => {
+                if (isLimitCreateGlowave) {
+                  setIsLimitCreateGlowavePopupOpen(true);
+                  return;
+                }
+                setIsSelectPopupOpen(true);
+              }}
             >
               <img src={Plus} width={12} height={12} />
               <span className="text-base">Créer</span>
@@ -409,6 +463,30 @@ const MesGloWare = () => {
         isOpen={isSelectPopupOpen}
         onClose={() => setIsSelectPopupOpen(false)}
       />
+
+      <LimitPopup
+        title="Votre succès grandit !"
+        isOpen={isLimitCreateGlowavePopupOpen}
+        onClose={() => setIsLimitCreateGlowavePopupOpen(false)}
+      >
+        <div>
+          <p>La limite de GloWave Profile de votre formule est atteinte.</p>
+          <p>
+            Faites évoluer votre offre et poursuivez le développement de votre
+            réseau.
+          </p>
+        </div>
+      </LimitPopup>
+
+      <LimitPopup
+        isOpen={isNotAllowedCreateModelPopupOpen}
+        onClose={() => setIsNotAllowedCreateModelPopupOpen(false)}
+      >
+        <div>
+          <p>La création de modèles est réservée à l'offre Business.</p>
+          <p>Activez-la pour optimiser la gestion de vos GloWave.</p>
+        </div>
+      </LimitPopup>
 
       {/* Subscription Pricing Popup (Gérer) */}
       {isShowSubscription && (
@@ -559,19 +637,18 @@ const MesGloWare = () => {
           />
         ) : (
           <div className="mt-9">
-            <TeamList
-              glowaveTemplates={glowaveTemplates}
-              fetchGlowaveTemplates={() =>
-                fetchGlowaveTemplates("", currentPageTemplates)
-              }
-              isLoadingTemplates={isLoadingTemplates}
-              selectionMode={showSelectionBar}
-              selectedIds={selectedItems}
-              onToggleSelect={toggleSelect}
-              currentPage={currentPageTemplates}
-              totalPages={totalPagesTemplates}
-              onPageChange={onPageChangeTemplates}
-            />
+            {tier === "PREMIUM" && (
+              <TeamList
+                glowaveTemplates={glowaveTemplates}
+                isLoadingTemplates={isLoadingTemplates}
+                selectionMode={showSelectionBar}
+                selectedIds={selectedItems}
+                onToggleSelect={toggleSelect}
+                currentPage={currentPageTemplates}
+                totalPages={totalPagesTemplates}
+                onPageChange={onPageChangeTemplates}
+              />
+            )}
           </div>
         )}
 

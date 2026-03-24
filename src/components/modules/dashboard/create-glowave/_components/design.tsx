@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 
 import AppIcon from "@/components/app/app-icon";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import LimitPopup from "@/components/common/limit-popup";
 
 import Iphone from "@/assets/iphone.svg";
 import LockIcon from "@/assets/lock-red.svg";
@@ -68,6 +68,7 @@ const DesignPage = ({
   appName,
 }: DesignProps) => {
   const [showSelectPicture, setShowSelectPicture] = useState(false);
+  const [isLimitPopupOpen, setIsLimitPopupOpen] = useState(false);
   const [isSmallIcon, setIsSmallIcon] = useState(false);
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
   const { tier } = useMembershipStore();
@@ -98,7 +99,7 @@ const DesignPage = ({
     [avatarPwa],
   );
 
-  useLockScroll(showSelectPicture);
+  useLockScroll(showSelectPicture || isLimitPopupOpen);
 
   const handleFileChange = (url: string) => {
     // updateManifestWithIcon(url, appTitle);
@@ -135,10 +136,8 @@ const DesignPage = ({
 
   const onAddPicture = () => {
     if (tier === "FREE") {
-      toast.error(
-        "Votre forfait Free ne permet pas de modifier l'image. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
-      return false;
+      setIsLimitPopupOpen(true);
+      return;
     }
     return !isFieldDisabled("preview") && setShowSelectPicture(true);
   };
@@ -314,6 +313,18 @@ const DesignPage = ({
               onSelectIcon={handleSelectIcon}
               isUploadingPWA={isUploadingPWA}
             />
+
+            <LimitPopup
+              isOpen={isLimitPopupOpen}
+              onClose={() => setIsLimitPopupOpen(false)}
+              title="Envie d'aller plus loin dans la personnalisation ?"
+            >
+              <p>
+                Activez une formule supérieure pour accéder à cette
+                fonctionnalité.
+              </p>
+            </LimitPopup>
+
             {/* iphone */}
             <div className="background-iphone mt-4 min-h-[calc(100vh-300px)] rounded-xl pb-6 md:mt-3 md:min-h-0 md:pb-[30px]">
               <p className="pl-[15px] pt-[15px] text-xs text-lavenderGray">

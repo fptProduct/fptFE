@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 
 import AppIcon from "@/components/app/app-icon";
 import Choice from "@/components/app/popup-gen-me/components/choice";
+import LimitPopup from "@/components/common/limit-popup";
 import {
   Popover,
   PopoverContent,
@@ -56,6 +57,7 @@ const NotificationSelectPopup = ({
   const [templateError, setTemplateError] = useState("");
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [templateSearch, setTemplateSearch] = useState("");
+  const [isLimitPopupOpen, setIsLimitPopupOpen] = useState(false);
 
   const selectedTemplateName = selectedTemplateId
     ? (templates.find((t) => t._id === selectedTemplateId)?.title ?? "")
@@ -113,10 +115,8 @@ const NotificationSelectPopup = ({
   };
 
   const checkTierForModel = () => {
-    if (tier === "FREE") {
-      toast.error(
-        "Votre forfait Free ne permet pas de créer des modèles de notifications. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
+    if (tier === "FREE" || tier === "BASIC") {
+      setIsLimitPopupOpen(true);
       return false;
     }
     return true;
@@ -289,6 +289,17 @@ const NotificationSelectPopup = ({
           ))}
         </div>
       </div>
+
+      <LimitPopup
+        isOpen={isLimitPopupOpen}
+        onClose={() => setIsLimitPopupOpen(false)}
+        className="w-[480px]"
+        title="Envie de réutiliser vos modèles de notifications ?"
+      >
+        <div>
+          <p>Passez au niveau supérieur et simplifiez votre communication.</p>
+        </div>
+      </LimitPopup>
     </div>
   );
 };

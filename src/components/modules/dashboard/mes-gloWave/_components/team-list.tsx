@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-
 import { Loading } from "@/components/common/loading";
 import Pagination from "@/components/common/pagination";
 
@@ -12,7 +10,6 @@ export interface TeamListProps {
   selectionMode?: boolean;
   selectedIds?: string[];
   onToggleSelect?: (id: string) => void;
-  fetchGlowaveTemplates: () => void;
   isLoadingTemplates: boolean;
   // Pagination props
   currentPage: number;
@@ -25,16 +22,11 @@ export const TeamList = ({
   selectedIds = [],
   onToggleSelect,
   glowaveTemplates,
-  fetchGlowaveTemplates,
   isLoadingTemplates,
   currentPage,
   totalPages,
   onPageChange,
 }: TeamListProps) => {
-  useEffect(() => {
-    fetchGlowaveTemplates();
-  }, []);
-
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 import NotificationAdminPopup from "@/components/app/notification-admin-popup";
 import CloseButton from "@/components/common/close-button";
+import LimitPopup from "@/components/common/limit-popup";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +25,7 @@ import Seller from "@/assets/seller-icon.svg";
 import Shop from "@/assets/shop-icon.svg";
 import Statistiques from "@/assets/Statistiques.svg";
 import User from "@/assets/user-icon.svg";
+import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
 import { AppActions } from "@/services/app/actions";
 import { APP_VERSION } from "@/services/app/constants";
@@ -186,10 +188,17 @@ interface SideBarProps {
 const SideBar = ({ isCollapsed, className }: SideBarProps) => {
   const location = useLocation();
   const user = useUserStores((state) => state.user!);
-  const { totalGlowave, fetchMembership, getPackageName } =
+  const { totalGlowave, fetchMembership, getPackageName, tier } =
     useMembershipStore();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotificationLimitPopupOpen, setIsNotificationLimitPopupOpen] =
+    useState(false);
+  const [isProspectsLimitPopupOpen, setIsProspectsLimitPopupOpen] =
+    useState(false);
+  const [isMembersLimitPopupOpen, setIsMembersLimitPopupOpen] = useState(false);
+  const [isStatisticsLimitPopupOpen, setIsStatisticsLimitPopupOpen] =
+    useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [totalNotification, setTotalNotification] = useState(0);
@@ -215,6 +224,13 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
         return NAVIGATION_LINKS_USER;
     }
   }, [user.adminRole, user.userType]);
+
+  useLockScroll(
+    isNotificationLimitPopupOpen ||
+      isProspectsLimitPopupOpen ||
+      isMembersLimitPopupOpen ||
+      isStatisticsLimitPopupOpen,
+  );
 
   const handleNotification = (newCount: number) => {
     setTotalNotification(newCount);
@@ -332,6 +348,32 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
           <Link
             key={link.label}
             to={link.to}
+            onClick={(e) => {
+              if (
+                tier === "FREE" &&
+                currentNavigationLinks === NAVIGATION_LINKS_USER &&
+                (link.to === RouteNames.Notifications ||
+                  link.to === RouteNames.Prospects ||
+                  link.to === RouteNames.Statistiques)
+              ) {
+                e.preventDefault();
+                if (link.to === RouteNames.Notifications) {
+                  setIsNotificationLimitPopupOpen(true);
+                } else if (link.to === RouteNames.Prospects) {
+                  setIsProspectsLimitPopupOpen(true);
+                } else if (link.to === RouteNames.Statistiques) {
+                  setIsStatisticsLimitPopupOpen(true);
+                }
+              }
+
+              if (
+                (tier === "FREE" || tier === "BASIC") &&
+                link.to === RouteNames.Membres
+              ) {
+                e.preventDefault();
+                setIsMembersLimitPopupOpen(true);
+              }
+            }}
             className={cn(
               "flex items-center gap-3 text-white transition-all duration-500 ease-in-out",
               "hover:bg-lavenderGray/20 hover:shadow-md",
@@ -546,6 +588,62 @@ const SideBar = ({ isCollapsed, className }: SideBarProps) => {
           });
         }}
       />
+
+      <LimitPopup
+        isOpen={isNotificationLimitPopupOpen}
+        onClose={() => setIsNotificationLimitPopupOpen(false)}
+        className="w-[480px]"
+      >
+        <div>
+          <p>
+            Cette fonctionnalité n'est pas disponible avec votre formule
+            actuelle.
+          </p>
+          <p>
+            Activez une offre supérieure et engagez votre réseau en temps réel.
+          </p>
+        </div>
+      </LimitPopup>
+
+      <LimitPopup
+        isOpen={isProspectsLimitPopupOpen}
+        onClose={() => setIsProspectsLimitPopupOpen(false)}
+        className="w-[480px]"
+      >
+        <div>
+          <p>Ne laissez plus passer d'opportunités.</p>
+          <p>
+            Débloquez la récupération de prospects et exploitez pleinement le
+            potentiel de votre GloWave.
+          </p>
+        </div>
+      </LimitPopup>
+
+      <LimitPopup
+        isOpen={isMembersLimitPopupOpen}
+        onClose={() => setIsMembersLimitPopupOpen(false)}
+        className="w-[480px]"
+      >
+        <div>
+          <p>Cette fonctionnalité est réservée à l'offre Business.</p>
+          <p>
+            Évoluez vers Business et structurez vos équipes en toute simplicité.
+          </p>
+        </div>
+      </LimitPopup>
+
+      <LimitPopup
+        isOpen={isStatisticsLimitPopupOpen}
+        onClose={() => setIsStatisticsLimitPopupOpen(false)}
+        className="w-[480px]"
+      >
+        <div>
+          <p>
+            Les statistiques sont disponibles à partir de la formule supérieure.
+          </p>
+          <p>Évoluez et suivez l'impact de vos GloWave en temps réel.</p>
+        </div>
+      </LimitPopup>
     </div>
   );
 };

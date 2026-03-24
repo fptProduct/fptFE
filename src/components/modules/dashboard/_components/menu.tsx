@@ -6,6 +6,7 @@ import Choice from "@/components/app/popup-gen-me/components/choice";
 import CommonButton from "@/components/common/button";
 import CloseButton from "@/components/common/close-button";
 import CommonLogout from "@/components/common/common-logout";
+import LimitPopup from "@/components/common/limit-popup";
 
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { cn } from "@/lib/utils";
@@ -120,17 +121,28 @@ interface MenuItemsProps {
 }
 
 function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
-  const { totalGlowave, fetchMembership, getPlanDisplayName } =
+  const { totalGlowave, fetchMembership, getPlanDisplayName, tier } =
     useMembershipStore();
   const user = useUserStores((state) => state.user!);
 
   const [isShowSubscription, setIsShowSubscription] = useState(false);
   const [isOpenLogout, setIsOpenLogout] = useState(false);
+  const [isProspectsLimitPopupOpen, setIsProspectsLimitPopupOpen] =
+    useState(false);
+  const [isStatisticsLimitPopupOpen, setIsStatisticsLimitPopupOpen] =
+    useState(false);
+  const [isMembersLimitPopupOpen, setIsMembersLimitPopupOpen] = useState(false);
 
   const navigate = useNavigate();
 
   // Lock scroll
-  useLockScroll(isOpen || isShowSubscription);
+  useLockScroll(
+    isOpen ||
+      isShowSubscription ||
+      isProspectsLimitPopupOpen ||
+      isStatisticsLimitPopupOpen ||
+      isMembersLimitPopupOpen,
+  );
 
   const currentNavigationLinks = useMemo(() => {
     switch (true) {
@@ -189,6 +201,35 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
                 title={item.label}
                 desc={`Accédez à ${item.label}`}
                 onClick={() => {
+                  const isUserNavigation =
+                    !user.adminRole && user.userType !== "R";
+
+                  if (
+                    tier === "FREE" &&
+                    isUserNavigation &&
+                    item.to === RouteNames.Prospects
+                  ) {
+                    setIsProspectsLimitPopupOpen(true);
+                    return;
+                  }
+
+                  if (
+                    tier === "FREE" &&
+                    isUserNavigation &&
+                    item.to === RouteNames.Statistiques
+                  ) {
+                    setIsStatisticsLimitPopupOpen(true);
+                    return;
+                  }
+
+                  if (
+                    (tier === "FREE" || tier === "BASIC") &&
+                    item.to === RouteNames.Membres
+                  ) {
+                    setIsMembersLimitPopupOpen(true);
+                    return;
+                  }
+
                   navigate(item.to);
                   onRequestClose();
                 }}
@@ -308,6 +349,43 @@ function MenuItems({ isOpen = true, onRequestClose }: MenuItemsProps) {
         setIsOpenLogout={setIsOpenLogout}
         onLogout={onLogout}
       />
+
+      <LimitPopup
+        isOpen={isProspectsLimitPopupOpen}
+        onClose={() => setIsProspectsLimitPopupOpen(false)}
+      >
+        <div>
+          <p>Ne laissez plus passer d'opportunités.</p>
+          <p>
+            Débloquez la récupération de prospects et exploitez pleinement le
+            potentiel de votre GloWave.
+          </p>
+        </div>
+      </LimitPopup>
+
+      <LimitPopup
+        isOpen={isStatisticsLimitPopupOpen}
+        onClose={() => setIsStatisticsLimitPopupOpen(false)}
+      >
+        <div>
+          <p>
+            Les statistiques sont disponibles à partir de la formule supérieure.
+          </p>
+          <p>Évoluez et suivez l'impact de vos GloWave en temps réel.</p>
+        </div>
+      </LimitPopup>
+
+      <LimitPopup
+        isOpen={isMembersLimitPopupOpen}
+        onClose={() => setIsMembersLimitPopupOpen(false)}
+      >
+        <div>
+          <p>Cette fonctionnalité est réservée à l'offre Business.</p>
+          <p>
+            Évoluez vers Business et structurez vos équipes en toute simplicité.
+          </p>
+        </div>
+      </LimitPopup>
     </div>
   );
 }
