@@ -45,7 +45,7 @@ const ClientsExportButton = ({
         accountHolder: `${item.firstName || ""} ${item.lastName || ""}`,
         userId: item.userId,
         subscription: item.membership?.totalGlowave
-          ? `${item.membership?.totalGlowave} ${item.membership.totalGlowave === 1 ? "GloWave Profile" : "GloWave Profiles"}`
+          ? `${item.membership?.totalGlowave} ${item.membership.totalGlowave > 1 ? "GloWave Profiles" : "GloWave Profile"}`
           : "",
         plan: getPlan(
           item.membership?.tier,

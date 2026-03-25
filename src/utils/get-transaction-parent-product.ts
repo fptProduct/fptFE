@@ -14,8 +14,7 @@ const getTransactionParentProduct = (
       transactionParent.subscriptionTier,
     );
 
-    const subscriptionGlowave =
-      transactionParent.subscriptionGlowave ?? 1;
+    const subscriptionGlowave = transactionParent.subscriptionGlowave ?? 1;
     const subscriptionPeriod = transactionParent.subscriptionTrial
       ? "7 jours"
       : transactionParent.subscriptionPaymentType === "YEARLY"
@@ -23,7 +22,7 @@ const getTransactionParentProduct = (
         : "mois";
 
     const profileLabel =
-      subscriptionGlowave === 1 ? "GloWave Profile" : "GloWave Profiles";
+      subscriptionGlowave > 1 ? "GloWave Profiles" : "GloWave Profile";
     if (format === "dot") {
       return `${subscriptionType} ・ ${subscriptionGlowave} ${profileLabel} / ${subscriptionPeriod}`;
     }

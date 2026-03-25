@@ -79,7 +79,7 @@ const BillingPage = () => {
                   ) : (
                     <p className="text-sm font-medium text-LavenderMist">
                       {getPackageName()} · {totalGlowave} GloWave{" "}
-                      {totalGlowave === 1 ? "Profile" : "Profiles"}
+                      {totalGlowave > 1 ? "Profiles" : "Profile"}
                     </p>
                   )}
                 </div>
@@ -107,7 +107,7 @@ const BillingPage = () => {
                     ? "Free · 1 GloWave Profile : 0€"
                     : `${formatPackageName(nextBilling?.tier)} · ${
                         nextBilling?.totalGlowaves ?? 1
-                      } GloWave ${(nextBilling?.totalGlowaves ?? 1) === 1 ? "Profile" : "Profiles"} : ${
+                      } GloWave ${(nextBilling?.totalGlowaves ?? 1) > 1 ? "Profiles" : "Profile"} : ${
                         nextBilling?.amount
                           ? `${formatEuroIntl(nextBilling.amount)}€`
                           : "0€"
@@ -118,7 +118,7 @@ const BillingPage = () => {
                     ? "Free · 1 GloWave Profile : 0€"
                     : `${nextBilling?.tier ? formatPackageName(nextBilling.tier) : getPackageName()} · ${
                         nextBilling?.totalGlowaves ?? totalGlowave ?? 1
-                      } GloWave ${(nextBilling?.totalGlowaves ?? totalGlowave ?? 1) === 1 ? "Profile" : "Profiles"} : ${
+                      } GloWave ${(nextBilling?.totalGlowaves ?? totalGlowave ?? 1) > 1 ? "Profiles" : "Profile"} : ${
                         (nextBilling?.amount ?? amount)
                           ? `${formatEuroIntl((nextBilling?.amount ?? amount) as number)}€`
                           : "0€"

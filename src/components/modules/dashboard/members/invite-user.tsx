@@ -143,7 +143,7 @@ const InviteUser = ({
       return "Tout";
     }
 
-    return `${selectedAttached.length} GloWave ${selectedAttached.length === 1 ? "Profile" : "Profiles"} sélectionnées`;
+    return `${selectedAttached.length} GloWave ${selectedAttached.length > 1 ? "Profiles" : "Profile"} sélectionnées`;
   };
 
   const resetForm = () => {
