@@ -48,8 +48,8 @@ const QrPopup = ({
 
       if (isMobileOrPWA && navigator.share) {
         await navigator.share({
-          title: "Partager GloWave",
-          text: "Découvrez ma GloWave",
+          title: "Partager GloWave Profile",
+          text: "Découvre ma GloWave Profile",
           url: shareUrl,
         });
         await GlowaveActions.ShareGlowave(id);

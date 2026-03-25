@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/((?!(info/|robots\\.txt$).*)",
+      "source": "/((?!robots\\.txt$).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
