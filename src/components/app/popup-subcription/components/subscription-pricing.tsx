@@ -489,7 +489,9 @@ const SubscriptionPricing = ({
 
           <a
             className="background-iphone card-border-8 mt-3 w-[250px] cursor-pointer rounded-xl py-2 text-sm font-medium flex-center hover:bg-darkGrey sm:mt-0"
-            href={`mailto:${import.meta.env.VITE_EMAIL_CONTACT}`}
+            // href={`mailto:${import.meta.env.VITE_EMAIL_CONTACT}`}
+            href="https://www.glowave.app/sales-demo"
+            target="_blank"
           >
             Contactez-nous
           </a>
