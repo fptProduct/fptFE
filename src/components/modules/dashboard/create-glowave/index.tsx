@@ -608,7 +608,12 @@ const CreateGlowave = () => {
   }, [isEditMode, id, glowaveTemplateId]);
 
   useEffect(() => {
-    if (isLimitCreateGlowave && !isEditMode && !createdGlowaveId) {
+    if (
+      profileMode === "glowave" &&
+      isLimitCreateGlowave &&
+      !isEditMode &&
+      !createdGlowaveId
+    ) {
       navigate(`${RouteNames.MesGloWave}?isLimitCreateGlowave=true`);
       return;
     }
