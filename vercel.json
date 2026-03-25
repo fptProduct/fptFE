@@ -1,6 +1,15 @@
 {
   "headers": [
     {
+      "source": "/((?!(info/|robots\\.txt$).*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/(.*).html",
       "headers": [
         {
@@ -90,7 +99,7 @@
       "destination": "https://glowave-api.wii.camp/api/v1.0/client/glowaves/:id/manifest.json"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!robots\\.txt$).*)",
       "destination": "/index.html"
     }
   ]
