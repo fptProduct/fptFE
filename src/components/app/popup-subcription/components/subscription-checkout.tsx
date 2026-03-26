@@ -28,6 +28,7 @@ import { GetPreviewBuyMembershipResponse } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
 import { formatEuroIntl } from "@/utils/format-currency";
 import { convertDateFormat } from "@/utils/format-date-time";
+import { formatPackageName } from "@/utils/format-package-name";
 import { getCardIcon } from "@/utils/get-card-icon";
 import { pollMembershipChanges } from "@/utils/membership-polling";
 
@@ -559,7 +560,13 @@ const SubscriptionCheckout = ({
         <div className="rounded-[25px] bg-DarkBurgundy p-6">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h3 className="text-3xl font-bold text-white">
-              {selectedPlan ?? "Free"}
+              {formatPackageName(
+                selectedPlan === "Premium"
+                  ? "PREMIUM"
+                  : selectedPlan === "Basic"
+                    ? "BASIC"
+                    : "FREE",
+              )}
             </h3>
             <div className="background-purple flex items-center gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal">
               <span className="gradient-text text-sm font-medium !leading-[14px]">

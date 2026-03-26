@@ -25,12 +25,13 @@ const BillingPage = () => {
 
   // Use membership store
   const {
-    totalGlowave,
     amount,
     isTrial,
     nextBilling,
     expiredAt,
     isCancelSubscription,
+    totalGlowave,
+    tier,
     getPackageName,
     getPaymentPeriod,
     fetchMembership,
@@ -75,11 +76,16 @@ const BillingPage = () => {
                 <div className="size-[6px] rounded-full bg-emerald"></div>
                 <div className="flex items-center gap-1 text-sm font-medium">
                   {isTrial ? (
-                    "Période d’éssai Premium"
+                    "Période d’éssai Business"
                   ) : (
+                    // <p className="text-sm font-medium text-LavenderMist">
+                    //   {getPackageName()} · {totalGlowave} GloWave{" "}
+                    //   {totalGlowave > 1 ? "Profiles" : "Profile"}
+                    // </p>
                     <p className="text-sm font-medium text-LavenderMist">
-                      {getPackageName()} · {totalGlowave} GloWave{" "}
-                      {totalGlowave > 1 ? "Profiles" : "Profile"}
+                      {tier === "PREMIUM" && (totalGlowave ?? 0) - 3 > 0
+                        ? `${formatPackageName(tier)} + ${(totalGlowave ?? 0) - 3} GloWave`
+                        : getPackageName()}
                     </p>
                   )}
                 </div>
@@ -104,23 +110,30 @@ const BillingPage = () => {
                 </p>
                 <p>
                   {isCancelSubscription
-                    ? "Free · 1 GloWave Profile : 0€"
+                    ? "Free : 0€"
+                    : nextBilling?.tier === "PREMIUM" &&
+                        (nextBilling?.extraGlowaves ?? 1) > 0
+                      ? `${formatPackageName(nextBilling?.tier)} + ${
+                          nextBilling?.extraGlowaves
+                        } GloWave : ${
+                          nextBilling?.amount
+                            ? `${formatEuroIntl(nextBilling.amount)}€`
+                            : "0€"
+                        }`
+                      : `${formatPackageName(nextBilling?.tier)} : ${
+                          nextBilling?.amount
+                            ? `${formatEuroIntl(nextBilling.amount)}€`
+                            : "0€"
+                        }`}
+                </p>
+                {/* <p>
+                  {isCancelSubscription
+                    ? "Free : 0€"
                     : `${formatPackageName(nextBilling?.tier)} · ${
                         nextBilling?.totalGlowaves ?? 1
                       } GloWave ${(nextBilling?.totalGlowaves ?? 1) > 1 ? "Profiles" : "Profile"} : ${
                         nextBilling?.amount
                           ? `${formatEuroIntl(nextBilling.amount)}€`
-                          : "0€"
-                      }`}
-                </p>
-                {/* <p>
-                  {isCancelSubscription === true
-                    ? "Free · 1 GloWave Profile : 0€"
-                    : `${nextBilling?.tier ? formatPackageName(nextBilling.tier) : getPackageName()} · ${
-                        nextBilling?.totalGlowaves ?? totalGlowave ?? 1
-                      } GloWave ${(nextBilling?.totalGlowaves ?? totalGlowave ?? 1) > 1 ? "Profiles" : "Profile"} : ${
-                        (nextBilling?.amount ?? amount)
-                          ? `${formatEuroIntl((nextBilling?.amount ?? amount) as number)}€`
                           : "0€"
                       }`}
                 </p> */}

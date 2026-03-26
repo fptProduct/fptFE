@@ -528,15 +528,14 @@ const SubscriptionPricing = ({
           <h2 className="text-3xl font-bold text-paleLavender">
             Comparez les plans
           </h2>
-
-          <div id="benefitPackages" className="">
-            <TableBenefitPackages
-              activeTab={activeTab}
-              getButtonText={getButtonText}
-            />
-          </div>
         </>
       )}
+      <div id="benefitPackages" className="">
+        <TableBenefitPackages
+          activeTab={activeTab}
+          getButtonText={getButtonText}
+        />
+      </div>
     </>
   );
 };
