@@ -140,9 +140,7 @@ const TeamCard = ({
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-base font-medium">
-                    GloWave Profile rattaché
-                  </p>
+                  <p className="text-base font-medium">GloWave Profile</p>
                   <CloseButton
                     onClose={() => setIsPopoverOpen(false)}
                     className="bg-[#FFFFFF1F]"

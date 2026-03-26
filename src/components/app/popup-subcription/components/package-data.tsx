@@ -77,7 +77,7 @@ export const packagesData: PackageColumn[] = [
       {
         category: "GloWave Profile",
         features: [
-          { text: "2 GloWave Profile", icon: "check" },
+          { text: "2 GloWave Profiles", icon: "check" },
           { text: "Application PWA", icon: "check" },
           { text: "Widget et lien illimité", icon: "check" },
           { text: "Personnalisation", icon: "check" },
@@ -146,7 +146,7 @@ export const packagesData: PackageColumn[] = [
       {
         category: "GloWave Profile",
         features: [
-          { text: "3 GloWave Profile", icon: "check" },
+          { text: "3 GloWave Profiles", icon: "check" },
           { text: "Application PWA", icon: "check" },
           { text: "Widget et lien illimité", icon: "check" },
           { text: "Personnalisation", icon: "check" },
@@ -222,7 +222,7 @@ export const FEATURES_FREE = [
 
 export const FEATURES_BASIC = [
   "Toutes les fonctionnalités de Free",
-  "2 GloWave Profile",
+  "2 GloWave Profiles",
   "1 Notification Push / GloWave Profile / mois",
   "Échange de coordonnées",
   "Personnalisation de l'icône de l'application",
@@ -233,7 +233,7 @@ export const FEATURES_BASIC = [
 
 const FEATURES_PREMIUM_BASE = [
   "Toutes les fonctionnalités de Pro",
-  "3 GloWave Profile",
+  "3 GloWave Profiles",
   "Notification illimitée",
   "Prospect illimité",
   "Création de modèles illimitée",

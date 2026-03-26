@@ -23,6 +23,50 @@
       content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0"
     />
     <title>GloWave</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta
+      name="description"
+      content="Créez votre carte de visite digitale, link in bio et campagnes marketing depuis une seule application PWA. Installable sur iPhone et Android."
+    />
+
+    <!-- Open Graph (Facebook, LinkedIn, etc.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GloWave" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta
+      property="og:title"
+      content="GloWave — Carte de visite digitale &amp; marketing PWA"
+    />
+    <meta
+      property="og:description"
+      content="Créez votre carte de visite digitale, link in bio et campagnes marketing depuis une seule application PWA. Installable sur iPhone et Android."
+    />
+    <meta property="og:url" content="%VITE_PUBLIC_DOMAIN_URL%/" />
+    <meta
+      property="og:image"
+      content="%VITE_PUBLIC_DOMAIN_URL%/icons/LOGO-512.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="GloWave" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="GloWave — Carte de visite digitale &amp; marketing PWA"
+    />
+    <meta
+      name="twitter:description"
+      content="Créez votre carte de visite digitale, link in bio et campagnes marketing depuis une seule application PWA. Installable sur iPhone et Android."
+    />
+    <meta
+      name="twitter:image"
+      content="%VITE_PUBLIC_DOMAIN_URL%/icons/LOGO-512.png"
+    />
+    <meta name="twitter:image:alt" content="GloWave" />
+
     <!-- <script crossOrigin="anonymous" src="//unpkg.com/react-scan/dist/auto.global.js"></script> -->
 
     <!-- PWA Manifest -->
@@ -78,7 +122,13 @@
     <meta name="msapplication-TileColor" content="#000" />
     <meta name="msapplication-TileImage" content="/icons/LOGO-192.png" />
 
-    <!-- General Icon - Desktop favicon -->
+    <!-- General Icon - Desktop favicon (PNG first for search/crawler compatibility) -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/icons/LOGO-192.png"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="icon"
@@ -92,7 +142,7 @@
       sizes="16x16"
       href="/icons/LOGO-192.png"
     />
-    <!-- Fallback favicon for older browsers -->
+    <!-- Root /favicon.ico must be a real static file (not SPA HTML) for Googlebot -->
     <link rel="shortcut icon" href="/favicon.ico" />
     <!-- <script crossOrigin="anonymous" src="//unpkg.com/react-scan/dist/auto.global.js"></script> -->
   </head>
