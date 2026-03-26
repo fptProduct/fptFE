@@ -57,12 +57,6 @@ const UserDropdown = ({ isOpen, isCollapsed, onClose }: UserDropdownProps) => {
       to: RouteNames.ManageNotifications,
       className: "text-white/80",
     },
-    {
-      label: "Se déconnecter",
-      to: "#",
-      className: "text-white/80",
-      onClick: () => setIsOpenLogout(true),
-    },
   ];
 
   const visibleItems = user.adminRole
@@ -106,6 +100,15 @@ const UserDropdown = ({ isOpen, isCollapsed, onClose }: UserDropdownProps) => {
                 {item.label}
               </Link>
             ))}
+            <button
+              type="button"
+              className={cn(
+                "rounded-lg px-2 py-[6px] text-left text-sm text-white/80 transition-colors hover:bg-lavenderGray/20",
+              )}
+              onClick={() => setIsOpenLogout(true)}
+            >
+              Se déconnecter
+            </button>
           </div>
         </div>
       </div>

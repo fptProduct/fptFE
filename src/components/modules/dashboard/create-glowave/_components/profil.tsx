@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
+// import toast from "react-hot-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -21,7 +21,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { profileGlowaveSchema } from "@/services/app/validate";
 import { IconActions } from "@/services/icon/actions";
-import { useMembershipStore } from "@/services/membership/stores";
+// import { useMembershipStore } from "@/services/membership/stores";
 import { useFieldDisabled } from "@/utils/disable-lock-role";
 
 import InformationSocialPopup from "./information-social-popup";
@@ -96,7 +96,7 @@ const Profil = ({
   const [isUpdatePackagePopupOpen, setIsUpdatePackagePopupOpen] =
     useState(false);
   const { isFieldDisabled, isLockIconDisabled } = useFieldDisabled(lockStates);
-  const { tier } = useMembershipStore();
+  // const { tier } = useMembershipStore();
 
   const handleError = useHandleError();
 
@@ -243,10 +243,10 @@ const Profil = ({
 
   const onAddLinkBio = () => {
     // Validation for tier limits (FREE/BASIC are unlimited in new version)
-    if (tier === "PREMIUM" && selectedSocialNetworks.length === 10) {
-      toast.error("Votre forfait Premium permet uniquement 10 liens sociaux");
-      return false;
-    }
+    // if (tier === "PREMIUM" && selectedSocialNetworks.length === 10) {
+    //   toast.error("Votre forfait Premium permet uniquement 10 liens sociaux");
+    //   return false;
+    // }
 
     return !isFieldDisabled("social") && setIsPopupOpen(true);
   };
@@ -490,8 +490,8 @@ const Profil = ({
             )}
           >
             {selectedSocialNetworks.length > 0 ? (
-              <div className="flex items-center gap-[10px]">
-                <div className="flex gap-3">
+              <div className="flex flex-wrap items-center gap-[10px]">
+                <>
                   {selectedSocialNetworks.map((network, index) => (
                     <img
                       key={`${network.image}-${index}`}
@@ -511,7 +511,7 @@ const Profil = ({
                       }
                     />
                   ))}
-                </div>
+                </>
                 <button
                   // onClick={() =>
                   //   !isFieldDisabled("social") && setIsPopupOpen(true)
