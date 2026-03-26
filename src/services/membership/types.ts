@@ -71,6 +71,7 @@ export type PreviewChangeMembershipResponse = {
 export type NextBilling = {
   priceId: string;
   totalGlowaves: number;
+  extraGlowaves: number;
   pricing: number;
   amount: number;
   tier: "FREE" | "BASIC" | "PREMIUM";

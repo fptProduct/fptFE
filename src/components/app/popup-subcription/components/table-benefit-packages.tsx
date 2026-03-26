@@ -45,13 +45,6 @@ const TableBenefitPackages = ({
     }
   };
 
-  /**
-   * ✅ Detect VERTICAL scroll
-   * Sticky header is shown only when the table headers
-   * have been completely scrolled out of the viewport at the top
-   * (boundingClientRect.bottom < 0) — meaning the entire headers
-   * including padding and border have passed above the screen
-   */
   useEffect(() => {
     const freeHeader = freeHeaderRef.current;
     const basicHeader = basicHeaderRef.current;

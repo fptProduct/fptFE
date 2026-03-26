@@ -8,6 +8,7 @@ import { NextBilling, PriceId } from "./types";
 interface MembershipStore {
   usedGlowave: number;
   totalGlowave: number;
+  extraGlowaves: number;
   stripePriceId: PriceId | null;
   paymentType: "MONTHLY" | "YEARLY" | null;
   pricing: number | null;
@@ -56,6 +57,7 @@ export const getPlanTypeFromPriceId = (
 export const useMembershipStore = create<MembershipStore>((set, get) => ({
   usedGlowave: 0,
   totalGlowave: 0,
+  extraGlowaves: 0,
   stripePriceId: null,
   paymentType: null,
   pricing: null,
