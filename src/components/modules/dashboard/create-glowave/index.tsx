@@ -1077,12 +1077,12 @@ Ajoutez une GloWave Profile à votre abonnement pour pouvoir la publier.`,
     url: string;
   }) => {
     // Validation for tier limits (FREE/BASIC are unlimited in new version)
-    if (tier === "PREMIUM" && selectedSocialNetworks.length >= 10) {
-      toast.error(
-        "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
-      );
-      return;
-    }
+    // if (tier === "PREMIUM" && selectedSocialNetworks.length >= 10) {
+    //   toast.error(
+    //     "Votre forfait Premium permet uniquement 10 liens sociaux. Veuillez mettre à niveau votre forfait pour pouvoir utiliser cette fonctionnalité",
+    //   );
+    //   return;
+    // }
 
     setSelectedSocialNetworks([
       ...selectedSocialNetworks,

@@ -7,8 +7,8 @@ import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { IconActions } from "@/services/icon/actions";
 import { Icon } from "@/services/icon/types";
-import { useMembershipStore } from "@/services/membership/stores";
 
+// import { useMembershipStore } from "@/services/membership/stores";
 import SocialMediaItem from "./social-media-item";
 
 interface SocialMediaProps {
@@ -20,7 +20,7 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
   const handleError = useHandleError();
   const [socialMedia, setSocialMedia] = useState<Icon[]>([]);
 
-  const { tier } = useMembershipStore();
+  // const { tier } = useMembershipStore();
 
   useEffect(() => {
     const fetchSocialMedia = async () => {
@@ -35,9 +35,9 @@ const SocialMedia = ({ selected, setSelected, onNext }: SocialMediaProps) => {
   }, []);
 
   const getMaxSelection = () => {
-    if (tier === "FREE") return 2;
-    if (tier === "BASIC") return 5;
-    if (tier === "PREMIUM") return 10;
+    // if (tier === "FREE") return 2;
+    // if (tier === "BASIC") return 5;
+    // if (tier === "PREMIUM") return 10;
     return Infinity;
   };
 
