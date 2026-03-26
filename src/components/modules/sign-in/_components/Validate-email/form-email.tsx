@@ -8,6 +8,7 @@ import * as z from "zod";
 import BaseInput from "@/components/common/base-input";
 import BaseLabel from "@/components/common/base-label";
 import CommonButton from "@/components/common/button";
+import { Checkbox } from "@/components/ui/checkbox";
 
 import logo from "@/assets/Logo-1.svg";
 import { requestPermission } from "@/fcm";
@@ -38,11 +39,12 @@ interface FormEmailProps {
 const FormEmail = ({
   isVerification,
   setIsVerification,
-  onBackToEmail,
+  // onBackToEmail,
 }: FormEmailProps) => {
   const handleFormError = useHandleFormError();
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [emailExists, setEmailExists] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
   // const handleError = useHandleError();
 
   const {
@@ -84,6 +86,12 @@ const FormEmail = ({
   };
 
   const onSubmit = async (data: FormValues) => {
+    if (!acceptTerms && !emailExists) {
+      toast.error(
+        "Pour continuer et créer votre compte GloWave, merci d'accepter les Conditions Générales d'Utilisation et la Politique de confidentialité.",
+      );
+      return;
+    }
     setHasSubmitted(true);
     try {
       const res = await AuthActions.VerifyCode(data.email, data.code);
@@ -208,43 +216,52 @@ const FormEmail = ({
         )}
         {isVerification ? (
           <>
+            {!emailExists && (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  className="mt-1 border-lavenderGray"
+                  checked={acceptTerms}
+                  onCheckedChange={(checked) =>
+                    setAcceptTerms(checked === true)
+                  }
+                />
+                <div>
+                  <p className="mt-[20px] text-sm font-medium text-lavenderGray">
+                    En cochant cette case, j'accepte les{" "}
+                    <a
+                      className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+                      href="https://www.glowave.app/conditions-generales-utilisation"
+                      target="_blank"
+                    >
+                      Conditions Générales d'Utilisation
+                    </a>{" "}
+                    et la{" "}
+                    <a
+                      className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
+                      href="https://www.glowave.app/politique-de-confidentialite"
+                      target="_blank"
+                    >
+                      Politique de confidentialité.
+                    </a>
+                  </p>
+
+                  {/* <p
+                  className="mt-[20px] cursor-pointer text-center text-sm font-medium text-white underline"
+                  onClick={onBackToEmail}
+                >
+                  Changer l’adresse email
+                </p> */}
+                </div>
+              </div>
+            )}
+
             <CommonButton
-              className="mt-8 h-[38px] w-full"
+              className="mt-[20px] h-[38px] w-full"
               type="submit"
               isLoading={isLoading}
             >
               <span className="text-base">Continuer</span>
             </CommonButton>
-
-            <div>
-              {!emailExists && (
-                <p className="mt-[20px] text-center text-sm font-medium text-lavenderGray">
-                  En vous inscrivant, vous acceptez nos <br />
-                  <a
-                    className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
-                    href="https://www.glowave.app/conditions-generales-utilisation"
-                    target="_blank"
-                  >
-                    conditions d'utilisation
-                  </a>{" "}
-                  et{" "}
-                  <a
-                    className="cursor-pointer underline transition-all duration-300 hover:text-blueViolet"
-                    href="https://www.glowave.app/politique-de-confidentialite"
-                    target="_blank"
-                  >
-                    notre politique de confidentialité.
-                  </a>
-                </p>
-              )}
-
-              <p
-                className="mt-[20px] cursor-pointer text-center text-sm font-medium text-white underline"
-                onClick={onBackToEmail}
-              >
-                Changer l’adresse email
-              </p>
-            </div>
           </>
         ) : (
           <CommonButton
