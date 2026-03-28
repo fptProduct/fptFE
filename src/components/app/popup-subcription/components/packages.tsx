@@ -1,6 +1,7 @@
 import CommonButton from "@/components/common/button";
 
 import { cn } from "@/lib/utils";
+import { DEFAULT_PLAN_PRICES } from "@/services/membership/plan-config";
 import { formatEuroIntl } from "@/utils/format-currency";
 
 import AppIcon from "../../app-icon";
@@ -64,12 +65,46 @@ const Packages = ({
   };
 
   const discountedPrice = calculateDiscountedPrice(price, billingType);
+  const isPricingDiscountEnabled =
+    String(
+      import.meta.env.VITE_ENABLE_PRICING_DISCOUNT ?? "false",
+    ).toLowerCase() === "true";
+
+  const planPriceKey =
+    type === "Basic"
+      ? billingType === "Monthly"
+        ? "basic-monthly"
+        : "basic-yearly"
+      : type === "Premium"
+        ? billingType === "Monthly"
+          ? "premium-monthly"
+          : "premium-yearly"
+        : null;
+
+  const launchOriginalPrice = planPriceKey
+    ? DEFAULT_PLAN_PRICES[planPriceKey]
+    : null;
+  const hasLaunchDiscount =
+    type !== "Free" &&
+    isPricingDiscountEnabled &&
+    launchOriginalPrice !== null &&
+    price < launchOriginalPrice;
+
   // Calculate hasDiscount for use in multiple places
   const paymentType = billingType === "Monthly" ? "MONTHLY" : "YEARLY";
   const discountInfo = stripeDiscount?.find(
     (d) => d.paymentType === paymentType,
   );
-  const hasDiscount = discountInfo?.discount && discountInfo.discount > 0;
+  const hasStripeDiscount = Boolean(
+    discountInfo?.discount && discountInfo.discount > 0,
+  );
+  const hasDiscount = hasStripeDiscount || hasLaunchDiscount;
+  const originalPriceToDisplay = hasStripeDiscount
+    ? price
+    : hasLaunchDiscount
+      ? (launchOriginalPrice as number)
+      : price;
+  const discountedPriceToDisplay = hasStripeDiscount ? discountedPrice : price;
   const isYourSubscription = buttonText === "Votre abonnement";
 
   return (
@@ -81,7 +116,7 @@ const Packages = ({
     >
       <div className="p-6 xl:p-4 2xl:p-6">
         <div className="flex flex-wrap items-start justify-between">
-          <h3 className="text-[29px] font-bold text-white 2xl:text-3xl">
+          <h3 className="text-[29px] font-bold leading-[30px] text-white 2xl:text-3xl">
             {title}
           </h3>
           <div>
@@ -108,35 +143,42 @@ const Packages = ({
           </div>
         </div>
         {(() => {
-          // For Free package, don't show discounted price even if discount exists
-          if (hasDiscount && type === "Free") {
+          // Keep Free price area height aligned with discounted cards
+          if (type === "Free" && isPricingDiscountEnabled) {
             return (
-              <div className="flex items-end gap-[6px] pt-3">
-                <p className="text-3xl font-medium text-white">
-                  {formatEuroIntl(price)}€
-                </p>
-                <p className="text-base font-medium text-lavenderGray">
-                  {description}
-                </p>
+              <div className="flex flex-col pt-3 sm:flex-row md:flex-col xl:flex-col">
+                <div className="flex items-end gap-[6px] opacity-0">
+                  <p className="text-base font-medium text-lavenderGray line-through">
+                    0€
+                  </p>
+                </div>
+                <div className="flex items-end gap-[6px]">
+                  <p className="text-3xl font-medium text-white">
+                    {formatEuroIntl(price)}€
+                  </p>
+                  <p className="text-base font-medium text-lavenderGray">
+                    {description}
+                  </p>
+                </div>
               </div>
             );
           }
 
           return hasDiscount ? (
-            <div className="flex flex-col pt-3 sm:flex-row sm:gap-4 md:flex-col lg:gap-2 xl:flex-col">
+            <div className="flex flex-col pt-3 sm:flex-row md:flex-col xl:flex-col">
               {/* Original price with strikethrough */}
               <div className="flex items-end gap-[6px]">
-                <p className="text-2xl font-medium text-lavenderGray line-through">
-                  {formatEuroIntl(price)}€
+                <p className="text-base font-medium text-lavenderGray line-through">
+                  {formatEuroIntl(originalPriceToDisplay)}€
                 </p>
-                <p className="text-base font-medium text-lavenderGray">
+                {/* <p className="text-base font-medium text-lavenderGray">
                   {description}
-                </p>
+                </p> */}
               </div>
               {/* Discounted price */}
               <div className="flex items-end gap-[6px]">
                 <p className="text-3xl font-medium text-white">
-                  {formatEuroIntl(discountedPrice) + "€"}
+                  {formatEuroIntl(discountedPriceToDisplay) + "€"}
                 </p>
                 <p className="text-base font-medium text-lavenderGray">
                   {description}
@@ -168,12 +210,14 @@ const Packages = ({
               "min-h-10",
               type === "Free" &&
                 billingType === "Monthly" &&
-                hasDiscount &&
-                "min-h-[88px] lg:min-h-[79px] 2xl:min-h-[81px]",
+                isPricingDiscountEnabled &&
+                // "min-h-[88px] lg:min-h-[79px] 2xl:min-h-[81px]",
+                "min-h-10",
               type === "Free" &&
-                hasDiscount &&
+                isPricingDiscountEnabled &&
                 billingType !== "Monthly" &&
-                "min-h-10 md:min-h-[116px] lg:min-h-[109px] 2xl:min-h-[116px]",
+                // "min-h-10 md:min-h-[116px] lg:min-h-[109px] 2xl:min-h-[116px]",
+                "min-h-10",
             )}
           ></div>
         )}

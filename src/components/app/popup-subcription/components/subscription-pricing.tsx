@@ -4,7 +4,7 @@ import TitleCommon from "@/components/common/title";
 import ButtonNavigate from "@/components/modules/dashboard/_components/button-navigate";
 
 import { cn } from "@/lib/utils";
-import { getPlanConfig } from "@/services/membership/plan-config";
+import { getPricingMatrix } from "@/services/membership/plan-config";
 import { useMembershipStore } from "@/services/membership/stores";
 import { PriceId } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
@@ -219,16 +219,13 @@ const SubscriptionPricing = ({
     return undefined;
   };
 
-  // Get prices from plan config
-  const basicMonthlyConfig = getPlanConfig("basic", "monthly");
-  const premiumMonthlyConfig = getPlanConfig("premium", "monthly");
-  const basicYearlyConfig = getPlanConfig("basic", "yearly");
-  const premiumYearlyConfig = getPlanConfig("premium", "yearly");
-
-  const basicMonthlyPrice = basicMonthlyConfig?.price ?? 8;
-  const premiumMonthlyPrice = premiumMonthlyConfig?.price ?? 12;
-  const basicYearlyPrice = basicYearlyConfig?.price ?? 6.67;
-  const premiumYearlyPrice = premiumYearlyConfig?.price ?? 10;
+  const {
+    isPricingDiscountEnabled,
+    basicMonthlyPrice,
+    premiumMonthlyPrice,
+    basicYearlyPrice,
+    premiumYearlyPrice,
+  } = getPricingMatrix();
 
   return (
     <>
@@ -250,14 +247,16 @@ const SubscriptionPricing = ({
       {/* <p className="pb-3 text-center text-xs font-semibold text-lavenderGray">
         Prix hors taxes
       </p> */}
-      <div className="background-purple mx-auto mb-[42px] w-max gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal flex-center">
-        <div className="text-lightPurple">
-          <AppIcon src="/assets/check-percent-icon.svg#id" />
+      {isPricingDiscountEnabled && (
+        <div className="background-purple mx-auto mb-[42px] w-max gap-[2px] rounded-full border-1 border-lightPurple px-2 py-[6px] text-sm font-normal flex-center">
+          <div className="text-lightPurple">
+            <AppIcon src="/assets/check-percent-icon.svg#id" />
+          </div>
+          <span className="gradient-text text-sm font-medium">
+            Offre de lancement !
+          </span>
         </div>
-        <span className="gradient-text text-sm font-medium">
-          Offre de lancement !
-        </span>
-      </div>
+      )}
       {/* button navigate */}
       <div
         id="packagesSection"
@@ -356,7 +355,7 @@ const SubscriptionPricing = ({
                     badge="2 mois offerts"
                     price={basicYearlyPrice}
                     description="/mois"
-                    subDescription="Prélèvement annuel de 144€"
+                    subDescription={`Prélèvement annuel de ${basicYearlyPrice * 12}€`}
                     buttonText={getButtonText("Basic", "yearly")}
                     features={FEATURES_BASIC}
                     className={cn(
@@ -388,11 +387,7 @@ const SubscriptionPricing = ({
               activeTab === "Annually" && isCurrentPlan("Premium", "Annually");
             const isCurrent = isCurrentMonthly || isCurrentYearly;
 
-            // No membership: always apply banner-gradient and !bg-DarkBurgundy
-            // Has membership: apply banner-gradient and !bg-DarkBurgundy only for the current plan
-            const shouldShowBanner =
-              !user?.isMembership || (user?.isMembership && isCurrent);
-            const shouldShowDarkBg =
+            const premiumCardHighlight =
               !user?.isMembership || (user?.isMembership && isCurrent);
 
             const packageContent = (
@@ -411,7 +406,7 @@ const SubscriptionPricing = ({
                     features={getFeaturesPremium("Monthly")}
                     className={cn(
                       "flex-1",
-                      shouldShowDarkBg && "!bg-DarkBurgundy",
+                      premiumCardHighlight && "!bg-DarkBurgundy",
                     )}
                     type="Premium"
                     onSelect={() => handleSelectPlan("Premium")}
@@ -425,12 +420,12 @@ const SubscriptionPricing = ({
                     badge="2 mois offerts"
                     price={premiumYearlyPrice}
                     description="/mois"
-                    subDescription="Prélèvement annuel de 348€"
+                    subDescription={`Prélèvement annuel de ${premiumYearlyPrice * 12}€`}
                     buttonText={getButtonText("Premium", "yearly")}
                     features={getFeaturesPremium("Annually")}
                     className={cn(
                       "flex-1",
-                      shouldShowDarkBg && "!bg-DarkBurgundy",
+                      premiumCardHighlight && "!bg-DarkBurgundy",
                     )}
                     type="Premium"
                     onSelect={() => handleSelectPlan("Premium")}
@@ -442,7 +437,7 @@ const SubscriptionPricing = ({
               </>
             );
 
-            if (shouldShowBanner) {
+            if (premiumCardHighlight) {
               return (
                 <div
                   className={cn(

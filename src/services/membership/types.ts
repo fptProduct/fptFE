@@ -72,6 +72,8 @@ export type NextBilling = {
   priceId: string;
   totalGlowaves: number;
   extraGlowaves: number;
+  extraUnitPrice: number;
+  discountAmount?: number;
   pricing: number;
   amount: number;
   tier: "FREE" | "BASIC" | "PREMIUM";
@@ -89,6 +91,7 @@ export type MembershipOverviewResponse = {
     user: string;
     totalGlowave: number;
     usedGlowave: number;
+    subscriptionExtraGlowaves?: number;
     expiredAt: string;
     isCancelSubscription: boolean;
     paymentType: "MONTHLY" | "YEARLY";

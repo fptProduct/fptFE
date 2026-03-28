@@ -3,16 +3,16 @@ import { create } from "zustand";
 import { formatPackageName } from "@/utils/format-package-name";
 
 import { MembershipActions } from "./actions";
-import { NextBilling, PriceId } from "./types";
+import type { NextBilling, PriceId } from "./types";
 
 interface MembershipStore {
   usedGlowave: number;
   totalGlowave: number;
-  extraGlowaves: number;
   stripePriceId: PriceId | null;
   paymentType: "MONTHLY" | "YEARLY" | null;
   pricing: number | null;
   amount: number | null;
+  subscriptionExtraGlowaves: number | null;
   expiredAt: string | null;
   createdAt: string | null;
   isTrial: boolean | null;
@@ -57,7 +57,7 @@ export const getPlanTypeFromPriceId = (
 export const useMembershipStore = create<MembershipStore>((set, get) => ({
   usedGlowave: 0,
   totalGlowave: 0,
-  extraGlowaves: 0,
+  subscriptionExtraGlowaves: 0,
   stripePriceId: null,
   paymentType: null,
   pricing: null,
@@ -84,6 +84,7 @@ export const useMembershipStore = create<MembershipStore>((set, get) => ({
         paymentType: res.payload.paymentType,
         pricing: res.payload.pricing,
         amount: res.payload.amount,
+        subscriptionExtraGlowaves: res.payload.subscriptionExtraGlowaves,
         expiredAt: res.payload.expiredAt,
         createdAt: res.payload.createdAt,
         isTrial: res.payload.isTrial,

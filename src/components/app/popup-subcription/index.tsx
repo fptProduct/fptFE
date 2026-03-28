@@ -14,6 +14,7 @@ import useHandleError from "@/hooks/use-handle-error";
 import useLockScroll from "@/hooks/use-lock-scroll";
 import { RouteNames } from "@/services/app/route-names";
 import { MembershipActions } from "@/services/membership/actions";
+import { getPricingMatrix } from "@/services/membership/plan-config";
 import { useMembershipStore } from "@/services/membership/stores";
 import { useUserStores } from "@/services/user/stores";
 
@@ -51,16 +52,23 @@ const PopupSubscription = ({
   // useLockScroll(check);
   useLockScroll(isCancelling);
 
+  const {
+    basicMonthlyPrice,
+    premiumMonthlyPrice,
+    basicYearlyPrice,
+    premiumYearlyPrice,
+  } = getPricingMatrix();
+
   const getMonthlyDisplayed = (plan: PlanType, tab: TabType) => {
     if (plan === "Free") return 0;
     if (tab === "Annually") {
-      // monthly-equivalent when billed annually
-      if (plan === "Basic") return 144;
-      return 348;
+      // monthly-equivalent shown in checkout for annually billed plans
+      if (plan === "Basic") return basicYearlyPrice * 12;
+      return premiumYearlyPrice * 12;
     }
     // monthly price when billed monthly
-    if (plan === "Basic") return 15;
-    return 35;
+    if (plan === "Basic") return basicMonthlyPrice;
+    return premiumMonthlyPrice;
   };
 
   const currentPrice = getMonthlyDisplayed(selectedPlan, activeTab);
@@ -188,8 +196,8 @@ const PopupSubscription = ({
           subDescription={
             activeTab === "Annually" && selectedPlan !== "Free"
               ? selectedPlan === "Basic"
-                ? "Prélèvement annuel de 144€"
-                : "Prélèvement annuel de 348€"
+                ? `Prélèvement annuel de ${basicYearlyPrice * 12}€`
+                : `Prélèvement annuel de ${premiumYearlyPrice * 12}€`
               : undefined
           }
           onSuccess={async () => {

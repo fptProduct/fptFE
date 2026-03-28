@@ -17,12 +17,13 @@ import CommonButton from "@/components/common/button";
 import { Loading } from "@/components/common/loading";
 import Overlay from "@/components/common/overlay";
 import QuantityCounter from "@/components/common/quantity-counter";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Lock from "@/assets/Lock-icon.svg";
 import useHandleError from "@/hooks/use-handle-error";
 import { cn } from "@/lib/utils";
 import { MembershipActions } from "@/services/membership/actions";
-import { getPlanConfig } from "@/services/membership/plan-config";
+import { getPlanConfig, getPlanPrice } from "@/services/membership/plan-config";
 import { useMembershipStore } from "@/services/membership/stores";
 import { GetPreviewBuyMembershipResponse } from "@/services/membership/types";
 import { useUserStores } from "@/services/user/stores";
@@ -84,18 +85,28 @@ const SubscriptionCheckout = ({
   const elements = useElements();
   const handleError = useHandleError();
   const { user } = useUserStores();
-  // const isTrial = useMembershipStore((state) => state.isTrial);
-  // const fetchMembership = useMembershipStore((state) => state.fetchMembership);
-  // const totalGlowave = useMembershipStore((state) => state.totalGlowave);
   const isMembership = Boolean(user?.isMembership);
 
-  const { isTrial, totalGlowave, fetchMembership, pricing, stripePriceId } =
-    useMembershipStore();
+  const {
+    fetchMembership,
+    pricing,
+    stripePriceId,
+    subscriptionExtraGlowaves,
+    totalGlowave,
+  } = useMembershipStore();
 
   const [method, setMethod] = useState<"carte" | "sepa">("carte");
+
   const [quantity, setQuantity] = useState(0);
+
+  const handleQuantityChange = (value: number) => {
+    setQuantity(value);
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [showPreviewPopup, setShowPreviewPopup] = useState(false);
+  const [checkoutPricesReady, setCheckoutPricesReady] = useState(
+    () => isTrialMode || !selectedPlan,
+  );
 
   // Save client_secret and subscriptionId when payment fails
   const [savedClientSecret, setSavedClientSecret] = useState<string | null>(
@@ -114,7 +125,6 @@ const SubscriptionCheckout = ({
 
   const [showCouponInput, setShowCouponInput] = useState(true);
   const [brand, setBrand] = useState<string | null>(null);
-  // Preview data from GetPreviewBuyMembership API - can be used to display preview information
   const [cardPreviewData, setCardPreviewData] = useState<
     GetPreviewBuyMembershipResponse["payload"] | null
   >(null);
@@ -144,12 +154,19 @@ const SubscriptionCheckout = ({
   // Show coupon input state for sepa
   const [showSepaCouponInput, setShowSepaCouponInput] = useState(true);
 
-  // set quantity to totalGlowave if user is a member
   useEffect(() => {
-    if (isMembership && !isTrial && totalGlowave > 0) {
-      setQuantity(totalGlowave);
+    if (selectedPlan !== "Premium") {
+      setQuantity(0);
+      return;
     }
-  }, [isMembership, isTrial, totalGlowave]);
+    if (isTrialMode) {
+      setQuantity(0);
+      return;
+    }
+    // const newQuantityGloPre = Math.max(0, subscriptionExtraGlowaves ?? 0);
+    const newQuantityGloPre = Math.max(0, totalGlowave - 3);
+    setQuantity(newQuantityGloPre);
+  }, [selectedPlan, isTrialMode, subscriptionExtraGlowaves, totalGlowave]);
 
   // Clear saved data when subscription data changes
   useEffect(() => {
@@ -201,8 +218,10 @@ const SubscriptionCheckout = ({
   // Function to fetch preview data
   const fetchPreviewData = useCallback(
     async (paymentMethod: "carte" | "sepa", coupon: string = "") => {
-      // Skip if trial mode or no plan selected
-      if (isTrialMode || !selectedPlan || !planConfig) return;
+      if (isTrialMode || !selectedPlan || !planConfig) {
+        setCheckoutPricesReady(true);
+        return;
+      }
       try {
         const response = await MembershipActions.GetPreviewBuyMembership({
           priceId: planConfig.priceId,
@@ -215,7 +234,8 @@ const SubscriptionCheckout = ({
         }
       } catch (error) {
         console.error("Error fetching preview:", error);
-        // Don't show error toast for preview, just log it
+      } finally {
+        setCheckoutPricesReady(true);
       }
     },
     [isTrialMode, selectedPlan, planConfig, quantity],
@@ -227,76 +247,138 @@ const SubscriptionCheckout = ({
 
   const previewData = method === "carte" ? cardPreviewData : sepaPreviewData;
 
-  // Call GetPreviewBuyMembership API when component mounts or when plan/quantity changes
-  // Use applied coupon code for the current payment method if available
+  // Skeleton only when plan/billing (or trial) context changes — not when only quantity updates.
   useEffect(() => {
-    // Use applied coupon code if available, otherwise use empty string
-    fetchPreviewData(method, appliedCouponCode);
-  }, [fetchPreviewData, method, appliedCouponCode]);
+    if (isTrialMode || !selectedPlan || !planConfig) {
+      setCheckoutPricesReady(true);
+      return;
+    }
+    setCheckoutPricesReady(false);
+  }, [isTrialMode, selectedPlan, planConfig]);
 
-  // Use preview data if available and voucher is applied, otherwise use calculated prices
-  const hasPreviewDiscount =
-    previewData?.voucherApplied && previewData.totalDiscountAmounts > 0;
+  useEffect(() => {
+    if (isTrialMode || !selectedPlan || !planConfig) return;
+    void fetchPreviewData(method, appliedCouponCode);
+  }, [
+    fetchPreviewData,
+    method,
+    appliedCouponCode,
+    isTrialMode,
+    selectedPlan,
+    planConfig,
+  ]);
 
-  // Calculate prices - prioritize preview data if coupon is applied
+  const extraGlowavesCount = Math.max(0, quantity);
+  const couponApplied = appliedCouponCode.trim().length > 0;
+
+  const rawPreviewExtra = previewData?.totalExtraGlowaves;
+
+  const normalizedPreviewExtraGlowaves =
+    previewData == null
+      ? NaN
+      : rawPreviewExtra == null
+        ? couponApplied
+          ? extraGlowavesCount
+          : NaN
+        : Number(rawPreviewExtra);
+  const previewAlignedWithQuantity =
+    Boolean(previewData) &&
+    checkoutPricesReady &&
+    normalizedPreviewExtraGlowaves === extraGlowavesCount;
+
+  const useCouponPreview =
+    couponApplied && previewAlignedWithQuantity && Boolean(previewData);
+
   const discountedPrice = calculateDiscountedPrice(currentPrice);
   const calculatedFinalPrice =
     discountedPrice !== currentPrice ? discountedPrice : currentPrice;
   const effectiveQuantity = quantity > 0 ? quantity : 1;
   const billingQuantity = selectedPlan === "Premium" ? effectiveQuantity : 1;
-  const finalPrice = hasPreviewDiscount
+  const finalPrice = useCouponPreview
     ? previewData!.total / effectiveQuantity
     : calculatedFinalPrice;
-  const hasDiscount =
-    hasPreviewDiscount || calculatedFinalPrice !== currentPrice;
 
   const premiumUiEnabled = selectedPlan === "Premium" && !isTrialMode;
+
+  const matrixMonthlySlotPrice =
+    currentPrice > 0
+      ? pricingPlan
+        ? currentPrice / 12
+        : currentPrice
+      : (planConfig?.price ?? 0);
 
   // Custom pricing rule for Premium (quantity = extra Glowaves):
   // - Premium monthly: each extra Glowave adds +5€/month
   // - Premium yearly: each extra Glowave adds +4€/month => 4*12€/year
   let premiumRecurringAmount = 0;
   if (premiumUiEnabled) {
-    if (hasPreviewDiscount && previewData) {
-      // When coupon/preview is applied, trust backend total
-      premiumRecurringAmount = previewData.total;
+    const baseMonthlyPrice = calculateDiscountedPrice(matrixMonthlySlotPrice);
+    let premiumClientTotal = 0;
+    if (!pricingPlan) {
+      premiumClientTotal = baseMonthlyPrice + 5 * extraGlowavesCount;
     } else {
-      const baseMonthlyPrice = planConfig?.price ?? currentPrice; // price per month for 1 Glowave
-      const extraCount = Math.max(0, quantity);
-
-      if (!pricingPlan) {
-        // Premium billed monthly
-        const monthlyTotal = baseMonthlyPrice + 5 * extraCount;
-        premiumRecurringAmount = monthlyTotal;
-      } else {
-        // Premium billed yearly: baseYear + (4€/mo * 12) per extra Glowave
-        const baseAnnual = baseMonthlyPrice * 12;
-        const extraAnnualPerGlowave = 4 * 12;
-        const annualTotal = baseAnnual + extraAnnualPerGlowave * extraCount;
-        premiumRecurringAmount = annualTotal;
-      }
+      const baseAnnual = baseMonthlyPrice * 12;
+      const extraAnnualPerGlowave = 4 * 12;
+      premiumClientTotal =
+        baseAnnual + extraAnnualPerGlowave * extraGlowavesCount;
     }
+
+    premiumRecurringAmount =
+      useCouponPreview && previewData != null
+        ? previewData.total
+        : premiumClientTotal;
   }
 
   const premiumStartDate = convertDateFormat(new Date().toISOString());
 
-  const glowaveBasePrice = planConfig?.price ?? currentPrice;
+  const glowaveBasePrice = matrixMonthlySlotPrice;
   // Banner price - only use stripeDiscount, not coupon discount, and always display as monthly
   // For yearly plans we convert yearly amounts into equivalent monthly amounts
   const glowaveFinalPrice = calculateDiscountedPrice(glowaveBasePrice);
 
+  // List (non–env-discount) slot price for strikethrough; matrix slot may already be DISCOUNT_PLAN_PRICES
+  const listMonthlySlotPrice =
+    selectedPlan === "Basic" || selectedPlan === "Premium"
+      ? (getPlanPrice(
+          selectedPlan.toLowerCase(),
+          pricingPlan ? "yearly" : "monthly",
+          false,
+        ) ?? matrixMonthlySlotPrice)
+      : matrixMonthlySlotPrice;
+
   // Calculate banner prices with coupon discount if available
   // When coupon is applied: use preview data to calculate per-glowave *monthly* prices
-  // When no coupon: use glowaveFinalPrice for both original and final
+  // Otherwise: strikethrough = catalogue list price, final = matrix + stripe (glowaveFinalPrice)
   const bannerOriginalPrice =
-    hasPreviewDiscount && previewData
+    useCouponPreview && previewData
       ? previewData.subtotal / (previewData.paymentType === "YEARLY" ? 12 : 1)
-      : glowaveFinalPrice;
+      : listMonthlySlotPrice;
   const bannerFinalPrice =
-    hasPreviewDiscount && previewData
+    useCouponPreview && previewData
       ? previewData.total / (previewData.paymentType === "YEARLY" ? 12 : 1)
       : glowaveFinalPrice;
-  const bannerHasDiscount = bannerFinalPrice !== bannerOriginalPrice;
+  const bannerHasDiscount =
+    useCouponPreview && previewData
+      ? bannerFinalPrice !== bannerOriginalPrice
+      : Math.abs(glowaveFinalPrice - listMonthlySlotPrice) > 0.005;
+
+  const montantListTotal =
+    useCouponPreview && previewData
+      ? previewData.subtotal
+      : pricingPlan
+        ? listMonthlySlotPrice * 12 * billingQuantity
+        : listMonthlySlotPrice * billingQuantity;
+
+  const montantFinalTotal =
+    useCouponPreview && previewData
+      ? previewData.total
+      : finalPrice * billingQuantity;
+
+  const montantTotalHasDiscount =
+    Math.abs(montantListTotal - montantFinalTotal) > 0.005;
+
+  const showCheckoutPriceSkeleton =
+    !checkoutPricesReady && !isTrialMode && Boolean(selectedPlan);
 
   const elementOptions = useMemo(
     () => ({
@@ -477,15 +559,25 @@ const SubscriptionCheckout = ({
           <div className="mb-2 text-center">
             <p className="text-3xl font-medium text-lavenderGray">
               Aujourd’hui :{" "}
-              <span className="title-gradient text-5xl font-bold text-white">
-                {formatEuroIntl(premiumRecurringAmount)}€
-              </span>
+              {showCheckoutPriceSkeleton ? (
+                <Skeleton className="inline-block h-[2.75rem] w-[9rem] rounded-lg bg-white/15 align-middle sm:w-[10.5rem]" />
+              ) : (
+                <span className="title-gradient text-5xl font-bold text-white">
+                  {formatEuroIntl(premiumRecurringAmount)}€
+                </span>
+              )}
             </p>
             {!isTrialMode && selectedPlan === "Premium" && !stripePriceId && (
               <p className="mt-2 text-lg font-medium text-lavenderGray">
-                À partir du {premiumStartDate} :{" "}
-                {formatEuroIntl(premiumRecurringAmount)}
-                {pricingPlan ? "€/an" : "€/mois"}
+                {showCheckoutPriceSkeleton ? (
+                  <Skeleton className="mx-auto mt-1 h-7 w-[min(100%,280px)] rounded-md bg-white/10" />
+                ) : (
+                  <>
+                    À partir du {premiumStartDate} :{" "}
+                    {formatEuroIntl(premiumRecurringAmount)}
+                    {pricingPlan ? "€/an" : "€/mois"}
+                  </>
+                )}
               </p>
             )}
             <p className="mt-2 text-base font-medium text-lavenderGray">
@@ -507,23 +599,20 @@ const SubscriptionCheckout = ({
                     /7 jours/glowave
                   </span>
                 </>
-              ) : hasDiscount ? (
+              ) : showCheckoutPriceSkeleton ? (
+                <div className="flex items-end justify-center gap-2">
+                  <Skeleton className="h-14 w-44 rounded-lg bg-white/15 sm:w-52" />
+                  {/* <Skeleton className="mb-1.5 h-8 w-14 rounded-md bg-white/10" /> */}
+                </div>
+              ) : montantTotalHasDiscount ? (
                 <div className="flex items-end gap-2">
                   {/* Original price with strikethrough */}
                   <span className="text-3xl font-bold text-lavenderGray line-through">
-                    {formatEuroIntl(
-                      hasPreviewDiscount
-                        ? previewData!.subtotal
-                        : currentPrice * billingQuantity,
-                    ) + " "}
+                    {formatEuroIntl(montantListTotal) + " "}
                   </span>
                   {/* Discounted price */}
                   <span className="title-gradient text-5xl font-bold text-white">
-                    {formatEuroIntl(
-                      hasPreviewDiscount
-                        ? previewData!.total
-                        : finalPrice * billingQuantity,
-                    ) + " "}
+                    {formatEuroIntl(montantFinalTotal) + " "}
                   </span>
                   <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
                     {pricingPlan ? "/an" : "/mois"}
@@ -532,12 +621,7 @@ const SubscriptionCheckout = ({
               ) : (
                 <>
                   <span className="title-gradient text-5xl font-bold text-white">
-                    {formatEuroIntl(
-                      hasPreviewDiscount
-                        ? previewData!.total
-                        : finalPrice * billingQuantity,
-                    )}
-                    €
+                    {formatEuroIntl(montantFinalTotal)}€
                   </span>
                   <span className="-mt-1 text-2xl font-semibold text-lavenderGray">
                     {pricingPlan ? "/an" : "/mois"}
@@ -583,6 +667,12 @@ const SubscriptionCheckout = ({
                   /7 jours/glowave
                 </p>
               </>
+            ) : showCheckoutPriceSkeleton ? (
+              <div className="flex items-end gap-2">
+                <Skeleton className="h-8 w-24 rounded-md bg-white/15" />
+                {/* <Skeleton className="h-9 w-28 rounded-md bg-white/15" />
+                <Skeleton className="mb-0.5 h-5 w-14 rounded bg-white/10" /> */}
+              </div>
             ) : bannerHasDiscount ? (
               <div className="flex items-end gap-2">
                 {/* Original price with strikethrough - current price */}
@@ -634,7 +724,7 @@ const SubscriptionCheckout = ({
                 </div>
                 <QuantityCounter
                   value={quantity}
-                  onChange={setQuantity}
+                  onChange={handleQuantityChange}
                   min={0}
                   disabled={isTrialMode}
                 />

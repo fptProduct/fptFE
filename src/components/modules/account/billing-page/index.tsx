@@ -62,6 +62,17 @@ const BillingPage = () => {
   const handleChangeTab = (tab: TabBillingType) => {
     setSearchParams({ tab });
   };
+
+  const getNextBillingAmountLabel = () => {
+    if (!nextBilling?.amount) return "0€";
+    const { amount, discountAmount, tier } = nextBilling;
+    const display =
+      tier === "PREMIUM" && (discountAmount ?? 0) > 0
+        ? Math.max(0, amount - (discountAmount ?? 0))
+        : amount;
+    return `${formatEuroIntl(display)}€`;
+  };
+
   return (
     <div className="mt-8">
       <div className="mx-auto max-w-[560px]">
@@ -115,16 +126,8 @@ const BillingPage = () => {
                         (nextBilling?.extraGlowaves ?? 1) > 0
                       ? `${formatPackageName(nextBilling?.tier)} + ${
                           nextBilling?.extraGlowaves
-                        } GloWave : ${
-                          nextBilling?.amount
-                            ? `${formatEuroIntl(nextBilling.amount)}€`
-                            : "0€"
-                        }`
-                      : `${formatPackageName(nextBilling?.tier)} : ${
-                          nextBilling?.amount
-                            ? `${formatEuroIntl(nextBilling.amount)}€`
-                            : "0€"
-                        }`}
+                        } GloWave : ${getNextBillingAmountLabel()}`
+                      : `${formatPackageName(nextBilling?.tier)} : ${getNextBillingAmountLabel()}`}
                 </p>
                 {/* <p>
                   {isCancelSubscription
