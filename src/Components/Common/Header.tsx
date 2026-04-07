@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 
+import { cn } from '../../lib/utils'
 import { RouteNames } from '../../services/app/route-names'
 import { useCart } from '../../services/cart/hook'
 import AppSelect from './AppSelect'
@@ -8,6 +9,18 @@ import AppSheet from './AppSheet'
 import { ShoppingCart, Trash2 } from 'lucide-react'
 import { useMediaQuery } from 'usehooks-ts'
 
+import defaultCartImg from '../../assets/mam-co-img.png'
+
+function resolveCartImageUrl(raw: unknown) {
+  if (typeof raw !== 'string') return ''
+  const url = raw.trim()
+  if (!url) return ''
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url
+  const env = import.meta.env as unknown as Record<string, string | undefined>
+  const apiOrigin = env.VITE_API_URL ?? env.REACT_PUBLIC_API_URL
+  if (apiOrigin && url.startsWith('/')) return `${apiOrigin}${url}`
+  return url
+}
 
 export function Header() {
   const navigate = useNavigate()
@@ -52,7 +65,12 @@ export function Header() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const { cartItems, cartTotalQuantity, onDeleteCart, loadingDeleteCart } = useCart()
+  const { cartItems, totalItems, onDeleteCart, loadingDeleteCart } = useCart()
+
+  const cartSubtotal = useMemo(
+    () => cartItems.reduce((sum, row) => sum + (Number.isFinite(row.lineTotal) ? row.lineTotal : 0), 0),
+    [cartItems],
+  )
 
   const avatarLetter = (userName?.trim()?.[0] ?? 'U').toUpperCase()
 
@@ -64,7 +82,19 @@ export function Header() {
   const isMobile = useMediaQuery('(max-width: 1023px)', {
     initializeWithValue: false,
     defaultValue: false,
-  });
+  })
+
+  const cartSheetContentClassName = useMemo(
+    () =>
+      cn(
+        'z-[9999] flex min-h-0 w-full flex-col gap-0 overflow-hidden border-none shadow-lg bg-[#fffcf7]',
+        isMobile
+          ? // Cần chiều cao cụ thể (không dùng h-auto) để flex-1 ở danh sách nhận đủ không gian cuộn
+            'h-[88dvh] max-h-[92dvh] rounded-t-2xl pt-5'
+          : 'h-[100dvh] max-h-[100dvh] p-4 md:p-6 lg:h-screen lg:max-h-screen lg:w-[min(811px,100vw)] lg:max-w-[min(811px,100vw)] lg:rounded-l-2xl lg:rounded-tr-none',
+      ),
+    [isMobile],
+  )
 
   const handleAccountAction = (value: string) => {
     setSelectedAction(value)
@@ -120,6 +150,15 @@ export function Header() {
             Các bài văn khấn
           </NavLink>
 
+          <NavLink
+            to={RouteNames.Products}
+            className={({ isActive }) =>
+              `${navLinkClass} ${isActive ? 'bg-primary text-primary-foreground hover:bg-primary/80' : ''}`
+            }
+          >
+            Sản phẩm & Combo
+          </NavLink>
+
           {/* <NavLink
             to={RouteNames.Home}
             className={({ isActive }) =>
@@ -137,7 +176,7 @@ export function Header() {
           >
             <ShoppingCart className="w-5 h-5" />
             <div className='flex items-center justify-center rounded-full bg-[#8b2500] h-[18px] w-[18px] absolute -top-1 -right-1'>
-              <span className='text-xs'>{cartTotalQuantity}</span>
+              <span className='text-xs'>{totalItems}</span>
             </div>
           </button>
 
@@ -177,8 +216,11 @@ export function Header() {
         open={openCartSheet}
         onOpenChange={setOpenCartSheet}
         side={isMobile ? 'bottom' : 'right'}
-        classNameContent ="bg-[#fffcf7]"
-        classNameHeader=" border-b border-[#c9a227]/30 !pb-3 p-0 flex-row justify-between items-center"
+        classNameContent={cartSheetContentClassName}
+        classNameHeader={cn(
+          'shrink-0 border-b border-[#c9a227]/30 flex-row justify-between items-center gap-3',
+          isMobile ? 'px-0 py-4' : '!pb-3 p-0',
+        )}
         hideDefaultCloseButton
         headerChildren={
           <div className="text-left">
@@ -186,38 +228,85 @@ export function Header() {
           </div>
         }
       >
-        <div className="text-sm pt-3 text-[#4a3728]">
-          {cartItems.length === 0 ? (
-            <p>Chưa có sản phẩm trong giỏ hàng.</p>
-          ) : (
-            <div className="space-y-3">
-              {cartItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between rounded-sm border border-[#c9a227]/35 bg-[#fffaf1] px-3 py-2"
-                >
-                  <div>
-                    <p className="text-xs text-[#6b5344]">{item.type}</p>
-                    <p className="text-sm text-[#3d2317]">SL: {item.quantity}</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <p className="font-medium text-[#8b2500] whitespace-nowrap">
-                      {item.lineTotal.toLocaleString('vi-VN')} ₫
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteCart({ itemId: item.itemId })}
-                      disabled={loadingDeleteCart}
-                      className="inline-flex items-center justify-center rounded-sm border border-[#c9a227]/30 px-2 py-1 text-xs text-[#8b2500] hover:bg-[#8b2500]/5 disabled:opacity-60 disabled:cursor-not-allowed"
-                      aria-label="Xóa khỏi giỏ hàng"
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden lg:gap-0">
+          <div
+            className="min-h-0 flex-1 basis-0 touch-pan-y overflow-y-scroll overscroll-y-contain py-2 text-sm text-[#4a3728] max-lg:py-4 max-lg:px-0.5"
+            style={{ WebkitOverflowScrolling: 'touch' } as CSSProperties}
+          >
+            {cartItems.length === 0 ? (
+              <p>Chưa có sản phẩm trong giỏ hàng.</p>
+            ) : (
+              <div className="space-y-4">
+                {cartItems.map((item) => {
+                  const imgSrc = resolveCartImageUrl(item.image) || defaultCartImg
+                  const title = item.name?.trim() || item.type
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-3 rounded-lg border border-[#c9a227]/35 bg-[#fffaf1] px-3 py-3 max-lg:min-h-[4.5rem] sm:gap-3 sm:px-3"
                     >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                      <img
+                        src={imgSrc}
+                        alt={title}
+                        loading="lazy"
+                        className="size-11 shrink-0 rounded-md object-cover shadow-sm ring-1 ring-[#c9a227]/20 sm:size-12"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = defaultCartImg
+                        }}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-[#3d2317]" title={title}>
+                          {title}
+                        </p>
+                        <p className="text-xs text-[#6b5344]">
+                          SL: {item.quantity}
+                          {item.name ? (
+                            <span className="text-[#9a8878]"> · {item.type}</span>
+                          ) : null}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                        <p className="text-sm font-semibold tabular-nums text-[#8b2500] whitespace-nowrap">
+                          {item.lineTotal.toLocaleString('vi-VN')} ₫
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCart({ itemId: item.itemId })}
+                          disabled={loadingDeleteCart}
+                          className="inline-flex items-center justify-center rounded-md border border-[#c9a227]/35 p-1.5 text-[#8b2500] hover:bg-[#8b2500]/8 disabled:cursor-not-allowed disabled:opacity-60"
+                          aria-label="Xóa khỏi giỏ hàng"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          {cartItems.length > 0 ? (
+            <div className="shrink-0 border-t border-[#c9a227]/30 bg-[#fff9f2] px-0 pt-4 shadow-[0_-4px_16px_-8px_rgba(61,35,23,0.12)] max-lg:pt-4">
+              <div className="mb-3 flex items-center justify-between gap-3 text-sm max-lg:mb-4">
+                <span className="text-[#6b5344]">Tạm tính</span>
+                <span className="font-bold tabular-nums text-[#8b2500]">
+                  {cartSubtotal.toLocaleString('vi-VN')} ₫
+                </span>
+              </div>
+              <button
+                type="button"
+                className="w-full rounded-xl bg-[#8b2500] py-3.5 text-sm font-semibold text-[#fff8e7] shadow-sm transition hover:bg-[#6d1d00] active:bg-[#5c1800] max-lg:py-4"
+                onClick={() => {
+                  setOpenCartSheet(false)
+                  navigate(RouteNames.Payment)
+                }}
+              >
+                Đặt món ăn
+              </button>
             </div>
-          )}
+          ) : null}
         </div>
       </AppSheet>
     </header>

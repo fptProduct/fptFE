@@ -9,6 +9,7 @@ import mamCoImg from '../assets/mam-co-img.png'
 type SignUpValues = {
   name: string
   email: string
+  phone: string
   password: string
 }
 
@@ -81,6 +82,16 @@ export function SignUpPage() {
               placeholder="you@example.com"
               register={register}
               error={errors.email}
+              required
+            />
+
+            <InputField<SignUpValues>
+              label="Số điện thoại"
+              name="phone"
+              type="tel"
+              placeholder="0901234567"
+              register={register}
+              error={errors.phone}
               required
             />
 

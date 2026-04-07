@@ -1,4 +1,7 @@
 import axios from 'axios'
+import toast from 'react-hot-toast'
+
+import { RouteNames } from '../services/app/route-names'
 
 function getApiBaseUrl() {
   const env = import.meta.env as unknown as Record<string, string | undefined>
@@ -26,4 +29,49 @@ api.interceptors.request.use((config) => {
   }
   return config
 })
+
+/** Tránh xử lý lặp khi nhiều request cùng lúc trả 401. */
+let handlingExpiredSession = false
+
+function isAuthLoginOrRegisterUrl(url: string | undefined) {
+  if (!url) return false
+  return url.includes('/api/auth/login') || url.includes('/api/auth/register')
+}
+
+function clearSessionAndNotifyExpired() {
+  if (typeof window === 'undefined') return
+  if (!window.localStorage.getItem('token')) return
+  if (handlingExpiredSession) return
+  handlingExpiredSession = true
+
+  window.localStorage.removeItem('token')
+  window.localStorage.removeItem('user')
+  window.dispatchEvent(new Event('auth:changed'))
+  toast.error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+
+  const path = window.location.pathname
+  if (path === RouteNames.Login) {
+    handlingExpiredSession = false
+    return
+  }
+  window.location.assign(RouteNames.Login)
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status
+    const url = String(error.config?.url ?? '')
+
+    if (
+      status === 401 &&
+      typeof window !== 'undefined' &&
+      !isAuthLoginOrRegisterUrl(url)
+    ) {
+      clearSessionAndNotifyExpired()
+    }
+
+    return Promise.reject(error)
+  },
+)
 

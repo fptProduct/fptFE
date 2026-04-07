@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 
-import { addToCart, deleteCart, getCart } from './action'
-import type { cartRequest, cartResponse, deleteCartRequest, items } from './type'
+import { addToCart, deleteCart, getCart, updateCart } from './action'
+import type { cartRequest, cartResponse, deleteCartRequest, items, updateCartRequest } from './type'
 
 export function useCart() {
   const [loadingAddToCart, setLoadingAddToCart] = useState(false)
@@ -9,9 +10,12 @@ export function useCart() {
 
   const [loadingDeleteCart, setLoadingDeleteCart] = useState(false)
   const [deleteCartError, setDeleteCartError] = useState<string | null>(null)
+  const [loadingUpdateCart, setLoadingUpdateCart] = useState(false)
+  const [updateCartError, setUpdateCartError] = useState<string | null>(null)
 
   const [loadingCart, setLoadingCart] = useState(false)
   const [cartItems, setCartItems] = useState<items[]>([])
+  const [totalItems, setTotalItems] = useState(0)
   const [cartTotalQuantity, setCartTotalQuantity] = useState(0)
 
   const fetchCart = useCallback(async () => {
@@ -19,6 +23,7 @@ export function useCart() {
 
     if (!token) {
       setCartItems([])
+      setTotalItems(0)
       setCartTotalQuantity(0)
       return
     }
@@ -26,10 +31,13 @@ export function useCart() {
     setLoadingCart(true)
     try {
       const res = await getCart()
-      setCartItems(res.items ?? [])
+      const nextItems = res.items ?? []
+      setCartItems(nextItems)
+      setTotalItems(nextItems.length)
       setCartTotalQuantity(res.totalQuantity ?? 0)
     } catch {
       setCartItems([])
+      setTotalItems(0)
       setCartTotalQuantity(0)
     } finally {
       setLoadingCart(false)
@@ -66,6 +74,30 @@ export function useCart() {
     }
   }, [])
 
+  /** Thêm SP/combo vào giỏ: toast + làm mới giỏ; trả về true nếu thành công. */
+  const addToCartWithToast = useCallback(
+    async (itemId: string, quantity: number): Promise<boolean> => {
+      const id = itemId.trim()
+      if (!id) {
+        toast.error('Không tìm thấy mã để thêm vào giỏ hàng.')
+        return false
+      }
+      try {
+        await onAddToCart({ itemId: id, quantity })
+        toast.success('Đã thêm vào giỏ hàng')
+        window.dispatchEvent(new Event('cart:changed'))
+        return true
+      } catch (error) {
+        const msg =
+          (error as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+          'Thêm vào giỏ hàng thất bại'
+        toast.error(String(msg))
+        return false
+      }
+    },
+    [onAddToCart],
+  )
+
   const onDeleteCart = useCallback(
     async (payload: deleteCartRequest): Promise<cartResponse> => {
       setLoadingDeleteCart(true)
@@ -90,15 +122,43 @@ export function useCart() {
     []
   )
 
+  const onUpdateCart = useCallback(
+    async (payload: updateCartRequest): Promise<cartResponse> => {
+      setLoadingUpdateCart(true)
+      setUpdateCartError(null)
+
+      try {
+        const res = await updateCart(payload)
+        window.dispatchEvent(new Event('cart:changed'))
+        return res
+      } catch (error) {
+        const msg =
+          (error as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+          (error as { message?: string })?.message ??
+          'Không thể cập nhật giỏ hàng'
+        setUpdateCartError(msg)
+        throw error
+      } finally {
+        setLoadingUpdateCart(false)
+      }
+    },
+    [],
+  )
+
   return {
     onAddToCart,
+    addToCartWithToast,
     loadingAddToCart,
     addToCartError,
     onDeleteCart,
     loadingDeleteCart,
     deleteCartError,
+    onUpdateCart,
+    loadingUpdateCart,
+    updateCartError,
     loadingCart,
     cartItems,
+    totalItems,
     cartTotalQuantity,
   }
 }

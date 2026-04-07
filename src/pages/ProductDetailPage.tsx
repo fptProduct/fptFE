@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import Breadcrumb from '../Components/Common/Breadcrumb'
 import toast from 'react-hot-toast'
-import { ScrollText, ShoppingCart, Sparkles } from 'lucide-react'
+import { ScrollText, ShoppingCart } from 'lucide-react'
 
 import Quantity from '../Components/Common/Quantity'
 import { getProductDetail } from '../services/product/action'
@@ -37,11 +37,22 @@ export function ProductDetailPage() {
     return product.images.map((u) => resolveImageUrl(u)).filter(Boolean) as string[]
   }, [product])
 
+  const descriptionItemList = useMemo(() => {
+    const raw = product?.descriptionItems
+    if (typeof raw !== 'string') return []
+    const s = raw.trim()
+    if (!s) return []
+    return s
+      .split(/\r?\n|•|- |\u2022|;|,/g)
+      .map((x) => x.trim())
+      .filter(Boolean)
+  }, [product?.descriptionItems])
+
   const [activeImage, setActiveImage] = useState(0)
 
   useEffect(() => {
     setActiveImage(0)
-  }, [product?.id, product?._id])
+  }, [product?._id])
 
   /** Tự chuyển ảnh mỗi 4s (chỉ khi có nhiều hơn 1 ảnh) */
   useEffect(() => {
@@ -131,7 +142,7 @@ export function ProductDetailPage() {
   const totalPrice = product.price * quantity
 
   const handleAddToCart = async () => {
-    const itemId = String(product._id ?? product.id ?? '').trim()
+    const itemId = String(product._id ?? '').trim()
     if (!itemId) {
       toast.error('Không tìm thấy mã sản phẩm để thêm vào giỏ hàng.')
       return
@@ -175,19 +186,6 @@ export function ProductDetailPage() {
           <h1 className="mt-2 text-2xl md:text-4xl font-bold tracking-tight text-[#fff8e7] drop-shadow-sm font-serif">
             {product.name}
           </h1>
-          {product.ceremonyTypes?.length ? (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {product.ceremonyTypes.map((t) => (
-                <span
-                  key={t}
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#c9a227]/50 bg-black/20 px-2.5 py-0.5 text-xs text-[#f5e6c8]"
-                >
-                  <Sparkles className="w-3 h-3 text-[#e8c547]" />
-                  {t}
-                </span>
-              ))}
-            </div>
-          ) : null}
         </header>
 
         <div className="relative grid gap-0 md:grid-cols-[1.05fr_1fr] md:gap-0">
@@ -238,10 +236,10 @@ export function ProductDetailPage() {
                     <span className="text-lg md:text-xl font-semibold text-[#5c3d2e] ml-1">₫</span>
                   </p>
                 </div>
-                {product.packageTypes ? (
+                {product.type ? (
                   <p className="text-sm text-[#5c3d2e] max-w-xs sm:text-right">
                     <span className="font-semibold text-[#3d2317]">Loại gói: </span>
-                    {product.packageTypes}
+                    {product.type}
                   </p>
                 ) : null}
               </div>
@@ -254,13 +252,13 @@ export function ProductDetailPage() {
                 <p className="text-[15px] leading-relaxed text-[#4a3728]">{product.description}</p>
               </div>
 
-              {product.descriptionItems?.length ? (
+              {descriptionItemList.length ? (
                 <div>
                   <h2 className="text-lg font-semibold text-[#3d2317] mb-3 border-l-4 border-[#c9a227] pl-3">
                     Lễ vật & nội dung gói
                   </h2>
                   <ul className="space-y-2.5">
-                    {product.descriptionItems.map((item, idx) => (
+                    {descriptionItemList.map((item, idx) => (
                       <li
                         key={idx}
                         className="flex gap-3 text-sm text-[#4a3728] leading-snug before:content-['◇'] before:text-[#b8860b] before:shrink-0 before:font-serif"

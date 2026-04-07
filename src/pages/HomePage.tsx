@@ -186,7 +186,7 @@ export function HomePage() {
   }, [])
 
   const uiProducts: UiProduct[] = products.map((p, idx) => ({
-    id: String(p._id ?? p.id ?? idx),
+    id: String(p._id ?? idx),
     name: p.name,
     description: p.description,
     price: p.price,

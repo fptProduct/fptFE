@@ -10,12 +10,15 @@ export type items = {
   quantity: number
   unitPrice: number
   lineTotal: number
+  name: string
+  image?: string
 } 
 
 export type cartResponse = {
   id: string
   userId: string
   items: items[]
+  totalItems: number
   totalPrice: number
   totalQuantity: number
   updatedAt: string
@@ -23,4 +26,9 @@ export type cartResponse = {
 
 export type deleteCartRequest = {
   itemId: string
+}
+
+export type updateCartRequest = {
+  itemId: string
+  quantity: number
 }

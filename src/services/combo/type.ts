@@ -7,6 +7,7 @@ export type combo = {
   id?: string
   name: string
   type: string
+  image: string
   price: number
   product: product[]
 }

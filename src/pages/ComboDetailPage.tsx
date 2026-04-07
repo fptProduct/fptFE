@@ -9,6 +9,7 @@ import { getComboDetail } from '../services/combo/action'
 import { useCart } from '../services/cart/hook'
 import type { combo } from '../services/combo/type'
 import { RouteNames } from '../services/app/route-names'
+import defaultComboImg from '../assets/mam-co-img.png'
 
 export function ComboDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -21,6 +22,11 @@ export function ComboDetailPage() {
 
   const totalItems = comboDetail?.product?.length ?? 0
   const totalPrice = (comboDetail?.price ?? 0) * quantity
+
+  const comboImageUrl =
+    typeof comboDetail?.image === 'string' && comboDetail.image.trim()
+      ? comboDetail.image.trim()
+      : defaultComboImg
 
   const handleAddToCart = async () => {
     const itemId = String(comboDetail?.id ?? '').trim()
@@ -180,6 +186,22 @@ export function ComboDetailPage() {
 
         <div className="grid gap-0 md:grid-cols-[1.1fr_0.9fr] md:border-t border-[#c9a227]/10">
           <section className="p-4 md:p-6 space-y-8 bg-gradient-to-b from-[#fffcf7] to-[#faf3e8]">
+            <figure className="rounded-sm border-2 border-[#c9a227]/35 bg-[#fff9f0]/80 p-2 shadow-sm">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-sm bg-[#2a1a14]">
+                <img
+                  src={comboImageUrl}
+                  alt={comboDetail.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null
+                    e.currentTarget.src = defaultComboImg
+                  }}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+              </div>
+            </figure>
+
             <div>
               <h2 className="text-lg font-semibold text-[#3d2317] mb-3 border-l-4 border-[#c9a227] pl-3">
                 Lễ vật trong combo

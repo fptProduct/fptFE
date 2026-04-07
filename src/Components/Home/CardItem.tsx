@@ -24,7 +24,7 @@ const CardItem: React.FC<CardItemProps> = ({ id, name, description, price, image
       </div>
       <div className="p-4 flex-1 flex flex-col justify-between">
         <div className="space-y-2">
-          <h3 className="font-semibold text-primary">{name}</h3>
+          <h3 className="font-semibold text-primary line-clamp-1">{name}</h3>
           <p className="text-sm text-muted-foreground line-clamp-3">{description}</p>
         </div>
         <div className="mt-4 flex items-center justify-between">

@@ -1,16 +1,21 @@
 export type product = {
   _id?: string
-  id?: number | string
+  type: string
   name: string
   description: string
-  descriptionItems: string[]
+  descriptionItems: string
   price: number
   images: string[]
-  ceremonyTypes: string[]
-  packageTypes: string
+  categoryFoodId: categoryFoodId 
   isActive: boolean
   createdAt: string
   updatedAt: string
+}
+
+export type categoryFoodId = {
+  _id: string
+  label: string
+  slug: string
 }
 
 // product list
